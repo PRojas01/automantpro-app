@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='49f9c432ec3707848c1456951b9be9ab3edb6a16'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5dae13a7b974a0b5a24e06cd567dda419b1f1f7d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -109345,7 +109345,9 @@ var init_inbound_webhook_store = __esm({
         const payload = JSON.stringify(input.payload);
         if (!payload || Buffer.byteLength(payload) > 65536)
           throw new Error("INVALID_INBOUND_PAYLOAD");
-        if (!this.allowSender(input.phone))
+        const userId = input.payload?.userId;
+        const sender = input.phone === "000000" && typeof userId === "string" ? `pilot:${userId}` : input.phone;
+        if (!this.allowSender(sender))
           return Promise.resolve(false);
         return this.run(async (conn) => {
           try {
@@ -117536,6 +117538,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
           await this.queue.enqueue({ wamid, phone: "000000", payload: { channel: "pilot", userId, message: message2 } });
           const [persisted] = await data(conn, "SELECT payload FROM `InboundWebhook` WHERE wamid = ?", [wamid]);
           const value2 = typeof persisted?.payload === "string" ? JSON.parse(persisted.payload) : persisted?.payload;
+          if (!persisted)
+            fail14("RATE_LIMITED");
           if (value2?.message !== message2)
             fail14("IDEMPOTENCY_CONFLICT");
         });
@@ -156202,6 +156206,8 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(401).send({ error: { code: "UNAUTHORIZED" } });
   };
   const error = (err4, reply) => {
+    if (err4?.code === "RATE_LIMITED")
+      return reply.header("Retry-After", "60").code(429).send({ data: null, error: { code: "RATE_LIMITED", message: "Hiciste muchas acciones seguidas. Espera un minuto e int\xE9ntalo de nuevo." } });
     const repeated = err4?.code;
     if (repeated === "IDEMPOTENCY_CONFLICT" || repeated === "IDEMPOTENCY_IN_PROGRESS")
       return reply.code(409).send({ data: null, error: { code: repeated, message: "Esa solicitud ya se est\xE1 procesando. Vuelve a abrir el formulario e int\xE9ntalo de nuevo." } });
