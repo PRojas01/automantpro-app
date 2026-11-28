@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5dae13a7b974a0b5a24e06cd567dda419b1f1f7d'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='bbf49a37631c744da7e0faf699d886e20bce4fe4'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -149765,7 +149765,7 @@ function foldSummary(d,text){const s=d.querySelector('summary small');if(s)s.tex
 function btn(label,cls,fn){return h('button',{type:'button',class:cls||'ghost',onclick:fn},label);}
 function chipGroup(values,current,onPick,cls){const g=h('div',{class:cls&&cls.includes('day')?'days':'chips',role:'group'});for(const v of values){const b=h('button',{type:'button',class:cls||'chip','aria-pressed':String(v.value===current),onclick:()=>{for(const x of g.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');onPick(v.value);}});if(v.top){b.append(h('span',{text:v.top}),h('b',{text:v.label}));}else b.textContent=v.label;g.append(b);}return g;}
 async function loadPanel(epoch,vehicleId){let data;try{data=await api('/pilot/panel'+(vehicleId?'?vehicleId='+encodeURIComponent(vehicleId):''));}catch(err){if(err.httpStatus===403&&epoch===generation){panelData=null;el('panel').replaceChildren();}throw err;}if(epoch!==generation||!token)return;panelData=data;panelVehicle=data.vehicleId||null;renderPanel();renderExpertCourses(Boolean(data.isVerifiedExpert));}
-function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
+function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
 function openPasswordFromLink(tries=0){if(new URLSearchParams(location.search).get('ir')!=='contrasena')return;const b=[...document.querySelectorAll('#panel button')].find(x=>x.textContent==='Crear o cambiar contrase\xF1a');if(!b){if(tries<20)setTimeout(()=>openPasswordFromLink(tries+1),300);return;}history.replaceState(null,'',location.pathname);b.scrollIntoView({block:'center'});b.click();}
 // Enlace de los avisos de WhatsApp (/cuenta#seccion): lleva una sola vez a la secci\xF3n donde se toma la misma decisi\xF3n.
 function anchor(n,id){if(n&&!n.id)n.id=id;return n;}
@@ -150177,12 +150177,15 @@ function alertsCard(side,vehicleId){const body=h('div',{class:'stack'},h('p',{cl
  api('/pilot/alerts').then(draw).catch(()=>{c.hidden=true;});return c;}
 // Mensajes entre el taller y el due\xF1o dentro de la orden. La caja aparece solo si la funci\xF3n ya est\xE1 activa.
 let msgUnread=null;
+/* Secci\xF3n \xABChats\xBB: la mensajer\xEDa interna es el canal entre usuarios; WhatsApp queda para el acceso y el soporte. */
+function chatsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Chats',null,h('p',{class:'note',text:'Conversa aqu\xED con tu taller o tu cliente. No se comparten tel\xE9fonos.'}),body,btn('Escribir a soporte AutoMantPro','ghost',()=>{const f=el('composer');if(f){f.scrollIntoView({behavior:'smooth'});const t=el('message');if(t)t.focus({preventScroll:true});}}));
+ api('/pilot/chats').then(d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Los chats se activan con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.items.length){body.replaceChildren(h('p',{class:'note',text:'Todav\xEDa no tienes conversaciones. Se abren con cada orden de trabajo.'}));return;}body.replaceChildren(...d.items.map(t=>h('div',{class:'line'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+' \xB7 '+t.code+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),messagesBox(t.code,panelData&&panelData.role==='taller'?'cliente':'taller','Abrir chat'))));}).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
 function messagesUnread(){if(!msgUnread||msgUnread.token!==token||Date.now()-msgUnread.at>15000)msgUnread={token,at:Date.now(),req:api('/pilot/messages/unread').catch(()=>({enabled:false,counts:{}}))};return msgUnread.req;}
-function messagesBox(code,other){const wrap=h('div',{});messagesUnread().then(u=>{if(!u||!u.enabled)return;const n=u.counts[code]||0;const summary=h('summary',{text:'Mensajes de esta orden'+(n?' \xB7 '+n+' sin leer':'')});const body=h('div',{class:'stack'});let loaded=false;
+function messagesBox(code,other,label){const title=label||'Mensajes de esta orden';const wrap=h('div',{});messagesUnread().then(u=>{if(!u||!u.enabled)return;const n=u.counts[code]||0;const summary=h('summary',{text:title+(n?' \xB7 '+n+' sin leer':'')});const body=h('div',{class:'stack'});let loaded=false;
  const draw=t=>{const list=h('div',{class:'msgs'},...t.items.map(m=>h('div',{class:m.mine?'msg me':'msg'},h('span',{text:m.body}),h('small',{text:(m.mine?'T\xFA':m.side==='taller'?'Taller':'Cliente')+' \xB7 '+ecDate(m.createdAt,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(m.mine&&m.seen?' \xB7 visto':'')}))));if(!t.items.length)list.append(h('p',{class:'note',text:'Todav\xEDa no hay mensajes.'}));const kids=[list];
   if(t.canWrite){const ta=h('textarea',{rows:'2',maxlength:'500',required:true,'aria-label':'Mensaje para el '+other,placeholder:'Escribe al '+other+' (m\xE1x. 500 caracteres)'});const send=h('button',{class:'ghost full'},'Enviar mensaje');const f=h('form',{},ta,send);f.onsubmit=async e=>{e.preventDefault();if(!ta.value.trim())return;send.disabled=true;try{draw(await api('/pilot/orders/'+code+'/messages',{method:'POST',body:JSON.stringify({body:ta.value})}));}catch(err){status(err.message);send.disabled=false;}};kids.push(f,h('p',{class:'note',text:'Un mensaje no aprueba cobros: lo extra se aprueba con la novedad de la orden.'}));}else kids.push(h('p',{class:'note',text:'La orden est\xE1 cerrada: los mensajes quedan solo para consulta.'}));
   body.replaceChildren(...kids);};
- const det=h('details',{},summary,body);det.addEventListener('toggle',()=>{if(!det.open||loaded)return;loaded=true;msgUnread=null;body.replaceChildren(h('p',{class:'note',text:'Cargando\u2026'}));api('/pilot/orders/'+code+'/messages').then(t=>{summary.textContent='Mensajes de esta orden';draw(t);}).catch(err=>{loaded=false;body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));});});wrap.append(det);});return wrap;}
+ const det=h('details',{},summary,body);det.addEventListener('toggle',()=>{if(!det.open||loaded)return;loaded=true;msgUnread=null;body.replaceChildren(h('p',{class:'note',text:'Cargando\u2026'}));api('/pilot/orders/'+code+'/messages').then(t=>{summary.textContent=title;draw(t);}).catch(err=>{loaded=false;body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));});});wrap.append(det);});return wrap;}
 function photosBox(code){const box=h('div',{class:'chips'});const b=btn('Ver fotos','ghost',async()=>{b.disabled=true;try{const data=await api('/pilot/orders/'+code+'/photos');const items=data.items.filter(p=>p.kind!=='factura');if(!items.length){box.replaceChildren(h('p',{class:'note',text:'Esta orden no tiene fotos.'}));return;}box.replaceChildren();for(const p of items){const r=await fetch(apiUrl('/pilot/orders/'+code+'/photos/'+p.id),{headers:{Authorization:'Bearer '+token}});if(r.ok)box.append(h('img',{class:'ot-photo',alt:photoAlt(p.kind),src:URL.createObjectURL(await r.blob())}));}}catch(err){showResult(err.message);b.disabled=false;}});box.append(b);return box;}
 // Portada del taller: se pide con la sesi\xF3n y se muestra desde la memoria del navegador.
 function coverImg(shopId,version,cls,alt){const img=h('img',{class:cls,alt:alt||'Foto del local',hidden:true});fetch(apiUrl('/pilot/shops/'+encodeURIComponent(shopId)+'/cover?v='+encodeURIComponent(version)),{headers:{Authorization:'Bearer '+token}}).then(async r=>{if(r.ok){img.src=URL.createObjectURL(await r.blob());img.hidden=false;}}).catch(()=>{});return img;}
@@ -154133,6 +154136,43 @@ var OrderMessageStore = class {
       return { code: code5(number2), canWrite: true, items: await this.items(conn, order, userId) };
     });
   }
+  /**
+   * Conversaciones de la persona (una por orden) para la sección «Chats»: las abiertas y las que ya
+   * tienen mensajes. No incluye teléfonos ni nombres de clientes.
+   */
+  threads(userId, role) {
+    if (role !== "dueno" && role !== "taller")
+      return Promise.resolve({ enabled: true, items: [] });
+    return withConnection(this.connect, async (conn) => {
+      const access = await this.mine(conn, userId, role);
+      const list7 = await rows46(conn, `SELECT w.number, w.status, s.name AS shopName, v.make, v.model, v.plate,
+          (SELECT m.body FROM \`WorkOrderMessage\` m WHERE m.workOrderId = w.id ORDER BY m.createdAt DESC, m.id DESC LIMIT 1) AS last,
+          (SELECT MAX(m.createdAt) FROM \`WorkOrderMessage\` m WHERE m.workOrderId = w.id) AS lastAt,
+          (SELECT COUNT(*) FROM \`WorkOrderMessage\` m WHERE m.workOrderId = w.id AND m.side <> ? AND m.readAt IS NULL) AS unread
+        FROM \`WorkOrder\` w JOIN \`Shop\` s ON s.id = w.shopId JOIN \`Vehicle\` v ON v.id = w.vehicleId
+        WHERE ${access.where} AND (w.status NOT IN ('cerrada','cancelada') OR EXISTS (SELECT 1 FROM \`WorkOrderMessage\` m WHERE m.workOrderId = w.id))
+        ORDER BY unread DESC, lastAt DESC, w.number DESC LIMIT 50`, [access.side, ...access.args]);
+      return {
+        enabled: true,
+        items: list7.map((r) => {
+          const vehicle = [r.make, r.model, r.plate].filter(Boolean).join(" ");
+          return {
+            code: code5(Number(r.number)),
+            title: access.side === "dueno" ? String(r.shopName) : vehicle,
+            detail: access.side === "dueno" ? vehicle : "Cliente",
+            last: r.last === null || r.last === void 0 ? null : String(r.last).slice(0, 80),
+            lastAt: r.lastAt ?? null,
+            unread: Number(r.unread ?? 0),
+            open: !CLOSED.includes(String(r.status))
+          };
+        })
+      };
+    }).catch((err4) => {
+      if (err4.code === "FEATURE_UPDATE_PENDING")
+        return { enabled: false, items: [] };
+      throw err4;
+    });
+  }
   /** Mensajes sin ver por orden. Antes de «Aplicar actualizaciones» responde apagado. */
   unread(userId, role) {
     return withConnection(this.connect, async (conn) => {
@@ -154171,6 +154211,13 @@ function registerNotificationRoutes(app2, deps) {
     const { ids, read } = parsed.data;
     try {
       return { data: await inbox.mark(request.userId, ids ? { ids } : { all: true }, read), error: null };
+    } catch (err4) {
+      return respond(err4, reply);
+    }
+  });
+  app2.get("/pilot/chats", pre, async (request, reply) => {
+    try {
+      return { data: await messages.threads(request.userId, String(request.userRole)), error: null };
     } catch (err4) {
       return respond(err4, reply);
     }
