@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='bbf49a37631c744da7e0faf699d886e20bce4fe4'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='aa8250008ce965f6ffa5235c28e062a584d02a4e'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -117590,8 +117590,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
           const jobs2 = await data(conn, "SELECT q.wamid, q.status, q.payload, q.createdAt, r.message AS reply FROM `InboundWebhook` q JOIN `User` u ON u.id = ? LEFT JOIN `LocalAgentReply` r ON r.wamid = q.wamid WHERE JSON_UNQUOTE(JSON_EXTRACT(q.payload, '$.userId')) = u.id AND JSON_UNQUOTE(JSON_EXTRACT(q.payload, '$.channel')) = 'pilot' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role IN ('dueno','taller','almacen') ORDER BY q.createdAt DESC, q.wamid DESC LIMIT 30", [userId]);
           return jobs2.map((job) => {
             const payload = typeof job.payload === "string" ? JSON.parse(job.payload) : job.payload;
-            return { wamid: job.wamid, status: job.status, createdAt: job.createdAt, message: payload.message, reply: job.reply };
-          }).reverse();
+            return { wamid: job.wamid, status: job.status, createdAt: job.createdAt, message: payload.message, reply: job.reply, orderThread: payload.orderThread };
+          }).filter((job) => !job.orderThread).map(({ orderThread: _thread, ...job }) => job).reverse();
         });
       }
       async notices(userId, before) {
@@ -117912,6 +117912,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             fail14("NOT_FOUND");
           const payload = typeof job.payload === "string" ? JSON.parse(job.payload) : job.payload;
           const user = await this.resolve({ wamid, phone: String(job.phone), payload, attempts: Number(job.attempts), leaseToken });
+          if (payload.orderThread && user)
+            return { role: String(user.role) };
           if (!user)
             fail14("ACCOUNT_UNAVAILABLE");
           const id3 = String(user.id);
@@ -117974,6 +117976,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             const user = await this.resolve(incoming);
             if (!user && payload.channel !== "whatsapp")
               fail14("ACCOUNT_UNAVAILABLE");
+            if (payload.orderThread)
+              executeCommand = false;
             if (executeCommand && command !== null && command.trim() !== payload.message.trim())
               fail14("COMMAND_MISMATCH");
             let commandText = payload.message;
@@ -118032,6 +118036,12 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             if (recipient && (!active || !["dueno", "taller", "almacen"].includes(String(active.role))))
               fail14("ACCOUNT_UNAVAILABLE");
             await conn.query("INSERT INTO `LocalAgentReply` (wamid,userId,leaseToken,message,channel,executedCommand) VALUES (?, ?, ?, ?, ?, ?)", [wamid, recipient, leaseToken, message2, payload.channel, executed]);
+            if (payload.orderThread && recipient) {
+              const answer = String(message2).split("\n").filter((line2) => !/^\s*(Acción propuesta|COMANDO|Faltan datos)\s*:/i.test(line2)).join("\n").trim().slice(0, 500);
+              const [order] = await data(conn, "SELECT id FROM `WorkOrder` WHERE number = ?", [payload.orderThread]);
+              if (order && answer)
+                await conn.query("INSERT INTO `WorkOrderMessage` (id, workOrderId, authorId, side, body, createdAt) VALUES (?, ?, 'asistente', 'asistente', ?, UTC_TIMESTAMP(3))", [randomBytes10(16).toString("hex"), order.id, answer]);
+            }
             if (payload.channel === "whatsapp") {
               if (recipient)
                 await conn.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?, ?, ?, 'agent.reply', ?)", [randomBytes10(16).toString("hex"), `reply:${digest2(wamid)}`, recipient, JSON.stringify({ message: message2 })]);
@@ -150178,12 +150188,17 @@ function alertsCard(side,vehicleId){const body=h('div',{class:'stack'},h('p',{cl
 // Mensajes entre el taller y el due\xF1o dentro de la orden. La caja aparece solo si la funci\xF3n ya est\xE1 activa.
 let msgUnread=null;
 /* Secci\xF3n \xABChats\xBB: la mensajer\xEDa interna es el canal entre usuarios; WhatsApp queda para el acceso y el soporte. */
-function chatsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Chats',null,h('p',{class:'note',text:'Conversa aqu\xED con tu taller o tu cliente. No se comparten tel\xE9fonos.'}),body,btn('Escribir a soporte AutoMantPro','ghost',()=>{const f=el('composer');if(f){f.scrollIntoView({behavior:'smooth'});const t=el('message');if(t)t.focus({preventScroll:true});}}));
+/* El asistente (y soporte): contesta aqu\xED; si propone una acci\xF3n, solo se hace al pulsar \xABConfirmar\xBB. */
+function assistantBox(){const list=h('div',{class:'msgs'});const ta=h('textarea',{rows:'2',maxlength:'500',required:true,'aria-label':'Mensaje para el asistente',placeholder:'Pregunta o pide algo (ej. c\xF3mo va mi orden)'});const send=h('button',{class:'ghost full'},'Enviar al asistente');
+ const draw=async()=>{let d;try{d=await api('/pilot/history');}catch(err){list.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));return;}const items=d.items.slice(-8);const out=[];items.forEach((m,i)=>{out.push(h('div',{class:'msg me'},h('span',{text:m.message}),h('small',{text:'T\xFA'})));if(!m.reply){out.push(h('p',{class:'note',text:'Recibido; te respondemos pronto.'}));return;}const mark=String.fromCharCode(10)+'Acci\xF3n propuesta: ';const at=m.reply.lastIndexOf(mark);out.push(h('div',{class:'msg'},h('span',{text:at>=0?m.reply.slice(0,at):m.reply}),h('small',{text:'Asistente'})));if(at>=0&&i===items.length-1){const cmd=m.reply.slice(at+mark.length).trim();const ok=btn('Confirmar: '+cmd,'primary',async()=>{await act(cmd.split('|').map(s=>s.trim()),{btn:ok,ask:'\xBFConfirmar \xAB'+cmd+'\xBB?',ok:draw});});out.push(ok);}});if(!out.length)out.push(h('p',{class:'note',text:'Escr\xEDbele tu duda o lo que quieres hacer.'}));list.replaceChildren(...out);};
+ const f=h('form',{},ta,send);f.onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text)return;if(await sendMessage(text,[send],{done:'Enviado. El asistente te responde aqu\xED.'})){ta.value='';send.disabled=false;await draw();for(const wait of [6000,20000,60000])setTimeout(()=>{if(det.open&&det.isConnected)draw();},wait);}};
+ const det=h('details',{},h('summary',{text:'Asistente y soporte AutoMantPro'}),h('div',{class:'stack'},list,f,btn('Actualizar','ghost',draw)));det.addEventListener('toggle',()=>{if(det.open)draw();});return det;}
+function chatsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Chats',null,h('p',{class:'note',text:'Conversa aqu\xED con tu taller o tu cliente. No se comparten tel\xE9fonos.'}),body,assistantBox());
  api('/pilot/chats').then(d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Los chats se activan con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.items.length){body.replaceChildren(h('p',{class:'note',text:'Todav\xEDa no tienes conversaciones. Se abren con cada orden de trabajo.'}));return;}body.replaceChildren(...d.items.map(t=>h('div',{class:'line'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+' \xB7 '+t.code+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),messagesBox(t.code,panelData&&panelData.role==='taller'?'cliente':'taller','Abrir chat'))));}).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
 function messagesUnread(){if(!msgUnread||msgUnread.token!==token||Date.now()-msgUnread.at>15000)msgUnread={token,at:Date.now(),req:api('/pilot/messages/unread').catch(()=>({enabled:false,counts:{}}))};return msgUnread.req;}
 function messagesBox(code,other,label){const title=label||'Mensajes de esta orden';const wrap=h('div',{});messagesUnread().then(u=>{if(!u||!u.enabled)return;const n=u.counts[code]||0;const summary=h('summary',{text:title+(n?' \xB7 '+n+' sin leer':'')});const body=h('div',{class:'stack'});let loaded=false;
- const draw=t=>{const list=h('div',{class:'msgs'},...t.items.map(m=>h('div',{class:m.mine?'msg me':'msg'},h('span',{text:m.body}),h('small',{text:(m.mine?'T\xFA':m.side==='taller'?'Taller':'Cliente')+' \xB7 '+ecDate(m.createdAt,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(m.mine&&m.seen?' \xB7 visto':'')}))));if(!t.items.length)list.append(h('p',{class:'note',text:'Todav\xEDa no hay mensajes.'}));const kids=[list];
-  if(t.canWrite){const ta=h('textarea',{rows:'2',maxlength:'500',required:true,'aria-label':'Mensaje para el '+other,placeholder:'Escribe al '+other+' (m\xE1x. 500 caracteres)'});const send=h('button',{class:'ghost full'},'Enviar mensaje');const f=h('form',{},ta,send);f.onsubmit=async e=>{e.preventDefault();if(!ta.value.trim())return;send.disabled=true;try{draw(await api('/pilot/orders/'+code+'/messages',{method:'POST',body:JSON.stringify({body:ta.value})}));}catch(err){status(err.message);send.disabled=false;}};kids.push(f,h('p',{class:'note',text:'Un mensaje no aprueba cobros: lo extra se aprueba con la novedad de la orden.'}));}else kids.push(h('p',{class:'note',text:'La orden est\xE1 cerrada: los mensajes quedan solo para consulta.'}));
+ const draw=t=>{const list=h('div',{class:'msgs'},...t.items.map(m=>h('div',{class:m.mine?'msg me':'msg'},h('span',{text:m.body}),h('small',{text:(m.mine?'T\xFA':m.side==='asistente'?'Asistente':m.side==='taller'?'Taller':'Cliente')+' \xB7 '+ecDate(m.createdAt,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(m.mine&&m.seen?' \xB7 visto':'')}))));if(!t.items.length)list.append(h('p',{class:'note',text:'Todav\xEDa no hay mensajes.'}));const kids=[list];
+  if(t.canWrite){const ta=h('textarea',{rows:'2',maxlength:'500',required:true,'aria-label':'Mensaje para el '+other,placeholder:'Escribe al '+other+' \xB7 @asistente para preguntarle'});const send=h('button',{class:'ghost full'},'Enviar mensaje');const f=h('form',{},ta,send);f.onsubmit=async e=>{e.preventDefault();if(!ta.value.trim())return;send.disabled=true;try{draw(await api('/pilot/orders/'+code+'/messages',{method:'POST',body:JSON.stringify({body:ta.value})}));}catch(err){status(err.message);send.disabled=false;}};kids.push(f,h('p',{class:'note',text:'Un mensaje no aprueba cobros: lo extra se aprueba con la novedad de la orden.'}));}else kids.push(h('p',{class:'note',text:'La orden est\xE1 cerrada: los mensajes quedan solo para consulta.'}));
   body.replaceChildren(...kids);};
  const det=h('details',{},summary,body);det.addEventListener('toggle',()=>{if(!det.open||loaded)return;loaded=true;msgUnread=null;body.replaceChildren(h('p',{class:'note',text:'Cargando\u2026'}));api('/pilot/orders/'+code+'/messages').then(t=>{summary.textContent=title;draw(t);}).catch(err=>{loaded=false;body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));});});wrap.append(det);});return wrap;}
 function photosBox(code){const box=h('div',{class:'chips'});const b=btn('Ver fotos','ghost',async()=>{b.disabled=true;try{const data=await api('/pilot/orders/'+code+'/photos');const items=data.items.filter(p=>p.kind!=='factura');if(!items.length){box.replaceChildren(h('p',{class:'note',text:'Esta orden no tiene fotos.'}));return;}box.replaceChildren();for(const p of items){const r=await fetch(apiUrl('/pilot/orders/'+code+'/photos/'+p.id),{headers:{Authorization:'Bearer '+token}});if(r.ok)box.append(h('img',{class:'ot-photo',alt:photoAlt(p.kind),src:URL.createObjectURL(await r.blob())}));}}catch(err){showResult(err.message);b.disabled=false;}});box.append(b);return box;}
@@ -154068,9 +154083,11 @@ var WebPushStore = class {
 };
 
 // packages/api/dist/infrastructure/messaging/order-message-store.js
+init_inbound_webhook_store();
 init_fleet_access();
 import { randomUUID as randomUUID51 } from "node:crypto";
 init_vehicle_care_store();
+var MENTION = /(^|\s)@asistente\b[,:]?/i;
 var CLOSED = ["cerrada", "cancelada"];
 var MAX_PER_10_MIN = 20;
 var code5 = (n3) => `OT-${String(n3).padStart(5, "0")}`;
@@ -154132,6 +154149,10 @@ var OrderMessageStore = class {
         if (recipient === userId)
           continue;
         await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'order.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID51(), `ordermsg:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje ${from} en ${code5(number2)}: \xAB${short6}\xBB` })]);
+      }
+      if (MENTION.test(text18)) {
+        const question = text18.replace(MENTION, " ").trim() || "Hola";
+        await new MysqlInboundWebhookStore(this.connect).enqueue({ wamid: `pilot_mention_${id3}`, phone: "000000", payload: { channel: "pilot", userId, message: question, orderThread: number2 } });
       }
       return { code: code5(number2), canWrite: true, items: await this.items(conn, order, userId) };
     });
