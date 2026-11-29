@@ -23147,6 +23147,7 @@ var CATALOG_TARIFF_STATEMENTS = [
   { kind: "createTable", target: "ShopTariff", sql: "CREATE TABLE IF NOT EXISTS `ShopTariff` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `priceFromUsd` DECIMAL(10,2) NOT NULL, `durationMin` INT NULL, `active` TINYINT(1) NOT NULL DEFAULT 1, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopTariff_shopId_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
   { kind: "addColumn", target: "Shop.weeklyHours", sql: "ALTER TABLE `Shop` ADD COLUMN `weeklyHours` JSON NULL" },
   { kind: "addColumn", target: "Shop.offersPickup", sql: "ALTER TABLE `Shop` ADD COLUMN `offersPickup` TINYINT(1) NOT NULL DEFAULT 0" },
+  { kind: "addColumn", target: "Shop.showOwnerName", sql: "ALTER TABLE `Shop` ADD COLUMN `showOwnerName` TINYINT(1) NOT NULL DEFAULT 0" },
   { kind: "addColumn", target: "Appointment.pickupNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `pickupNote` VARCHAR(160) NULL" }
 ];
 

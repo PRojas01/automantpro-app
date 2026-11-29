@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5e9aea651930302c05290b357c94df0caf7c8a39'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2f1c70243e9529ccc66c802b629907e3d4a568c4'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -2336,6 +2336,7 @@ var init_catalog_tariff_statements = __esm({
       { kind: "createTable", target: "ShopTariff", sql: "CREATE TABLE IF NOT EXISTS `ShopTariff` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `priceFromUsd` DECIMAL(10,2) NOT NULL, `durationMin` INT NULL, `active` TINYINT(1) NOT NULL DEFAULT 1, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopTariff_shopId_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
       { kind: "addColumn", target: "Shop.weeklyHours", sql: "ALTER TABLE `Shop` ADD COLUMN `weeklyHours` JSON NULL" },
       { kind: "addColumn", target: "Shop.offersPickup", sql: "ALTER TABLE `Shop` ADD COLUMN `offersPickup` TINYINT(1) NOT NULL DEFAULT 0" },
+      { kind: "addColumn", target: "Shop.showOwnerName", sql: "ALTER TABLE `Shop` ADD COLUMN `showOwnerName` TINYINT(1) NOT NULL DEFAULT 0" },
       { kind: "addColumn", target: "Appointment.pickupNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `pickupNote` VARCHAR(160) NULL" }
     ];
   }
@@ -150580,7 +150581,7 @@ function foldSummary(d,text){const s=d.querySelector('summary small');if(s)s.tex
 function btn(label,cls,fn){return h('button',{type:'button',class:cls||'ghost',onclick:fn},label);}
 function chipGroup(values,current,onPick,cls){const g=h('div',{class:cls&&cls.includes('day')?'days':'chips',role:'group'});for(const v of values){const b=h('button',{type:'button',class:cls||'chip','aria-pressed':String(v.value===current),onclick:()=>{for(const x of g.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');onPick(v.value);}});if(v.top){b.append(h('span',{text:v.top}),h('b',{text:v.label}));}else b.textContent=v.label;g.append(b);}return g;}
 async function loadPanel(epoch,vehicleId){let data;try{data=await api('/pilot/panel'+(vehicleId?'?vehicleId='+encodeURIComponent(vehicleId):''));}catch(err){if(err.httpStatus===403&&epoch===generation){panelData=null;el('panel').replaceChildren();}throw err;}if(epoch!==generation||!token)return;panelData=data;panelVehicle=data.vehicleId||null;renderPanel();renderExpertCourses(Boolean(data.isVerifiedExpert));}
-function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
+function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
 function openPasswordFromLink(tries=0){if(new URLSearchParams(location.search).get('ir')!=='contrasena')return;const b=[...document.querySelectorAll('#panel button')].find(x=>x.textContent==='Crear o cambiar contrase\xF1a');if(!b){if(tries<20)setTimeout(()=>openPasswordFromLink(tries+1),300);return;}history.replaceState(null,'',location.pathname);b.scrollIntoView({block:'center'});b.click();}
 // Enlace de los avisos de WhatsApp (/cuenta#seccion): lleva una sola vez a la secci\xF3n donde se toma la misma decisi\xF3n.
 function anchor(n,id){if(n&&!n.id)n.id=id;return n;}
@@ -150993,6 +150994,11 @@ function alertsCard(side,vehicleId){const body=h('div',{class:'stack'},h('p',{cl
 // Mensajes entre el taller y el due\xF1o dentro de la orden. La caja aparece solo si la funci\xF3n ya est\xE1 activa.
 let msgUnread=null;
 /* Premium que el taller activa a sus clientes: tantos como incluya su plan. */
+// Nombre del due\xF1o en las fichas: apagado por defecto; la tarjeta se oculta si la base a\xFAn no est\xE1 actualizada.
+function ownerNameCard(){const check=h('input',{type:'checkbox'});const c=card('Datos en las fichas',null,h('label',{class:'note'},check,' Mostrar el nombre del due\xF1o en las fichas'),h('p',{class:'note',text:'Apagado, la ficha muestra solo el veh\xEDculo.'}));c.hidden=true;
+ api('/pilot/shop/owner-name').then(d=>{if(!d.available||!d.canManage)return;check.checked=d.showOwnerName;c.hidden=false;}).catch(()=>undefined);
+ check.onchange=async()=>{check.disabled=true;try{const r=await api('/pilot/shop/owner-name',{method:'POST',body:JSON.stringify({show:check.checked})});check.checked=r.showOwnerName;showResult(r.showOwnerName?'Las fichas mostrar\xE1n el nombre del due\xF1o.':'Las fichas ya no muestran el nombre del due\xF1o.');}catch(err){check.checked=!check.checked;showResult(err.message);}check.disabled=false;};
+ return c;}
 function premiumClientsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Premium para tus clientes',null,body);
  const paint=d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Se activa con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.eligible){body.replaceChildren(h('p',{class:'note',text:'Incluido en Taller Pro, Taller Plus y el plan de taller fundador. Mira \xABMi plan\xBB.'}));return;}const nodes=[h('p',{class:'note',text:'Activados: '+d.used+(d.limit===null?'':' de '+d.limit)+'. Sin costo para tu cliente mientras tu plan siga vigente.'})];if(!d.clients.length)nodes.push(h('p',{class:'note',text:'Aqu\xED aparecen los clientes con una cita u orden en tu taller.'}));nodes.push(h('div',{class:'list'},...d.clients.map(x=>{const side=h('div',{class:'chips'});if(!x.ownPremium){const b=btn(x.active?'Retirar':'Activar Premium','ghost',async()=>{if(x.active&&!confirm('\xBFRetirar el Premium de este cliente?'))return;b.disabled=true;try{paint(await api('/pilot/shop/premium',{method:'POST',body:JSON.stringify({client:x.id,active:!x.active})}));}catch(err){showResult(err.message);b.disabled=false;}});if(!x.active&&d.limit!==null&&d.used>=d.limit)b.disabled=true;side.append(b);}return h('div',{class:'line'},h('div',{class:'who'},h('div',{},h('b',{text:x.vehicles}),h('small',{text:x.active?'Premium activado por tu taller':x.ownPremium?'Ya tiene Premium':'Sin Premium'}))),side);})));body.replaceChildren(...nodes);};
  api('/pilot/shop/premium').then(paint).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
@@ -151282,7 +151288,7 @@ function shopBookingForm(p,d){
  const wanted=booking.service&&[...published,...extras].includes(booking.service)?booking.service:[...published,...extras][0];
  const checks=[];const option=n=>{const input=h('input',{type:'checkbox',value:n});input.checked=n===wanted;const row=h('label',{class:'note'},input,' '+n);checks.push({input,row,name:n});return row;};
  const svc=h('div',{class:'stack',role:'group','aria-label':'Servicios'},h('p',{class:'note',text:'Elige uno o varios servicios.'}),published.length?h('b',{text:'Servicios de '+p.name}):null,...published.map(option),h('b',{text:'Otros'}),...extras.map(option));
- const fits=()=>{const car=mine.find(v=>v.id===veh.value);const moto=!car||!car.vehicleClass||car.vehicleClass==='moto';for(const c of checks){const off=!moto&&c.name.indexOf('(moto)')>=0;c.row.hidden=off;if(off)c.input.checked=false;}};veh.addEventListener('change',fits);fits();
+ const fits=()=>{const car=mine.find(v=>v.id===veh.value);const moto=!car||!car.vehicleClass||car.vehicleClass==='motocicleta'||car.vehicleClass==='cuadron';for(const c of checks){const off=!moto&&c.name.indexOf('(moto)')>=0;c.row.hidden=off;if(off)c.input.checked=false;}};veh.addEventListener('change',fits);fits();
  const picked=()=>checks.filter(c=>c.input.checked&&!c.row.hidden).map(c=>c.name);
  const shareSheet=h('input',{type:'checkbox'});shareSheet.checked=true;const sharePlan=h('input',{type:'checkbox'});sharePlan.checked=true;
  const attach=h('div',{class:'stack',role:'group','aria-label':'Adjuntos'},h('label',{class:'note'},shareSheet,' Adjuntar la ficha de mi veh\xEDculo'),h('label',{class:'note'},sharePlan,' Adjuntar mi plan de mantenimiento'));
@@ -153869,6 +153875,48 @@ function registerPlanDiagramRoutes(app2) {
   });
 }
 
+// packages/api/dist/infrastructure/messaging/shop-privacy-store.js
+init_apply();
+init_vehicle_care_store();
+var ShopPrivacyStore = class {
+  connect;
+  care;
+  constructor(connect = openConnection, care2 = new VehicleCareStore()) {
+    this.connect = connect;
+    this.care = care2;
+  }
+  async get(userId, role) {
+    const conn = await this.connect();
+    try {
+      const shop = await this.care.actingShop(conn, userId, role);
+      const canManage = Boolean(shop.isOwner || shop.isAdmin);
+      try {
+        const [rows75] = await conn.query("SELECT showOwnerName FROM `Shop` WHERE id = ?", [shop.id]);
+        return { available: true, showOwnerName: Number(rows75[0]?.showOwnerName ?? 0) === 1, canManage };
+      } catch (err4) {
+        if (err4.code !== "ER_BAD_FIELD_ERROR")
+          throw err4;
+        return { available: false, showOwnerName: false, canManage };
+      }
+    } finally {
+      await conn.end().catch(() => void 0);
+    }
+  }
+  /** Devuelve null si quien pide no administra el taller. */
+  async set(userId, role, show) {
+    const conn = await this.connect();
+    try {
+      const shop = await this.care.actingShop(conn, userId, role);
+      if (!shop.isOwner && !shop.isAdmin)
+        return null;
+      await conn.query("UPDATE `Shop` SET showOwnerName = ? WHERE id = ?", [show, shop.id]);
+      return { showOwnerName: show };
+    } finally {
+      await conn.end().catch(() => void 0);
+    }
+  }
+};
+
 // packages/api/dist/interfaces/pilot-extras.routes.js
 init_zod();
 init_preferences();
@@ -154158,6 +154206,7 @@ function registerPilotExtrasRoutes(app2, deps) {
   const recontact = deps.recontact ?? new ShopRecontactStore();
   const waitlist = deps.waitlist ?? new AppointmentWaitlist();
   const premium = deps.premium ?? new ShopPremiumStore();
+  const privacy = new ShopPrivacyStore();
   const pre = { preHandler: [deps.pilot, authenticate] };
   const respond = (err4, reply) => err4 instanceof ExtraError ? reply.code(err4.status).send({ data: null, error: { code: err4.code, message: err4.message } }) : deps.error(err4, reply);
   app2.get("/pilot/account/notifications", pre, async (request, reply) => {
@@ -154201,6 +154250,26 @@ function registerPilotExtrasRoutes(app2, deps) {
       return invalid(reply, "INVALID_VEHICLE", "Elige un veh\xEDculo de la lista.");
     try {
       return { data: await recontact.send(request.userId, String(request.userRole), parsed.data.vehicleId), error: null };
+    } catch (err4) {
+      return respond(err4, reply);
+    }
+  });
+  app2.get("/pilot/shop/owner-name", pre, async (request, reply) => {
+    try {
+      return { data: await privacy.get(request.userId, String(request.userRole)), error: null };
+    } catch (err4) {
+      return respond(err4, reply);
+    }
+  });
+  app2.post("/pilot/shop/owner-name", pre, async (request, reply) => {
+    const body = external_exports.object({ show: external_exports.boolean() }).strict().safeParse(request.body);
+    if (!body.success)
+      return invalid(reply, "INVALID_OPTION", "Revisa la opci\xF3n.");
+    try {
+      const saved = await privacy.set(request.userId, String(request.userRole), body.data.show);
+      if (!saved)
+        return reply.code(403).send({ data: null, error: { code: "FORBIDDEN", message: "Solo el due\xF1o o el administrador del taller cambia esta opci\xF3n." } });
+      return { data: saved, error: null };
     } catch (err4) {
       return respond(err4, reply);
     }
@@ -156658,7 +156727,7 @@ var PilotPanelStore = class {
       fuel: vehicle.fuel ? String(vehicle.fuel) : null,
       usageProfile: vehicle.usageProfile ? String(vehicle.usageProfile) : null,
       transmission: vehicle.transmission === "manual" || vehicle.transmission === "automatica" ? String(vehicle.transmission) : null,
-      ownerName: editor === "taller" && vehicle.ownerName ? String(vehicle.ownerName) : null,
+      ownerName: editor === "taller" && vehicle.ownerName && await showsOwnerName(conn, viewer.shopId) ? String(vehicle.ownerName) : null,
       editor,
       bodyStyle: style,
       image: illustration ? vehiculoPath(illustration.id) : null,
@@ -156873,6 +156942,17 @@ async function requestOf(conn, shopId, appointmentId, vehicleId, ownerId, plate2
   const pastOrders = Number(orders?.n ?? 0);
   const flag = (value2) => value2 === null || value2 === void 0 ? null : Number(value2) === 1;
   return { services, shareSheet: flag(flags?.shareSheet), sharePlan: flag(flags?.sharePlan), pastOrders, knownClient: pastOrders > 0 || Number(records?.n ?? 0) > 0, pendingCard: Number(card2?.n ?? 0) > 0 };
+}
+async function showsOwnerName(conn, shopId) {
+  if (!shopId)
+    return false;
+  try {
+    return Number((await rows54(conn, "SELECT showOwnerName FROM `Shop` WHERE id = ?", [shopId]))[0]?.showOwnerName ?? 0) === 1;
+  } catch (err4) {
+    if (err4.code !== "ER_BAD_FIELD_ERROR")
+      throw err4;
+    return false;
+  }
 }
 async function pickedOf(conn, ids) {
   const out = /* @__PURE__ */ new Map();
