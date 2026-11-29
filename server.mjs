@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d15a7065740df2c37b47eb0dc60e021119a79316'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5e9aea651930302c05290b357c94df0caf7c8a39'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -3452,7 +3452,10 @@ var init_plan_record_statements = __esm({
       { kind: "addColumn", target: "VehicleServiceRecord.updatedBy", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedBy` VARCHAR(191) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.operation", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `operation` VARCHAR(600) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.procedureRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `procedureRef` VARCHAR(200) NULL" },
-      { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" }
+      { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
+      // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
+      { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
+      { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" }
     ];
   }
 });
@@ -151057,13 +151060,15 @@ function shopOrdersCard(d){const list=h('div',{class:'list'});for(const o of d.o
   acts.append(...shopOrderExtras(o,d));
   list.append(...[h('div',{class:'row2'},h('b',{text:o.vehicle+(o.plate?' \xB7 '+o.plate:'')}),h('span',{class:'tag st-'+st,text:o.waiting?'Espera al due\xF1o':o.status==='cerrada'||o.status==='cancelada'?o.statusText:o.ready==='revisada'?'Lista para entregar':o.ready==='lista'?'Lista \xB7 falta calidad':o.review&&o.review.status==='pendiente'?'Presupuesto en revisi\xF3n':o.statusText})),h('p',{class:'note',text:o.code+(o.totalUsd?' \xB7 '+usd(o.totalUsd)+vatNote(o):'')}),o.review?h('p',{class:'note',text:o.review.status==='pendiente'?'Presupuesto de '+o.review.by+' por '+usd(o.review.totalUsd)+': espera la revisi\xF3n del due\xF1o o un administrador; todav\xEDa no llega al cliente.':'Presupuesto devuelto al t\xE9cnico'+(o.review.note?': '+o.review.note:'')+'. Corr\xEDgelo y env\xEDalo de nuevo.'}):null,o.negotiation?h('p',{class:'note',text:'El cliente dice: '+o.negotiation}):null,o.asked&&o.asked.length?h('details',{},h('summary',{text:'Pedido en la cita \xB7 '+o.asked.length+(o.asked.length===1?' elemento':' elementos')}),h('p',{class:'note',text:o.asked.join(' \xB7 ')})):null,promisedLine(o),assignmentNote(o,d),claimBlock(o,'taller'),warrantyLine(o),paymentLine(o),intakeDetails(o),stageReviewLine(o),acts,messagesBox(o.code,'cliente')].filter(Boolean));if(o.records&&o.records.partial)list.append(h('p',{class:'note',text:'Aprobado en parte: '+usd(o.records.partial.approvedUsd)+' de '+usd(o.records.partial.quotedUsd)}));}
  return card('\xD3rdenes de trabajo',d.orders.length+(d.orders.length===1?' orden':' \xF3rdenes'),list);}
+// Ficha que el due\xF1o adjunt\xF3 a la cita: se abre ah\xED mismo.
+function attachedSheet(a){const box=h('div',{});const open=btn('Ver ficha adjunta','ghost',async()=>{const load=async()=>{try{box.replaceChildren(sheetBoard(await api('/pilot/vehicle-sheet?vehicleId='+encodeURIComponent(a.vehicleId)),load));}catch(err){status(err.message);}};open.disabled=true;await load();open.disabled=false;});return h('div',{},open,box);}
 // Citas por atender del taller: cada bot\xF3n prepara el comando de esa cita; el estado decide cu\xE1les se ven.
 function shopAppointmentsCard(d){const list=h('div',{class:'list'});for(const a of d.appointments){const when=[{label:'Nuevo d\xEDa',type:'date',raw:true},{label:'Nueva hora',type:'time',raw:true}];const acts=h('div',{class:'chips'});
   if(!a.hasOrder&&!a.proposed)acts.append(inlineAct('Reprogramar',when,v=>['Reprogramar cita '+a.ref,v[0],v[1]],'\xBFProponer esta nueva fecha al due\xF1o? \xC9l deber\xE1 aceptarla.'),reasonBtn('Rechazar cita',(why,b)=>act(['Rechazar cita '+a.ref,why],{btn:b,ask:'\xBFRechazar esta cita? Se avisar\xE1 al due\xF1o con tu motivo.'})));
   if(a.status==='confirmed'&&!a.hasOrder){acts.append(intakeForm(a));if(new Date(a.time)<new Date())acts.append(abtn('No asisti\xF3','ghost',['No asisti\xF3 '+a.ref],'\xBFMarcar que el cliente no lleg\xF3? Se liberar\xE1 el cupo y le avisaremos.'));}
   if(a.status==='confirmed'){acts.append(inlineAct('Registrar servicio',[{label:'Servicios hechos (separados por coma)',raw:true},{label:'Km actual',type:'number'},{label:'Detalle (opcional)',raw:true,optional:true}],v=>['Servicio '+a.ref,v[0],v[1],...(v[2]?[v[2]]:[])],'\xBFRegistrar este servicio en el plan del veh\xEDculo? El due\xF1o recibir\xE1 el resumen.'));if(!a.proposed)acts.append(inlineAct('Proponer pr\xF3xima visita',[{label:'D\xEDa',type:'date',raw:true},{label:'Hora',type:'time',raw:true}],v=>['Pr\xF3xima visita '+a.ref,v[0],v[1]],'\xBFProponer esta fecha al due\xF1o? \xC9l deber\xE1 aceptarla.'));}
   if(a.status==='pending'&&!a.proposed&&!a.hasOrder)acts.append(abtn('Confirmar cita','primary',['Confirmar '+a.ref],'\xBFConfirmar esta cita? Se avisar\xE1 al due\xF1o.'));
-  list.append(h('div',{class:'line st-'+(a.status==='confirmed'?'al_dia':'pronto')},h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+' \xB7 '+ecDate(a.time,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' \xB7 '+(a.proposed?'Espera la respuesta del due\xF1o':a.status==='confirmed'?'Confirmada':'Por confirmar')}),a.planPicked&&a.planPicked.length?h('small',{text:'Del plan, marcado por el due\xF1o: '+a.planPicked.join(', ')}):a.planBrief?h('small',{text:a.planBrief}):null)),acts);}
+  list.append(h('div',{class:'line st-'+(a.status==='confirmed'?'al_dia':'pronto')},h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+' \xB7 '+ecDate(a.time,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' \xB7 '+(a.proposed?'Espera la respuesta del due\xF1o':a.status==='confirmed'?'Confirmada':'Por confirmar')}),a.services&&a.services.length?h('small',{text:'Pide: '+a.services.join(', ')}):null,h('small',{text:a.knownClient?'Cliente que ya atendiste'+(a.pastOrders?' \xB7 '+a.pastOrders+(a.pastOrders===1?' orden anterior':' \xF3rdenes anteriores'):''):'Cliente nuevo'}),a.pendingCard?h('small',{text:'Tienes una ficha pendiente de esta placa: se une cuando el due\xF1o la acepte.'}):null,a.planPicked&&a.planPicked.length?h('small',{text:'Del plan, marcado por el due\xF1o: '+a.planPicked.join(', ')}):a.planBrief?h('small',{text:a.planBrief}):null),a.sheetAttached&&a.vehicleId?attachedSheet(a):null),acts);}
  return card('Citas por atender',d.appointments.length+(d.appointments.length===1?' cita':' citas'),list);}
 // B3: agenda visual del taller. Ocupaci\xF3n por hora con los cupos simult\xE1neos; en una hora libre se propone al due\xF1o
 // el horario de una cita pendiente (\xABReprogramar cita\xBB, \xE9l la acepta). Las citas completadas liberan su cupo.
@@ -151274,7 +151279,13 @@ function shopBookingForm(p,d){
  if(!mine.length)return h('p',{class:'note',text:'Solo quien administra el veh\xEDculo puede pedir la cita. Si eres conductor, p\xEDdesela a quien lo administra.'});
  const veh=h('select',{'aria-label':'Veh\xEDculo'},...mine.map(v=>h('option',{value:v.id,text:v.label})));if(mine.some(v=>v.id===d.vehicleId))veh.value=d.vehicleId;
  const published=[...new Set([...(p.catalog||[]).map(x=>x.name),...(p.services||[])])];const extras=['Diagn\xF3stico','Revisi\xF3n general','Otro'].filter(x=>!published.includes(x));if(booking.service&&!published.includes(booking.service)&&!extras.includes(booking.service))extras.unshift(booking.service);
- const group=(label,list)=>list.length?h('optgroup',{label},...list.map(n=>h('option',{value:n,text:n}))):null;const svc=h('select',{'aria-label':'Servicio'},...[group('Servicios de '+p.name,published),group('Otros',extras)].filter(Boolean));if(booking.service&&[...published,...extras].includes(booking.service))svc.value=booking.service;
+ const wanted=booking.service&&[...published,...extras].includes(booking.service)?booking.service:[...published,...extras][0];
+ const checks=[];const option=n=>{const input=h('input',{type:'checkbox',value:n});input.checked=n===wanted;const row=h('label',{class:'note'},input,' '+n);checks.push({input,row,name:n});return row;};
+ const svc=h('div',{class:'stack',role:'group','aria-label':'Servicios'},h('p',{class:'note',text:'Elige uno o varios servicios.'}),published.length?h('b',{text:'Servicios de '+p.name}):null,...published.map(option),h('b',{text:'Otros'}),...extras.map(option));
+ const fits=()=>{const car=mine.find(v=>v.id===veh.value);const moto=!car||!car.vehicleClass||car.vehicleClass==='moto';for(const c of checks){const off=!moto&&c.name.indexOf('(moto)')>=0;c.row.hidden=off;if(off)c.input.checked=false;}};veh.addEventListener('change',fits);fits();
+ const picked=()=>checks.filter(c=>c.input.checked&&!c.row.hidden).map(c=>c.name);
+ const shareSheet=h('input',{type:'checkbox'});shareSheet.checked=true;const sharePlan=h('input',{type:'checkbox'});sharePlan.checked=true;
+ const attach=h('div',{class:'stack',role:'group','aria-label':'Adjuntos'},h('label',{class:'note'},shareSheet,' Adjuntar la ficha de mi veh\xEDculo'),h('label',{class:'note'},sharePlan,' Adjuntar mi plan de mantenimiento'));
  const planNote=h('p',{class:'note'});const syncPlan=()=>{const n=pickSet(veh.value).size;planNote.textContent=n?'Adjuntas '+n+(n===1?' elemento':' elementos')+' de tu plan (marcados en la ficha). El taller los ver\xE1 en la cita.':'Puedes marcar en tu plan los elementos que quieres hacer o revisar: viajan con la cita.';};veh.addEventListener('change',syncPlan);syncPlan();
  const today=new Date(Date.now()-5*3600000);const iso=t=>new Date(t).toISOString().slice(0,10);
  const day=h('input',{type:'date',required:true,min:iso(today),max:iso(today.getTime()+90*86400000),'aria-label':'D\xEDa de la cita'});
@@ -151282,13 +151293,15 @@ function shopBookingForm(p,d){
  const time=h('select',{required:true,'aria-label':'Hora de la cita'},h('option',{value:'',text:'Hora'}),...times.map(t=>h('option',{value:t,text:t})));
  const msg=h('p',{class:'note',role:'alert'});const send=h('button',{class:'primary full'},'Pedir cita');
  const keys={};const keyFor=b=>{const k=JSON.stringify(b);return keys[k]||(keys[k]=crypto.randomUUID());};
- const f=h('form',{class:'stack'},h('p',{class:'sub',text:'Pedir cita en '+p.name}),veh,svc,planNote,h('div',{class:'grid2'},day,time),send,msg,h('p',{class:'note',text:'El taller recibe el servicio, la fecha y un resumen de tu plan, sin tu placa ni tus datos. \xC9l confirma o te propone otra fecha.'}));
+ const f=h('form',{class:'stack'},h('p',{class:'sub',text:'Pedir cita en '+p.name}),veh,svc,attach,planNote,h('div',{class:'grid2'},day,time),send,msg,h('p',{class:'note',text:'El taller recibe los servicios, la fecha y lo que adjuntes, sin tus datos de contacto. Con una cita puede ver la ficha de ese veh\xEDculo. \xC9l confirma o te propone otra fecha.'}));
  pickupControls(p,f,send);
  f.onsubmit=async e=>{e.preventDefault();msg.textContent='';
+  if(!picked().length){msg.textContent='Elige al menos un servicio.';return;}
+  if(picked().length>8){msg.textContent='Elige hasta 8 servicios.';return;}
   if(!day.value||!time.value){msg.textContent='Elige el d\xEDa y la hora.';return;}
   if(new Date(day.value+'T'+time.value+':00-05:00').getTime()<=Date.now()){msg.textContent='La cita debe ser en una fecha y hora futuras.';return;}
-  if(!window.confirm('\xBFPedir cita en '+p.name+' para el '+day.value+' a las '+time.value+'? El taller recibir\xE1 un resumen de tu plan, sin tu placa.'))return;
-  const planIds=[...pickSet(veh.value)];const body=Object.assign({vehicleId:veh.value,service:svc.value,date:day.value,time:time.value},planIds.length?{planServiceIds:planIds}:{},pickupBody(f));send.disabled=true;
+  if(!window.confirm('\xBFPedir cita en '+p.name+' para el '+day.value+' a las '+time.value+'? El taller recibir\xE1: '+picked().join(', ')+(shareSheet.checked?'; la ficha de tu veh\xEDculo':'')+(sharePlan.checked?'; tu plan':'')+'.'))return;
+  const planIds=[...pickSet(veh.value)];const body=Object.assign({vehicleId:veh.value,service:picked().join(', ').slice(0,120),services:picked(),shareSheet:shareSheet.checked,sharePlan:sharePlan.checked,date:day.value,time:time.value},planIds.length?{planServiceIds:planIds}:{},pickupBody(f));send.disabled=true;
   try{const res=await api('/pilot/shops/'+encodeURIComponent(p.id)+'/appointment',{method:'POST',body:JSON.stringify(body),headers:{'Idempotency-Key':keyFor(body)}});showResult(res.message);loadPanel(generation,panelVehicle).catch(()=>undefined);}
   catch(err){msg.textContent=err.message;offerWaitlist(f,msg,err,p,day.value);}finally{send.disabled=false;}};
  return f;}
@@ -152468,10 +152481,16 @@ var ShopDirectoryStore = class {
     });
     const id3 = randomUUID43();
     const ref4 = shortRef(id3);
-    const service = input.service.replace(/\s+/g, " ").trim();
-    await conn.query("INSERT INTO `Appointment` (id, ownerId, vehicleId, shopId, scheduledAt, status, summary, services, directKey, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [id3, userId, input.vehicleId, input.shopId, at, `Cita pedida por el due\xF1o: ${service}`.slice(0, 191), JSON.stringify([service]), directKey]);
+    const services = [...new Set((input.services?.length ? input.services : [input.service]).map((name) => name.replace(/\s+/g, " ").trim()))];
+    const service = services.join(", ");
+    await conn.query("INSERT INTO `Appointment` (id, ownerId, vehicleId, shopId, scheduledAt, status, summary, services, directKey, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, 'pending', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [id3, userId, input.vehicleId, input.shopId, at, `Cita pedida por el due\xF1o: ${service}`.slice(0, 191), JSON.stringify(services), directKey]);
     if (pickup)
       await conn.query("UPDATE `Appointment` SET pickupNote = ? WHERE id = ?", [pickup, id3]);
+    if (input.shareSheet !== void 0 || input.sharePlan !== void 0)
+      await conn.query("UPDATE `Appointment` SET shareSheet = ?, sharePlan = ? WHERE id = ?", [input.shareSheet ?? false, input.sharePlan ?? true, id3]).catch((err4) => {
+        if (err4.code !== "ER_BAD_FIELD_ERROR")
+          throw err4;
+      });
     const known = new Map(serviceTaxonomy.categories.flatMap((c) => c.subservices.map((s) => [s.id, s.name])));
     const picked = [...new Set(input.planServiceIds ?? [])].filter((s) => known.has(s) || s.startsWith("custom-")).slice(0, 80);
     if (picked.length)
@@ -152479,10 +152498,12 @@ var ShopDirectoryStore = class {
         if (err4.code !== "ER_BAD_FIELD_ERROR")
           throw err4;
       });
-    const pickedNames = picked.map((s) => known.get(s)).filter(Boolean);
+    const withPlan = input.sharePlan !== false;
+    const pickedNames = withPlan ? picked.map((s) => known.get(s)).filter(Boolean) : [];
     const label5 = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
-    const brief = await this.care.planBrief(conn, vehicle);
-    const message2 = `\u{1F4C5} Nueva cita pedida para ${label5}: ${service}, ${formatEcDateTime(at)}.${pickedNames.length ? ` El due\xF1o marc\xF3 del plan: ${pickedNames.slice(0, 8).join(", ")}${pickedNames.length > 8 ? ` y ${pickedNames.length - 8} m\xE1s` : ""}.` : ""}${brief ? ` ${brief}` : ""}
+    const brief = withPlan ? await this.care.planBrief(conn, vehicle) : null;
+    const attached = input.shareSheet ? " Adjunt\xF3 la ficha de su veh\xEDculo: \xE1brela en la cita." : "";
+    const message2 = `\u{1F4C5} Nueva cita pedida para ${label5}: ${service}, ${formatEcDateTime(at)}.${pickedNames.length ? ` El due\xF1o marc\xF3 del plan: ${pickedNames.slice(0, 8).join(", ")}${pickedNames.length > 8 ? ` y ${pickedNames.length - 8} m\xE1s` : ""}.` : ""}${brief ? ` ${brief}` : ""}${attached}
 Conf\xEDrmala o prop\xF3n otra fecha desde tu panel (Citas por atender), o responde: Confirmar ${ref4}.${pickupText(pickup)}`;
     await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.booking', ?)", [randomUUID43(), `booking:${id3}:shop`, shop.userId, JSON.stringify({ message: message2 })]);
     await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'booking.direct.requested', ?, 'dueno', 'Appointment', ?, ?, UTC_TIMESTAMP(3))", [randomUUID43(), userId, id3, JSON.stringify({ shopId: input.shopId, vehicleId: input.vehicleId, service, scheduledAt: at.toISOString(), ...pickup ? { pickup: true } : {}, ...picked.length ? { planServiceIds: picked } : {} })]);
@@ -152512,7 +152533,11 @@ var bookBody = external_exports.object({
   // Retiro y entrega a domicilio: sector o referencia. Sin costo ni seguimiento automático.
   pickupNote: external_exports.string().trim().min(3).max(120).optional(),
   // Elementos del plan que el dueño marcó para esta cita (próximos y por verificar).
-  planServiceIds: external_exports.array(external_exports.string().regex(/^[a-z0-9_-]{2,80}$/i)).max(80).optional()
+  planServiceIds: external_exports.array(external_exports.string().regex(/^[a-z0-9_-]{2,80}$/i)).max(80).optional(),
+  // Uno o varios servicios del taller; «service» se mantiene para las pantallas anteriores.
+  services: external_exports.array(external_exports.string().trim().min(2).max(120)).min(1).max(8).optional(),
+  shareSheet: external_exports.boolean().optional(),
+  sharePlan: external_exports.boolean().optional()
 }).strict();
 var shopParams = external_exports.object({ id: external_exports.string().uuid() });
 function registerShopDirectoryRoutes(app2, deps) {
@@ -156331,6 +156356,7 @@ var PilotPanelStore = class {
       label: vehicleLabel2(v),
       plate: v.plate ? String(v.plate) : null,
       km: Number(v.currentKm) || 0,
+      vehicleClass: v.vehicleClass ? String(v.vehicleClass) : null,
       fuel: v.fuel ? String(v.fuel) : null,
       fleetName: v.fleetName ? String(v.fleetName) : null,
       active: v === active
@@ -156680,8 +156706,11 @@ var PilotPanelStore = class {
     const today = await rows54(conn, "SELECT a.id, a.scheduledAt, a.status, v.make, v.model, v.year, v.plate FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt >= ? AND a.scheduledAt < ? ORDER BY a.scheduledAt LIMIT 20", [shop.id, start, end]);
     const upcoming = await rows54(conn, "SELECT a.id AS appointmentId, a.scheduledAt, a.status, a.summary, v.*, EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') AS hasOrder FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY) AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = v.id AND b.shopId = a.shopId) ORDER BY a.scheduledAt LIMIT 15", [shop.id]);
     const appointments = [];
-    for (const a of upcoming)
-      appointments.push({ ref: ref3("C", a.appointmentId), time: a.scheduledAt, vehicle: vehicleLabel2(a), vehicleId: String(a.id), status: String(a.status), proposed: a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT), hasOrder: Number(a.hasOrder) === 1, planBrief: await this.care.planBrief(conn, a), planPicked: serviceNames2(await pickedOf(conn, [String(a.appointmentId)]).then((m) => m.get(String(a.appointmentId)) ?? [])) });
+    for (const a of upcoming) {
+      const asked = await requestOf(conn, shop.id, String(a.appointmentId), String(a.id), String(a.userId), a.plate ? String(a.plate) : null);
+      const withPlan = asked.sharePlan !== false;
+      appointments.push({ ref: ref3("C", a.appointmentId), time: a.scheduledAt, vehicle: vehicleLabel2(a), vehicleId: String(a.id), status: String(a.status), proposed: a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT), hasOrder: Number(a.hasOrder) === 1, planBrief: withPlan ? await this.care.planBrief(conn, a) : null, planPicked: withPlan ? serviceNames2(await pickedOf(conn, [String(a.appointmentId)]).then((m) => m.get(String(a.appointmentId)) ?? [])) : [], services: asked.services, sheetAttached: asked.shareSheet === true, pastOrders: asked.pastOrders, knownClient: asked.knownClient, pendingCard: asked.pendingCard });
+    }
     const appointmentsToday = await count3("SELECT COUNT(*) AS n FROM `Appointment` WHERE shopId = ? AND status IN ('pending','confirmed') AND scheduledAt >= ? AND scheduledAt < ?", [shop.id, start, end]);
     const openOrders = await count3("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND status NOT IN ('cerrada','cancelada')", [shop.id]);
     const budgetsWaiting = await count3("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND status = 'presupuesto_enviado'", [shop.id]);
@@ -156823,6 +156852,28 @@ var PilotPanelStore = class {
     };
   }
 };
+async function requestOf(conn, shopId, appointmentId, vehicleId, ownerId, plate2) {
+  const missing7 = (err4) => {
+    if (!["ER_BAD_FIELD_ERROR", "ER_NO_SUCH_TABLE"].includes(String(err4.code)))
+      throw err4;
+    return [];
+  };
+  const [base] = await rows54(conn, "SELECT services FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
+  const [flags] = await rows54(conn, "SELECT shareSheet, sharePlan FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
+  let services = [];
+  try {
+    const list7 = typeof base?.services === "string" ? JSON.parse(base.services) : base?.services;
+    if (Array.isArray(list7))
+      services = list7.map(String);
+  } catch {
+  }
+  const [orders] = await rows54(conn, "SELECT COUNT(*) AS n FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND v.userId = ? AND w.status <> 'cancelada' AND (w.appointmentId IS NULL OR w.appointmentId <> ?)", [shopId, ownerId, appointmentId]).catch(missing7);
+  const [records] = await rows54(conn, "SELECT COUNT(*) AS n FROM `VehicleServiceRecord` WHERE shopId = ? AND vehicleId = ?", [shopId, vehicleId]).catch(missing7);
+  const [card2] = plate2 ? await rows54(conn, "SELECT COUNT(*) AS n FROM `VehicleCard` WHERE shopId = ? AND status = 'pending' AND REPLACE(plate, '-', '') = ?", [shopId, plateKey(plate2)]).catch(missing7) : [];
+  const pastOrders = Number(orders?.n ?? 0);
+  const flag = (value2) => value2 === null || value2 === void 0 ? null : Number(value2) === 1;
+  return { services, shareSheet: flag(flags?.shareSheet), sharePlan: flag(flags?.sharePlan), pastOrders, knownClient: pastOrders > 0 || Number(records?.n ?? 0) > 0, pendingCard: Number(card2?.n ?? 0) > 0 };
+}
 async function pickedOf(conn, ids) {
   const out = /* @__PURE__ */ new Map();
   if (!ids.length)
