@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9dc828d2e2a3cabfdaf2c8ae2ca416effcd24b50'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='58d1b9dc2dce67589c6eb5a110cbc50c35e42be8'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -28971,6 +28971,17 @@ var init_inbound_webhook_store = __esm({
   }
 });
 
+// packages/api/dist/infrastructure/auth/qa-visibility.js
+var isTestOwner, HIDE_TEST_BUSINESS, HIDE_TEST_BUSINESS_FOR;
+var init_qa_visibility = __esm({
+  "packages/api/dist/infrastructure/auth/qa-visibility.js"() {
+    "use strict";
+    isTestOwner = (alias) => `EXISTS (SELECT 1 FROM \`User\` qa WHERE qa.id = ${alias}.userId AND qa.qaProfiles = 1)`;
+    HIDE_TEST_BUSINESS = (alias) => `AND NOT ${isTestOwner(alias)} `;
+    HIDE_TEST_BUSINESS_FOR = (alias) => `AND (NOT ${isTestOwner(alias)} OR EXISTS (SELECT 1 FROM \`User\` qv WHERE qv.id = ? AND qv.qaProfiles = 1)) `;
+  }
+});
+
 // packages/api/dist/domain/maintenance/types.js
 var init_types = __esm({
   "packages/api/dist/domain/maintenance/types.js"() {
@@ -37489,6 +37500,7 @@ var rows15, list, NUMBERED_OFFER_STATUSES, READ_ONLY, ACCEPT_RECEIPT_MATCH, IN_R
 var init_local_marketplace_store = __esm({
   "packages/api/dist/infrastructure/messaging/local-marketplace-store.js"() {
     "use strict";
+    init_qa_visibility();
     init_apply();
     init_appointment_store();
     init_contracts();
@@ -37758,7 +37770,7 @@ ${lines.join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXXXX" : ""}` :
           fail4("REQUEST_LIMIT");
         const city = String(order.city);
         const zone = String(order.zone ?? order.city);
-        const stores = await rows15(conn, `SELECT b.id, b.userId, b.name, b.city, b.zone, b.categories FROM \`Store\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'verified' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role = 'almacen' AND LOWER(TRIM(b.city)) = LOWER(TRIM(?)) ${NOT_SANCTIONED("b")} ORDER BY b.id`, [city]);
+        const stores = await rows15(conn, `SELECT b.id, b.userId, b.name, b.city, b.zone, b.categories FROM \`Store\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'verified' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role = 'almacen' AND LOWER(TRIM(b.city)) = LOWER(TRIM(?)) ${HIDE_TEST_BUSINESS_FOR("b")}${NOT_SANCTIONED("b")} ORDER BY b.id`, [city, shop.ownerUserId]);
         const candidates = stores.map((c) => ({ ...c, categories: list(c.categories) }));
         const inSector = nearbyCandidates(candidates, city, zone, command.category);
         const invited = inSector.length ? inSector : nearbyCandidates(candidates.map((c) => ({ ...c, zone })), city, zone, command.category);
@@ -37815,7 +37827,7 @@ ${lines.join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXXXX" : ""}` :
             fail4("REQUEST_LIMIT");
           const table3 = command.kind === "servicio" ? "Shop" : "Store";
           const categoryField = command.kind === "servicio" ? "specialties" : "categories";
-          const candidates = await rows15(conn, `SELECT b.id, b.userId, b.name, b.city, b.zone, b.${categoryField} AS categories FROM \`${table3}\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'verified' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role = ? AND LOWER(TRIM(b.city)) = LOWER(TRIM(?)) ${NOT_SANCTIONED("b")} ORDER BY b.id`, [command.kind === "servicio" ? "taller" : "almacen", command.city]);
+          const candidates = await rows15(conn, `SELECT b.id, b.userId, b.name, b.city, b.zone, b.${categoryField} AS categories FROM \`${table3}\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'verified' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role = ? AND LOWER(TRIM(b.city)) = LOWER(TRIM(?)) ${HIDE_TEST_BUSINESS_FOR("b")}${NOT_SANCTIONED("b")} ORDER BY b.id`, [command.kind === "servicio" ? "taller" : "almacen", command.city, userId]);
           const nearby = nearbyCandidates(candidates.map((c) => ({ ...c, categories: list(c.categories) })), command.city, command.zone, command.category);
           const requestId = randomUUID11();
           const brief2 = command.kind === "servicio" ? await this.care.planBrief(conn, vehicle) : null;
@@ -44744,6 +44756,7 @@ var rows28, text6, num2, missingColumn, LISTED_SQL, MysqlWorkshopMapStore;
 var init_workshop_map_store = __esm({
   "packages/api/dist/infrastructure/map/workshop-map-store.js"() {
     "use strict";
+    init_qa_visibility();
     init_appointment_store();
     init_shop_cover_store();
     init_shop_photo_store();
@@ -44753,7 +44766,7 @@ var init_workshop_map_store = __esm({
     text6 = (v) => v === null || v === void 0 || String(v).trim() === "" ? null : String(v);
     num2 = (v) => v === null || v === void 0 || v === "" ? null : Number(v);
     missingColumn = (err4) => ["ER_BAD_FIELD_ERROR", "ER_NO_SUCH_TABLE"].includes(String(err4.code));
-    LISTED_SQL = "SELECT sh.id, sh.name, sh.address, sh.city, sh.zone, sh.hours, sh.lat, sh.lng, sh.mapPrecision, sh.specialties, sh.ratingAvg, sh.ratingCount FROM `Shop` sh JOIN `User` u ON u.id = sh.userId AND u.deletedAt IS NULL WHERE sh.verificationStatus = 'verified' AND sh.mapListed = TRUE AND sh.mapConsentAt IS NOT NULL ";
+    LISTED_SQL = "SELECT sh.id, sh.name, sh.address, sh.city, sh.zone, sh.hours, sh.lat, sh.lng, sh.mapPrecision, sh.specialties, sh.ratingAvg, sh.ratingCount FROM `Shop` sh JOIN `User` u ON u.id = sh.userId AND u.deletedAt IS NULL WHERE sh.verificationStatus = 'verified' AND sh.mapListed = TRUE AND sh.mapConsentAt IS NOT NULL " + HIDE_TEST_BUSINESS("sh");
     MysqlWorkshopMapStore = class {
       connect;
       constructor(connect) {
@@ -44810,7 +44823,7 @@ var init_workshop_map_store = __esm({
       listedStores() {
         return this.run(async (conn) => {
           try {
-            const result = await conn.query("SELECT st.id, st.name, st.city, st.zone, st.categories, st.delivery, (SELECT ROUND(AVG(r.score), 1) FROM `Rating` r WHERE r.toId = st.userId AND r.hiddenAt IS NULL) AS ratingAvg, (SELECT COUNT(*) FROM `Rating` r WHERE r.toId = st.userId AND r.hiddenAt IS NULL) AS ratingCount FROM `Store` st JOIN `User` u ON u.id = st.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE st.verificationStatus = 'verified' ORDER BY st.city, st.name LIMIT 1000");
+            const result = await conn.query(`SELECT st.id, st.name, st.city, st.zone, st.categories, st.delivery, (SELECT ROUND(AVG(r.score), 1) FROM \`Rating\` r WHERE r.toId = st.userId AND r.hiddenAt IS NULL) AS ratingAvg, (SELECT COUNT(*) FROM \`Rating\` r WHERE r.toId = st.userId AND r.hiddenAt IS NULL) AS ratingCount FROM \`Store\` st JOIN \`User\` u ON u.id = st.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE st.verificationStatus = 'verified' ${HIDE_TEST_BUSINESS("st")}ORDER BY st.city, st.name LIMIT 1000`);
             return rows28(result).map((r) => ({ id: String(r.id), name: String(r.name), city: String(r.city ?? ""), zone: text6(r.zone), categories: stringList2(r.categories), delivery: Boolean(Number(r.delivery)), ratingAvg: Number(r.ratingAvg ?? 0), ratingCount: Number(r.ratingCount ?? 0) }));
           } catch (err4) {
             if (missingColumn(err4))
@@ -44821,7 +44834,7 @@ var init_workshop_map_store = __esm({
       }
       listedCover(shopId) {
         return this.run(async (conn) => {
-          const sql = `SELECT sh.coverMime, sh.coverPhoto FROM \`Shop\` sh JOIN \`User\` u ON u.id = sh.userId AND u.deletedAt IS NULL WHERE sh.verificationStatus = 'verified' AND sh.mapListed = TRUE AND sh.mapConsentAt IS NOT NULL AND sh.id = ? AND sh.coverMime IS NOT NULL `;
+          const sql = `SELECT sh.coverMime, sh.coverPhoto FROM \`Shop\` sh JOIN \`User\` u ON u.id = sh.userId AND u.deletedAt IS NULL WHERE sh.verificationStatus = 'verified' AND sh.mapListed = TRUE AND sh.mapConsentAt IS NOT NULL AND sh.id = ? AND sh.coverMime IS NOT NULL ${HIDE_TEST_BUSINESS("sh")}`;
           try {
             const result = await conn.query(`${sql}${NOT_SANCTIONED("sh")}LIMIT 1`, [shopId]).catch((err4) => {
               if (err4.code !== "ER_NO_SUCH_TABLE")
@@ -147798,6 +147811,15 @@ async function maintenanceRoutes(app2) {
 }
 
 // packages/api/dist/application/relations/sanction-guard.js
+async function hiddenTestUserIds(viewerId) {
+  try {
+    const rows75 = await prisma.$queryRaw`SELECT id FROM \`User\` WHERE qaProfiles = 1`;
+    const ids = rows75.map((row2) => String(row2.id));
+    return viewerId && ids.includes(viewerId) ? [] : ids;
+  } catch {
+    return [];
+  }
+}
 async function searchBlockedUserIds() {
   try {
     const rows75 = await prisma.$queryRaw`SELECT DISTINCT userId FROM \`Sanction\` WHERE liftedAt IS NULL AND startsAt <= UTC_TIMESTAMP(3) AND (endsAt IS NULL OR endsAt > UTC_TIMESTAMP(3)) AND level IN ('suspension_busquedas', 'suspension', 'baja')`;
@@ -147809,7 +147831,7 @@ async function searchBlockedUserIds() {
 
 // packages/api/dist/application/shop.service.js
 async function list2(filters) {
-  const where = { user: { deletedAt: null, id: { notIn: await searchBlockedUserIds() } } };
+  const where = { user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds()] } } };
   if (filters.city)
     where.city = { contains: filters.city, mode: "insensitive" };
   if (filters.verified !== void 0) {
@@ -147946,7 +147968,7 @@ async function create2(ownerId, input) {
   });
   if (!vehicle)
     throw new AppointmentError("VEHICLE_NOT_FOUND", "Vehicle not found");
-  const shop = await prisma.shop.findFirst({ where: { id: input.shopId, verificationStatus: "verified", user: { deletedAt: null, id: { notIn: await searchBlockedUserIds() } } } });
+  const shop = await prisma.shop.findFirst({ where: { id: input.shopId, verificationStatus: "verified", user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds(ownerId)] } } } });
   if (!shop)
     throw new AppointmentError("SHOP_NOT_AVAILABLE", "El taller no est\xE1 disponible.");
   const scheduledAt = new Date(input.scheduledAt);
@@ -152102,6 +152124,7 @@ init_agent_instruction_store();
 init_zod();
 
 // packages/api/dist/infrastructure/messaging/shop-directory-store.js
+init_qa_visibility();
 init_catalogs();
 init_apply();
 init_appointment_store();
@@ -152421,10 +152444,10 @@ function toRecord2(r) {
 var COLUMNS = "sh.id, sh.name, sh.address, sh.city, sh.zone, sh.hours, sh.lat, sh.lng, sh.mapPrecision, sh.mapListed, sh.mapConsentAt, sh.specialties, sh.ratingAvg, sh.ratingCount";
 var LEGACY_COLUMNS = "sh.id, sh.name, sh.address, sh.city, sh.zone, sh.hours, sh.specialties, sh.ratingAvg, 0 AS ratingCount";
 var FROM = "FROM `Shop` sh JOIN `User` u ON u.id = sh.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE sh.verificationStatus = 'verified' ";
-async function verifiedShops(conn, shopId) {
+async function verifiedShops(conn, viewerId, shopId) {
   const extra = shopId ? "AND sh.id = ? " : "";
-  const args = shopId ? [shopId] : [];
-  const run4 = async (columns, sanction) => rows42(conn, `SELECT ${columns} ${FROM}${extra}${sanction ? NOT_SANCTIONED("sh") : ""}ORDER BY sh.city, sh.name LIMIT 1000`, args);
+  const args = shopId ? [shopId, viewerId] : [viewerId];
+  const run4 = async (columns, sanction) => rows42(conn, `SELECT ${columns} ${FROM}${extra}${HIDE_TEST_BUSINESS_FOR("sh")}${sanction ? NOT_SANCTIONED("sh") : ""}ORDER BY sh.city, sh.name LIMIT 1000`, args);
   const code6 = (err4) => String(err4.code);
   let result;
   try {
@@ -152508,7 +152531,7 @@ var ShopDirectoryStore = class {
       const user = await this.owner(conn, userId);
       const city = (query.city ?? "").trim() || text8(user.city) || "";
       const zone = (query.zone ?? "").trim() || await ownerZone(conn, userId) || "";
-      const records = await verifiedShops(conn);
+      const records = await verifiedShops(conn, userId);
       const ranked = rankNearby(records, { ...query, city, zone });
       const founders = await founderIds(conn);
       const covers = await coverVersions(conn, ranked.items.map((item2) => item2.id));
@@ -152520,7 +152543,7 @@ var ShopDirectoryStore = class {
   profile(userId, shopId) {
     return this.run(async (conn) => {
       await this.owner(conn, userId);
-      const [record] = await verifiedShops(conn, shopId);
+      const [record] = await verifiedShops(conn, userId, shopId);
       if (!record)
         return fail19("NOT_FOUND");
       const point = record.published && record.lat !== null && record.lng !== null && insideEcuador(record.lat, record.lng) ? record : null;
@@ -152581,10 +152604,10 @@ var ShopDirectoryStore = class {
       fail19("VEHICLE_NOT_FOUND");
     if (vehicle.access === "driver")
       fail19("FORBIDDEN");
-    const [shop] = await rows42(conn, `SELECT sh.id, sh.userId, sh.name FROM \`Shop\` sh JOIN \`User\` u ON u.id = sh.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE sh.id = ? AND sh.verificationStatus = 'verified' ${NOT_SANCTIONED("sh")}FOR UPDATE`, [input.shopId]).catch((err4) => {
+    const [shop] = await rows42(conn, `SELECT sh.id, sh.userId, sh.name FROM \`Shop\` sh JOIN \`User\` u ON u.id = sh.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE sh.id = ? AND sh.verificationStatus = 'verified' ${HIDE_TEST_BUSINESS_FOR("sh")}${NOT_SANCTIONED("sh")}FOR UPDATE`, [input.shopId, userId]).catch((err4) => {
       if (err4.code !== "ER_NO_SUCH_TABLE")
         throw err4;
-      return rows42(conn, "SELECT sh.id, sh.userId, sh.name FROM `Shop` sh JOIN `User` u ON u.id = sh.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE sh.id = ? AND sh.verificationStatus = 'verified' FOR UPDATE", [input.shopId]);
+      return rows42(conn, `SELECT sh.id, sh.userId, sh.name FROM \`Shop\` sh JOIN \`User\` u ON u.id = sh.userId AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL WHERE sh.id = ? AND sh.verificationStatus = 'verified' ${HIDE_TEST_BUSINESS_FOR("sh")}FOR UPDATE`, [input.shopId, userId]);
     });
     if (!shop)
       return fail19("SHOP_UNAVAILABLE");
@@ -158365,7 +158388,7 @@ function registerRealReadTools(agent, userId) {
     if (!parsed.success)
       return fail26("search_shops", "Indica una ciudad v\xE1lida.");
     const shops = await prisma.shop.findMany({
-      where: { city: { equals: parsed.data.city }, verificationStatus: "verified", user: { deletedAt: null, id: { notIn: await searchBlockedUserIds() } } },
+      where: { city: { equals: parsed.data.city }, verificationStatus: "verified", user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds(userId)] } } },
       take: 20,
       orderBy: { ratingAvg: "desc" },
       select: { id: true, name: true, city: true, address: true, specialties: true, verificationStatus: true }
@@ -158381,7 +158404,7 @@ function registerRealReadTools(agent, userId) {
       return fail26("search_parts", "Veh\xEDculo no disponible para este usuario.");
     }
     const parts = await prisma.product.findMany({
-      where: { name: { contains: query }, id: { notIn: await inactiveProductIds() }, store: { verificationStatus: "verified", user: { deletedAt: null, id: { notIn: await searchBlockedUserIds() } } }, ...vehicleId ? { compat: { some: { vehicleId } } } : {} },
+      where: { name: { contains: query }, id: { notIn: await inactiveProductIds() }, store: { verificationStatus: "verified", user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds(userId)] } } }, ...vehicleId ? { compat: { some: { vehicleId } } } : {} },
       take: 20,
       orderBy: { updatedAt: "desc" },
       select: { id: true, name: true, price: true, stock: true, updatedAt: true, store: { select: { id: true, name: true, city: true } } }
