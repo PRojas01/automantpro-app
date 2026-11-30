@@ -23087,6 +23087,7 @@ var WORK_ORDER_RECORD_STATEMENTS = [
   // D4: sector o barrio del dueño, para ordenar los talleres cercanos.
   { kind: "addColumn", target: "User.zone", sql: "ALTER TABLE `User` ADD COLUMN `zone` VARCHAR(80) NULL" },
   { kind: "addColumn", target: "User.sessionsValidFrom", sql: "ALTER TABLE `User` ADD COLUMN `sessionsValidFrom` DATETIME(3) NULL" },
+  { kind: "addColumn", target: "User.qaProfiles", sql: "ALTER TABLE `User` ADD COLUMN `qaProfiles` TINYINT(1) NOT NULL DEFAULT 0" },
   // D8B: valor del diagnóstico que el taller avisa al recibir el vehículo; solo se cobra si el dueño no aprueba el presupuesto.
   { kind: "addColumn", target: "VehicleIntake.diagnosisFeeUsd", sql: "ALTER TABLE `VehicleIntake` ADD COLUMN `diagnosisFeeUsd` DECIMAL(10,2) NULL" }
 ];

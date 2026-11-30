@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2f1c70243e9529ccc66c802b629907e3d4a568c4'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2e3ec59db2d5a26338c1ae9b8c760a06680c2092'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -2252,6 +2252,7 @@ var init_work_order_records_statements = __esm({
       // D4: sector o barrio del dueño, para ordenar los talleres cercanos.
       { kind: "addColumn", target: "User.zone", sql: "ALTER TABLE `User` ADD COLUMN `zone` VARCHAR(80) NULL" },
       { kind: "addColumn", target: "User.sessionsValidFrom", sql: "ALTER TABLE `User` ADD COLUMN `sessionsValidFrom` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "User.qaProfiles", sql: "ALTER TABLE `User` ADD COLUMN `qaProfiles` TINYINT(1) NOT NULL DEFAULT 0" },
       // D8B: valor del diagnóstico que el taller avisa al recibir el vehículo; solo se cobra si el dueño no aprueba el presupuesto.
       { kind: "addColumn", target: "VehicleIntake.diagnosisFeeUsd", sql: "ALTER TABLE `VehicleIntake` ADD COLUMN `diagnosisFeeUsd` DECIMAL(10,2) NULL" }
     ];
@@ -91739,7 +91740,7 @@ var require_parse_url = __commonJS({
 var require_form_data = __commonJS({
   "node_modules/light-my-request/lib/form-data.js"(exports, module) {
     "use strict";
-    var { randomUUID: randomUUID71 } = __require("node:crypto");
+    var { randomUUID: randomUUID72 } = __require("node:crypto");
     var { Readable } = __require("node:stream");
     var textEncoder;
     function isFormDataLike(payload) {
@@ -91747,7 +91748,7 @@ var require_form_data = __commonJS({
     }
     function formDataToStream(formdata) {
       textEncoder = textEncoder ?? new TextEncoder();
-      const boundary = `----formdata-${randomUUID71()}`;
+      const boundary = `----formdata-${randomUUID72()}`;
       const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
       const escape2 = (str8) => str8.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
@@ -102449,6 +102450,84 @@ var require_main = __commonJS({
     module.exports.parse = DotenvModule.parse;
     module.exports.populate = DotenvModule.populate;
     module.exports = DotenvModule;
+  }
+});
+
+// packages/api/dist/infrastructure/auth/qa-profiles.js
+import { randomUUID as randomUUID30 } from "node:crypto";
+var QA_ROLES, QaProfileStore;
+var init_qa_profiles = __esm({
+  "packages/api/dist/infrastructure/auth/qa-profiles.js"() {
+    "use strict";
+    init_apply();
+    QA_ROLES = ["dueno", "taller", "almacen"];
+    QaProfileStore = class {
+      connect;
+      constructor(connect = openConnection) {
+        this.connect = connect;
+      }
+      async run(work) {
+        const conn = await this.connect();
+        try {
+          return await work(conn);
+        } finally {
+          await conn.end().catch(() => void 0);
+        }
+      }
+      async account(conn, userId) {
+        try {
+          const [rows75] = await conn.query("SELECT role, name, city, qaProfiles FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
+          const row2 = rows75[0];
+          if (!row2)
+            return null;
+          const role = String(row2.role);
+          const allowed = QA_ROLES.includes(role);
+          return { role, name: String(row2.name ?? ""), city: row2.city ? String(row2.city) : null, enabled: allowed && Number(row2.qaProfiles) === 1 };
+        } catch (err4) {
+          if (err4.code !== "ER_BAD_FIELD_ERROR")
+            throw err4;
+          return null;
+        }
+      }
+      get(userId) {
+        return this.run(async (conn) => {
+          const account = await this.account(conn, userId);
+          return account?.enabled ? { enabled: true, current: account.role, roles: QA_ROLES } : { enabled: false, current: account?.role ?? "", roles: [] };
+        });
+      }
+      /** Cambia el perfil activo. Devuelve false si la cuenta no está marcada como de pruebas. */
+      switchTo(userId, role) {
+        return this.run(async (conn) => {
+          const account = await this.account(conn, userId);
+          if (!account?.enabled)
+            return false;
+          const city = account.city ?? "Quito";
+          const name = `QA ${account.name}`.slice(0, 120);
+          if (role !== "dueno") {
+            const table2 = role === "taller" ? "Shop" : "Store";
+            const [found] = await conn.query(`SELECT id FROM \`${table2}\` WHERE userId = ?`, [userId]);
+            if (!found.length) {
+              const list7 = role === "taller" ? "specialties" : "categories";
+              const extra = role === "taller" ? { column: "", value: [] } : { column: ", delivery", value: [false] };
+              await conn.query(`INSERT INTO \`${table2}\` (id, userId, name, address, city, zone, ${list7}${extra.column}, verificationStatus, createdAt, updatedAt) VALUES (?, ?, ?, 'Prueba QA', ?, 'Prueba', '[]'${extra.value.length ? ", ?" : ""}, 'pending', CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))`, [randomUUID30(), userId, name, city, ...extra.value]);
+            }
+          }
+          await conn.query("UPDATE `User` SET role = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [role, userId]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, createdAt) VALUES (?, 'account.qa_profile.switched', ?, 'User', ?, UTC_TIMESTAMP(3))", [randomUUID30(), userId, userId]);
+          return true;
+        });
+      }
+      /** Marca o desmarca la cuenta de pruebas desde /admin. */
+      setEnabled(userId, enabled, actorId) {
+        return this.run(async (conn) => {
+          const [result] = await conn.query("UPDATE `User` SET qaProfiles = ? WHERE id = ? AND role IN ('dueno', 'taller', 'almacen') AND deletedAt IS NULL", [enabled, userId]);
+          if (!Number(result.affectedRows))
+            return false;
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, ?, ?, 'admin', 'User', ?, UTC_TIMESTAMP(3))", [randomUUID30(), enabled ? "account.qa_profile.enabled" : "account.qa_profile.disabled", actorId, userId]);
+          return true;
+        });
+      }
+    };
   }
 });
 
@@ -117627,7 +117706,7 @@ var init_code_request = __esm({
 });
 
 // packages/api/dist/infrastructure/auth/login-codes.js
-import { createHmac as createHmac2, randomBytes as randomBytes8, randomInt, randomUUID as randomUUID30, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
+import { createHmac as createHmac2, randomBytes as randomBytes8, randomInt, randomUUID as randomUUID31, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
 async function findActiveUserByPhone(digits, connect = openConnection) {
   const conn = await connect();
   try {
@@ -117673,13 +117752,13 @@ var init_login_codes = __esm({
         const digits = phoneDigits(phone);
         const wanted = answersInbound || purpose === "login";
         const code6 = String(randomInt(0, 1e6)).padStart(6, "0");
-        const id3 = randomUUID30();
+        const id3 = randomUUID31();
         const conn = await this.connect();
         try {
           await conn.query("INSERT INTO `WebLoginCode` (id, phone, purpose, codeHash, attempts, expiresAt) VALUES (?, ?, ?, ?, 0, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 1 HOUR))", [id3, digits, purpose, hash(code6)]);
           const message2 = `Tu c\xF3digo de AutoMantPro es ${code6}. Vence en 1 hora. No lo compartas.${link ? `
 O entra sin escribir nada, con este enlace de un solo uso (vale 3 d\xEDas): ${link}` : ""}`;
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID30(), `web-code:${id3}`, digits, JSON.stringify({ message: message2, ...wanted ? { allowedOutsideHours: true } : {} })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID31(), `web-code:${id3}`, digits, JSON.stringify({ message: message2, ...wanted ? { allowedOutsideHours: true } : {} })]);
           return code6;
         } finally {
           await conn.end().catch(() => void 0);
@@ -117729,7 +117808,7 @@ O entra sin escribir nada, con este enlace de un solo uso (vale 3 d\xEDas): ${li
         const token2 = randomBytes8(32).toString("base64url");
         const conn = await this.connect();
         try {
-          await conn.query("INSERT INTO `WebLoginLink` (id, phone, tokenHash, expiresAt, createdBy) VALUES (?, ?, ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? HOUR), ?)", [randomUUID30(), phoneDigits(phone), tokenHash(token2), hours2, createdBy]);
+          await conn.query("INSERT INTO `WebLoginLink` (id, phone, tokenHash, expiresAt, createdBy) VALUES (?, ?, ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? HOUR), ?)", [randomUUID31(), phoneDigits(phone), tokenHash(token2), hours2, createdBy]);
           return token2;
         } finally {
           await conn.end().catch(() => void 0);
@@ -117756,7 +117835,7 @@ O entra sin escribir nada, con este enlace de un solo uso (vale 3 d\xEDas): ${li
 });
 
 // packages/api/dist/infrastructure/messaging/account-phone-store.js
-import { randomUUID as randomUUID31 } from "node:crypto";
+import { randomUUID as randomUUID32 } from "node:crypto";
 async function phoneIsTaken(conn, digits, exceptUserId = null) {
   const users = await rows36(conn, "SELECT id FROM `User` WHERE phone IN (?, ?) AND deletedAt IS NULL", [`+${digits}`, digits]);
   const identities = await rows36(conn, "SELECT userId AS id FROM `WhatsAppIdentity` WHERE phone = ?", [digits]);
@@ -117788,11 +117867,11 @@ async function reassignPhone(conn, userId, digits, actorId, via) {
     if (err4.code !== "ER_BAD_FIELD_ERROR")
       throw err4;
   });
-  const id3 = randomUUID31();
+  const id3 = randomUUID32();
   if (previous)
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.phone_changed', ?)", [randomUUID31(), `phone-old:${id3}`, previous, JSON.stringify({ message: OLD_PHONE_NOTICE })]);
-  await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'auth.phone_changed', ?)", [randomUUID31(), `phone-new:${id3}`, userId, JSON.stringify({ message: "AutoMantPro: este es ahora el n\xFAmero de tu cuenta." })]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, `after`, createdAt) VALUES (?, 'account.phone.changed', ?, 'User', ?, ?, UTC_TIMESTAMP(3))", [randomUUID31(), actorId, userId, JSON.stringify({ via, antes: lastDigits(previous), ahora: lastDigits(digits) })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.phone_changed', ?)", [randomUUID32(), `phone-old:${id3}`, previous, JSON.stringify({ message: OLD_PHONE_NOTICE })]);
+  await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'auth.phone_changed', ?)", [randomUUID32(), `phone-new:${id3}`, userId, JSON.stringify({ message: "AutoMantPro: este es ahora el n\xFAmero de tu cuenta." })]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, `after`, createdAt) VALUES (?, 'account.phone.changed', ?, 'User', ?, ?, UTC_TIMESTAMP(3))", [randomUUID32(), actorId, userId, JSON.stringify({ via, antes: lastDigits(previous), ahora: lastDigits(digits) })]);
 }
 async function sessionStillValid(userId, issuedAtSeconds, connect = openConnection) {
   try {
@@ -117867,7 +117946,7 @@ var init_account_phone_store = __esm({
           const open2 = await rows36(conn, "SELECT newPhone FROM `AccountRecovery` WHERE userId = ? AND status = 'recibida' FOR UPDATE", [user.id]);
           if (open2.length >= 5 || open2.some((r) => r.newPhone === input.newPhone))
             return false;
-          await conn.query("INSERT INTO `AccountRecovery` (id, userId, newPhone, claimantName, detail) VALUES (?, ?, ?, ?, ?)", [randomUUID31(), user.id, input.newPhone, input.name, input.detail]);
+          await conn.query("INSERT INTO `AccountRecovery` (id, userId, newPhone, claimantName, detail) VALUES (?, ?, ?, ?, ?)", [randomUUID32(), user.id, input.newPhone, input.name, input.detail]);
           return true;
         });
       }
@@ -117894,7 +117973,7 @@ var init_account_phone_store = __esm({
           await conn.query("UPDATE `AccountRecovery` SET status = ?, resolutionNote = ?, resolvedBy = ?, resolvedAt = UTC_TIMESTAMP(3) WHERE id = ?", [approve ? "aprobada" : "rechazada", note, adminId, id3]);
           if (approve)
             await conn.query("UPDATE `AccountRecovery` SET status = 'rechazada', resolutionNote = 'Se aprob\xF3 otra solicitud de esta cuenta', resolvedBy = ?, resolvedAt = UTC_TIMESTAMP(3) WHERE userId = ? AND status = 'recibida'", [adminId, row2.userId]);
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'User', ?, ?, UTC_TIMESTAMP(3))", [randomUUID31(), approve ? "account.recovery.approved" : "account.recovery.rejected", adminId, row2.userId, JSON.stringify({ recoveryId: id3 })]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'User', ?, ?, UTC_TIMESTAMP(3))", [randomUUID32(), approve ? "account.recovery.approved" : "account.recovery.rejected", adminId, row2.userId, JSON.stringify({ recoveryId: id3 })]);
         });
       }
     };
@@ -117902,7 +117981,7 @@ var init_account_phone_store = __esm({
 });
 
 // packages/api/dist/infrastructure/registration/registration-store.js
-import { randomUUID as randomUUID32 } from "node:crypto";
+import { randomUUID as randomUUID33 } from "node:crypto";
 function rows37(result) {
   return Array.isArray(result[0]) ? result[0] : [];
 }
@@ -118064,7 +118143,7 @@ var init_registration_store = __esm({
             return false;
           if (rows37(await conn.query("SELECT id FROM `AuditLog` WHERE eventType = 'business.profile.reviewed' AND entityId = ? LIMIT 1", [auditId])).length)
             return true;
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, 'business.profile.reviewed', ?, 'admin', 'AuditLog', ?, UTC_TIMESTAMP(3))", [randomUUID32(), actorUserId, auditId]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, 'business.profile.reviewed', ?, 'admin', 'AuditLog', ?, UTC_TIMESTAMP(3))", [randomUUID33(), actorUserId, auditId]);
           return true;
         });
       }
@@ -123366,7 +123445,7 @@ var init_notification_inbox_store = __esm({
 });
 
 // packages/api/dist/infrastructure/messaging/web-push-store.js
-import { createHash as createHash14, randomUUID as randomUUID36 } from "node:crypto";
+import { createHash as createHash14, randomUUID as randomUUID37 } from "node:crypto";
 function vapidKeys(env = process.env) {
   const publicKey = env.VAPID_PUBLIC_KEY?.trim(), privateKey = env.VAPID_PRIVATE_KEY?.trim(), subject = env.VAPID_SUBJECT?.trim();
   return publicKey && privateKey && subject && /^(mailto:|https:\/\/)/.test(subject) ? { publicKey, privateKey, subject } : null;
@@ -123439,7 +123518,7 @@ var init_web_push_store = __esm({
         if (!isPushEndpoint(target.endpoint))
           return fail2("INVALID_SUBSCRIPTION", "Este navegador no es compatible con los avisos.", 422);
         return withConnection(this.connect, async (conn) => {
-          await conn.query("INSERT INTO `PushSubscription` (id, userId, endpointHash, endpoint, p256dh, auth, createdAt) VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE userId = VALUES(userId), p256dh = VALUES(p256dh), auth = VALUES(auth), createdAt = IF(userId = VALUES(userId), createdAt, UTC_TIMESTAMP(3))", [randomUUID36(), userId, hash2(target.endpoint), target.endpoint, target.keys.p256dh, target.keys.auth]);
+          await conn.query("INSERT INTO `PushSubscription` (id, userId, endpointHash, endpoint, p256dh, auth, createdAt) VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE userId = VALUES(userId), p256dh = VALUES(p256dh), auth = VALUES(auth), createdAt = IF(userId = VALUES(userId), createdAt, UTC_TIMESTAMP(3))", [randomUUID37(), userId, hash2(target.endpoint), target.endpoint, target.keys.p256dh, target.keys.auth]);
           const all = await rows8(conn, "SELECT id FROM `PushSubscription` WHERE userId = ? ORDER BY createdAt DESC, id", [userId]);
           for (const old of all.slice(MAX_DEVICES))
             await conn.query("DELETE FROM `PushSubscription` WHERE id = ?", [old.id]);
@@ -123511,7 +123590,7 @@ var init_web_push_store = __esm({
 });
 
 // packages/api/dist/infrastructure/messaging/outbox-delivery-store.js
-import { randomUUID as randomUUID37 } from "node:crypto";
+import { randomUUID as randomUUID38 } from "node:crypto";
 function whatsappDelivery(env = process.env) {
   const value2 = env.WHATSAPP_DELIVERY?.trim();
   return value2 === "bridge" || value2 === "cloud" ? value2 : "off";
@@ -123558,7 +123637,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
           const base = `verification:${businessId}:${decision}`;
           const [prior] = await conn.query("SELECT COUNT(*) AS n FROM `NotificationOutbox` WHERE dedupKey = ? OR dedupKey LIKE ?", [base, `${base}:%`]);
           const sent = Number(Array.isArray(prior) ? prior[0]?.n ?? 0 : 0);
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'business.verification', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID37(), sent ? `${base}:${sent + 1}` : base, userId, JSON.stringify({ message: message2 })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'business.verification', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID38(), sent ? `${base}:${sent + 1}` : base, userId, JSON.stringify({ message: message2 })]);
         });
       }
       /**
@@ -123636,7 +123715,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
               await conn.query("UPDATE `NotificationOutbox` SET status = 'dead', lastError = 'EMPTY_MESSAGE' WHERE id = ? AND status = 'pending'", [id3]);
               continue;
             }
-            const leaseToken = randomUUID37();
+            const leaseToken = randomUUID38();
             const changed2 = await conn.query("UPDATE `NotificationOutbox` SET status = 'sending', attempts = attempts + 1, leaseToken = ?, lockedAt = UTC_TIMESTAMP(3) WHERE id = ? AND status = 'pending' AND attempts < ?", [leaseToken, id3, MAX_ATTEMPTS2]);
             if (affected3(changed2) !== 1)
               continue;
@@ -123697,7 +123776,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
 });
 
 // packages/api/dist/infrastructure/messaging/local-agent-task-store.js
-import { randomBytes as randomBytes11, randomUUID as randomUUID39 } from "node:crypto";
+import { randomBytes as randomBytes11, randomUUID as randomUUID40 } from "node:crypto";
 function validateTask(type, payload) {
   if (typeof type !== "string" || !LOCAL_TASK_TYPES.includes(type) || !own(Object.fromEntries(LOCAL_TASK_TYPES.map((t) => [t, true])), type))
     throw new BrokerError("TASK_TYPE_NOT_ALLOWED");
@@ -123739,7 +123818,7 @@ var init_local_agent_task_store = __esm({
         const type = input.type;
         const payload = input.payload == null ? null : JSON.stringify(input.payload);
         return this.run(async (c) => {
-          const id3 = randomUUID39();
+          const id3 = randomUUID40();
           const [insert] = await c.query("INSERT INTO `LocalAgentTask` (id,type,status,payload,idempotencyKey,createdBy,createdAt,updatedAt) VALUES (?,?, 'queued', ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE id=id", [id3, type, payload, input.idempotencyKey, input.createdBy]);
           const [row2] = await data2(c, "SELECT * FROM `LocalAgentTask` WHERE idempotencyKey = ?", [input.idempotencyKey]);
           if (Number(insert?.affectedRows) === 1)
@@ -123847,7 +123926,7 @@ var init_risk = __esm({
 });
 
 // packages/api/dist/infrastructure/messaging/agent-instruction-store.js
-import { randomBytes as randomBytes12, randomUUID as randomUUID40 } from "node:crypto";
+import { randomBytes as randomBytes12, randomUUID as randomUUID41 } from "node:crypto";
 var InstructionError, data3, audit6, MysqlAgentInstructionStore;
 var init_agent_instruction_store = __esm({
   "packages/api/dist/infrastructure/messaging/agent-instruction-store.js"() {
@@ -123882,7 +123961,7 @@ var init_agent_instruction_store = __esm({
         const text19 = typeof input.text === "string" ? input.text.trim() : "";
         if (!text19 || text19.length > MAX_INSTRUCTION_TEXT)
           throw new InstructionError("INVALID_TEXT");
-        const kind = input.kind, risk = INSTRUCTION_KINDS[kind], status = initialStatus(kind), id3 = randomUUID40();
+        const kind = input.kind, risk = INSTRUCTION_KINDS[kind], status = initialStatus(kind), id3 = randomUUID41();
         return this.run(async (c) => {
           await c.query("INSERT INTO `AgentInstruction` (id,authorId,kind,risk,text,status,createdAt,updatedAt) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))", [id3, input.authorId, kind, risk, text19, status]);
           await audit6(c, "agent.instruction.created", input.authorId, id3, { kind, risk, status });
@@ -123950,7 +124029,7 @@ var init_agent_instruction_store = __esm({
 });
 
 // packages/api/dist/infrastructure/directory/directory-store.js
-import { randomUUID as randomUUID41 } from "node:crypto";
+import { randomUUID as randomUUID42 } from "node:crypto";
 function parseDirectoryImport(raw) {
   let data4;
   try {
@@ -124024,7 +124103,7 @@ var init_directory_store = __esm({
         return this.run(async (c) => {
           let created = 0;
           for (const it of items) {
-            const [res] = await c.query("INSERT IGNORE INTO `DirectoryShop` (id,name,city,zone,services,source,createdBy) VALUES (?,?,?,?,?,?,?)", [randomUUID41(), it.nombre, it.ciudad, it.sector ?? null, JSON.stringify(it.servicios), it.fuente, actorUserId]);
+            const [res] = await c.query("INSERT IGNORE INTO `DirectoryShop` (id,name,city,zone,services,source,createdBy) VALUES (?,?,?,?,?,?,?)", [randomUUID42(), it.nombre, it.ciudad, it.sector ?? null, JSON.stringify(it.servicios), it.fuente, actorUserId]);
             created += Number(res.affectedRows ?? 0);
           }
           return { created, existing: items.length - created };
@@ -124229,7 +124308,7 @@ var init_ads = __esm({
 });
 
 // packages/api/dist/infrastructure/ads/ad-store.js
-import { randomUUID as randomUUID46 } from "node:crypto";
+import { randomUUID as randomUUID47 } from "node:crypto";
 function toSummary(r, today = ecuadorDate()) {
   const startDate = dateText(r.startDate);
   const endDate = dateText(r.endDate);
@@ -124263,7 +124342,7 @@ function toSummary(r, today = ecuadorDate()) {
   };
 }
 async function audit7(conn, eventType, actorUserId, actorRole, entityId, after, entityType = "AdCampaign") {
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, UTC_TIMESTAMP(3))", [randomUUID46(), eventType, actorUserId, actorRole, entityType, entityId, JSON.stringify(after)]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, ?, ?, ?, NULL, ?, UTC_TIMESTAMP(3))", [randomUUID47(), eventType, actorUserId, actorRole, entityType, entityId, JSON.stringify(after)]);
 }
 async function readConsent(conn, userId) {
   const [u] = await rows46(conn, "SELECT adsOptInAt, whatsappOptOutAt FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
@@ -124340,7 +124419,7 @@ var init_ad_store = __esm({
         const price = adPrice(draft.formats, draft.days);
         return this.run(async (conn) => {
           const biz = await this.business(conn, userId, role);
-          const id3 = randomUUID46();
+          const id3 = randomUUID47();
           await conn.query("INSERT INTO `AdCampaign` (id, ownerUserId, businessKind, businessId, businessName, title, body, linkUrl, imageMime, imageData, formats, city, zone, startDate, endDate, days, subtotalUsd, ivaUsd, totalUsd, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'borrador')", [id3, userId, biz.kind, biz.id, biz.name, draft.title, draft.body, draft.linkUrl, image?.mime ?? null, image?.data ?? null, price.formats.join(","), draft.city, draft.zone, draft.startDate, adEndDate(draft.startDate, draft.days), draft.days, price.subtotalUsd, price.ivaUsd, price.totalUsd]);
           await audit7(conn, "ad.created", userId, role, id3, { formats: price.formats, days: price.days, totalUsd: price.totalUsd });
           const ad = toSummary(await this.own(conn, userId, id3), today);
@@ -124489,7 +124568,7 @@ var init_ad_store = __esm({
             `Cuando la hagas, sube la foto del comprobante en tu perfil: ${accountLink("publicidad")}`,
             "Aprobamos el anuncio apenas verifiquemos el pago, normalmente el mismo d\xEDa h\xE1bil."
           ].join("\n");
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.payment', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID46(), `ad:payment:${adId}:${now.getTime()}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.payment', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID47(), `ad:payment:${adId}:${now.getTime()}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
           await conn.query("UPDATE `AdCampaign` SET paymentSentAt = ? WHERE id = ?", [now, adId]);
           await audit7(conn, "ad.payment_info", adminId, "admin", adId, { accounts: banks.length });
           return true;
@@ -124508,7 +124587,7 @@ var init_ad_store = __esm({
           await conn.query("UPDATE `AdCampaign` SET invoiceNumber = ? WHERE id = ?", [invoice, adId]);
           await audit7(conn, "ad.invoice", adminId, "admin", adId, { invoice });
           const message2 = `\u{1F9FE} Emitimos la factura N\xB0 ${invoice} de tu anuncio ${adCode(adId)} por ${usd4(Number(ad.totalUsd))}. Cons\xE9rvala para tu contabilidad.`;
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.invoice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID46(), `ad:invoice:${adId}:${invoice}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.invoice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID47(), `ad:invoice:${adId}:${invoice}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
           return true;
         });
       }
@@ -124535,7 +124614,7 @@ var init_ad_store = __esm({
             await audit7(conn, to === "aprobado" ? "ad.approved" : "ad.rejected", adminId, "admin", adId, { status, reason });
             const code6 = adCode(adId);
             const message2 = to === "aprobado" ? `\u2705 Aprobamos el pago de tu anuncio ${code6} \xAB${String(ad.title)}\xBB. Se publica desde el ${dateText(ad.startDate)} hasta el ${dateText(ad.endDate)}. M\xEDralo en tu perfil: ${accountLink("publicidad")}` : `No pudimos verificar el pago de tu anuncio ${code6}: ${reason}. Sube otro comprobante en tu perfil: ${accountLink("publicidad")}`;
-            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.decision', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID46(), `ad:${to}:${adId}:${now.getTime()}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
+            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'ad.decision', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID47(), `ad:${to}:${adId}:${now.getTime()}`.slice(0, 191), String(ad.ownerUserId), JSON.stringify({ message: message2 })]);
             await conn.query("COMMIT");
             return true;
           } catch (err4) {
@@ -124590,7 +124669,7 @@ var init_part_proposal = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/part-proposal-store.js
-import { randomUUID as randomUUID47 } from "node:crypto";
+import { randomUUID as randomUUID48 } from "node:crypto";
 async function approvedParts(conn, make) {
   try {
     const [rows75] = await conn.query("SELECT * FROM `PartProposal` WHERE status = 'aprobada' AND LOWER(marca) = LOWER(?) ORDER BY decidedAt DESC LIMIT 500", [make]);
@@ -124626,7 +124705,7 @@ var init_part_proposal_store = __esm({
           const [count3] = await conn.query("SELECT COUNT(*) AS n FROM `PartProposal` WHERE shopId = ? AND status = 'pendiente'", [shopId]);
           if (Number(count3[0]?.n ?? 0) >= MAX_PENDING_PER_SHOP)
             return false;
-          await conn.query("INSERT INTO `PartProposal` (id, shopId, marca, modelo, anioDesde, anioHasta, componentId, nombre, codigo, cantidad, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID47(), shopId, p.marca, p.modelo, p.anioDesde, p.anioHasta, p.componentId, p.nombre, p.codigo, p.cantidad, userId]);
+          await conn.query("INSERT INTO `PartProposal` (id, shopId, marca, modelo, anioDesde, anioHasta, componentId, nombre, codigo, cantidad, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID48(), shopId, p.marca, p.modelo, p.anioDesde, p.anioHasta, p.componentId, p.nombre, p.codigo, p.cantidad, userId]);
           return true;
         });
       }
@@ -129184,7 +129263,7 @@ var require_lib6 = __commonJS({
 });
 
 // packages/api/dist/infrastructure/messaging/chat-thread-store.js
-import { randomUUID as randomUUID52 } from "node:crypto";
+import { randomUUID as randomUUID53 } from "node:crypto";
 async function shopManagers(conn, shopId, ownerUserId) {
   const admins = await rows8(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND role = 'admin' AND userId IS NOT NULL", [shopId]);
   return [ownerUserId, ...admins.map((a) => String(a.userId))];
@@ -129386,13 +129465,13 @@ var init_chat_thread_store = __esm({
           const [recent] = await rows8(conn, "SELECT COUNT(*) AS n FROM `ChatMessage` WHERE threadKey = ? AND authorId = ? AND createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE)", [key2, userId]);
           if (Number(recent?.n ?? 0) >= MAX_PER_10_MIN)
             return fail2("TOO_MANY_MESSAGES", "Enviaste muchos mensajes seguidos. Espera unos minutos.", 429);
-          const id3 = randomUUID52();
+          const id3 = randomUUID53();
           await conn.query("INSERT INTO `ChatMessage` (id, threadKey, authorId, body, createdAt) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, key2, userId, message2]);
           const short6 = message2.length > 200 ? `${message2.slice(0, 197)}\u2026` : message2;
           for (const recipient of thread.people.keys()) {
             if (recipient === userId)
               continue;
-            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'chat.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID52(), `chat:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje de ${thread.people.get(userId)}: \xAB${short6}\xBB` })]);
+            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'chat.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID53(), `chat:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje de ${thread.people.get(userId)}: \xAB${short6}\xBB` })]);
           }
           await conn.query("INSERT INTO `ChatRead` (threadKey, userId, readAt) VALUES (?, ?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE readAt = VALUES(readAt)", [key2, userId]);
           return this.view(conn, userId, thread);
@@ -129431,7 +129510,7 @@ var init_chat_thread_store = __esm({
             return fail2("INVALID_REPORT", "Cuenta en pocas palabras qu\xE9 pas\xF3 (5 a 300 caracteres).", 422);
           const [open2] = await rows8(conn, "SELECT id FROM `ChatReport` WHERE threadKey = ? AND reporterId = ? AND resolvedAt IS NULL", [key2, userId]);
           if (!open2)
-            await conn.query("INSERT INTO `ChatReport` (id, threadKey, reporterId, reason) VALUES (?, ?, ?, ?)", [randomUUID52(), key2, userId, why]);
+            await conn.query("INSERT INTO `ChatReport` (id, threadKey, reporterId, reason) VALUES (?, ?, ?, ?)", [randomUUID53(), key2, userId, why]);
           return { reported: true };
         });
       }
@@ -129465,7 +129544,7 @@ var init_chat_thread_store = __esm({
 });
 
 // packages/api/dist/infrastructure/operator/operator-key-store.js
-import { createHash as createHash17, randomBytes as randomBytes16, randomUUID as randomUUID58 } from "node:crypto";
+import { createHash as createHash17, randomBytes as randomBytes16, randomUUID as randomUUID59 } from "node:crypto";
 var OPERATOR_SCOPES, SCOPE_LABELS, KEY_FORMAT, isOperatorKeyFormat, hashOperatorKey, parseScopes, toRow, MysqlOperatorKeyStore;
 var init_operator_key_store = __esm({
   "packages/api/dist/infrastructure/operator/operator-key-store.js"() {
@@ -129506,11 +129585,11 @@ var init_operator_key_store = __esm({
         }
       }
       create(input) {
-        const id3 = randomUUID58();
+        const id3 = randomUUID59();
         const key2 = `amp_op_${randomBytes16(32).toString("base64url")}`;
         return this.run(async (conn) => {
           await conn.query("INSERT INTO `OperatorKey` (id, name, keyHash, scopes, createdByUserId) VALUES (?, ?, ?, ?, ?)", [id3, input.name, hashOperatorKey(key2), input.scopes.join(","), input.createdByUserId]);
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.created', ?, 'admin', 'OperatorKey', ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID58(), input.createdByUserId, id3, `${input.name}: ${input.scopes.join(", ")}`]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.created', ?, 'admin', 'OperatorKey', ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID59(), input.createdByUserId, id3, `${input.name}: ${input.scopes.join(", ")}`]);
           return { id: id3, key: key2 };
         });
       }
@@ -129522,7 +129601,7 @@ var init_operator_key_store = __esm({
           const [result] = await conn.query("UPDATE `OperatorKey` SET revokedAt = CURRENT_TIMESTAMP(3), revokedByUserId = ? WHERE id = ? AND revokedAt IS NULL", [byUserId, id3]);
           const changed2 = Number(result.affectedRows ?? 0) > 0;
           if (changed2)
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.revoked', ?, 'admin', 'OperatorKey', ?, 'llave revocada', CURRENT_TIMESTAMP(3))", [randomUUID58(), byUserId, id3]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.revoked', ?, 'admin', 'OperatorKey', ?, 'llave revocada', CURRENT_TIMESTAMP(3))", [randomUUID59(), byUserId, id3]);
           return changed2;
         });
       }
@@ -129539,7 +129618,7 @@ var init_operator_key_store = __esm({
       }
       audit(key2, eventType, entityType, entityId, reason) {
         return this.run(async (conn) => {
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID58(), `operator.${eventType}`, key2.createdByUserId, entityType, entityId, `[${key2.name}] ${reason}`.slice(0, 500)]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID59(), `operator.${eventType}`, key2.createdByUserId, entityType, entityId, `[${key2.name}] ${reason}`.slice(0, 500)]);
         });
       }
     };
@@ -129731,7 +129810,7 @@ var init_plan_store = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/billing-store.js
-import { randomUUID as randomUUID59 } from "node:crypto";
+import { randomUUID as randomUUID60 } from "node:crypto";
 function rowsOf2(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
@@ -129810,7 +129889,7 @@ var init_billing_store = __esm({
       }
       addAccount(input, by) {
         return this.run(async (conn) => {
-          const id3 = randomUUID59();
+          const id3 = randomUUID60();
           await conn.query("INSERT INTO `PaymentAccount` (id, bank, accountType, number, holder, holderId, active, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, TRUE, ?, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, input.bank, input.accountType, input.number, input.holder, input.holderId, by]);
           return id3;
         });
@@ -129893,7 +129972,7 @@ var init_billing_store = __esm({
       }
       notify(userId, dedupKey, message2) {
         return this.run(async (conn) => {
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID59(), dedupKey.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID60(), dedupKey.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
         });
       }
       instructions(id3) {
@@ -137469,7 +137548,7 @@ var init_chat_reports = __esm({
 });
 
 // packages/api/dist/interfaces/admin/part-returns.js
-import { randomUUID as randomUUID68 } from "node:crypto";
+import { randomUUID as randomUUID69 } from "node:crypto";
 function partReturnsView(input) {
   const card2 = (t) => `<div class="card"><h2>${escapeHtml(shortCode("S", t.requestId))} \xB7 ${escapeHtml(t.category)}</h2>
     <div>Almac\xE9n: ${escapeHtml(t.storeName)} \xB7 Quien compr\xF3: ${escapeHtml(t.buyerName)} \xB7 Precio: ${escapeHtml(formatUsd2(t.priceUsd))}</div>
@@ -137603,8 +137682,8 @@ var init_part_returns = __esm({
             const ref4 = shortCode("S", String(t.requestId));
             const text19 = `\u2696\uFE0F AutoMantPro decidi\xF3 la devoluci\xF3n del repuesto ${ref4}: ${DECISION_TEXT[input.decision].toLowerCase()}. ${input.note} AutoMantPro no mueve dinero: si corresponde un reembolso, lo acuerdan entre ustedes.`;
             for (const [who, key2] of [[String(t.ownerId), "buyer"], [String(t.businessUserId), "store"]])
-              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.return', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID68(), `partreturn-resolved:${input.id}:${key2}`, who, JSON.stringify({ message: text19 })]);
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'part.return.resolved', ?, 'admin', 'LocalRequest', ?, ?, UTC_TIMESTAMP(3))", [randomUUID68(), input.adminUserId, t.requestId, JSON.stringify({ returnId: input.id, decision: input.decision })]);
+              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.return', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID69(), `partreturn-resolved:${input.id}:${key2}`, who, JSON.stringify({ message: text19 })]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'part.return.resolved', ?, 'admin', 'LocalRequest', ?, ?, UTC_TIMESTAMP(3))", [randomUUID69(), input.adminUserId, t.requestId, JSON.stringify({ returnId: input.id, decision: input.decision })]);
             await conn.query("COMMIT");
             return { ok: true, ref: ref4 };
           } catch (err4) {
@@ -137722,7 +137801,7 @@ var init_model_plan_input = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/model-plan-admin-store.js
-import { randomUUID as randomUUID69 } from "node:crypto";
+import { randomUUID as randomUUID70 } from "node:crypto";
 var MODEL_PLAN_PAGE_SIZE, ModelPlanConflictError, toRecord3, COLUMNS2, snapshot, MysqlModelPlanAdminStore;
 var init_model_plan_admin_store = __esm({
   "packages/api/dist/infrastructure/plans/model-plan-admin-store.js"() {
@@ -137766,7 +137845,7 @@ var init_model_plan_admin_store = __esm({
       }
       rows = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
       async audit(conn, eventType, actor, id3, before, after) {
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, 'admin', 'VehicleModelPlan', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID69(), eventType, actor, id3, before === null ? null : JSON.stringify(before), JSON.stringify(after)]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, 'admin', 'VehicleModelPlan', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID70(), eventType, actor, id3, before === null ? null : JSON.stringify(before), JSON.stringify(after)]);
       }
       async tx(conn, work) {
         await conn.query("START TRANSACTION");
@@ -142493,6 +142572,8 @@ function userDetailView(input) {
       <button class="full" type="submit">Vincular WhatsApp</button></form></div>` : "";
   const accessCodeCard = ["dueno", "taller", "almacen"].includes(String(user.role)) && !user.deletedAt ? `<div class="card"><h2>C\xF3digo de acceso</h2>${input.accessCode ? `<p role="status">C\xF3digo generado: <strong style="font:700 26px/1.2 ui-monospace,monospace;letter-spacing:.15em">${e7(input.accessCode)}</strong></p><p class="muted">Vale 1 hora. Ya sali\xF3 por WhatsApp a ${e7(phoneLabel(user.phone))} junto con un enlace para entrar sin escribirlo. Este c\xF3digo no se vuelve a mostrar.</p>` : `<p>Si la persona no logra pedir su c\xF3digo, gen\xE9ralo aqu\xED. Le llega por WhatsApp con un enlace para entrar.</p>`}
       <form method="post" action="/admin/users/${e7(user.id)}/access-code">${csrfField13(input.csrf)}<button class="full" type="submit">Generar c\xF3digo de acceso</button></form></div>` : "";
+  const qaCard = ["dueno", "taller", "almacen"].includes(String(user.role)) && !user.deletedAt ? `<div class="card"><h2>Cuenta de pruebas</h2><p>Permite usar due\xF1o, taller y almac\xE9n con este mismo n\xFAmero, cambiando de perfil en su panel. Solo para cuentas de prueba: mientras usa un perfil no figura en los otros.</p>
+      <form method="post" action="/admin/users/${e7(user.id)}/qa-profiles">${csrfField13(input.csrf)}<button name="action" value="activar" type="submit">Activar varios perfiles</button> <button name="action" value="quitar" type="submit">Quitar</button></form></div>` : "";
   const addVehicle = String(user.role) === "dueno" ? `<div class="card"><h2>Agregar veh\xEDculo</h2>${input.error ? `<p class="error" role="alert">${e7(input.error)}</p>` : ""}
       <form method="post" action="/admin/users/${e7(user.id)}/vehicles" autocomplete="off">${csrfField13(input.csrf)}${vehicleFields2(input.values ?? {})}
       <button class="full" type="submit">Agregar veh\xEDculo</button></form></div>` : "";
@@ -142500,7 +142581,7 @@ function userDetailView(input) {
   const lopdp = input.canLopdp ? userDataRequestsCard(String(user.id), input.dataRequests ?? [], input.csrf) : "";
   const planCard = userPlanCard(String(user.id), input.subscriptions ?? [], input.csrf, !!input.canPayments, String(user.role ?? "dueno"), input.usage ?? {});
   return `<div class="stack wide"><p><a href="/admin/users">\u2190 Usuarios</a></p><h1>${e7(user.name)}</h1>${flashHtml12(input.flash)}
-  ${removedBanner}${datos}${manageCard}${whatsappLink}${accessCodeCard}${planCard}${shopCard2}${storeCard2}${moderation}${lopdp}${vehicleCards}${removedVehiclesCard(input.manage, input.csrf)}${userAppointmentsSection(input.appointments ?? [])}${userWorkOrdersSection(input.workOrders ?? [])}${historySection(input.history ?? [])}${userQuotesSection(input.quotes ?? null)}${bitacoraSection(String(user.id), input.events ?? [], input.csrf)}${addVehicle}</div>`;
+  ${removedBanner}${datos}${manageCard}${whatsappLink}${accessCodeCard}${qaCard}${planCard}${shopCard2}${storeCard2}${moderation}${lopdp}${vehicleCards}${removedVehiclesCard(input.manage, input.csrf)}${userAppointmentsSection(input.appointments ?? [])}${userWorkOrdersSection(input.workOrders ?? [])}${historySection(input.history ?? [])}${userQuotesSection(input.quotes ?? null)}${bitacoraSection(String(user.id), input.events ?? [], input.csrf)}${addVehicle}</div>`;
 }
 function moderationSection(userId, relations, sanctions, csrf, canSanction) {
   if (relations.length === 0 && sanctions.length === 0 && !canSanction)
@@ -142944,6 +143025,26 @@ function registerRegistrationRoutes(app2, deps) {
     }
     return reply.redirect(`/admin/users/${id3}?ok=editado`, 302);
   });
+  app2.post("/users/:id/qa-profiles", async (request, reply) => {
+    const ctx = withCsrf(request, reply);
+    if (!ctx)
+      return reply;
+    const { session, body } = ctx;
+    const { id: id3 } = request.params;
+    if (!manageOr503(request, reply, session))
+      return reply;
+    const action = text19(body.action, 8);
+    if (!UUID13.test(id3) || action !== "activar" && action !== "quitar")
+      return errorPage(request, reply, session, "Usuario", "Acci\xF3n no v\xE1lida.", 400);
+    try {
+      if (!await new QaProfileStore().setEnabled(id3, action === "activar", session.userId))
+        return errorPage(request, reply, session, "Usuario", "Usuario no encontrado o es del equipo.", 404);
+    } catch (err4) {
+      const m = dbError(err4);
+      return errorPage(request, reply, session, "Usuario", m.text, m.status);
+    }
+    return reply.redirect(`/admin/users/${id3}?ok=editado`, 302);
+  });
   app2.post("/users/:id/access", async (request, reply) => {
     const ctx = withCsrf(request, reply);
     if (!ctx)
@@ -143254,6 +143355,7 @@ var UUID13, OK_MESSAGES;
 var init_registrations = __esm({
   "packages/api/dist/interfaces/admin/registrations.js"() {
     "use strict";
+    init_qa_profiles();
     init_page();
     init_password();
     init_security();
@@ -143294,7 +143396,7 @@ var init_registrations = __esm({
 });
 
 // packages/api/dist/infrastructure/admin/admin-manage-store.js
-import { randomUUID as randomUUID70 } from "node:crypto";
+import { randomUUID as randomUUID71 } from "node:crypto";
 function changed(before, after) {
   const out = {};
   for (const [k, v] of Object.entries(after))
@@ -143327,10 +143429,10 @@ var init_admin_manage_store = __esm({
         }
       }
       async audit(conn, actor, eventType, entityType, entityId, after, reason) {
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, `after`, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID70(), eventType, actor, entityType, entityId, reason, JSON.stringify(after)]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, `after`, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID71(), eventType, actor, entityType, entityId, reason, JSON.stringify(after)]);
       }
       async notice(conn, userId, key2, kind, message2) {
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID70(), key2.slice(0, 191), userId, kind, JSON.stringify({ message: message2 })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID71(), key2.slice(0, 191), userId, kind, JSON.stringify({ message: message2 })]);
       }
       /** Cuenta con su estado de acceso: la ficha de /admin también abre las dadas de baja. */
       async account(userId) {
@@ -146652,6 +146754,7 @@ var import_jwt = __toESM(require_jwt(), 1);
 var import_dotenv = __toESM(require_main(), 1);
 
 // packages/api/dist/interfaces/auth.routes.js
+init_qa_profiles();
 init_sri_vehicle_models2();
 
 // packages/api/dist/interfaces/ui/menu-sesion.js
@@ -146878,7 +146981,7 @@ init_password();
 init_schemas2();
 init_registration_store();
 init_zod();
-import { randomUUID as randomUUID33 } from "node:crypto";
+import { randomUUID as randomUUID34 } from "node:crypto";
 var codeRequestSchema = external_exports.object({ phone: external_exports.string().min(8).max(20), purpose: external_exports.enum(["login", "signup"]) });
 var webSignupSchema = external_exports.object({
   phone: external_exports.string().min(8).max(20),
@@ -146978,6 +147081,18 @@ async function webSessionRoutes(app2) {
 var honeypotTripped = (body) => typeof body === "object" && body !== null && typeof body.sitio === "string" && body.sitio.trim() !== "";
 async function authRoutes(app2) {
   await webSessionRoutes(app2);
+  const qaProfiles = new QaProfileStore();
+  app2.get("/auth/profiles", { preHandler: [authenticate] }, async (request) => ({ data: await qaProfiles.get(request.userId), error: null }));
+  app2.post("/auth/profiles", { preHandler: [authenticate] }, async (request, reply) => {
+    const parsed = external_exports.object({ role: external_exports.enum(QA_ROLES) }).strict().safeParse(request.body);
+    if (!parsed.success)
+      return reply.code(422).send({ data: null, error: { code: "INVALID_PROFILE", message: "Elige un perfil." } });
+    if (!await qaProfiles.switchTo(request.userId, parsed.data.role))
+      return reply.code(403).send({ data: null, error: { code: "FORBIDDEN", message: "Esta cuenta no tiene varios perfiles." } });
+    const accessToken = app2.jwt.sign({ sub: request.userId, role: parsed.data.role, tokenUse: "access" }, { expiresIn: process.env.JWT_ACCESS_EXPIRY ?? "15m" });
+    const refreshToken = app2.jwt.sign({ sub: request.userId, role: parsed.data.role, tokenUse: "refresh" }, { expiresIn: process.env.JWT_REFRESH_EXPIRY ?? "7d" });
+    return { data: { role: parsed.data.role, accessToken, refreshToken }, error: null };
+  });
   app2.get("/vehicle-models", async (request, reply) => {
     const make = String(request.query?.make ?? "").slice(0, 60);
     reply.header("Cache-Control", "public, max-age=86400");
@@ -147154,7 +147269,7 @@ async function authRoutes(app2) {
     if (existing || identityExists)
       return reply.code(409).send({ data: null, error: { code: "CONFLICT", message: "Si ya tienes una cuenta, entra con un c\xF3digo." } });
     const v = validated.data;
-    const passwordHash = await hashPassword(randomUUID33());
+    const passwordHash = await hashPassword(randomUUID34());
     const user = { phone, name: p.name, email: v.email ?? null, city: p.city, zone: p.role === "dueno" ? v.zone ?? null : null, consentVersion: CONSENT_VERSION, source: "web", notes: null, passwordHash };
     const registrations = new MysqlRegistrationStore(async () => {
       const { openConnection: openConnection2 } = await Promise.resolve().then(() => (init_apply(), apply_exports));
@@ -147425,7 +147540,7 @@ var odometerSchema = external_exports.object({
 // packages/api/dist/interfaces/vehicle.routes.js
 init_apply();
 init_zod();
-import { randomUUID as randomUUID34 } from "node:crypto";
+import { randomUUID as randomUUID35 } from "node:crypto";
 
 // packages/api/dist/application/offline/idempotency.js
 import { createHash as createHash10 } from "node:crypto";
@@ -147555,11 +147670,11 @@ async function vehicleRoutes(app2) {
           const current = await findByIdAndUser(id3, request.userId);
           if (!current)
             throw err4;
-          await receipt.query("INSERT INTO `VehicleOdometerReading` (id,vehicleId,km,source,createdBy,createdAt) VALUES (?,?,?,'dueno_offline',?,?)", [randomUUID34(), id3, parsed.data.currentKm, request.userId, recordedAt]);
+          await receipt.query("INSERT INTO `VehicleOdometerReading` (id,vehicleId,km,source,createdBy,createdAt) VALUES (?,?,?,'dueno_offline',?,?)", [randomUUID35(), id3, parsed.data.currentKm, request.userId, recordedAt]);
           vehicle = { ...current, readingRecorded: true };
         }
         if (!("readingRecorded" in vehicle)) {
-          await receipt.query("INSERT INTO `VehicleOdometerReading` (id,vehicleId,km,source,createdBy,createdAt) VALUES (?,?,?,'dueno_web',?,?)", [randomUUID34(), id3, parsed.data.currentKm, request.userId, recordedAt]);
+          await receipt.query("INSERT INTO `VehicleOdometerReading` (id,vehicleId,km,source,createdBy,createdAt) VALUES (?,?,?,'dueno_web',?,?)", [randomUUID35(), id3, parsed.data.currentKm, request.userId, recordedAt]);
         }
         await receipt.query("UPDATE `PilotIdempotencyReceipt` SET response=? WHERE userId=? AND idempotencyKey=?", [JSON.stringify(vehicle), request.userId, key2]);
         return reply.send({ data: vehicle, error: null });
@@ -150581,7 +150696,7 @@ function foldSummary(d,text){const s=d.querySelector('summary small');if(s)s.tex
 function btn(label,cls,fn){return h('button',{type:'button',class:cls||'ghost',onclick:fn},label);}
 function chipGroup(values,current,onPick,cls){const g=h('div',{class:cls&&cls.includes('day')?'days':'chips',role:'group'});for(const v of values){const b=h('button',{type:'button',class:cls||'chip','aria-pressed':String(v.value===current),onclick:()=>{for(const x of g.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');onPick(v.value);}});if(v.top){b.append(h('span',{text:v.top}),h('b',{text:v.label}));}else b.textContent=v.label;g.append(b);}return g;}
 async function loadPanel(epoch,vehicleId){let data;try{data=await api('/pilot/panel'+(vehicleId?'?vehicleId='+encodeURIComponent(vehicleId):''));}catch(err){if(err.httpStatus===403&&epoch===generation){panelData=null;el('panel').replaceChildren();}throw err;}if(epoch!==generation||!token)return;panelData=data;panelVehicle=data.vehicleId||null;renderPanel();renderExpertCourses(Boolean(data.isVerifiedExpert));}
-function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
+function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;root.append(anchor(qaProfileCard(),'perfiles'));if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
 function openPasswordFromLink(tries=0){if(new URLSearchParams(location.search).get('ir')!=='contrasena')return;const b=[...document.querySelectorAll('#panel button')].find(x=>x.textContent==='Crear o cambiar contrase\xF1a');if(!b){if(tries<20)setTimeout(()=>openPasswordFromLink(tries+1),300);return;}history.replaceState(null,'',location.pathname);b.scrollIntoView({block:'center'});b.click();}
 // Enlace de los avisos de WhatsApp (/cuenta#seccion): lleva una sola vez a la secci\xF3n donde se toma la misma decisi\xF3n.
 function anchor(n,id){if(n&&!n.id)n.id=id;return n;}
@@ -150995,6 +151110,9 @@ function alertsCard(side,vehicleId){const body=h('div',{class:'stack'},h('p',{cl
 let msgUnread=null;
 /* Premium que el taller activa a sus clientes: tantos como incluya su plan. */
 // Nombre del due\xF1o en las fichas: apagado por defecto; la tarjeta se oculta si la base a\xFAn no est\xE1 actualizada.
+// Cuentas de prueba con varios perfiles: la tarjeta solo aparece si /admin activ\xF3 la cuenta.
+function qaProfileCard(){const names={dueno:'Due\xF1o',taller:'Taller',almacen:'Almac\xE9n'};const body=h('div',{class:'chips'});const c=card('Cambiar de perfil',null,h('p',{class:'note',text:'Cuenta de pruebas: el panel muestra un perfil a la vez.'}),body);c.hidden=true;
+ api('/auth/profiles').then(d=>{if(!d.enabled)return;for(const role of d.roles){if(role===d.current)continue;const b=btn(names[role],'ghost',async()=>{b.disabled=true;try{const r=await api('/auth/profiles',{method:'POST',body:JSON.stringify({role})});await webSession('session',{refreshToken:r.refreshToken});location.reload();}catch(err){showResult(err.message);b.disabled=false;}});body.append(b);}c.hidden=false;}).catch(()=>undefined);return c;}
 function ownerNameCard(){const check=h('input',{type:'checkbox'});const c=card('Datos en las fichas',null,h('label',{class:'note'},check,' Mostrar el nombre del due\xF1o en las fichas'),h('p',{class:'note',text:'Apagado, la ficha muestra solo el veh\xEDculo.'}));c.hidden=true;
  api('/pilot/shop/owner-name').then(d=>{if(!d.available||!d.canManage)return;check.checked=d.showOwnerName;c.hidden=false;}).catch(()=>undefined);
  check.onchange=async()=>{check.disabled=true;try{const r=await api('/pilot/shop/owner-name',{method:'POST',body:JSON.stringify({show:check.checked})});check.checked=r.showOwnerName;showResult(r.showOwnerName?'Las fichas mostrar\xE1n el nombre del due\xF1o.':'Las fichas ya no muestran el nombre del due\xF1o.');}catch(err){check.checked=!check.checked;showResult(err.message);}check.disabled=false;};
@@ -151786,7 +151904,7 @@ async function pilotPageRoutes(app2, options = {}) {
 
 // packages/api/dist/interfaces/account-self-service.routes.js
 init_zod();
-import { randomUUID as randomUUID35 } from "node:crypto";
+import { randomUUID as randomUUID36 } from "node:crypto";
 init_rate_limit();
 init_login_codes();
 init_password();
@@ -151821,7 +151939,7 @@ async function accountSelfServiceRoutes(app2, options = {}) {
       await conn.end().catch(() => void 0);
     }
   };
-  const audit8 = (conn, request, eventType) => conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, ?, ?, ?, 'User', ?, UTC_TIMESTAMP(3))", [randomUUID35(), eventType, request.userId, String(request.userRole), request.userId]);
+  const audit8 = (conn, request, eventType) => conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, ?, ?, ?, 'User', ?, UTC_TIMESTAMP(3))", [randomUUID36(), eventType, request.userId, String(request.userRole), request.userId]);
   app2.addHook("onSend", async (_request, reply) => {
     reply.header("Cache-Control", "no-store");
   });
@@ -151854,7 +151972,7 @@ async function accountSelfServiceRoutes(app2, options = {}) {
     await withConn(async (conn) => {
       await conn.query("UPDATE `User` SET passwordHash = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ? AND deletedAt IS NULL", [passwordHash, request.userId]);
       await audit8(conn, request, "account.password.changed");
-      await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'account.password', ?)", [randomUUID35(), `password:${request.userId}:${randomUUID35()}`, request.userId, JSON.stringify({ message: "Tu contrase\xF1a de AutoMantPro cambi\xF3. Si no fuiste t\xFA, escr\xEDbenos por aqu\xED de inmediato." })]);
+      await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'account.password', ?)", [randomUUID36(), `password:${request.userId}:${randomUUID36()}`, request.userId, JSON.stringify({ message: "Tu contrase\xF1a de AutoMantPro cambi\xF3. Si no fuiste t\xFA, escr\xEDbenos por aqu\xED de inmediato." })]);
     });
     return { data: { saved: true, message: "Listo: ya puedes entrar con tu celular y esta contrase\xF1a." }, error: null };
   });
@@ -151917,7 +152035,7 @@ init_outbox_delivery_store();
 
 // packages/api/dist/infrastructure/messaging/imported-contact-store.js
 init_apply();
-import { createHash as createHash15, randomUUID as randomUUID38 } from "node:crypto";
+import { createHash as createHash15, randomUUID as randomUUID39 } from "node:crypto";
 var MysqlImportedContactStore = class {
   connect;
   constructor(connect = openConnection) {
@@ -151941,7 +152059,7 @@ var MysqlImportedContactStore = class {
           skipped++;
           continue;
         }
-        const [result] = await conn.query("INSERT INTO `ImportedContact` (id, phone, displayName, category, reason, lastMessageAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE displayName = VALUES(displayName), category = VALUES(category), reason = VALUES(reason), lastMessageAt = VALUES(lastMessageAt)", [randomUUID38(), c.phone, c.name, c.category, c.reason, c.lastMessage]);
+        const [result] = await conn.query("INSERT INTO `ImportedContact` (id, phone, displayName, category, reason, lastMessageAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE displayName = VALUES(displayName), category = VALUES(category), reason = VALUES(reason), lastMessageAt = VALUES(lastMessageAt)", [randomUUID39(), c.phone, c.name, c.category, c.reason, c.lastMessage]);
         if (Number(result.affectedRows) === 1)
           imported++;
         else
@@ -151964,8 +152082,8 @@ Si no quieres recibir m\xE1s mensajes de AutoMantPro, responde: BAJA`;
           continue;
         }
         await conn.query("UPDATE `ImportedContact` SET status = 'approved', contactedAt = UTC_TIMESTAMP(3) WHERE id = ?", [contact.id]);
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'contact.reactivation', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID38(), `reactivation:${createHash15("sha256").update(phone).digest("hex").slice(0, 40)}`, phone, JSON.stringify({ message: text19 })]);
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, entityType, entityId, `after`, createdAt) VALUES (?, 'contact.reactivation.queued', 'ImportedContact', ?, ?, UTC_TIMESTAMP(3))", [randomUUID38(), contact.id, JSON.stringify({ approvedBy })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'contact.reactivation', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID39(), `reactivation:${createHash15("sha256").update(phone).digest("hex").slice(0, 40)}`, phone, JSON.stringify({ message: text19 })]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, entityType, entityId, `after`, createdAt) VALUES (?, 'contact.reactivation.queued', 'ImportedContact', ?, ?, UTC_TIMESTAMP(3))", [randomUUID39(), contact.id, JSON.stringify({ approvedBy })]);
         queued++;
       }
       return { queued, skipped };
@@ -151987,7 +152105,7 @@ init_appointment_store();
 init_contracts();
 init_messages();
 init_workshop_map();
-import { createHash as createHash16, randomUUID as randomUUID43 } from "node:crypto";
+import { createHash as createHash16, randomUUID as randomUUID44 } from "node:crypto";
 
 // packages/api/dist/application/map/nearby-shops.js
 init_workshop_map();
@@ -152065,7 +152183,7 @@ init_apply();
 init_contracts();
 init_vehicle_care_store();
 init_weekly_hours();
-import { randomUUID as randomUUID42 } from "node:crypto";
+import { randomUUID as randomUUID43 } from "node:crypto";
 var rows41 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
 var fail18 = (code6) => {
   throw new LocalMarketplaceError(code6);
@@ -152166,7 +152284,7 @@ var ShopExtrasStore = class {
     });
   }
   async audit(conn, userId, eventType, entityType, entityId, after) {
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'taller', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID42(), eventType, userId, entityType, entityId, JSON.stringify(after)]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'taller', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID43(), eventType, userId, entityType, entityId, JSON.stringify(after)]);
   }
   /** Lo que el panel del taller muestra y edita: tarifario completo, horario por día y domicilio. */
   overview(userId) {
@@ -152201,7 +152319,7 @@ var ShopExtrasStore = class {
       const [same] = await rows41(conn, "SELECT id FROM `ShopTariff` WHERE shopId = ? AND active = 1 AND name = ?", [shop.id, name]);
       if (same)
         fail18("TARIFF_DUPLICATE");
-      const id3 = randomUUID42();
+      const id3 = randomUUID43();
       await conn.query("INSERT INTO `ShopTariff` (id, shopId, name, priceFromUsd, durationMin) VALUES (?, ?, ?, ?, ?)", [id3, shop.id, name, input.priceFromUsd, input.durationMin ?? null]);
       await this.audit(conn, userId, "tariff.created", "ShopTariff", id3, { shopId: shop.id, name, priceFromUsd: input.priceFromUsd, durationMin: input.durationMin ?? null });
       return { id: id3, name, priceFromUsd: input.priceFromUsd, durationMin: input.durationMin ?? null, active: true };
@@ -152485,7 +152603,7 @@ var ShopDirectoryStore = class {
       if (err4.code !== "ER_NO_SUCH_TABLE")
         throw err4;
     });
-    const id3 = randomUUID43();
+    const id3 = randomUUID44();
     const ref4 = shortRef(id3);
     const services = [...new Set((input.services?.length ? input.services : [input.service]).map((name) => name.replace(/\s+/g, " ").trim()))];
     const service = services.join(", ");
@@ -152511,8 +152629,8 @@ var ShopDirectoryStore = class {
     const attached = input.shareSheet ? " Adjunt\xF3 la ficha de su veh\xEDculo: \xE1brela en la cita." : "";
     const message2 = `\u{1F4C5} Nueva cita pedida para ${label5}: ${service}, ${formatEcDateTime(at)}.${pickedNames.length ? ` El due\xF1o marc\xF3 del plan: ${pickedNames.slice(0, 8).join(", ")}${pickedNames.length > 8 ? ` y ${pickedNames.length - 8} m\xE1s` : ""}.` : ""}${brief ? ` ${brief}` : ""}${attached}
 Conf\xEDrmala o prop\xF3n otra fecha desde tu panel (Citas por atender), o responde: Confirmar ${ref4}.${pickupText(pickup)}`;
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.booking', ?)", [randomUUID43(), `booking:${id3}:shop`, shop.userId, JSON.stringify({ message: message2 })]);
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'booking.direct.requested', ?, 'dueno', 'Appointment', ?, ?, UTC_TIMESTAMP(3))", [randomUUID43(), userId, id3, JSON.stringify({ shopId: input.shopId, vehicleId: input.vehicleId, service, scheduledAt: at.toISOString(), ...pickup ? { pickup: true } : {}, ...picked.length ? { planServiceIds: picked } : {} })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.booking', ?)", [randomUUID44(), `booking:${id3}:shop`, shop.userId, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'booking.direct.requested', ?, 'dueno', 'Appointment', ?, ?, UTC_TIMESTAMP(3))", [randomUUID44(), userId, id3, JSON.stringify({ shopId: input.shopId, vehicleId: input.vehicleId, service, scheduledAt: at.toISOString(), ...pickup ? { pickup: true } : {}, ...picked.length ? { planServiceIds: picked } : {} })]);
     return { appointmentRef: ref4, duplicate: false, message: `Cita ${ref4} pedida a ${shop.name} para ${formatEcDateTime(at)}. El taller la confirma o te propone otra fecha; te avisaremos.` };
   }
 };
@@ -152662,7 +152780,7 @@ init_zod();
 // packages/api/dist/infrastructure/messaging/catalog-store.js
 init_apply();
 init_contracts();
-import { randomUUID as randomUUID44 } from "node:crypto";
+import { randomUUID as randomUUID45 } from "node:crypto";
 var rows43 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
 var fail20 = (c) => {
   throw new LocalMarketplaceError(c);
@@ -152786,7 +152904,7 @@ var CatalogStore = class {
     });
   }
   audit(conn, userId, eventType, productId, after) {
-    return conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'almacen', 'Product', ?, ?, UTC_TIMESTAMP(3))", [randomUUID44(), eventType, userId, productId, JSON.stringify(after)]);
+    return conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'almacen', 'Product', ?, ?, UTC_TIMESTAMP(3))", [randomUUID45(), eventType, userId, productId, JSON.stringify(after)]);
   }
   /** Desactivar oculta el producto al comprador sin perder su historial; se puede reactivar. */
   setActive(userId, productId, active) {
@@ -152808,7 +152926,7 @@ var CatalogStore = class {
         fail20("FITMENT_LIMIT");
       if (existing.some((f) => String(f.make).toLowerCase() === make.toLowerCase() && String(f.model ?? "").toLowerCase() === (model ?? "").toLowerCase() && (f.yearFrom ?? null) === yearFrom && (f.yearTo ?? null) === yearTo))
         fail20("FITMENT_DUPLICATE");
-      const id3 = randomUUID44();
+      const id3 = randomUUID45();
       await conn.query("INSERT INTO `ProductFitment` (id, productId, make, model, yearFrom, yearTo) VALUES (?, ?, ?, ?, ?, ?)", [id3, productId, make, model, yearFrom, yearTo]);
       await this.audit(conn, userId, "catalog.fitment.added", productId, { make, model, yearFrom, yearTo });
       return { id: id3, make, model, yearFrom, yearTo };
@@ -152835,7 +152953,7 @@ var CatalogStore = class {
             await conn.query("UPDATE `Product` SET price = ?, stock = COALESCE(?, stock), updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [item2.price, item2.stock, productId]);
             summary.updated++;
           } else {
-            productId = randomUUID44();
+            productId = randomUUID45();
             await conn.query("INSERT INTO `Product` (id, storeId, name, price, stock, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [productId, store.id, item2.name, item2.price, item2.stock ?? 0]);
             byName.set(item2.name.toLowerCase(), productId);
             summary.created++;
@@ -152851,10 +152969,10 @@ var CatalogStore = class {
             continue;
           if (fits2.length >= FITMENT_LIMIT)
             fail20("FITMENT_LIMIT");
-          await conn.query("INSERT INTO `ProductFitment` (id, productId, make, model, yearFrom, yearTo) VALUES (?, ?, ?, ?, ?, ?)", [randomUUID44(), productId, item2.make, item2.model, item2.yearFrom, item2.yearTo]);
+          await conn.query("INSERT INTO `ProductFitment` (id, productId, make, model, yearFrom, yearTo) VALUES (?, ?, ?, ?, ?, ?)", [randomUUID45(), productId, item2.make, item2.model, item2.yearFrom, item2.yearTo]);
           summary.fitments++;
         }
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'catalog.import', ?, 'almacen', 'Store', ?, ?, UTC_TIMESTAMP(3))", [randomUUID44(), userId, store.id, JSON.stringify(summary)]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'catalog.import', ?, 'almacen', 'Store', ?, ?, UTC_TIMESTAMP(3))", [randomUUID45(), userId, store.id, JSON.stringify(summary)]);
         await conn.query("COMMIT");
         open2 = false;
         return summary;
@@ -153283,7 +153401,7 @@ init_commands();
 init_apply();
 init_fleet_access();
 init_vehicle_card_store();
-import { randomBytes as randomBytes13, randomUUID as randomUUID45 } from "node:crypto";
+import { randomBytes as randomBytes13, randomUUID as randomUUID46 } from "node:crypto";
 var rows45 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var fail21 = (code6) => {
   throw new FleetAccessError(code6);
@@ -153345,7 +153463,7 @@ var VehicleTransferStore = class {
       if (vehicle.fleetId)
         return fail21("TRANSFER_FLEET_VEHICLE");
       const code6 = newTransferCode();
-      const id3 = randomUUID45();
+      const id3 = randomUUID46();
       await conn.query("UPDATE `VehicleTransfer` SET status = 'cancelled' WHERE vehicleId = ? AND status = 'pending'", [vehicleId]);
       await conn.query("INSERT INTO `VehicleTransfer` (id, codeHash, vehicleId, fromUserId, status, expiresAt) VALUES (?, ?, ?, ?, 'pending', DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? DAY))", [id3, secretHash(code6), vehicleId, userId, TRANSFER_DAYS]);
       await this.audit(conn, userId, "dueno", "vehicle.transfer.created", "Vehicle", vehicleId, { transferId: id3, days: TRANSFER_DAYS });
@@ -153433,10 +153551,10 @@ var VehicleTransferStore = class {
     return { vehicleId, vehicleLabel: text19, services: Number(services?.n ?? 0) };
   }
   async notify(conn, recipient, dedup, kind, message2) {
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID45(), dedup.slice(0, 191), recipient, kind, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID46(), dedup.slice(0, 191), recipient, kind, JSON.stringify({ message: message2 })]);
   }
   async audit(conn, userId, role, eventType, entityType, entityId, after) {
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID45(), eventType, userId, role, entityType, entityId, JSON.stringify(after)]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID46(), eventType, userId, role, entityType, entityId, JSON.stringify(after)]);
   }
 };
 
@@ -154005,7 +154123,7 @@ init_recommendations();
 init_vehicle_care_store();
 init_shop_vehicle_access();
 init_flow_extras();
-import { randomUUID as randomUUID48 } from "node:crypto";
+import { randomUUID as randomUUID49 } from "node:crypto";
 var RECONTACT_DAYS = 30;
 var RECONTACT_KIND = "care.recontact";
 var DAY = 864e5;
@@ -154091,7 +154209,7 @@ var ShopRecontactStore = class {
       const due = await this.topDue(conn, vehicle);
       if (!due)
         return fail2("RECONTACT_NOTHING_DUE", "Este veh\xEDculo ya no tiene servicios vencidos ni pr\xF3ximos.");
-      const id3 = randomUUID48();
+      const id3 = randomUUID49();
       await conn.query("INSERT INTO `ShopRecontact` (id, shopId, vehicleId, sentBy, service, createdAt) VALUES (?, ?, ?, ?, ?, ?)", [id3, shop.id, vehicleId, userId, due.serviceName.slice(0, 120), now]);
       const message2 = `\u{1F514} ${shop.name} te recuerda que tu ${label3(vehicle)} tiene un servicio ${due.state === "urgente" ? "vencido" : "pr\xF3ximo"}: ${due.serviceName} (${due.label.toLowerCase()}). Si quieres pedir tu cita, entra a tu panel en \xABTalleres cerca de ti\xBB. Para dejar de recibir recordatorios: Alertas no`;
       await queueNotice(conn, String(vehicle.userId), `recontact:${id3}`, RECONTACT_KIND, message2);
@@ -154117,7 +154235,7 @@ var ShopRecontactStore = class {
 
 // packages/api/dist/infrastructure/messaging/appointment-waitlist.js
 init_flow_extras();
-import { randomUUID as randomUUID49 } from "node:crypto";
+import { randomUUID as randomUUID50 } from "node:crypto";
 var HORIZON_DAYS2 = 90;
 var WAITLIST_KIND = "care.waitlist";
 var ecToday = (now) => new Date(now.getTime() - 5 * 36e5).toISOString().slice(0, 10);
@@ -154145,7 +154263,7 @@ var AppointmentWaitlist = class {
       const [waiting] = await rows8(conn, "SELECT id FROM `AppointmentWaitlist` WHERE shopId = ? AND ownerUserId = ? AND wantedDate = ? AND notifiedAt IS NULL", [shopId, userId, date2]);
       if (waiting)
         return { duplicate: true, message: `Ya est\xE1s en la lista de espera de ${shop.name} para el ${shown2(date2)}.` };
-      const id3 = randomUUID49();
+      const id3 = randomUUID50();
       await conn.query("INSERT INTO `AppointmentWaitlist` (id, shopId, ownerUserId, wantedDate, createdAt) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, shopId, userId, date2]);
       await audit2(conn, "booking.waitlist.joined", userId, "dueno", "AppointmentWaitlist", id3, null, { shopId, date: date2 });
       return { duplicate: false, message: `Listo: si se libera un horario en ${shop.name} el ${shown2(date2)}, te avisamos una sola vez. No reservamos nada: si te avisamos, pide tu cita cuanto antes.` };
@@ -154310,7 +154428,7 @@ init_zod();
 // packages/api/dist/infrastructure/qr/qr-link-store.js
 init_apply();
 init_vehicle_care_store();
-import { randomUUID as randomUUID50 } from "node:crypto";
+import { randomUUID as randomUUID51 } from "node:crypto";
 
 // packages/api/dist/infrastructure/qr/qr-token.js
 var QRCode = __toESM(require_lib6(), 1);
@@ -154402,7 +154520,7 @@ var QrLinkStore = class {
   async issue(conn, kind, subjectId, createdBy, label5) {
     const expiresAtMs = Date.now() + QR_MINUTES * 6e4;
     const token2 = signQrToken(kind, subjectId, expiresAtMs);
-    await conn.query("INSERT INTO `QrLinkToken` (id, kind, subjectId, tokenHash, expiresAt, createdBy) VALUES (?, ?, ?, ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? MINUTE), ?)", [randomUUID50(), kind, subjectId, qrTokenHash(token2), QR_MINUTES, createdBy]);
+    await conn.query("INSERT INTO `QrLinkToken` (id, kind, subjectId, tokenHash, expiresAt, createdBy) VALUES (?, ?, ?, ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? MINUTE), ?)", [randomUUID51(), kind, subjectId, qrTokenHash(token2), QR_MINUTES, createdBy]);
     const url = `${site2()}/cuenta#qr=${token2}`;
     return { svg: await qrSvg(url), url, expiresAt: new Date(expiresAtMs).toISOString(), label: label5 };
   }
@@ -154474,7 +154592,7 @@ var QrLinkStore = class {
       if (existing?.status === "approved")
         throw E.already();
       await this.spend(conn, token2);
-      const linkId = existing ? String(existing.id) : randomUUID50();
+      const linkId = existing ? String(existing.id) : randomUUID51();
       if (existing)
         await conn.query("UPDATE `ShopVehicleLink` SET status = 'approved', origin = 'shop_qr', decidedBy = ?, decidedAt = UTC_TIMESTAMP(3) WHERE id = ?", [userId, linkId]);
       else
@@ -154502,7 +154620,7 @@ var QrLinkStore = class {
       if (existing?.status === "pending")
         throw E.pending();
       await this.spend(conn, token2);
-      const linkId = existing ? String(existing.id) : randomUUID50();
+      const linkId = existing ? String(existing.id) : randomUUID51();
       if (existing)
         await conn.query("UPDATE `ShopVehicleLink` SET status = 'pending', origin = 'vehicle_qr', requestedBy = ?, decidedBy = NULL, decidedAt = NULL WHERE id = ?", [userId, linkId]);
       else
@@ -154551,10 +154669,10 @@ var QrLinkStore = class {
     await conn.query("DELETE FROM `VehicleShopBlock` WHERE vehicleId = ? AND shopId = ?", [vehicleId, shopId]);
   }
   async notify(conn, recipient, dedup, message2) {
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'qr.link', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID50(), dedup.slice(0, 191), recipient, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'qr.link', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID51(), dedup.slice(0, 191), recipient, JSON.stringify({ message: message2 })]);
   }
   async audit(conn, userId, role, eventType, linkId, after) {
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, ?, 'ShopVehicleLink', ?, ?, UTC_TIMESTAMP(3))", [randomUUID50(), eventType, userId, role, linkId, JSON.stringify(after)]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, ?, 'ShopVehicleLink', ?, ?, UTC_TIMESTAMP(3))", [randomUUID51(), eventType, userId, role, linkId, JSON.stringify(after)]);
   }
 };
 
@@ -154640,7 +154758,7 @@ init_fleet_access();
 init_notice_channels();
 init_flow_extras();
 init_vehicle_care_store();
-import { randomUUID as randomUUID51 } from "node:crypto";
+import { randomUUID as randomUUID52 } from "node:crypto";
 var marks2 = (n3) => Array.from({ length: n3 }, () => "?").join(",");
 var day4 = (value2) => value2 ? new Date(value2).toISOString().slice(0, 10) : null;
 var vehicleName = (v, withPlate2) => `${v.make} ${v.model} ${v.year}${withPlate2 && v.plate ? ` (${v.plate})` : ""}`;
@@ -154732,7 +154850,7 @@ var AlertStore = class {
       const label5 = this.label(input.label);
       const at = this.when(input.dueAt, input.dueKm);
       await rows8(conn, "SELECT pausedAt, pausedBy, deletedAt FROM `Alert` LIMIT 0");
-      const id3 = randomUUID51();
+      const id3 = randomUUID52();
       await inTransaction(conn, async () => {
         await conn.query("INSERT INTO `Alert` (id, vehicleId, label, dueKm, dueAt, source, createdBy, shopId, createdAt) VALUES (?, ?, ?, ?, ?, 'manual', ?, ?, UTC_TIMESTAMP(3))", [id3, input.vehicleId, label5, input.dueKm, at, userId, scope.shopId]);
         if (scope.side === "taller") {
@@ -154779,7 +154897,7 @@ init_chat_thread_store();
 init_fleet_access();
 init_flow_extras();
 init_vehicle_care_store();
-import { randomUUID as randomUUID53 } from "node:crypto";
+import { randomUUID as randomUUID54 } from "node:crypto";
 var MENTION = /(^|\s)@asistente\b[,:]?/i;
 var CLOSED = ["cerrada", "cancelada"];
 var MAX_PER_10_MIN2 = 20;
@@ -154835,7 +154953,7 @@ var OrderMessageStore = class {
       const [recent] = await rows8(conn, "SELECT COUNT(*) AS n FROM `WorkOrderMessage` WHERE workOrderId = ? AND authorId = ? AND createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 10 MINUTE)", [order.id, userId]);
       if (Number(recent?.n ?? 0) >= MAX_PER_10_MIN2)
         return fail2("TOO_MANY_MESSAGES", "Enviaste muchos mensajes seguidos. Espera unos minutos.", 429);
-      const id3 = randomUUID53();
+      const id3 = randomUUID54();
       await conn.query("INSERT INTO `WorkOrderMessage` (id, workOrderId, authorId, side, body, createdAt) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, order.id, userId, order.side, text19]);
       const recipients = order.side === "taller" ? [order.ownerId, ...await fleetManagers(conn, order.vehicleId)] : [order.shopUserId];
       const from = order.side === "taller" ? `de ${order.shopName}` : "del cliente";
@@ -154843,7 +154961,7 @@ var OrderMessageStore = class {
       for (const recipient of new Set(recipients)) {
         if (recipient === userId)
           continue;
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'order.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID53(), `ordermsg:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje ${from} en ${code5(number2)}: \xAB${short6}\xBB` })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'order.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID54(), `ordermsg:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje ${from} en ${code5(number2)}: \xAB${short6}\xBB` })]);
       }
       if (MENTION.test(text19)) {
         const question = text19.replace(MENTION, " ").trim() || "Hola";
@@ -155100,7 +155218,7 @@ init_error_messages();
 // packages/api/dist/infrastructure/shop-forms/shop-form-store.js
 init_apply();
 init_shop_vehicle_access();
-import { randomUUID as randomUUID54 } from "node:crypto";
+import { randomUUID as randomUUID55 } from "node:crypto";
 
 // packages/api/dist/application/shop-forms/fields.js
 init_zod();
@@ -155260,7 +155378,7 @@ var ShopFormStore = class {
       const [count3] = await rows48(c, "SELECT COUNT(*) AS n FROM `ShopFormTemplate` WHERE shopId=? AND active=true", [shop.shopId]);
       if (Number(count3?.n ?? 0) >= MAX_ACTIVE_TEMPLATES)
         throw new ShopFormError("FORM_TEMPLATE_LIMIT");
-      const id3 = randomUUID54();
+      const id3 = randomUUID55();
       await c.query("INSERT INTO `ShopFormTemplate` (id,shopId,name,purpose,fields,createdBy) VALUES (?,?,?,?,?,?)", [id3, shop.shopId, input.name, input.purpose, JSON.stringify(input.fields), userId]);
       return { id: id3 };
     });
@@ -155295,7 +155413,7 @@ var ShopFormStore = class {
       if (!filled.ok)
         throw new ShopFormError(filled.code, filled.field);
       const note = input.note?.trim().slice(0, 300) || null;
-      const id3 = randomUUID54();
+      const id3 = randomUUID55();
       await c.query("INSERT INTO `ShopFormEntry` (id,templateId,shopId,vehicleId,serviceRecordId,templateName,`values`,note,createdBy) VALUES (?,?,?,?,?,?,?,?,?)", [id3, String(tpl.id), shop.shopId, input.vehicleId, recordId, String(tpl.name), JSON.stringify(filled.values), note, userId]);
       return { id: id3 };
     });
@@ -155463,7 +155581,7 @@ init_shop_indicators();
 init_supply_store();
 init_appointment_capacity();
 init_record_photos();
-import { randomUUID as randomUUID57 } from "node:crypto";
+import { randomUUID as randomUUID58 } from "node:crypto";
 
 // packages/api/dist/infrastructure/messaging/plan-records.js
 var rows49 = async (c, sql, args = []) => (await c.query(sql, args))[0];
@@ -155711,7 +155829,7 @@ async function orderPace(conn, orders, now = /* @__PURE__ */ new Date()) {
 }
 
 // packages/api/dist/infrastructure/messaging/vehicle-archive.js
-import { randomUUID as randomUUID55 } from "node:crypto";
+import { randomUUID as randomUUID56 } from "node:crypto";
 var rows52 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var err3 = (code6) => Object.assign(new Error(code6), { code: code6 });
 var archivedSql = "SELECT v.id, v.make, v.model, v.year, v.plate, v.deletedAt, (SELECT a.reason FROM `AuditLog` a WHERE a.entityType = 'Vehicle' AND a.entityId = v.id AND a.eventType = 'vehicle.archived' ORDER BY a.createdAt DESC LIMIT 1) AS reason FROM `Vehicle` v WHERE v.userId = ? AND v.fleetId IS NULL AND v.deletedAt IS NOT NULL AND EXISTS (SELECT 1 FROM `AuditLog` a WHERE a.entityType = 'Vehicle' AND a.entityId = v.id AND a.eventType = 'vehicle.archived' AND a.actorUserId = ?)";
@@ -155731,7 +155849,7 @@ async function archiveVehicle(conn, userId, vehicleId, reason) {
   if ((await rows52(conn, "SELECT id FROM `WorkOrder` WHERE vehicleId = ? AND status NOT IN ('cerrada','cancelada') LIMIT 1", [vehicleId])).length)
     throw err3("ORDER_OPEN");
   await conn.query("UPDATE `Vehicle` SET deletedAt = CURRENT_TIMESTAMP(3), remindersOptIn = FALSE, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [vehicleId]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'vehicle.archived', ?, 'dueno', 'Vehicle', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID55(), userId, vehicleId, reason]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'vehicle.archived', ?, 'dueno', 'Vehicle', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID56(), userId, vehicleId, reason]);
   return { message: `${String(v.make)} ${String(v.model)} ${String(v.year)} archivado. Su historial se conserva; lo reactivas cuando quieras desde \xABVeh\xEDculos archivados\xBB.` };
 }
 async function reactivateVehicle(conn, userId, vehicleId) {
@@ -155739,7 +155857,7 @@ async function reactivateVehicle(conn, userId, vehicleId) {
   if (!v)
     throw err3("NOT_FOUND");
   await conn.query("UPDATE `Vehicle` SET deletedAt = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [vehicleId]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'vehicle.reactivated', ?, 'dueno', 'Vehicle', ?, '{}', UTC_TIMESTAMP(3))", [randomUUID55(), userId, vehicleId]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'vehicle.reactivated', ?, 'dueno', 'Vehicle', ?, '{}', UTC_TIMESTAMP(3))", [randomUUID56(), userId, vehicleId]);
   return { vehicleId, message: `${String(v.make)} ${String(v.model)} ${String(v.year)} volvi\xF3 a tu garaje con su historial. Activa los recordatorios si los quieres.` };
 }
 
@@ -155770,7 +155888,7 @@ init_reminder_done();
 init_apply();
 init_shop_vehicle_access();
 init_catalogs();
-import { randomUUID as randomUUID56 } from "node:crypto";
+import { randomUUID as randomUUID57 } from "node:crypto";
 var rows53 = async (c, sql, args = []) => (await c.query(sql, args))[0];
 var PlanOverrideError = class extends Error {
   code;
@@ -155830,7 +155948,7 @@ var VehiclePlanOverrideStore = class {
           throw new PlanOverrideError("NOT_FOUND");
         appointmentId = String(appointment.id);
       }
-      const id3 = randomUUID56();
+      const id3 = randomUUID57();
       const base = [id3, input.vehicleId, input.serviceId, input.km, `${input.doneAt} 12:00:00.000`, role === "taller" ? "taller" : "dueno", shopId, userId, input.recordedAt ? new Date(input.recordedAt).toISOString().slice(0, 23).replace("T", " ") : /* @__PURE__ */ new Date()];
       try {
         await c.query("INSERT INTO `VehicleServiceRecord` (id,vehicleId,serviceId,km,doneAt,source,shopId,createdBy,createdAt,detail,parts,costUsd,shopName,technician,finding,nextDueAt,nextDueKm,appointmentId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [...base, fields.detail, fields.parts.length ? JSON.stringify(fields.parts) : null, fields.costUsd, fields.shopName, fields.technician, fields.finding, fields.nextDueAt, fields.nextDueKm, appointmentId]);
@@ -155845,7 +155963,7 @@ var VehiclePlanOverrideStore = class {
       }
       if (role === "taller") {
         const serviceName5 = serviceTaxonomy.categories.flatMap((cat) => cat.subservices).find((x) => x.id === input.serviceId)?.name ?? "un servicio";
-        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID56(), `plan-record:${input.vehicleId}:${new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)}`, String(vehicle.userId), "care.service", JSON.stringify({ message: `\u{1F527} El taller registr\xF3 ${serviceName5.toLowerCase()} en el plan de tu veh\xEDculo. M\xEDralo en la ficha, en el plan de mantenimiento.` })]);
+        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `plan-record:${input.vehicleId}:${new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)}`, String(vehicle.userId), "care.service", JSON.stringify({ message: `\u{1F527} El taller registr\xF3 ${serviceName5.toLowerCase()} en el plan de tu veh\xEDculo. M\xEDralo en la ficha, en el plan de mantenimiento.` })]);
       }
       return { id: id3 };
     });
@@ -155877,7 +155995,7 @@ var VehiclePlanOverrideStore = class {
         if (fields.operation || fields.procedureRef)
           throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
       }
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), "vehicle.service-record.update", userId, role, "VehicleServiceRecord", input.id, JSON.stringify({ serviceId: record.serviceId, km: record.km, doneAt: record.doneAt }), JSON.stringify({ ...after, detail: after.detail ? "(texto)" : null, operation: after.operation ? "(texto)" : null })]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.update", userId, role, "VehicleServiceRecord", input.id, JSON.stringify({ serviceId: record.serviceId, km: record.km, doneAt: record.doneAt }), JSON.stringify({ ...after, detail: after.detail ? "(texto)" : null, operation: after.operation ? "(texto)" : null })]);
     });
   }
   /** Quita un registro con las mismas reglas; sus fotos quedan en la ficha, sin registro. */
@@ -155889,7 +156007,7 @@ var VehiclePlanOverrideStore = class {
           throw err4;
       });
       await c.query("DELETE FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), "vehicle.service-record.remove", userId, role, "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, source: record.source }), null]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.remove", userId, role, "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, source: record.source }), null]);
     });
   }
   /**
@@ -155909,9 +156027,9 @@ var VehiclePlanOverrideStore = class {
           throw err4;
       });
       await c.query("DELETE FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,reason,createdAt) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), "vehicle.service-record.voided", userId, "taller", "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, createdAt: record.createdAt, createdBy: record.createdBy }), JSON.stringify({ shopId: shop.id }), reason]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,reason,createdAt) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.voided", userId, "taller", "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, createdAt: record.createdAt, createdBy: record.createdBy }), JSON.stringify({ shopId: shop.id }), reason]);
       const label5 = `${String(record.make)} ${String(record.model)} ${String(record.year)}`;
-      await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID56(), `record-void:${id3}`, String(record.ownerId), "care.service", JSON.stringify({ message: `\u270F\uFE0F ${String(shop.name)} anul\xF3 un registro del historial de tu ${label5} (${String(record.serviceId)}). Motivo: ${reason}. Tu plan se recalcula sin ese registro.` })]);
+      await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `record-void:${id3}`, String(record.ownerId), "care.service", JSON.stringify({ message: `\u270F\uFE0F ${String(shop.name)} anul\xF3 un registro del historial de tu ${label5} (${String(record.serviceId)}). Motivo: ${reason}. Tu plan se recalcula sin ese registro.` })]);
       return { message: `Registro anulado. Avisamos al due\xF1o del ${label5} con tu motivo.` };
     });
   }
@@ -155960,14 +156078,14 @@ var VehiclePlanOverrideStore = class {
           throw new PlanOverrideError("FORBIDDEN");
       }
       const [old] = await rows53(c, "SELECT id,intervalKm,intervalMonths,disabled,nota,actorUserId,actorRole,shopId FROM `VehiclePlanOverride` WHERE vehicleId = ? AND serviceId = ?", [input.vehicleId, input.serviceId]);
-      const id3 = String(old?.id ?? randomUUID56());
+      const id3 = String(old?.id ?? randomUUID57());
       const after = { ...input, actorUserId: userId, actorRole: role, shopId };
       await c.query("INSERT INTO `VehiclePlanOverride` (id,vehicleId,serviceId,intervalKm,intervalMonths,disabled,customName,nota,actorUserId,actorRole,shopId,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE intervalKm=VALUES(intervalKm),intervalMonths=VALUES(intervalMonths),disabled=VALUES(disabled),customName=VALUES(customName),nota=VALUES(nota),actorUserId=VALUES(actorUserId),actorRole=VALUES(actorRole),shopId=VALUES(shopId),updatedAt=UTC_TIMESTAMP(3)", [id3, input.vehicleId, input.serviceId, input.intervalKm, input.intervalMonths, input.disabled ? 1 : 0, input.customName?.trim() || null, input.nota || null, userId, role, shopId]);
-      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), input.vehicleId, input.serviceId, old ? JSON.stringify(old) : null, JSON.stringify(after), userId, role, shopId]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), "vehicle.plan.override", userId, role, "Vehicle", input.vehicleId, old ? JSON.stringify({ serviceId: input.serviceId, ...old }) : null, JSON.stringify(after)]);
+      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), input.vehicleId, input.serviceId, old ? JSON.stringify(old) : null, JSON.stringify(after), userId, role, shopId]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.plan.override", userId, role, "Vehicle", input.vehicleId, old ? JSON.stringify({ serviceId: input.serviceId, ...old }) : null, JSON.stringify(after)]);
       if (role === "taller" && (String(old?.intervalKm ?? "") !== String(input.intervalKm ?? "") || String(old?.intervalMonths ?? "") !== String(input.intervalMonths ?? ""))) {
         const serviceName5 = input.customName || serviceTaxonomy.categories.flatMap((cat) => cat.subservices).find((s) => s.id === input.serviceId)?.name || input.serviceId;
-        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID56(), `plan-interval:${input.vehicleId}:${input.serviceId}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `El taller ajust\xF3 el intervalo de ${serviceName5} de tu veh\xEDculo. Nuevo intervalo: ${input.intervalKm ? `${input.intervalKm.toLocaleString("es-EC")} km` : "sin intervalo por km"}${input.intervalMonths ? ` / ${input.intervalMonths} meses` : ""}.` })]);
+        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `plan-interval:${input.vehicleId}:${input.serviceId}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `El taller ajust\xF3 el intervalo de ${serviceName5} de tu veh\xEDculo. Nuevo intervalo: ${input.intervalKm ? `${input.intervalKm.toLocaleString("es-EC")} km` : "sin intervalo por km"}${input.intervalMonths ? ` / ${input.intervalMonths} meses` : ""}.` })]);
       }
     });
   }
@@ -156003,8 +156121,8 @@ var VehiclePlanOverrideStore = class {
         if (!shop || !rel)
           throw new PlanOverrideError("FORBIDDEN");
       }
-      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), vehicleId, serviceId, JSON.stringify(old), JSON.stringify({ factory: true }), userId, role, shopId]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID56(), "vehicle.plan.override.reset", userId, role, "Vehicle", vehicleId, JSON.stringify({ serviceId, ...old }), JSON.stringify({ serviceId, factory: true })]);
+      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), vehicleId, serviceId, JSON.stringify(old), JSON.stringify({ factory: true }), userId, role, shopId]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.plan.override.reset", userId, role, "Vehicle", vehicleId, JSON.stringify({ serviceId, ...old }), JSON.stringify({ serviceId, factory: true })]);
       await c.query("UPDATE `VehiclePlanOverride` SET intervalKm=NULL,intervalMonths=NULL,disabled=1,nota='Restaurado a f\xE1brica',actorUserId=?,actorRole=?,shopId=?,updatedAt=UTC_TIMESTAMP(3) WHERE vehicleId=? AND serviceId=?", [userId, role, shopId, vehicleId, serviceId]);
     });
   }
@@ -156317,7 +156435,7 @@ var PilotPanelStore = class {
       const shop = await this.care.actingShop(conn, userId, role, { openOrders: true });
       const r = await saveReport(conn, shop, userId, number2, input);
       if (r.first)
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.order', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID57(), `report:${r.code}:${shop.id}`, r.ownerId, JSON.stringify({ message: `\u{1F4CB} ${shop.name} dej\xF3 el informe t\xE9cnico de ${r.code} de tu ${r.label}: hallazgos, mediciones, lo hecho y lo pendiente. M\xEDralo en tu perfil: ${accountLink("ordenes")}` })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.order', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID58(), `report:${r.code}:${shop.id}`, r.ownerId, JSON.stringify({ message: `\u{1F4CB} ${shop.name} dej\xF3 el informe t\xE9cnico de ${r.code} de tu ${r.label}: hallazgos, mediciones, lo hecho y lo pendiente. M\xEDralo en tu perfil: ${accountLink("ordenes")}` })]);
       return { message: r.message };
     });
   }
@@ -157820,7 +157938,7 @@ init_login_codes();
 init_plan_store();
 init_billing_store();
 init_claim_store();
-import { randomUUID as randomUUID60 } from "node:crypto";
+import { randomUUID as randomUUID61 } from "node:crypto";
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 var SUB_FILTERS = ["solicitada", "pendiente", "activa", "por_vencer", "vencida", "todas"];
 var CLAIM_FILTERS2 = ["en_admin", "abierto", "respondido", "acordado", "resuelto", "todos"];
@@ -157978,7 +158096,7 @@ async function operatorRoutes(app2, deps = {}) {
         const createdBy = request.operatorKey.createdByUserId;
         for (const phone of phones) {
           const token2 = await loginLinks.create(phone, LOGIN_LINK_HOURS, createdBy);
-          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID60(), `login-apology:${phone}:${since.toISOString().slice(0, 10)}`, phone, JSON.stringify({ message: template(`${site3}/cuenta#enlace=${token2}`) })]);
+          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID61(), `login-apology:${phone}:${since.toISOString().slice(0, 10)}`, phone, JSON.stringify({ message: template(`${site3}/cuenta#enlace=${token2}`) })]);
         }
         await audit8(request, "auth.login_link.apology", null, null, `enlaces de disculpa (${phones.length})`);
       }
@@ -158003,7 +158121,7 @@ async function operatorRoutes(app2, deps = {}) {
     const message2 = text12((request.body ?? {}).text, 1e3);
     if (message2.length < 5)
       return fail27(reply, 400, "TEXT_REQUIRED");
-    await billing.notify(id3, `operator:${randomUUID60()}`, message2);
+    await billing.notify(id3, `operator:${randomUUID61()}`, message2);
     await audit8(request, "support.notice", "User", id3, `aviso de soporte (${message2.length} caracteres)`);
     return { data: { userId: id3, queued: true }, error: null };
   });
@@ -158331,7 +158449,7 @@ var AgentStateError = class extends Error {
 // packages/api/dist/infrastructure/agent/turn-store.js
 init_user_lock();
 init_apply();
-import { createHash as createHash18, randomUUID as randomUUID61 } from "node:crypto";
+import { createHash as createHash18, randomUUID as randomUUID62 } from "node:crypto";
 var digest3 = (text19) => createHash18("sha256").update(text19).digest("hex");
 var rows57 = (result) => result[0];
 var json2 = (value2) => typeof value2 === "string" ? JSON.parse(value2) : value2;
@@ -158380,7 +158498,7 @@ var MysqlAgentTurnStore = class {
     const next = rows57(await conn.query("SELECT GREATEST(UTC_TIMESTAMP(3), DATE_ADD(COALESCE(MAX(createdAt), UTC_TIMESTAMP(3)), INTERVAL 1000 MICROSECOND)) AS nextAt FROM `Message` WHERE conversationId = ?", [conversationId]))[0]?.nextAt;
     const start = new Date(next).getTime();
     for (const [index, message2] of messages.entries()) {
-      await conn.query("INSERT INTO `Message` (id, conversationId, `from`, direction, type, body, createdAt) VALUES (?, ?, ?, ?, 'text', ?, ?)", [randomUUID61(), conversationId, message2.role === "user" ? userId : "automantpro-agent", message2.role === "user" ? "incoming" : "outgoing", message2.content, new Date(start + index)]);
+      await conn.query("INSERT INTO `Message` (id, conversationId, `from`, direction, type, body, createdAt) VALUES (?, ?, ?, ?, 'text', ?, ?)", [randomUUID62(), conversationId, message2.role === "user" ? userId : "automantpro-agent", message2.role === "user" ? "incoming" : "outgoing", message2.content, new Date(start + index)]);
     }
     await conn.query("UPDATE `Conversation` SET turnCount = turnCount + ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [messages.length, conversationId]);
   }
@@ -158408,7 +158526,7 @@ var MysqlAgentTurnStore = class {
         await conn.query("INSERT INTO `AgentTurn` (id, userId, fingerprint) VALUES (?, ?, ?)", [turnId, userId, fingerprint]);
       let conversationId = rows57(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0]?.id;
       if (!conversationId) {
-        conversationId = randomUUID61();
+        conversationId = randomUUID62();
         await conn.query("INSERT INTO `Conversation` (id, userAId, agent, turnCount, createdAt, updatedAt) VALUES (?, ?, 1, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [conversationId, userId]);
       }
       const historyRows = rows57(await conn.query("SELECT direction, body FROM `Message` WHERE conversationId = ? AND type = 'text' ORDER BY createdAt DESC, id DESC LIMIT 20", [conversationId]));
@@ -158451,11 +158569,11 @@ var MysqlAgentTurnStore = class {
         if (Number(row2.expired))
           throw new AgentStateError("PROPOSAL_EXPIRED", 410, "La propuesta caduc\xF3; solicita una nueva.");
         const vehicle = json2(row2.args);
-        const vehicleId = randomUUID61();
+        const vehicleId = randomUUID62();
         await conn.query("INSERT INTO `Vehicle` (id, userId, make, model, year, currentKm, vehicleClass, fuel, plate, usageProfile, remindersOptIn, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [vehicleId, userId, vehicle.brand, vehicle.model, vehicle.year, vehicle.mileage, vehicle.vehicleClass, vehicle.fuel, vehicle.plate, vehicle.usageProfile]);
         const result = JSON.stringify({ vehicleId });
         await conn.query("UPDATE `AgentAction` SET result = ? WHERE id = ? AND userId = ?", [result, id3, userId]);
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'agent.vehicle.confirmed', ?, 'dueno', 'Vehicle', ?, ?, UTC_TIMESTAMP(3))", [randomUUID61(), userId, vehicleId, JSON.stringify({ actionId: id3 })]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'agent.vehicle.confirmed', ?, 'dueno', 'Vehicle', ?, ?, UTC_TIMESTAMP(3))", [randomUUID62(), userId, vehicleId, JSON.stringify({ actionId: id3 })]);
         const conversation = rows57(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0];
         if (conversation)
           await this.appendMessages(conn, String(conversation.id), userId, [{ role: "assistant", content: `Registro confirmado por el usuario. Veh\xEDculo: ${vehicle.brand} ${vehicle.model} ${vehicle.year}. ID: ${vehicleId}.` }]);
@@ -161602,12 +161720,12 @@ init_plan_text();
 init_catalogs();
 init_entitlements();
 init_catalog_store();
-import { randomUUID as randomUUID63 } from "node:crypto";
+import { randomUUID as randomUUID64 } from "node:crypto";
 
 // packages/api/dist/infrastructure/plans/renewal-notices.js
 init_catalog();
 init_plans();
-import { randomUUID as randomUUID62 } from "node:crypto";
+import { randomUUID as randomUUID63 } from "node:crypto";
 var rows59 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 function ecDate(value2) {
   return new Intl.DateTimeFormat("es-EC", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Guayaquil" }).format(value2);
@@ -161621,7 +161739,7 @@ function expiryText(plan, code6) {
 Para volver a ${plan}: Renovar ${code6}`;
 }
 async function notify4(conn, userId, dedup, message2) {
-  const [result] = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID62(), dedup.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
+  const [result] = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID63(), dedup.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
   return Number(result.affectedRows ?? 0) === 1;
 }
 async function subscriptionNotices(conn, catalog, now = /* @__PURE__ */ new Date()) {
@@ -161792,7 +161910,7 @@ ${await fleetSummaryText(conn, String(f.id), String(f.name), monthEnd)}`;
   }
   /** True when the reminder was new; the dedup key makes repeated runs harmless. */
   async notify(conn, recipient, dedup, message2, kind = "care.reminder") {
-    const [result] = await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?)", [randomUUID63(), dedup, recipient, kind, JSON.stringify({ message: message2 })]);
+    const [result] = await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?)", [randomUUID64(), dedup, recipient, kind, JSON.stringify({ message: message2 })]);
     return Number(result.affectedRows) === 1;
   }
   start(intervalMs = 36e5, onError = () => {
@@ -161819,7 +161937,7 @@ ${await fleetSummaryText(conn, String(f.id), String(f.name), monthEnd)}`;
 
 // packages/api/dist/infrastructure/messaging/deadline-notices.js
 init_apply();
-import { randomUUID as randomUUID64 } from "node:crypto";
+import { randomUUID as randomUUID65 } from "node:crypto";
 
 // packages/api/dist/application/deadlines/policy.js
 var DEADLINE_NOTICE_KIND = "plazo.aviso";
@@ -161911,7 +162029,7 @@ var DeadlineNotices = class {
     const key2 = dedup.slice(0, 191);
     if ((await rows61(conn, "SELECT 1 AS found FROM `NotificationOutbox` WHERE dedupKey = ?", [key2])).length)
       return false;
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID64(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID65(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
     return true;
   }
   /** Dueño del vehículo y, si es de flota, quienes lo administran (igual que los avisos de la orden). */
@@ -162177,7 +162295,7 @@ var ClaimDeadlines = class {
 // packages/api/dist/infrastructure/messaging/verification-deadlines.js
 init_apply();
 init_admin_alerts();
-import { randomUUID as randomUUID65 } from "node:crypto";
+import { randomUUID as randomUUID66 } from "node:crypto";
 var VERIFICATION_HOURS = 72;
 var VERIFICATION_ADMIN_HOURS = 48;
 var rows62 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
@@ -162207,11 +162325,11 @@ var VerificationDeadlines = class {
             const [done] = await rows62(conn, "SELECT id FROM `AuditLog` WHERE eventType = ? AND entityId = ? LIMIT 1", [event, id3]);
             if (done)
               continue;
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID65(), event, kind.table, id3, JSON.stringify({ hours: step })]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID66(), event, kind.table, id3, JSON.stringify({ hours: step })]);
             adminAlerts++;
             if (step === 72) {
               const message2 = `Tu ${kind.label} ${String(business.name)} sigue en revisi\xF3n despu\xE9s de ${VERIFICATION_HOURS} horas. Ya avisamos al equipo de AutoMantPro para que lo revise cuanto antes. Si te falta alg\xFAn dato, rev\xEDsalo en automantpro.app/cuenta. Mientras tanto puedes ofertar cuando un cliente te invite, con el aviso de que est\xE1s en revisi\xF3n.`;
-              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'verification.overdue', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID65(), `verify-72:${id3}`, String(business.userId), JSON.stringify({ message: message2 })]);
+              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'verification.overdue', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID66(), `verify-72:${id3}`, String(business.userId), JSON.stringify({ message: message2 })]);
               businessNotices++;
             }
           }
@@ -162257,7 +162375,7 @@ init_messages();
 init_admin_alerts();
 init_work_order_claims();
 init_deferred_work();
-import { randomUUID as randomUUID66 } from "node:crypto";
+import { randomUUID as randomUUID67 } from "node:crypto";
 var FINDING_REMIND_HOURS = 12;
 var FINDING_EXPIRE_HOURS = 24;
 var BALANCE_DAYS = [3, 7];
@@ -162283,11 +162401,11 @@ var CareDeadlines = class {
   async once(conn, recipient, key2, kind, message2) {
     if ((await rows63(conn, "SELECT id FROM `NotificationOutbox` WHERE dedupKey = ? LIMIT 1", [key2])).length)
       return false;
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID66(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID67(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
     return true;
   }
   async audit(conn, eventType, entityType, entityId, after) {
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID66(), eventType, entityType, entityId, JSON.stringify(after)]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID67(), eventType, entityType, entityId, JSON.stringify(after)]);
   }
   async run(now = /* @__PURE__ */ new Date()) {
     const conn = await this.connect();
@@ -162494,7 +162612,7 @@ function createJobScheduler(jobs2, options = {}) {
 init_apply();
 init_account_links();
 init_ads();
-import { randomUUID as randomUUID67 } from "node:crypto";
+import { randomUUID as randomUUID68 } from "node:crypto";
 var rows64 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var isMissingSchema3 = (err4) => ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(err4.code ?? "");
 var AD_CAMPAIGN_KIND = "ad.campaign";
@@ -162542,7 +162660,7 @@ var AdCampaignSender = class {
           progressed = true;
           const at = new Date(now.getTime() + queued * spacingMs);
           const message2 = campaignMessage({ title: String(ad.title), body: String(ad.body), businessName: String(ad.businessName) }, link);
-          const result = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, nextAttemptAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID67(), `ad:${String(ad.id)}:${String(next.id)}`, String(next.id), AD_CAMPAIGN_KIND, JSON.stringify({ message: message2 }), at]);
+          const result = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, nextAttemptAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID68(), `ad:${String(ad.id)}:${String(next.id)}`, String(next.id), AD_CAMPAIGN_KIND, JSON.stringify({ message: message2 }), at]);
           if (Number(result[0]?.affectedRows ?? 0) === 1)
             queued++;
         }
