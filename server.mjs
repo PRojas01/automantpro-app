@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='20cc893fcee0c2485e332b9add56c5f39372934a'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='b0a65f44574ededbbff6c1b97b69beebb04708df'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -150527,7 +150527,7 @@ var PANEL_STYLES = `
 .ficha .sec-fic{border-top:1px solid var(--c-line);padding-top:10px}
 .board.ficha .ficha-auto{background:none;padding:0;gap:6px;margin:0}
 .board.ficha .ficha-auto .auto{max-width:560px}
-.board.ficha .ficha-auto .pt{min-height:0;min-width:0;padding:0;cursor:pointer;opacity:1;border-radius:50%!important}
+.board.ficha .ficha-auto .pt{min-height:0;min-width:0;width:24px;height:24px;margin:-12px 0 0 -12px;justify-content:center;padding:0;cursor:pointer;opacity:1;border-radius:50%!important}
 .board.ficha .ficha-auto .pt.e-sd{background:var(--c-muted)}
 .board.ficha .ficha-auto .pt.sel{outline:3px solid var(--c-accent);outline-offset:1px}
 .board.ficha .ficha-auto.corre .pt{animation:fic-punto 6.4s linear infinite!important;animation-delay:var(--d)!important}
@@ -150655,7 +150655,9 @@ details.fold{margin:6px 0;padding:0;background:none;border:0;border-top:1px soli
 .kpi.alert b{color:var(--c-bad)}
 .line{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:12px 14px;border-top:1px solid var(--c-line);font-size:14px;background:var(--c-surface)}
 .line:first-child{border-top:0}
-.line div{min-width:0}.line button{white-space:nowrap;flex:none}
+.line div{min-width:0}
+.line.chat-item{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch}
+.chat-item .acts input{flex:1;min-width:0}.line button{white-space:nowrap;flex:none}
 #notices pre,#messages pre,#appointments pre{font:14px/1.5 var(--c-font);color:var(--c-muted)}.line small{display:block;color:var(--c-muted);font-size:13px}.msgs{display:grid;gap:8px;max-height:320px;overflow:auto}.msg{border:1px solid var(--c-line);border-radius:12px;padding:8px 12px;max-width:85%;font-size:14px;overflow-wrap:anywhere;white-space:pre-wrap}.msg.me{justify-self:end}.msg small{display:block;color:var(--c-muted)}
 .more{border:0;box-shadow:none;padding:0;margin:0;background:none}.more>summary{min-height:44px;font:600 14px var(--c-font)}
 .empty{padding:14px;color:var(--c-muted);font-size:14px}
@@ -151203,7 +151205,7 @@ function chatLine(t){const order=Boolean(t.code);const other=panelData&&panelDat
  else kids.push(h('p',{class:'note',text:t.blocked?'Conversaci\xF3n bloqueada.':'Conversaci\xF3n cerrada: solo para consulta.'}));
  kids.push(history);return h('div',{class:'stack'},...kids);}
 function chatsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Chats',null,h('p',{class:'note',text:'Conversa aqu\xED con quienes compartes una cita, una orden, una solicitud, una flota o tu equipo. No se comparten tel\xE9fonos.'}),body,assistantBox());
- api('/pilot/chats').then(d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Los chats se activan con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.items.length){body.replaceChildren(h('p',{class:'note',text:'Todav\xEDa no tienes conversaciones. Se abren con cada cita, orden o solicitud.'}));return;}body.replaceChildren(...d.items.map(t=>h('div',{class:'line'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+(t.code?' \xB7 '+t.code:'')+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),chatLine(t),h('details',{},h('summary',{text:t.key.indexOf('equipo:')===0?'Reportar':'Reportar o bloquear'}),chatSafety(t)))));}).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
+ api('/pilot/chats').then(d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Los chats se activan con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.items.length){body.replaceChildren(h('p',{class:'note',text:'Todav\xEDa no tienes conversaciones. Se abren con cada cita, orden o solicitud.'}));return;}body.replaceChildren(...d.items.map(t=>h('div',{class:'line chat-item'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+(t.code?' \xB7 '+t.code:'')+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),chatLine(t),h('details',{},h('summary',{text:t.key.indexOf('equipo:')===0?'Reportar':'Reportar o bloquear'}),chatSafety(t)))));}).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
 function messagesUnread(){if(!msgUnread||msgUnread.token!==token||Date.now()-msgUnread.at>15000)msgUnread={token,at:Date.now(),req:api('/pilot/messages/unread').catch(()=>({enabled:false,counts:{}}))};return msgUnread.req;}
 function messagesBox(code,other,label){const title=label||'Mensajes de esta orden';const wrap=h('div',{});messagesUnread().then(u=>{if(!u||!u.enabled)return;const n=u.counts[code]||0;const summary=h('summary',{text:title+(n?' \xB7 '+n+' sin leer':'')});const body=h('div',{class:'stack'});let loaded=false;
  const draw=t=>{const list=h('div',{class:'msgs'},...t.items.map(m=>h('div',{class:m.mine?'msg me':'msg'},h('span',{text:m.body}),h('small',{text:(m.mine?'T\xFA':m.side==='asistente'?'Asistente':m.side==='taller'?'Taller':'Cliente')+' \xB7 '+ecDate(m.createdAt,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(m.mine&&m.seen?' \xB7 visto':'')}))));if(!t.items.length)list.append(h('p',{class:'note',text:'Todav\xEDa no hay mensajes.'}));const kids=[list];
