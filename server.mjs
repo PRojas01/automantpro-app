@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2e3ec59db2d5a26338c1ae9b8c760a06680c2092'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9dc828d2e2a3cabfdaf2c8ae2ca416effcd24b50'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -102517,10 +102517,13 @@ var init_qa_profiles = __esm({
           return true;
         });
       }
-      /** Marca o desmarca la cuenta de pruebas desde /admin. */
-      setEnabled(userId, enabled, actorId) {
+      /**
+       * Marca o desmarca la cuenta de pruebas (/admin u operador). Con `onlyTestNames` solo vale para cuentas
+       * cuyo nombre empieza por «Prueba» o «QA»: el agente operador nunca puede tocar una cuenta real.
+       */
+      setEnabled(userId, enabled, actorId, options = {}) {
         return this.run(async (conn) => {
-          const [result] = await conn.query("UPDATE `User` SET qaProfiles = ? WHERE id = ? AND role IN ('dueno', 'taller', 'almacen') AND deletedAt IS NULL", [enabled, userId]);
+          const [result] = await conn.query(`UPDATE \`User\` SET qaProfiles = ? WHERE id = ? AND role IN ('dueno', 'taller', 'almacen') AND deletedAt IS NULL${options.onlyTestNames ? " AND (name LIKE 'Prueba %' OR name LIKE 'QA %')" : ""}`, [enabled, userId]);
           if (!Number(result.affectedRows))
             return false;
           await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, createdAt) VALUES (?, ?, ?, 'admin', 'User', ?, UTC_TIMESTAMP(3))", [randomUUID30(), enabled ? "account.qa_profile.enabled" : "account.qa_profile.disabled", actorId, userId]);
@@ -157925,6 +157928,7 @@ function recordError(err4, reply) {
 }
 
 // packages/api/dist/interfaces/operator.routes.js
+init_qa_profiles();
 init_component_import();
 init_component_source_store();
 init_apply();
@@ -158113,6 +158117,25 @@ async function operatorRoutes(app2, deps = {}) {
     const { items } = await registrations.searchUsers(q, 1);
     await audit8(request, "users.search", null, null, `b\xFAsqueda (${q.length} caracteres)`);
     return { data: items.slice(0, 25).map((u) => ({ id: String(u.id), name: u.name ?? null, role: u.role ?? null, city: u.city ?? null, phone: maskPhone(u.phone) })), error: null };
+  });
+  const qaProfiles = deps.qaProfiles ?? new QaProfileStore();
+  app2.post("/operator/users/:id/qa-profiles", { preHandler: auth("verificaciones") }, async (request, reply) => {
+    const { id: id3 } = request.params;
+    const active = (request.body ?? {}).active;
+    if (!UUID.test(id3))
+      return fail27(reply, 404, "NOT_FOUND");
+    if (typeof active !== "boolean")
+      return fail27(reply, 400, "ACTIVE_REQUIRED");
+    try {
+      if (!await qaProfiles.setEnabled(id3, active, "operator", { onlyTestNames: true }))
+        return fail27(reply, 404, "NOT_A_TEST_ACCOUNT");
+    } catch (err4) {
+      if (err4.code === "ER_BAD_FIELD_ERROR")
+        return fail27(reply, 409, "FEATURE_UPDATE_PENDING");
+      throw err4;
+    }
+    await audit8(request, "users.qa_profiles", "User", id3, active ? "perfiles de prueba activados" : "perfiles de prueba quitados");
+    return { data: { userId: id3, active }, error: null };
   });
   app2.post("/operator/users/:id/notice", { preHandler: auth("soporte") }, async (request, reply) => {
     const { id: id3 } = request.params;
