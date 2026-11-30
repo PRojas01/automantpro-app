@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='bbe49cff17f389dc16fa691c42fcd419a6fc0764'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d888e203ea11cfe3beb69e8361a78f8cb5c04859'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118941,6 +118941,76 @@ var init_intro_video = __esm({
   }
 });
 
+// packages/api/dist/interfaces/entry/tablero.js
+var SOMBRA, TRAMA, PESO, oscuro3, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT;
+var init_tablero = __esm({
+  "packages/api/dist/interfaces/entry/tablero.js"() {
+    "use strict";
+    SOMBRA = "inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(0,0,0,.25),0 14px 30px -16px rgba(0,0,0,.85)";
+    TRAMA = "repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)";
+    PESO = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
+    oscuro3 = (p) => {
+      const s = (list7) => list7.split(",").map((x) => `${p} ${x.trim()}`).join(",");
+      return `${p}{background:#121316!important;--c-muted:#b4b6bc}
+${s("body")}{background:${TRAMA},radial-gradient(110% 60% at 50% 0%,#25272d 0%,#17181c 55%,#101114 100%) fixed!important}
+${s(".home .board,.home .escaner,.home .gestionar,.home .beneficios>li")}{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 45%,rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:14px!important;box-shadow:${SOMBRA}!important}
+${s(".home .hero")}{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008))!important;border:1px solid rgba(255,255,255,.045)!important;border-radius:18px!important;box-shadow:none!important}
+${s(".home .access")}{background:none!important;border:1px solid transparent!important;box-shadow:none!important}
+${s(".menu-sitio")}{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.06)!important;border-radius:12px!important;padding-inline:6px!important}
+${s(".home .access-btn.secondary,.home .hero .perfil")}{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.018))!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 16px -12px rgba(0,0,0,.9)!important}
+${s(".home .access-btn:not(.secondary),.home .gestionar>summary")}{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(227,178,74,.7)!important}
+${s(".home .board>ul li")}{border-bottom:1px solid rgba(255,255,255,.05)}
+${s(".ad-strip,.pie")}{background:rgba(255,255,255,.018)!important;border-color:rgba(255,255,255,.06)!important}`;
+    };
+    TABLERO_STYLES = `
+${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${oscuro3(`${PESO}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+.board .estado>svg{width:108px;height:108px}
+.board .arco{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c-bad) 60%,transparent))}
+.board .marcas{stroke:var(--c-muted);opacity:.75;stroke-linecap:round}
+.board .aguja{transform-origin:52px 52px}
+.board .aguja line{stroke:var(--c-ink);stroke-width:2.2;stroke-linecap:round}
+.board .aguja circle{fill:var(--c-ink)}
+.home .escaner .auto{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
+@media (min-width:1200px){
+ .home .escaner{display:grid!important;grid-template-columns:clamp(240px,22vw,300px) minmax(0,1fr)!important;column-gap:8px!important}
+ .home .escaner .auto{width:100%!important;max-width:none!important;max-height:none!important;align-self:center}
+ .home .escaner .leyenda{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;align-self:center}
+ .home .escaner .leyenda li{font-size:12.8px;gap:5px}
+}
+@media (max-width:480px){.home .escaner .leyenda{column-gap:6px}.home .escaner .leyenda li{font-size:12.2px;gap:4px}}
+@keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
+@keyframes amp-tope{0%{stroke-dasharray:0 277}45%{stroke-dasharray:207.3 277}100%{stroke-dasharray:161.7 277}}
+@keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
+@keyframes amp-destello{0%{background-position:160% 0,0 0}35%,100%{background-position:-60% 0,0 0}}
+@keyframes amp-luz{0%,100%{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) brightness(1)}50%{filter:drop-shadow(0 16px 18px rgba(0,0,0,.45)) brightness(1.1)}}
+@media (prefers-reduced-motion:no-preference){
+ .board .aguja{animation:amp-aguja 2.2s .5s cubic-bezier(.22,.8,.2,1) both}
+ .board .estado>svg .arco{animation:amp-tope 2.2s .5s cubic-bezier(.22,.8,.2,1) both!important}
+ .board>ul li.bad .led{--testigo:var(--c-bad);animation:amp-testigo 1.6s ease-in-out infinite}
+ .board>ul li.warn .led{--testigo:var(--c-warn);animation:amp-testigo 2.6s ease-in-out infinite}
+ .home .escaner .auto{animation:amp-luz 5s ease-in-out infinite}
+ .home .access-btn:not(.secondary){background-image:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%),linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;background-size:250% 100%,100% 100%!important;background-repeat:no-repeat!important;animation:amp-destello 4.2s ease-in-out infinite}
+}
+`;
+    tableroGauge = (value2) => {
+      const punto = (pct2, r) => {
+        const a = (135 + 2.7 * pct2) * Math.PI / 180;
+        return `${(52 + r * Math.cos(a)).toFixed(1)} ${(52 + r * Math.sin(a)).toFixed(1)}`;
+      };
+      const linea = (pct2, desde, hasta, ancho) => `<path d="M${punto(pct2, desde)}L${punto(pct2, hasta)}" stroke-width="${ancho}"/>`;
+      const marcas = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100].map((p) => p % 25 ? linea(p, 34, 36.5, 0.8) : linea(p, 34, 38, 1.4)).join("");
+      const [x1, y1] = punto(value2, 24).split(" "), [x2, y2] = punto(value2, 41).split(" ");
+      return `<g class="marcas" fill="none">${marcas}</g><g class="aguja"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.6"/></g>`;
+    };
+    TABLERO_SCRIPT = `
+(function(){var t=document.querySelector('.board .estado>svg .valor');if(!t||!window.requestAnimationFrame||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+var fin=Number(t.textContent),ini=null;function paso(n){if(ini===null)ini=n+500;var k=Math.min(1,Math.max(0,(n-ini)/2200));
+t.textContent=String(Math.round(k<.45?100*k/.45:100-(100-fin)*(k-.45)/.55));if(k<1)window.requestAnimationFrame(paso);}window.requestAnimationFrame(paso);})();
+`;
+  }
+});
+
 // packages/api/dist/interfaces/entry/page.js
 function sanitizeProfile(value2) {
   return typeof value2 === "string" && ENTRY_PROFILES.some((p) => p.key === value2) ? value2 : null;
@@ -119075,13 +119145,13 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
 <main id="contenido">
   <header class="cabecera">${logo}
-    <h1>Asistente Inteligente de <em>Mantenimiento Automotriz</em></h1>
+    <h1>Asistente de <em>mantenimiento automotriz</em></h1>
     <span class="acciones">
       <a class="pill" href="/cuenta#crear">Registro gratis</a>
       <button id="tema" class="tema" type="button" aria-label="Cambiar de tema">${icon("sol", "sol")}${icon("luna", "luna")}</button>
@@ -119112,7 +119182,7 @@ ${seoHead({
   ${copyrightLine()}
   </footer>
 </main>
-<script nonce="${nonce2}">${SCRIPT}</script>
+<script nonce="${nonce2}">${SCRIPT}${TABLERO_SCRIPT}</script>
 ${input.intro ? `${introHtml}
 <script nonce="${nonce2}">${INTRO_SCRIPT}</script>` : ""}
 </body>
@@ -119135,6 +119205,7 @@ var init_page = __esm({
     init_taller_fondo();
     init_home_ads();
     init_intro_video();
+    init_tablero();
     init_marketing();
     ENTRY_PROFILES = [
       {
@@ -119793,8 +119864,9 @@ main details.gestionar>.menu{margin-top:8px}
   <div class="estado">
   <svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="Puntaje del plan: 78 de 100">
     <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-sunk)" stroke-width="8" stroke-dasharray="207.3 277" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="161.7 277" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    <text x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">78</text>
+    <circle cx="52" cy="52" r="44" fill="none" class="arco" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="161.7 277" transform="rotate(135 52 52)" stroke-linecap="round"/>
+    ${tableroGauge(78)}
+    <text class="valor" x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">78</text>
     <text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">de 100</text>
   </svg>
   <div><small>Estado del veh\xEDculo</small><b class="word">Atenci\xF3n</b><small>1 urgente \xB7 1 pronto \xB7 1 al d\xEDa</small></div>
@@ -123697,6 +123769,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
        * Sin respuesta no se insiste (30/11/2026, pedido del titular): tras MAX_UNANSWERED avisos entregados sin que la
        * persona escriba, lo demás queda solo en el panel. En cuanto escribe, vuelve a recibir. Los códigos de acceso y
        * las respuestas a lo que ella escribe siempre salen.
+       * El aviso de perfil publicado a un fundador (dedupKey founder-profile:) también sale, una sola vez.
        */
       async holdUnanswered(conn) {
         try {
@@ -123704,7 +123777,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
           const phones = (Array.isArray(silent) ? silent : []).map((row2) => String(row2.phone ?? "")).filter(Boolean);
           if (!phones.length)
             return;
-          await conn.query(`UPDATE \`NotificationOutbox\` o LEFT JOIN \`WhatsAppIdentity\` i ON i.userId = o.recipientUserId SET o.status = 'panel', o.lastError = 'WAITING_REPLY' WHERE o.status = 'pending' AND o.kind NOT IN (${ALWAYS_SENT}) AND COALESCE(i.phone, o.recipientPhone) IN (${phones.map(() => "?").join(",")})`, phones);
+          await conn.query(`UPDATE \`NotificationOutbox\` o LEFT JOIN \`WhatsAppIdentity\` i ON i.userId = o.recipientUserId SET o.status = 'panel', o.lastError = 'WAITING_REPLY' WHERE o.status = 'pending' AND o.kind NOT IN (${ALWAYS_SENT}) AND o.dedupKey NOT LIKE 'founder-profile:%' AND COALESCE(i.phone, o.recipientPhone) IN (${phones.map(() => "?").join(",")})`, phones);
         } catch (err4) {
           if (!["ER_BAD_FIELD_ERROR", "ER_NO_SUCH_TABLE"].includes(String(err4.code)))
             throw err4;
