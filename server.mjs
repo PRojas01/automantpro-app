@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='58d1b9dc2dce67589c6eb5a110cbc50c35e42be8'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='c5e8c3f28da142894cc942d8a1ef35dbad9717e1'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -48,6 +48,11 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 ));
 
 // packages/api/dist/application/plans/catalog.js
+function withPremiumQuota(offer) {
+  const quota = offer.limits.premiumClients ?? offer.limits.workOrdersPerMonth;
+  const text19 = quota ? `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos: hasta ${quota} mientras tu plan est\xE9 vigente` : `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos mientras tu plan est\xE9 vigente`;
+  return { ...offer, features: offer.features.map((f) => f.startsWith(PREMIUM_CLIENTS_FEATURE) ? text19 : f) };
+}
 function formatUsd(value2) {
   return `USD ${value2.toFixed(2).replace(".", ",")}`;
 }
@@ -68,7 +73,7 @@ function mergeOffers(defaults, overrides) {
   return defaults.map((offer) => {
     const o = overrides[offer.key];
     if (!o)
-      return { ...offer, limits: { ...offer.limits } };
+      return withPremiumQuota({ ...offer, limits: { ...offer.limits } });
     const limits = { ...offer.limits };
     for (const k of ["vehicles", "appointmentsPerMonth", "workOrdersPerMonth", "quotesPerMonth", "technicians", "premiumClients"]) {
       if (o.limits && k in o.limits) {
@@ -79,7 +84,7 @@ function mergeOffers(defaults, overrides) {
           limits[k] = v;
       }
     }
-    return {
+    return withPremiumQuota({
       ...offer,
       name: typeof o.name === "string" && o.name.trim().length >= 2 ? o.name.trim().slice(0, 40) : offer.name,
       priceMonthly: money(o.priceMonthly) ?? offer.priceMonthly,
@@ -88,7 +93,7 @@ function mergeOffers(defaults, overrides) {
       volumePrice: o.volumePrice === null ? null : money(o.volumePrice) ?? offer.volumePrice,
       limits,
       visible: typeof o.visible === "boolean" ? o.visible : offer.visible
-    };
+    });
   }).sort((a, b) => a.order - b.order);
 }
 function offersFor(profile, catalog, includeHidden = false) {
@@ -168,7 +173,7 @@ function plansChatMessage(profile, catalog, current) {
     "Detalle completo: https://automantpro.app/planes"
   ].join("\n");
 }
-var IVA_RATE, TRIAL_DAYS, FOUNDER_MONTHS, TRIAL_SHOP_CLIENTS, TRIAL_SHOP_PLAN, RENEWAL_NOTICE_DAYS, PROFILE_LABELS, PERIOD_LABELS, GARANTIA, DEFAULT_OFFERS, round2, isFreeOffer, money, count, fold;
+var IVA_RATE, TRIAL_DAYS, FOUNDER_MONTHS, TRIAL_SHOP_CLIENTS, TRIAL_SHOP_PLAN, RENEWAL_NOTICE_DAYS, PROFILE_LABELS, PERIOD_LABELS, PREMIUM_CLIENTS_FEATURE, GARANTIA, DEFAULT_OFFERS, round2, isFreeOffer, money, count, fold;
 var init_catalog = __esm({
   "packages/api/dist/application/plans/catalog.js"() {
     "use strict";
@@ -185,6 +190,7 @@ var init_catalog = __esm({
       flota: "Flota"
     };
     PERIOD_LABELS = { mensual: "Mensual", anual: "Anual" };
+    PREMIUM_CLIENTS_FEATURE = "Premium sin costo para tus clientes";
     GARANTIA = "Garant\xEDa anotada en la orden de trabajo";
     DEFAULT_OFFERS = [
       {
@@ -254,7 +260,7 @@ var init_catalog = __esm({
         limits: { workOrdersPerMonth: 60, technicians: 3 },
         level: "intermedio",
         extra: "USD 0,30 + IVA por orden sobre el tope",
-        features: ["60 \xF3rdenes al mes", "Hasta 3 t\xE9cnicos", "Perfil revisado y visible en b\xFAsquedas", "Fichas de veh\xEDculo por enlace", "Plan Avanzado en las fichas de tus clientes", "Premium sin costo para tus clientes: tantos como \xF3rdenes al mes", "Tablero web del taller (noviembre)"],
+        features: ["60 \xF3rdenes al mes", "Hasta 3 t\xE9cnicos", "Perfil revisado y visible en b\xFAsquedas", "Fichas de veh\xEDculo por enlace", "Plan Avanzado en las fichas de tus clientes", PREMIUM_CLIENTS_FEATURE, "Tablero web del taller"],
         visible: true,
         recommended: true,
         order: 40
@@ -272,7 +278,7 @@ var init_catalog = __esm({
         limits: { workOrdersPerMonth: 150, technicians: 10 },
         level: "avanzado",
         extra: "USD 0,25 + IVA por orden sobre el tope",
-        features: ["150 \xF3rdenes al mes", "Hasta 10 t\xE9cnicos", "Todo lo de Taller Pro", "Plan Confiabilidad en las fichas de tus clientes", "Convenios con flotas", "Reporte mensual del taller"],
+        features: ["150 \xF3rdenes al mes", "Hasta 10 t\xE9cnicos", "Todo lo de Taller Pro", PREMIUM_CLIENTS_FEATURE, "Plan Confiabilidad en las fichas de tus clientes", "Convenios con flotas", "Reporte mensual del taller"],
         visible: true,
         recommended: false,
         order: 50
@@ -119086,7 +119092,7 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos en un solo chat de WhatsApp.</p>
+    <p class="lead txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos en tu panel web, con avisos por WhatsApp.</p>
     ${red}
     ${BOARD}
   </section>
@@ -123691,6 +123697,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
         return this.run(async (conn) => {
           await conn.query("UPDATE `NotificationOutbox` SET status = IF(attempts >= ?, 'dead', 'pending'), leaseToken = NULL, lockedAt = NULL WHERE status = 'sending' AND lockedAt <= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ? SECOND)", [MAX_ATTEMPTS2, LEASE_SECONDS2]);
           await conn.query("UPDATE `NotificationOutbox` SET status = 'expired', lastError = 'EXPIRED' WHERE status = 'pending' AND ((kind = 'auth.login_code' AND createdAt <= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 HOUR)) OR ((attempts > 0 OR lastError = 'PACING') AND createdAt <= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 4 HOUR) AND (nextAttemptAt IS NULL OR nextAttemptAt <= UTC_TIMESTAMP(3))))");
+          await conn.query("UPDATE `NotificationOutbox` SET status = 'cleared', leaseToken = NULL, lockedAt = NULL, payload = IF(recipientUserId IS NULL, JSON_OBJECT('message', ''), payload) WHERE status IN ('pending', 'dead', 'expired') AND createdAt <= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 24 HOUR) AND (status <> 'pending' OR nextAttemptAt IS NULL OR nextAttemptAt <= UTC_TIMESTAMP(3))");
           let optOut = "";
           try {
             await conn.query(`UPDATE \`NotificationOutbox\` o JOIN \`User\` u ON u.id = o.recipientUserId SET o.status = 'dead', o.lastError = 'OPTED_OUT' WHERE o.status = 'pending' AND u.whatsappOptOutAt IS NOT NULL AND o.kind NOT IN (${ALLOWED})`);
@@ -123749,7 +123756,7 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
       /** Counts by status and the latest rows that need a person: never message text or full phones. */
       overview() {
         return this.run(async (conn) => {
-          const [counts2] = await conn.query("SELECT status, COUNT(*) AS n FROM `NotificationOutbox` GROUP BY status");
+          const [counts2] = await conn.query("SELECT status, COUNT(*) AS n FROM `NotificationOutbox` WHERE status <> 'cleared' GROUP BY status");
           const [attention] = await conn.query("SELECT o.id, o.kind, o.status, o.attempts, o.lastError, o.createdAt, o.nextAttemptAt, COALESCE(u.name, 'Contacto sin cuenta') AS recipient, RIGHT(COALESCE(i.phone, o.recipientPhone, ''), 4) AS phoneEnd FROM `NotificationOutbox` o LEFT JOIN `User` u ON u.id = o.recipientUserId LEFT JOIN `WhatsAppIdentity` i ON i.userId = o.recipientUserId WHERE o.status = 'dead' OR (o.status = 'pending' AND o.attempts > 0) ORDER BY o.createdAt DESC LIMIT 50");
           const [inbound] = await conn.query("SELECT wamid, attempts, lastError, createdAt, RIGHT(phone, 4) AS phoneEnd FROM `InboundWebhook` WHERE status = 'dead' ORDER BY createdAt DESC LIMIT 50");
           let lastAlerts = [];
@@ -150550,6 +150557,7 @@ details.fold{margin:6px 0;padding:0;background:none;border:0;border-top:1px soli
 .board.ficha .informe-mas>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;border-top:1px solid var(--c-line);font:600 13px/1.2 var(--c-font);color:var(--c-ink)}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin:16px 0}
 .pcard{background:var(--c-surface);border:1px solid var(--c-line);border-radius:12px;padding:16px;display:grid;gap:12px;margin:0;box-shadow:var(--c-shadow)}
+.pcard[hidden]{display:none}
 .pcard>h2{font-size:15px;margin:0;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
 .pcard>h2 small{font:400 13px/1.3 var(--c-font);color:var(--c-muted)}
 .lead2{font:600 15px/1.35 var(--c-display);letter-spacing:-.01em;margin:0}
@@ -151148,7 +151156,7 @@ function premiumClientsCard(){const body=h('div',{class:'stack'},h('p',{class:'n
 /* Secci\xF3n \xABChats\xBB: la mensajer\xEDa interna es el canal entre usuarios; WhatsApp queda para el acceso y el soporte. */
 /* El asistente (y soporte): contesta aqu\xED; si propone una acci\xF3n, solo se hace al pulsar \xABConfirmar\xBB. */
 function assistantBox(){const list=h('div',{class:'msgs'});const ta=h('textarea',{rows:'2',maxlength:'500',required:true,'aria-label':'Mensaje para el asistente',placeholder:'Pregunta o pide algo (ej. c\xF3mo va mi orden)'});const send=h('button',{class:'ghost full'},'Enviar al asistente');
- const draw=async()=>{let d;try{d=await api('/pilot/history');}catch(err){list.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));return;}const items=d.items.slice(-8);const out=[];items.forEach((m,i)=>{out.push(h('div',{class:'msg me'},h('span',{text:m.message}),h('small',{text:'T\xFA'})));if(!m.reply){out.push(h('p',{class:'note',text:'Recibido; te respondemos pronto.'}));return;}const mark=String.fromCharCode(10)+'Acci\xF3n propuesta: ';const at=m.reply.lastIndexOf(mark);out.push(h('div',{class:'msg'},h('span',{text:at>=0?m.reply.slice(0,at):m.reply}),h('small',{text:'Asistente'})));if(at>=0&&i===items.length-1){const cmd=m.reply.slice(at+mark.length).trim();const ok=btn('Confirmar: '+cmd,'primary',async()=>{await act(cmd.split('|').map(s=>s.trim()),{btn:ok,ask:'\xBFConfirmar \xAB'+cmd+'\xBB?',ok:draw});});out.push(ok);}});if(!out.length)out.push(h('p',{class:'note',text:'Escr\xEDbele tu duda o lo que quieres hacer.'}));list.replaceChildren(...out);};
+ const draw=async()=>{let d;try{d=await api('/pilot/history');}catch(err){list.replaceChildren(h('p',{class:'note',role:'alert',text:err.message}));return;}const items=d.items.slice(-8);const out=[];items.forEach((m,i)=>{out.push(h('div',{class:'msg me'},h('span',{text:m.message.replace(/[0-9a-f]{8}-[0-9a-f-]{27}/gi,'\u2026')}),h('small',{text:'T\xFA'})));if(!m.reply){out.push(h('p',{class:'note',text:'Recibido; te respondemos pronto.'}));return;}const mark=String.fromCharCode(10)+'Acci\xF3n propuesta: ';const at=m.reply.lastIndexOf(mark);out.push(h('div',{class:'msg'},h('span',{text:at>=0?m.reply.slice(0,at):m.reply}),h('small',{text:'Asistente'})));if(at>=0&&i===items.length-1){const cmd=m.reply.slice(at+mark.length).trim();const ok=btn('Confirmar: '+cmd,'primary',async()=>{await act(cmd.split('|').map(s=>s.trim()),{btn:ok,ask:'\xBFConfirmar \xAB'+cmd+'\xBB?',ok:draw});});out.push(ok);}});if(!out.length)out.push(h('p',{class:'note',text:'Escr\xEDbele tu duda o lo que quieres hacer.'}));list.replaceChildren(...out);};
  const f=h('form',{},ta,send);f.onsubmit=async e=>{e.preventDefault();const text=ta.value.trim();if(!text)return;if(await sendMessage(text,[send],{done:'Enviado. El asistente te responde aqu\xED.'})){ta.value='';send.disabled=false;await draw();for(const wait of [6000,20000,60000])setTimeout(()=>{if(det.open&&det.isConnected)draw();},wait);}};
  const det=h('details',{},h('summary',{text:'Asistente y soporte AutoMantPro'}),h('div',{class:'stack'},list,f,btn('Actualizar','ghost',draw)));det.addEventListener('toggle',()=>{if(det.open)draw();});return det;}
 function chatSafety(t){const out=h('div',{class:'chips'});const form=h('div',{class:'chips'});
@@ -151262,7 +151270,7 @@ function acceptCardBox(){const f=h('form',{class:'acts'});const code=h('input',{
 function walkInLink(r){const box=h('div',{class:'acts'});box.append(h('p',{class:'note',text:r.message}));if(r.link){const copy=btn('Copiar enlace','ghost',async()=>{try{await navigator.clipboard.writeText(r.link);copy.textContent='Enlace copiado';}catch{showResult(r.link);}});box.append(h('a',{href:r.link,target:'_blank',rel:'noopener',class:'mono',text:r.link}),copy);}return box;}
 function walkInForm(){const key=crypto.randomUUID();const f=h('form',{class:'acts'});const plate=h('input',{required:true,maxlength:'10','aria-label':'Placa',placeholder:'Placa (ABC-1234)',autocomplete:'off'});const veh=el('vehicleFormTpl').content.cloneNode(true);const km=veh.querySelector('#nvKm');veh.querySelector('#nvModel').maxLength=60;
  const fuel=h('select',{required:true,'aria-label':'Combustible en el tanque'},h('option',{value:'',text:'Combustible en el tanque'}),...['reserva','1/4','1/2','3/4','lleno'].map(x=>h('option',{value:x,text:x})));const requested=h('input',{required:true,minlength:'3',maxlength:'500','aria-label':'Servicios solicitados',placeholder:'Servicios solicitados'});const zones=INTAKE_ZONE_LABELS.map(z=>({id:z[0],input:h('input',{maxlength:'80','aria-label':'Da\xF1os en '+z[1],placeholder:z[1]+': da\xF1o, si hay'})}));const items=INTAKE_ITEM_LABELS.map(x=>({id:x,input:h('input',{type:'checkbox','aria-label':x})}));const notes=h('input',{maxlength:'500','aria-label':'Observaciones',placeholder:'Observaciones (opcional)'});const fee=h('input',{type:'number',min:'0.01',max:'10000',step:'0.01',inputmode:'decimal','aria-label':'Valor del diagn\xF3stico',placeholder:'Diagn\xF3stico en USD (opcional)'});const send=h('button',{class:'primary'},'Guardar y crear ficha');
- for(const x of veh.querySelectorAll('[id]')){x.dataset.f=x.id;x.removeAttribute('id');}for(const l of veh.querySelectorAll('label'))l.removeAttribute('for');
+ for(const x of veh.querySelectorAll('[id]')){x.dataset.f=x.id;x.removeAttribute('id');}for(const l of veh.querySelectorAll('label')){const i=l.htmlFor&&veh.querySelector('[data-f="'+l.htmlFor+'"]');if(i&&!i.getAttribute('aria-label'))i.setAttribute('aria-label',l.textContent.trim());l.removeAttribute('for');}
  f.append(plate,veh,fuel,requested,...zones.map(z=>z.input),h('p',{class:'note',text:'Inventario que trae:'}),...items.map(i=>h('label',{class:'note'},i.input,' '+i.id)),notes,h('p',{class:'note',text:'Si cobras el diagn\xF3stico cuando el cliente no aprueba el presupuesto, escribe aqu\xED su valor. Solo se puede cobrar si lo avisas ahora.'}),fee,h('p',{class:'note',text:'No pedimos datos del cliente. Le compartes el enlace de la ficha; al aceptarla se abre la orden con este ingreso y pasas al presupuesto.'}),send);
  f.onsubmit=async e=>{e.preventDefault();const q=n=>f.querySelector('[data-f="'+n+'"]').value.trim();if(!q('nvClass')||!q('nvMake')||!q('nvModel')||!q('nvYear')||q('nvKm')===''){showResult('Completa clase, marca, modelo, a\xF1o y kilometraje.');return;}if(!window.confirm('\xBFCrear la ficha de '+plate.value.trim().toUpperCase()+' con este ingreso? El cliente la acepta con el enlace que le compartas.'))return;send.disabled=true;const damages={};for(const z of zones)if(z.input.value.trim())damages[z.id]=z.input.value.trim();
   try{const r=await api('/pilot/walk-in',{method:'POST',headers:{'Idempotency-Key':key},body:JSON.stringify({plate:plate.value.trim(),vehicleClass:q('nvClass'),vehicleFuel:q('nvFuel'),make:q('nvMake'),model:q('nvModel'),year:Number(q('nvYear')),km:Number(q('nvKm')),fuel:fuel.value,requested:requested.value.trim(),damages,items:items.filter(i=>i.input.checked).map(i=>i.id),notes:notes.value.trim()||null,diagnosisFeeUsd:fee.value?Number(fee.value):null})});f.replaceWith(walkInLink(r));loadPanel(generation,panelVehicle).catch(()=>{});}catch(err){showResult(err.message);send.disabled=false;}};return f;}
@@ -151377,7 +151385,7 @@ function accountCard(){const sec=card('Mis datos',null,h('p',{class:'note',text:
  return sec;}
 // Lo que el almac\xE9n tiene pendiente, con los mismos criterios que Invitaciones y los comandos de stock y entrega.
 function storeOrders(d){
- const list=h('div',{class:'list'});for(const o of d.orders){const ready=o.state==='por_entregar';list.append(h('div',{class:'line st-'+(ready?'al_dia':'pronto')},h('div',{},h('b',{text:o.category+' \xB7 '+o.ref}),h('small',{text:o.description}),h('small',{text:'Para '+o.vehicle+(o.priceUsd!==null?' \xB7 '+usd(o.priceUsd):'')+(o.deliveryDate?' \xB7 entrega '+o.deliveryDate:'')})),h('div',{class:'acts'},ready?abtn('Marcar entregado','ghost',['Entregado '+o.ref],'\xBFMarcar el repuesto como entregado?'):abtn('Confirmar stock','ghost',['Stock '+o.ref,'s\xED',new Date().toISOString().slice(0,10)],'\xBFConfirmar que tienes el repuesto disponible?'),ready?null:reasonBtn('No tengo stock',(why,b)=>act(['Stock '+o.ref,'no',why],{btn:b,ask:'\xBFAvisar que no tienes este repuesto?'})))));}
+ const list=h('div',{class:'list'});for(const o of d.orders){const ready=o.state==='por_entregar';list.append(h('div',{class:'line st-'+(ready?'al_dia':'pronto')},h('div',{},h('b',{text:o.category+' \xB7 '+o.ref}),h('small',{text:o.description}),h('small',{text:'Para '+o.vehicle+(o.priceUsd!==null?' \xB7 '+usd(o.priceUsd):'')+(o.deliveryDate?' \xB7 entrega '+o.deliveryDate:'')})),h('div',{class:'acts'},ready?abtn('Marcar entregado','ghost',['Entregado '+o.ref],'\xBFMarcar el repuesto como entregado?'):abtn('Confirmar stock','ghost',['Stock '+o.ref,'s\xED',[o.offeredDate||'',new Date().toISOString().slice(0,10)].sort()[1]],'\xBFConfirmar que tienes el repuesto disponible?'),ready?null:reasonBtn('No tengo stock',(why,b)=>act(['Stock '+o.ref,'no',why],{btn:b,ask:'\xBFAvisar que no tienes este repuesto?'})))));}
  return card('Pedidos elegidos',d.orders.length+(d.orders.length===1?' por atender':' por atender'),list);}
 function renderStore(root,d){
  const k=d.kpis,st=d.verificationStatus;
@@ -157049,7 +157057,7 @@ var PilotPanelStore = class {
   async store(conn, userId) {
     const [store] = await rows54(conn, "SELECT id, name, verificationStatus, zone, categories, ratingAvg, ratingCount FROM `Store` WHERE userId = ? LIMIT 1", [userId]);
     const [count3] = await rows54(conn, "SELECT COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'invited'), 0) AS toOffer, COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'offered'), 0) AS offered, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus IS NULL), 0) AS toConfirm, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus = 'confirmed'), 0) AS toDeliver, COALESCE(SUM(lr.status = 'delivered' AND lr.chosenOfferId = o.id), 0) AS delivered FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId WHERE o.businessUserId = ?", [userId]);
-    const orders = await rows54(conn, "SELECT lr.id, lr.category, lr.description, o.priceUsd, o.stockStatus, o.deliveryDate, v.make, v.model, v.year FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId AND lr.chosenOfferId = o.id JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND lr.status = 'accepted' ORDER BY lr.createdAt, lr.id LIMIT 10", [userId]);
+    const orders = await rows54(conn, "SELECT lr.id, lr.category, lr.description, o.priceUsd, o.stockStatus, o.deliveryDate, o.proposedAt, v.make, v.model, v.year FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId AND lr.chosenOfferId = o.id JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND lr.status = 'accepted' ORDER BY lr.createdAt, lr.id LIMIT 10", [userId]);
     const status = store ? String(store.verificationStatus) : null;
     const [rejected] = store && status === "rejected" ? await rows54(conn, "SELECT reason FROM `AuditLog` WHERE eventType = 'admin.verification.rejected' AND reason LIKE ? ORDER BY createdAt DESC LIMIT 1", [`%${String(store.id)}: %`]) : [];
     const toOffer2 = Number(count3?.toOffer ?? 0), offered = Number(count3?.offered ?? 0);
@@ -157060,7 +157068,7 @@ var PilotPanelStore = class {
       rejectionReason: rejected?.reason ? String(rejected.reason).split(": ").slice(1).join(": ") : null,
       missingProfile: store ? [...store.zone ? [] : ["sector"], ...store.categories ? [] : ["categor\xEDas"]] : [],
       kpis: { open: toOffer2 + offered, toOffer: toOffer2, offered, toConfirm: Number(count3?.toConfirm ?? 0), toDeliver: Number(count3?.toDeliver ?? 0), delivered: Number(count3?.delivered ?? 0), ratingAvg: Number(store?.ratingAvg ?? 0), ratingCount: Number(store?.ratingCount ?? 0) },
-      orders: orders.map((o) => ({ requestId: String(o.id), ref: ref3("S", o.id), category: String(o.category), description: String(o.description ?? ""), vehicle: vehicleLabel2(o), priceUsd: o.priceUsd === null ? null : Number(o.priceUsd), state: o.stockStatus === "confirmed" ? "por_entregar" : "por_confirmar", deliveryDate: o.deliveryDate ? new Date(o.deliveryDate).toISOString().slice(0, 10) : null })),
+      orders: orders.map((o) => ({ requestId: String(o.id), ref: ref3("S", o.id), category: String(o.category), description: String(o.description ?? ""), vehicle: vehicleLabel2(o), priceUsd: o.priceUsd === null ? null : Number(o.priceUsd), state: o.stockStatus === "confirmed" ? "por_entregar" : "por_confirmar", deliveryDate: o.deliveryDate ? new Date(o.deliveryDate).toISOString().slice(0, 10) : null, offeredDate: o.proposedAt ? new Date(o.proposedAt).toISOString().slice(0, 10) : null })),
       requests: await this.requests(conn, userId)
     };
   }
@@ -159129,9 +159137,9 @@ var LANDING_PAGES = [
     profile: "taller",
     keyword: "sistema para talleres mec\xE1nicos",
     title: "Sistema para talleres mec\xE1nicos por WhatsApp",
-    description: "Software para talleres mec\xE1nicos en Ecuador: citas, ingreso del veh\xEDculo, \xF3rdenes de trabajo, presupuestos aprobados por el cliente y avisos, todo desde WhatsApp.",
+    description: "Software para talleres mec\xE1nicos en Ecuador: citas, \xF3rdenes de trabajo, presupuestos aprobados y Premium para tus clientes, en la web y por WhatsApp.",
     h1: "Sistema para talleres mec\xE1nicos desde WhatsApp",
-    intro: "Lleva tu taller desde el mismo WhatsApp que ya usas: recibe citas, registra el ingreso del veh\xEDculo, arma la orden de trabajo, pide la aprobaci\xF3n del presupuesto y avisa al cliente cuando est\xE1 listo.",
+    intro: "Lleva tu taller desde su panel web, con avisos por WhatsApp y chat con cada cliente: recibe citas, registra el ingreso del veh\xEDculo, arma la orden de trabajo, pide la aprobaci\xF3n del presupuesto y avisa al cliente cuando est\xE1 listo.",
     cta: "Registrar mi taller gratis",
     chatText: "Hola AutoMantPro, tengo un taller y quiero registrarlo.",
     product: true,
@@ -159139,7 +159147,10 @@ var LANDING_PAGES = [
       {
         title: "Qu\xE9 resuelve en el d\xEDa a d\xEDa",
         list: [
-          "Citas que aceptas, reprogramas o rechazas desde el chat.",
+          "Citas que confirmas, reprogramas o rechazas desde tu panel.",
+          "Chat interno con el cliente y con el almac\xE9n, sin compartir tel\xE9fonos.",
+          "Pedidos de repuestos a los almacenes de tu zona.",
+          "Premium sin costo para tus clientes due\xF1os de autos: hasta 60 con Taller Pro y 150 con Taller Plus.",
           "Ingreso del veh\xEDculo con su ficha, que compartes por enlace.",
           "Orden de trabajo con presupuesto aprobado por el due\xF1o, avisos y entrega.",
           "Tablero del d\xEDa con los clientes a los que conviene avisar por su pr\xF3ximo mantenimiento.",
@@ -159157,7 +159168,8 @@ var LANDING_PAGES = [
     ],
     faq: [
       { q: "\xBFEs gratis para talleres?", a: "S\xED, hay un plan gratuito con un tope de \xF3rdenes de trabajo al mes para un t\xE9cnico. Los planes Taller Pro y Taller Plus suben los topes y agregan perfil revisado y convenios con flotas; precios en automantpro.app/planes." },
-      { q: "\xBFNecesito computadora?", a: "No. Todo se hace desde WhatsApp en el celular; el panel web es opcional." },
+      { q: "\xBFNecesito computadora?", a: "No. El panel web funciona en el celular y los avisos tambi\xE9n llegan por WhatsApp." },
+      { q: "\xBFQu\xE9 es el Premium para mis clientes?", a: "Con un plan de pago activas Premium sin costo a los due\xF1os de autos que atiendes: hasta 60 con Taller Pro y 150 con Taller Plus, mientras tu plan siga vigente." },
       { q: "\xBFC\xF3mo me llegan clientes?", a: "Los due\xF1os que usan AutoMantPro reciben propuestas de talleres cercanos seg\xFAn el servicio que necesitan, y los talleres revisados aparecen en el mapa p\xFAblico." },
       { q: "\xBFQu\xE9 significa perfil revisado?", a: "Que revisamos el RUC, la direcci\xF3n y los servicios que ofrece el taller antes de recomendarlo." }
     ],
