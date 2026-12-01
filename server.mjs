@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e9ef4dcf35406ba2435f0683610c2579cae2efc2'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='73d8c57c51a9a5ad5516c0a5ab5c0204a15fc19c'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -26549,7 +26549,7 @@ var init_component_import = __esm({
   "packages/api/dist/domain/maintenance/component-import.js"() {
     "use strict";
     init_system_components();
-    IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 24, maxCell: 300, maxLongCell: 600, maxKm: 2e6, maxMonths: 600 };
+    IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 24, maxCell: 300, maxLongCell: 1500, maxKm: 2e6, maxMonths: 600 };
     fold3 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     key = (s) => fold3(s).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     ALIASES = {
@@ -28370,11 +28370,14 @@ var init_component_sources2 = __esm({
 function parseGuideParts(value2) {
   const out = [];
   for (const piece of String(value2 ?? "").split(/[;\n]/)) {
-    const [name = "", code6 = "", qty = ""] = piece.split("|").map((x) => x.trim());
+    const [name = "", code6 = "", qty = "", spec = "", unit = "", alt = "", kind = "", page3 = ""] = piece.split("|").map((x) => x.trim());
     if (!clean(name, 80))
       continue;
-    const n3 = Number(qty || 1);
-    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: Number.isInteger(n3) && n3 > 0 && n3 < 100 ? n3 : 1 });
+    const u = clean(unit, 8);
+    const n3 = Number((qty || "1").replace(",", "."));
+    const valid = n3 > 0 && n3 < 1e3 && (Number.isInteger(n3) ? u !== "" || n3 < 100 : u !== "");
+    const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12) }).filter(([, v]) => v));
+    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra });
     if (out.length === GUIDE_LIMITS.repuestos)
       break;
   }
@@ -28390,7 +28393,7 @@ function severeIntervals(extra) {
 }
 function planGuide(extra) {
   const guide = { accion: clean(extra.accion, 80), operacion: clean(extra.operacion, GUIDE_LIMITS.operacion), refProcedimiento: clean(extra.ref_procedimiento, GUIDE_LIMITS.refProcedimiento), repuestos: parseGuideParts(extra.repuestos) };
-  const optional4 = { especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion), torque: clean(extra.torque, GUIDE_LIMITS.torque), revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)) };
+  const optional4 = { especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion), torque: clean(extra.torque, GUIDE_LIMITS.torque), revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)), herramientas: clean(extra.herramientas, GUIDE_LIMITS.herramientas), tiempoMin: whole(extra.tiempo_min) ?? 0 };
   const found = Object.fromEntries(Object.entries(optional4).filter(([, v]) => v));
   return guide.operacion || guide.refProcedimiento || guide.repuestos.length || Object.keys(found).length ? { ...guide, ...found } : null;
 }
@@ -28401,14 +28404,14 @@ var GUIDE_LIMITS, clean, whole, withoutTorque, guidePartsText;
 var init_plan_guide = __esm({
   "packages/api/dist/domain/maintenance/plan-guide.js"() {
     "use strict";
-    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 120 };
+    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300 };
     clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
     whole = (v) => {
       const n3 = Number(String(v ?? "").trim());
       return Number.isInteger(n3) && n3 > 0 ? n3 : null;
     };
     withoutTorque = ({ torque: _torque, ...guide }) => guide;
-    guidePartsText = (parts) => parts.map((p) => [p.qty > 1 ? `${p.qty} \xD7` : "", p.name, p.code ?? ""].filter(Boolean).join(" ")).join("; ");
+    guidePartsText = (parts) => parts.map((p) => [p.unit ? `${p.qty} ${p.unit}` : p.qty > 1 ? `${p.qty} \xD7` : "", p.name, p.spec ? `(${p.spec})` : "", p.code ?? ""].filter(Boolean).join(" ")).join("; ");
   }
 });
 
@@ -28427,8 +28430,8 @@ function makerItems(vehicle, rows75) {
     const linked = component?.serviceId && !used.has(component.serviceId) ? component.serviceId : null;
     if (!name || !systemCode && !systemName && !linked)
       continue;
-    const ficha = component ? FICHA_ID[component.system] : "otros";
-    const serviceId = linked ?? `custom-${ficha}-fab-${createHash3("sha256").update(`${systemCode}|${code6}|${name}`.toLowerCase()).digest("hex").slice(0, 16)}`;
+    const ficha2 = component ? FICHA_ID[component.system] : "otros";
+    const serviceId = linked ?? `custom-${ficha2}-fab-${createHash3("sha256").update(`${systemCode}|${code6}|${name}`.toLowerCase()).digest("hex").slice(0, 16)}`;
     if (used.has(serviceId))
       continue;
     used.add(serviceId);
@@ -118239,6 +118242,130 @@ var init_registration_store = __esm({
   }
 });
 
+// packages/api/dist/infrastructure/mail/smtp.js
+import { connect as tlsConnect } from "node:tls";
+function smtpConfig(env = process.env) {
+  const host = env.SMTP_HOST?.trim(), user = env.SMTP_USER?.trim(), pass = env.SMTP_PASS;
+  const from = env.SMTP_FROM?.trim() || user;
+  const port = Number(env.SMTP_PORT || 465);
+  if (!host || !user || !pass || !from || !ADDRESS.test(from) || !Number.isInteger(port))
+    return null;
+  return { host, port, user, pass, from };
+}
+function smtpIssues(env = process.env) {
+  const issues = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].filter((name) => !env[name]?.trim()).map((name) => `Falta la variable ${name}.`);
+  const from = env.SMTP_FROM?.trim() || env.SMTP_USER?.trim();
+  if (from && !ADDRESS.test(from))
+    issues.push(`${env.SMTP_FROM?.trim() ? "SMTP_FROM" : "SMTP_USER"} debe ser solo la direcci\xF3n de correo, sin nombre ni <>.`);
+  if (!Number.isInteger(Number(env.SMTP_PORT || 465)))
+    issues.push("SMTP_PORT debe ser un n\xFAmero (465).");
+  return issues;
+}
+function smtpExplain(code6) {
+  if (code6 === "SMTP_535")
+    return "El servidor rechaz\xF3 el usuario o la contrase\xF1a (SMTP_USER o SMTP_PASS).";
+  if (code6 === "SMTP_CONNECTION")
+    return "No se pudo abrir la conexi\xF3n segura. Revisa SMTP_HOST y SMTP_PORT; el hosting tambi\xE9n puede estar bloqueando la salida.";
+  if (code6 === "SMTP_TIMEOUT")
+    return "El servidor no respondi\xF3 a tiempo. Revisa SMTP_HOST y SMTP_PORT; el hosting puede estar bloqueando la salida.";
+  if (code6 === "SMTP_CLOSED")
+    return "El servidor cerr\xF3 la conexi\xF3n antes de terminar.";
+  if (code6 === "SMTP_BAD_ADDRESS")
+    return "La direcci\xF3n de destino no es v\xE1lida.";
+  if (/^SMTP_5\d\d$/.test(code6))
+    return `El servidor rechaz\xF3 el env\xEDo (c\xF3digo ${code6.slice(5)}). Suele ser el remitente o el destinatario.`;
+  if (/^SMTP_\d{3}$/.test(code6))
+    return `El servidor respondi\xF3 con el c\xF3digo ${code6.slice(5)}.`;
+  return "Fall\xF3 el env\xEDo por una causa no identificada.";
+}
+function buildMessage(config, mail, date2 = /* @__PURE__ */ new Date()) {
+  const body = (base64(mail.text).match(/.{1,76}/g) ?? []).join("\r\n");
+  return [
+    `From: AutoMantPro <${config.from}>`,
+    `To: <${mail.to}>`,
+    `Subject: =?UTF-8?B?${base64(mail.subject)}?=`,
+    `Date: ${date2.toUTCString().replace("GMT", "+0000")}`,
+    `Message-ID: <${date2.getTime()}.${Math.random().toString(36).slice(2)}@${config.from.split("@")[1]}>`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    body
+  ].join("\r\n");
+}
+async function sendMail(config, mail, connect = secure) {
+  if (!ADDRESS.test(mail.to))
+    throw new Error("SMTP_BAD_ADDRESS");
+  const socket = connect(config);
+  let buffer = "";
+  let waiting = null;
+  let failed = null;
+  const replies = [];
+  const timer = setTimeout(() => socket.destroy(new Error("SMTP_TIMEOUT")), TIMEOUT_MS);
+  socket.on("data", (chunk) => {
+    buffer += chunk.toString("utf8");
+    let end;
+    while ((end = buffer.indexOf("\n")) >= 0) {
+      const line2 = buffer.slice(0, end).trimEnd();
+      buffer = buffer.slice(end + 1);
+      if (!/^\d{3}( |$)/.test(line2))
+        continue;
+      const code6 = Number(line2.slice(0, 3));
+      if (waiting) {
+        const done = waiting;
+        waiting = null;
+        done(code6);
+      } else
+        replies.push(code6);
+    }
+  });
+  socket.on("error", (error) => failed?.(new Error(error.message.startsWith("SMTP_") ? error.message : "SMTP_CONNECTION")));
+  socket.on("close", () => failed?.(new Error("SMTP_CLOSED")));
+  const reply = () => new Promise((resolve3, reject) => {
+    failed = reject;
+    const ready = replies.shift();
+    if (ready !== void 0)
+      resolve3(ready);
+    else
+      waiting = resolve3;
+  });
+  const expect = async (code6, command) => {
+    if (command !== void 0)
+      socket.write(`${command}\r
+`);
+    const got = await reply();
+    if (got !== code6)
+      throw new Error(`SMTP_${got}`);
+  };
+  try {
+    await expect(220);
+    await expect(250, "EHLO automantpro.app");
+    await expect(334, "AUTH LOGIN");
+    await expect(334, base64(config.user));
+    await expect(235, base64(config.pass));
+    await expect(250, `MAIL FROM:<${config.from}>`);
+    await expect(250, `RCPT TO:<${mail.to}>`);
+    await expect(354, "DATA");
+    await expect(250, `${buildMessage(config, mail).replace(/^\./gm, "..")}\r
+.`);
+    socket.write("QUIT\r\n");
+  } finally {
+    clearTimeout(timer);
+    failed = null;
+    socket.end();
+  }
+}
+var ADDRESS, TIMEOUT_MS, base64, secure;
+var init_smtp = __esm({
+  "packages/api/dist/infrastructure/mail/smtp.js"() {
+    "use strict";
+    ADDRESS = /^[^\s<>@,;:"]+@[^\s<>@,;:"]+\.[^\s<>@,;:"]+$/;
+    TIMEOUT_MS = 15e3;
+    base64 = (value2) => Buffer.from(value2, "utf8").toString("base64");
+    secure = (config) => tlsConnect({ host: config.host, port: config.port, servername: config.host });
+  }
+});
+
 // packages/api/dist/interfaces/ui/sobrio.js
 function sobrioStyles(estilo = ESTILO) {
   const p = PALETAS2[estilo];
@@ -118373,15 +118500,17 @@ function plan(id3, nombre, motor, vehicle, manualDe) {
   const conManual = items.some((i) => i.manual);
   return { id: id3, nombre, motor, items, fuente: conManual ? "Los marcados con \xABmanual\xBB usan los intervalos del manual del propietario; el resto, el plan general." : "Plan general por tipo de veh\xEDculo y combustible." };
 }
-var escapar2, miles, cada, SISTEMAS_PLAN, PREFIJO, sistemaDe, AVEO_SISTEMA, AVEO_MANUAL, aveo, EJEMPLOS, fila, sistema, hastaNivel, pestanas, planEjemploHtml, AUTO_ALTERNO, PLAN_EJEMPLO_STYLES, PLAN_EJEMPLO_SCRIPT;
+var escapar2, miles, cada, SISTEMAS_PLAN, PREFIJO, sistemaDe, AVEO_SISTEMA, AVEO_MANUAL, AVEO_INSUMOS, aveo, EJEMPLOS, CORTO, DIBUJO, insumos, fila, delSistema, elementos, sistema, ficha, hastaNivel, pestanas, planEjemploHtml, AUTO_ALTERNO, PLAN_EJEMPLO_STYLES, PLAN_EJEMPLO_SCRIPT;
 var init_plan_ejemplo = __esm({
   "packages/api/dist/interfaces/entry/plan-ejemplo.js"() {
     "use strict";
+    init_ficha();
     init_component_sources2();
     init_levels();
     init_maker_plan();
     init_plan_engine();
     init_plan_formatter();
+    init_escaner();
     init_vehiculos_asset();
     escapar2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     miles = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
@@ -118419,27 +118548,52 @@ var init_plan_ejemplo = __esm({
       ["Bisagras, puertas y seguros (lubricar)", "Revisar", 1e4, 6, "avanzado"],
       ["Pernos y tuercas de carrocer\xEDa", "Revisar", 1e4, 6, "avanzado"]
     ];
+    AVEO_INSUMOS = {
+      "Aceite y filtro de motor": [
+        { nombre: "Aceite de motor", cantidad: "3,75 L con filtro", especificacion: "API SL (ILSAC GF-III) o mejor \xB7 SAE 10W-30; 5W-30 para temperaturas fr\xEDas" },
+        { nombre: "Filtro de aceite", cantidad: "1 unidad" }
+      ],
+      "Refrigerante del motor": [{ nombre: "Refrigerante de etilenglicol y agua limpia potable", cantidad: "6,0 L", especificacion: "Mezcla 50/50" }],
+      "L\xEDquido de frenos y embrague": [{ nombre: "L\xEDquido de frenos", cantidad: "0,5 L", especificacion: "DOT-3 o DOT-4" }],
+      "L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica": [{ nombre: "L\xEDquido de direcci\xF3n asistida", cantidad: "1,1 L", especificacion: "DEXRON-II-D o DEXRON-III" }],
+      "Aceite de la transmisi\xF3n manual": [{ nombre: "Aceite de transmisi\xF3n manual", especificacion: "SAE 80W; en fr\xEDo extremo, SAE 75W-90 GL-4" }]
+    };
     aveo = {
       id: "aveo",
       nombre: "Chevrolet Aveo",
       motor: "gasolina",
       fuente: "Seg\xFAn el manual del propietario del Aveo Family (Ecuador). En uso severo el manual pide intervalos m\xE1s cortos; la alineaci\xF3n se revisa cuando se note algo anormal.",
-      items: AVEO_MANUAL.map(([nombre, accion, km10, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km10, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true }))
+      items: AVEO_MANUAL.map(([nombre, accion, km10, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km10, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
     };
     EJEMPLOS = [
       aveo,
       plan("dmax", "Chevrolet D-Max", "di\xE9sel", { classId: "comercial_liviano", fuelId: "diesel", year: 2018, transmission: "manual" }, "D-MAX CRDI 3.0")
     ];
-    fila = (v, i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><span class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion}${i.manual && v.id === "dmax" ? ' <em class="tag">Manual</em>' : ""}<em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}</span></span></li>`;
-    sistema = (v, s) => {
-      const lista = v.items.filter((i) => i.sistema === s);
-      return lista.length ? `<details class="sis"><summary>${s} <small>${lista.length} ${lista.length === 1 ? "elemento" : "elementos"}</small></summary><ul>${lista.map((i) => fila(v, i)).join("")}</ul></details>` : "";
+    CORTO = { "Motor": "Motor", "Frenos": "Frenos", "Suspensi\xF3n y direcci\xF3n": "Suspensi\xF3n", "Transmisi\xF3n": "Transmisi\xF3n", "Enfriamiento": "Enfriamiento", "El\xE9ctrico": "El\xE9ctrico", "Llantas": "Llantas", "Carrocer\xEDa y confort": "Carrocer\xEDa" };
+    DIBUJO = { aveo: { id: "sedan", puntos: SYSTEM_POINTS.sedan }, dmax: { id: "pickup-doble", puntos: SYSTEM_POINTS["pickup-doble"] } };
+    insumos = (lista) => `<details class="mas"><summary>Insumos y repuestos (${lista.length})</summary><ul class="insumos">${lista.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
+    fila = (i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><div class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion} <em class="tag">Por verificar</em><em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}, lo que ocurra primero \xB7 ${i.manual ? "Manual del propietario" : "Plan general"}</span>${i.insumos ? insumos(i.insumos) : ""}</div><span class="pill">Sin dato</span></li>`;
+    delSistema = (v, s) => v.items.filter((i) => i.sistema === s);
+    elementos = (n3) => `${n3} ${n3 === 1 ? "elemento" : "elementos"}`;
+    sistema = (v, s, n3) => {
+      const lista = delSistema(v, s);
+      const candados = PLAN_LEVELS.map((nivel) => {
+        const k = lista.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
+        return k ? `<span class="de-${nivel}"> \xB7 \u{1F512} ${k} con candado</span>` : "";
+      }).join("");
+      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista.length)} en este sistema${candados}</p><ul class="tarjetas">${lista.map(fila).join("")}</ul></section>`;
+    };
+    ficha = (v) => {
+      const d = DIBUJO[v.id];
+      const boton = (n3, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n3}" aria-pressed="${n3 === 1}" aria-label="${n3} ${CORTO[SISTEMAS_PLAN[n3 - 1]]}">${contenido}</button>`;
+      return `<div class="carro"><img src="${vehiculoPath(d.id)}" alt="" width="1000" height="500" decoding="async" loading="lazy">${SISTEMAS_PLAN.map((_s, k) => boton(k + 1, `pt pp${k + 1}`, `${testigo(k + 1)}${k + 1}`)).join("")}</div>
+  <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span><span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
     };
     hastaNivel = (v, n3) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n3)).length;
     pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n3) => `<button type="button" data-nivel="${n3}" aria-pressed="${n3 === "avanzado"}">${PLAN_LEVEL_LABELS[n3]} \xB7 ${hastaNivel(v, n3)}</button>`).join("")}</div>`;
     planEjemploHtml = () => `<details class="plan-ejemplo" data-nivel="avanzado"><summary>Plan de mantenimiento</summary>
   <div class="turnos" role="group" aria-label="Veh\xEDculo del ejemplo">${EJEMPLOS.map((v, n3) => `<button type="button" data-veh="${v.id}" aria-pressed="${n3 === 0}">${v.nombre}</button>`).join("")}</div>
-  ${EJEMPLOS.map((v) => `<div class="plan-veh" data-veh="${v.id}">${pestanas(v)}${SISTEMAS_PLAN.map((s) => sistema(v, s)).join("")}<p class="plan-nota">${v.fuente} ${PLAN_REFERENCE_NOTICE}</p></div>`).join("")}
+  ${EJEMPLOS.map((v) => `<div class="plan-veh" data-veh="${v.id}">${ficha(v)}${pestanas(v)}${SISTEMAS_PLAN.map((s, k) => sistema(v, s, k + 1)).join("")}<p class="plan-nota">${v.fuente} ${PLAN_REFERENCE_NOTICE}</p></div>`).join("")}
   </details>`;
     AUTO_ALTERNO = `<img class="alt" src="${vehiculoPath("pickup-doble")}" alt="" width="1000" height="500" decoding="async" loading="lazy"><span class="veh-nombre">${EJEMPLOS.map((v) => `<b data-veh="${v.id}">${v.nombre}</b>`).join("")}</span>`;
     PLAN_EJEMPLO_STYLES = `
@@ -118462,16 +118616,38 @@ var init_plan_ejemplo = __esm({
 .plan-ejemplo .niveles-tabs button{margin:0;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--c-line);background:transparent;color:var(--c-ink);font:600 13px/1.2 var(--c-font);cursor:pointer}
 .plan-ejemplo .niveles-tabs button[aria-pressed="true"]{background:var(--c-cta);border-color:var(--c-cta);color:var(--c-on-cta)}
 .plan-nota{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--c-muted)}
-.plan-veh .sis{margin:4px 0;padding:0 10px;border:1px solid var(--c-line);border-radius:10px;background:none;box-shadow:none}
-.plan-veh .sis>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 14px/1.3 var(--c-font)}
-.plan-veh .sis small{font-weight:400;font-size:12px;color:var(--c-muted)}
-.plan-veh ul{list-style:none;margin:0 0 8px;padding:0}
-.plan-veh li.plan-it{display:flex;align-items:flex-start;gap:8px;padding:6px 4px;border-top:1px solid var(--c-line)}
+.plan-veh .carro{position:relative;aspect-ratio:2/1;width:100%;max-width:560px;margin:0 auto}
+.plan-veh .carro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.plan-ejemplo .carro .pt{position:absolute;display:flex;align-items:center;gap:2px;width:auto;height:22px;min-height:0;min-width:0;margin:-11px 0 0 -18px;padding:0 6px 0 4px;border:2px solid var(--c-surface);border-radius:11px;background:var(--c-muted);color:var(--c-surface);font:700 12px/1 var(--c-font);cursor:pointer}
+.plan-ejemplo .carro .pt .tg{width:13px;height:13px;flex:none}
+.plan-ejemplo .carro .pt[aria-pressed="true"]{outline:3px solid var(--c-accent);outline-offset:1px}
+${Object.entries(DIBUJO).map(([veh, d]) => d.puntos.map(([x, y], k) => `.plan-veh[data-veh="${veh}"] .pp${k + 1}{left:${x}%;top:${y}%}`).join("")).join("")}
+.plan-veh .informe-t{margin:8px 0 4px;font:600 13px/1.2 var(--c-font)}
+.plan-veh .informe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.plan-ejemplo .informe .inf{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;margin:0;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--c-ink);font:600 13px/1.2 var(--c-font);text-align:left;cursor:pointer}
+.plan-ejemplo .informe .inf[aria-pressed="true"]{background:var(--c-sunk)}
+.plan-veh .inf .n{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--c-muted);color:var(--c-surface);font-size:12px}
+.plan-veh .inf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-veh .inf small{font-weight:400;font-size:12px;color:var(--c-muted)}
+.plan-veh .sis h4{margin:6px 0 2px;font:600 14px/1.3 var(--c-font)}
+.plan-veh .cuenta{margin:0 0 6px;font-size:12px;color:var(--c-muted)}
+.plan-veh .cuenta span{display:none}
+.plan-ejemplo[data-nivel="funcional"] .cuenta .de-funcional,.plan-ejemplo[data-nivel="intermedio"] .cuenta .de-intermedio{display:inline}
+.plan-veh ul.tarjetas{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.plan-veh li.plan-it{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border:1px solid var(--c-line);border-radius:10px}
 .plan-veh li .led{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--c-muted)}
 .plan-veh li .txt{flex:1;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .plan-veh li .when{display:block;font-size:12px;line-height:1.3;color:var(--c-muted);margin-top:1px}
+.plan-veh li .pill{flex:none;font-size:12px;padding:1px 6px;border:1px solid var(--c-line);border-radius:999px;color:var(--c-muted)}
 .plan-veh li em.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font:600 12px/1.5 var(--c-font);background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}
 .plan-veh li em.candado{display:none}
+.plan-veh details.mas{margin:4px 0 0;padding:0;background:none;border:0;box-shadow:none}
+.plan-veh details.mas>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:600 12px/1.2 var(--c-font);color:var(--c-accent);text-decoration:underline}
+.plan-veh ul.insumos{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:4px}
+.plan-veh ul.insumos li{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;border:1px solid var(--c-line);border-radius:8px;font-size:12px;line-height:1.35}
+.plan-veh ul.insumos b{font-size:13px}
+.plan-veh li .txt>b{font-weight:600}
+.plan-veh ul.insumos .cod{color:var(--c-muted)}
 .plan-ejemplo[data-nivel="funcional"] li.lv-intermedio,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado{opacity:.72}
 .plan-ejemplo[data-nivel="funcional"] li.lv-intermedio em.candado,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado em.candado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado em.candado{display:inline-block}
 `;
@@ -118480,6 +118656,7 @@ var init_plan_ejemplo = __esm({
 var botones=[].slice.call(p.querySelectorAll('.turnos button'));
 function ver(v){h.setAttribute('data-veh',v);botones.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-veh')===v));});}
 botones.forEach(function(b){b.addEventListener('click',function(){ver(b.getAttribute('data-veh'));});});
+[].slice.call(p.querySelectorAll('.plan-veh')).forEach(function(v){var bs=[].slice.call(v.querySelectorAll('button[data-sis]'));bs.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-sis');bs.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-sis')===n));});[].slice.call(v.querySelectorAll('section.sis')).forEach(function(s){s.hidden=s.getAttribute('data-sis')!==n;});});});});
 var niveles=[].slice.call(p.querySelectorAll('.niveles-tabs button'));niveles.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-nivel');p.setAttribute('data-nivel',n);niveles.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-nivel')===n));});});});
 var sigue='aveo';try{sigue=localStorage.getItem('amp-ejemplo')==='aveo'?'dmax':'aveo';localStorage.setItem('amp-ejemplo',sigue);}catch(e){}
 ver(sigue);})();
@@ -140063,7 +140240,7 @@ function when12(value2) {
 }
 function serviceRequestsListView(input) {
   const tabs3 = FILTERS6.map(([key2, label5]) => `<a class="${key2 === input.filter ? "active" : ""}" href="/admin/service-requests?f=${escapeHtml(key2)}">${escapeHtml(label5)}</a>`).join("");
-  const filas = input.items.map((r) => `<tr><td><a href="/admin/service-requests/${escapeHtml(r.id)}">${escapeHtml(serviceRequestCode(r.number))}</a></td>
+  const filas2 = input.items.map((r) => `<tr><td><a href="/admin/service-requests/${escapeHtml(r.id)}">${escapeHtml(serviceRequestCode(r.number))}</a></td>
       <td>${escapeHtml(categoryName2(r.category))}<br><span class="muted">${escapeHtml(r.description.slice(0, 80))}</span></td>
       <td>${escapeHtml(r.ownerName)}${r.vehicleLabel ? `<br><span class="muted">${escapeHtml(r.vehicleLabel)}</span>` : ""}</td>
       <td>${escapeHtml([r.zone, r.city].filter(Boolean).join(", ") || "\u2014")}</td>
@@ -140075,7 +140252,7 @@ function serviceRequestsListView(input) {
     <p class="muted">Cuando alguien necesita un especialista \u2014electromec\xE1nica, caja, aire acondicionado\u2014 la solicitud llega a los talleres verificados que atienden esa especialidad en su ciudad. Cada taller responde con precio, tiempo y disponibilidad, y el due\xF1o elige.</p></div>
   ${input.items.length === 0 ? `<p class="muted">No hay solicitudes con ese filtro.</p>` : ""}
   <div class="scroll"><table><thead><tr><th>C\xF3digo</th><th>Necesita</th><th>Due\xF1o</th><th>Zona</th><th>Estado</th><th>Creada</th></tr></thead>
-  <tbody>${filas}</tbody></table></div></div>`;
+  <tbody>${filas2}</tbody></table></div></div>`;
 }
 function newServiceRequestView(input) {
   const valor = (name) => {
@@ -141018,6 +141195,61 @@ var init_linker = __esm({
   }
 });
 
+// packages/api/dist/interfaces/admin/accesos.js
+async function leerAccesos(conn) {
+  const usuarios = await filas(conn, "SELECT id, name, role, phone, email FROM `User` WHERE deletedAt IS NULL AND role <> 'admin' ORDER BY createdAt DESC LIMIT 1000");
+  const conClave = new Set((await filas(conn, "SELECT DISTINCT actorUserId FROM `AuditLog` WHERE eventType = 'account.password.changed'")).map((r) => String(r.actorUserId)));
+  const vinculados = new Set((await filas(conn, "SELECT userId FROM `WhatsAppIdentity`")).map((r) => String(r.userId)));
+  return usuarios.map((u) => ({
+    id: String(u.id),
+    nombre: String(u.name ?? ""),
+    rol: String(u.role ?? ""),
+    celular: u.phone ? `\u2026${String(u.phone).slice(-4)}` : "",
+    correo: Boolean(u.email),
+    clavePropia: conClave.has(String(u.id)),
+    whatsapp: vinculados.has(String(u.id))
+  }));
+}
+function accesosView(lista, todas) {
+  const mostrar = todas ? lista : lista.filter((a) => !completo(a));
+  const cuenta = (f) => lista.filter(f).length;
+  const tabla = mostrar.map((a) => `<tr><td><a href="/admin/users/${escapeHtml(a.id)}">${escapeHtml(a.nombre || "Sin nombre")}</a></td><td>${escapeHtml(a.rol)}</td><td class="mono">${escapeHtml(a.celular || "\u2014")}</td><td>${si(a.whatsapp)}</td><td>${si(a.correo)}</td><td>${si(a.clavePropia)}</td></tr>`).join("");
+  return `<div class="stack"><h1>Accesos de las cuentas</h1>
+  <div class="card"><p>${lista.length} cuentas \xB7 sin correo: <strong>${cuenta((a) => !a.correo)}</strong> \xB7 sin contrase\xF1a propia: <strong>${cuenta((a) => !a.clavePropia)}</strong> \xB7 sin WhatsApp vinculado: <strong>${cuenta((a) => !a.whatsapp)}</strong></p>
+  <p class="muted">\xABContrase\xF1a propia\xBB es la que la persona cre\xF3 o cambi\xF3 desde su panel. Sin ella no puede entrar con correo y contrase\xF1a: entra por WhatsApp y pulsa \xABCrear o cambiar contrase\xF1a\xBB.</p>
+  <p><a href="/admin/accesos">Incompletas</a> \xB7 <a href="/admin/accesos?f=todas">Todas</a></p>
+  ${tabla ? `<table><thead><tr><th>Cuenta</th><th>Perfil</th><th>Celular</th><th>WhatsApp vinculado</th><th>Correo</th><th>Contrase\xF1a propia</th></tr></thead><tbody>${tabla}</tbody></table>` : "<p>No hay cuentas por mostrar.</p>"}</div></div>`;
+}
+function registerAccesosRoutes(app2, deps) {
+  app2.get("/accesos", async (request, reply) => {
+    const session = deps.requireSession(request, reply);
+    if (!session)
+      return reply;
+    const todas = request.query?.f === "todas";
+    try {
+      const conn = await deps.connect();
+      try {
+        return deps.html(reply, request, "Accesos", accesosView(await leerAccesos(conn), todas), session);
+      } finally {
+        await conn.end().catch(() => void 0);
+      }
+    } catch (error) {
+      request.log.warn({ code: error.code ?? "ACCESOS_FAILED" }, "accesos not available");
+      return deps.html(reply, request, "Accesos", `<div class="card"><p class="error">No se pudo consultar la base de datos.</p></div>`, session, 503);
+    }
+  });
+}
+var filas, completo, si;
+var init_accesos = __esm({
+  "packages/api/dist/interfaces/admin/accesos.js"() {
+    "use strict";
+    init_page();
+    filas = async (conn, sql) => (await conn.query(sql))[0];
+    completo = (a) => Boolean(a.celular) && a.correo && a.clavePropia && a.whatsapp;
+    si = (v) => v ? "S\xED" : "<strong>No</strong>";
+  }
+});
+
 // packages/api/dist/interfaces/admin/account.js
 function registerAccountRoutes(app2, deps) {
   const { store } = deps;
@@ -141185,6 +141417,10 @@ function settingsView(input) {
   ${platformCard(input.platform, csrf)}
   ${aiCard(input.ai, csrf)}
   ${legalCard(input.legal, csrf)}
+  <div class="card"><h2>Correo del sistema</h2>${input.mail?.length ? `<p class="error">${input.mail.map(escapeHtml).join("<br>")}</p>` : `<p class="ok">Variables de correo completas.</p>`}
+    <p class="muted">La prueba se env\xEDa al correo de tu cuenta de administraci\xF3n.</p>
+    <form method="post" action="/admin/settings/mail-test">${csrf}<button type="submit">Probar correo</button></form></div>
+  <div class="card"><h2>Accesos de las cuentas</h2><p><a href="/admin/accesos">Ver qui\xE9n tiene WhatsApp, correo y contrase\xF1a propia</a></p></div>
   <div class="card"><h2>Base de datos</h2>${db}</div>
   </div>`;
 }
@@ -141296,7 +141532,7 @@ function registerSettingsRoutes(app2, deps) {
     } catch {
       db = null;
     }
-    return deps.html(reply, request, "Ajustes", settingsView({ csrf: session.csrfToken, whatsapp: { stored, env: deps.envNumber() }, db, legal, ai, platform, flash }), session, status);
+    return deps.html(reply, request, "Ajustes", settingsView({ csrf: session.csrfToken, whatsapp: { stored, env: deps.envNumber() }, db, legal, ai, platform, mail: smtpIssues(), flash }), session, status);
   }
   function checkCsrf(request, reply) {
     const session = deps.requireSession(request, reply);
@@ -141314,6 +141550,33 @@ function registerSettingsRoutes(app2, deps) {
     if (!session)
       return reply;
     return render(request, reply, session);
+  });
+  const lastMailTest = /* @__PURE__ */ new Map();
+  app2.post("/settings/mail-test", async (request, reply) => {
+    const ctx = checkCsrf(request, reply);
+    if (!ctx)
+      return reply;
+    const { session } = ctx;
+    const fail27 = (text19, status) => render(request, reply, session, { kind: "error", text: text19 }, status);
+    const account = await deps.store.findAdminById(session.userId);
+    if (!account?.email)
+      return fail27("Tu cuenta no tiene correo guardado.", 404);
+    const config = smtpConfig();
+    if (!config)
+      return fail27(`No se envi\xF3. ${smtpIssues().join(" ")}`, 400);
+    if (Date.now() - (lastMailTest.get(session.userId) ?? 0) < 3e4)
+      return fail27("Espera medio minuto antes de repetir la prueba.", 429);
+    lastMailTest.set(session.userId, Date.now());
+    try {
+      await sendMail(config, { to: account.email, subject: "Prueba de correo de AutoMantPro", text: "Este es un correo de prueba enviado desde Ajustes. Si lo ves, el env\xEDo funciona." });
+    } catch (error) {
+      const code6 = error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED";
+      request.log.warn({ code: code6 }, "test mail not sent");
+      await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}`);
+      return fail27(`No se envi\xF3 (${code6}). ${smtpExplain(code6)}`, 502);
+    }
+    await deps.audit("admin.settings.mail_test", session.userId, "Correo de prueba aceptado por el servidor");
+    return render(request, reply, session, { kind: "ok", text: "El servidor acept\xF3 el correo de prueba. Revisa tu bandeja y el spam; si no llega, el problema est\xE1 en la entrega (DNS o filtro del destino)." });
   });
   app2.post("/settings/whatsapp", async (request, reply) => {
     const ctx = checkCsrf(request, reply);
@@ -141482,6 +141745,7 @@ var init_settings = __esm({
     init_security();
     init_whatsapp_number();
     init_views_settings();
+    init_smtp();
     init_readiness();
     init_workflow();
     init_platform();
@@ -146252,7 +146516,7 @@ function weeklyGoalCard(weeks, goal = WEEKLY_GOAL) {
   }
   const actual = weeks[0];
   const pct2 = Math.min(100, Math.round(actual.users / goal * 100));
-  const filas = weeks.map((w) => {
+  const filas2 = weeks.map((w) => {
     const p = Math.min(100, Math.round(w.users / goal * 100));
     return `<tr><td>${escapeHtml(w.week)}</td><td>${w.users}</td><td>${w.fromWeb}</td><td>${w.fromSearchPages}</td><td>${p}%</td></tr>`;
   }).join("");
@@ -146261,10 +146525,10 @@ function weeklyGoalCard(weeks, goal = WEEKLY_GOAL) {
     <progress max="${goal}" value="${Math.min(goal, actual.users)}" aria-label="Avance de la meta semanal">${pct2}%</progress>
     <p class="muted">Semanas de lunes a domingo (hora UTC). \xABDesde la web\xBB cuenta a quien escribi\xF3 con su c\xF3digo AMP de la visita; el resto lleg\xF3 directo por WhatsApp o lo registr\xF3 un operador.</p>
     <div class="scroll"><table><thead><tr><th>Semana (lunes)</th><th>Registros</th><th>Desde la web</th><th>Por b\xFAsqueda</th><th>Meta</th></tr></thead>
-    <tbody>${filas}</tbody></table></div></div>`;
+    <tbody>${filas2}</tbody></table></div></div>`;
 }
 function visitsView(input) {
-  const filas = input.items.map((v) => `<tr><td><code class="nowrap">${escapeHtml(v.code)}</code></td>
+  const filas2 = input.items.map((v) => `<tr><td><code class="nowrap">${escapeHtml(v.code)}</code></td>
       <td>${escapeHtml(v.ref ?? "\u2014")}</td>
       <td>${escapeHtml(v.profile ? PROFILE_LABELS2[v.profile] ?? v.profile : "\u2014")}</td>
       <td>${phoneCell(v)}</td>
@@ -146285,7 +146549,7 @@ function visitsView(input) {
     <div class="scroll"><table><thead><tr><th>Origen</th><th>Opci\xF3n elegida</th><th>Visitas</th><th>Escribieron</th><th>Se registraron</th><th>Conversi\xF3n</th></tr></thead>
     <tbody>${resumen}</tbody></table></div></div>
   <div class="scroll"><table><thead><tr><th>C\xF3digo</th><th>Origen</th><th>Opci\xF3n</th><th>Tel\xE9fono</th><th>Usuario</th><th>Visita</th></tr></thead>
-  <tbody>${filas}</tbody></table></div></div>`;
+  <tbody>${filas2}</tbody></table></div></div>`;
 }
 var PROFILE_LABELS2, WEEKLY_GOAL;
 var init_views_visits = __esm({
@@ -146528,6 +146792,7 @@ async function adminPanelRoutes(app2, options = {}) {
   }
   registerSetupWizard(app2, { store, connect, dbConfigured: () => !!options.connect || missingDbEnv().length === 0 });
   registerAccountRoutes(app2, { store, requireSession, html, audit: audit8 });
+  registerAccesosRoutes(app2, { connect, requireSession, html });
   registerRegistrationRoutes(app2, { registrations, appointments: detailAppointments, workOrders: detailWorkOrders, quotes: detailQuotes, relations: detailRelations, data: detailData, plans: detailPlans, visits: detailVisits, whatsappLinks: options.whatsappLinks, map: detailMap, covers: detailMap ? new ShopCoverStore(connect) : void 0, manage: detailMap ? new AdminManageStore(connect) : void 0, requireSession, html, audit: audit8, platform });
   registerAppointmentRoutes(app2, { appointments, registrations, workOrders: detailWorkOrders, requireSession, html, audit: audit8, linker, platform });
   registerWorkOrderRoutes(app2, { workOrders, appointments, registrations, requireSession, html, audit: audit8, linker, platform, ratings: detailRatings });
@@ -146861,6 +147126,7 @@ var init_admin = __esm({
     init_relation_store();
     init_linker();
     init_platform();
+    init_accesos();
     init_account();
     init_settings();
     init_local_agent();
@@ -147321,99 +147587,8 @@ init_password();
 init_schemas2();
 init_registration_store();
 init_zod();
+init_smtp();
 import { randomUUID as randomUUID34 } from "node:crypto";
-
-// packages/api/dist/infrastructure/mail/smtp.js
-import { connect as tlsConnect } from "node:tls";
-var ADDRESS = /^[^\s<>@,;:"]+@[^\s<>@,;:"]+\.[^\s<>@,;:"]+$/;
-var TIMEOUT_MS = 15e3;
-function smtpConfig(env = process.env) {
-  const host = env.SMTP_HOST?.trim(), user = env.SMTP_USER?.trim(), pass = env.SMTP_PASS;
-  const from = env.SMTP_FROM?.trim() || user;
-  const port = Number(env.SMTP_PORT || 465);
-  if (!host || !user || !pass || !from || !ADDRESS.test(from) || !Number.isInteger(port))
-    return null;
-  return { host, port, user, pass, from };
-}
-var base64 = (value2) => Buffer.from(value2, "utf8").toString("base64");
-function buildMessage(config, mail, date2 = /* @__PURE__ */ new Date()) {
-  const body = (base64(mail.text).match(/.{1,76}/g) ?? []).join("\r\n");
-  return [
-    `From: AutoMantPro <${config.from}>`,
-    `To: <${mail.to}>`,
-    `Subject: =?UTF-8?B?${base64(mail.subject)}?=`,
-    `Date: ${date2.toUTCString().replace("GMT", "+0000")}`,
-    `Message-ID: <${date2.getTime()}.${Math.random().toString(36).slice(2)}@${config.from.split("@")[1]}>`,
-    "MIME-Version: 1.0",
-    "Content-Type: text/plain; charset=utf-8",
-    "Content-Transfer-Encoding: base64",
-    "",
-    body
-  ].join("\r\n");
-}
-var secure = (config) => tlsConnect({ host: config.host, port: config.port, servername: config.host });
-async function sendMail(config, mail, connect = secure) {
-  if (!ADDRESS.test(mail.to))
-    throw new Error("SMTP_BAD_ADDRESS");
-  const socket = connect(config);
-  let buffer = "";
-  let waiting = null;
-  let failed = null;
-  const replies = [];
-  const timer = setTimeout(() => socket.destroy(new Error("SMTP_TIMEOUT")), TIMEOUT_MS);
-  socket.on("data", (chunk) => {
-    buffer += chunk.toString("utf8");
-    let end;
-    while ((end = buffer.indexOf("\n")) >= 0) {
-      const line2 = buffer.slice(0, end).trimEnd();
-      buffer = buffer.slice(end + 1);
-      if (!/^\d{3}( |$)/.test(line2))
-        continue;
-      const code6 = Number(line2.slice(0, 3));
-      if (waiting) {
-        const done = waiting;
-        waiting = null;
-        done(code6);
-      } else
-        replies.push(code6);
-    }
-  });
-  socket.on("error", (error) => failed?.(new Error(error.message.startsWith("SMTP_") ? error.message : "SMTP_CONNECTION")));
-  socket.on("close", () => failed?.(new Error("SMTP_CLOSED")));
-  const reply = () => new Promise((resolve3, reject) => {
-    failed = reject;
-    const ready = replies.shift();
-    if (ready !== void 0)
-      resolve3(ready);
-    else
-      waiting = resolve3;
-  });
-  const expect = async (code6, command) => {
-    if (command !== void 0)
-      socket.write(`${command}\r
-`);
-    const got = await reply();
-    if (got !== code6)
-      throw new Error(`SMTP_${got}`);
-  };
-  try {
-    await expect(220);
-    await expect(250, "EHLO automantpro.app");
-    await expect(334, "AUTH LOGIN");
-    await expect(334, base64(config.user));
-    await expect(235, base64(config.pass));
-    await expect(250, `MAIL FROM:<${config.from}>`);
-    await expect(250, `RCPT TO:<${mail.to}>`);
-    await expect(354, "DATA");
-    await expect(250, `${buildMessage(config, mail).replace(/^\./gm, "..")}\r
-.`);
-    socket.write("QUIT\r\n");
-  } finally {
-    clearTimeout(timer);
-    failed = null;
-    socket.end();
-  }
-}
 
 // packages/api/dist/infrastructure/mail/password-mail.js
 var passwordMail = (to, link) => ({
@@ -147579,20 +147754,28 @@ async function authRoutes(app2) {
       return reply.send({ data: { sent: true } });
     const key2 = parsed.data.login.includes("@") ? parsed.data.login.toLowerCase() : phoneDigits(parsed.data.login);
     const limits = [loginCodePerMinute.hit(key2), loginCodePerHour.hit(key2), loginCodePerIpHour.hit(request.ip)];
-    if (!limits.every((limit) => limit.allowed))
+    const skipped = (code6) => request.log.warn({ code: code6 }, "password reset not sent");
+    if (!limits.every((limit) => limit.allowed)) {
+      skipped("RATE_LIMITED");
       return reply.send({ data: { sent: true } });
+    }
     try {
       const phone = await activePhoneByLogin(parsed.data.login);
-      if (phone) {
+      if (!phone)
+        skipped("NO_ACCOUNT");
+      else {
         const site3 = (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
         const link = `${site3}/cuenta?ir=contrasena#enlace=${await loginLinks.create(phone, LOGIN_LINK_HOURS)}`;
-        await loginCodes.create(phone, "login", false, link);
+        await loginCodes.create(phone, "login", false, link).catch(() => skipped("WHATSAPP_FAILED"));
         const smtp = smtpConfig();
-        if (smtp) {
-          void emailByPhone(phone).then((email) => email ? sendMail(smtp, passwordMail(email, link)) : void 0).catch((error) => request.log.warn({ code: error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED" }, "password mail not sent"));
+        if (!smtp)
+          skipped("MAIL_NOT_CONFIGURED");
+        else {
+          void emailByPhone(phone).then((email) => email ? sendMail(smtp, passwordMail(email, link)) : skipped("NO_ACCOUNT_EMAIL")).catch((error) => request.log.warn({ code: error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED" }, "password mail not sent"));
         }
       }
     } catch {
+      skipped("RESET_FAILED");
     }
     return reply.send({ data: { sent: true } });
   });
@@ -149239,6 +149422,7 @@ init_theme_layers();
 import { createHash as createHash12, randomBytes as randomBytes10 } from "node:crypto";
 
 // packages/api/dist/interfaces/pilot-panel-view.js
+init_escaner();
 init_critical_items();
 init_sri_vehicle_models2();
 init_catalogs();
@@ -150928,6 +151112,7 @@ function installCard(){
 // packages/api/dist/interfaces/pilot-panel-view.js
 var plain = (value2) => value2.replace(/[<>&"]/g, "");
 var option = (id3, name) => `<option value="${id3}">${name.replace(/[<>&"]/g, "")}</option>`;
+var TESTIGO_SPRITE = `<svg class="tg-sprite" aria-hidden="true">${Object.entries(TESTIGO).map(([n3, d]) => `<symbol id="tg-${n3}" viewBox="0 0 24 24">${d}</symbol>`).join("")}</svg>`;
 var PANEL_STYLES = `
 .board.ficha{display:block;margin:0;padding:12px;background:var(--c-surface);--st:var(--c-muted);--st-bg:var(--c-sunk)}
 .board.ficha>*+*{margin-top:10px}
@@ -150936,7 +151121,9 @@ var PANEL_STYLES = `
 .ficha .sec-fic{border-top:1px solid var(--c-line);padding-top:10px}
 .board.ficha .ficha-auto{background:none;padding:0;gap:6px;margin:0}
 .board.ficha .ficha-auto .auto{max-width:560px}
-.board.ficha .ficha-auto .pt{min-height:0;min-width:0;width:24px;height:24px;margin:-12px 0 0 -12px;justify-content:center;padding:0;cursor:pointer;opacity:1;border-radius:50%!important}
+.board.ficha .ficha-auto .pt{min-height:0;min-width:0;width:auto;height:22px;margin:-11px 0 0 -18px;padding:0 6px 0 4px;cursor:pointer;opacity:1;border-radius:11px!important}
+.insumos{list-style:none;margin:0;padding:0;display:grid;gap:6px}.insumos li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:1px solid var(--c-line);border-radius:8px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.insumos b{font-size:13px}.insumos .cod{font-family:var(--c-mono);color:var(--c-muted)}
+.board.ficha .ficha-auto .pt .tg{width:13px;height:13px;flex:none;pointer-events:none}.tg-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .board.ficha .ficha-auto .pt.e-sd{background:var(--c-muted)}
 .board.ficha .ficha-auto .pt.sel{outline:3px solid var(--c-accent);outline-offset:1px}
 .board.ficha .ficha-auto.corre .pt{animation:fic-punto 6.4s linear infinite!important;animation-delay:var(--d)!important}
@@ -151133,7 +151320,7 @@ details.fold{margin:6px 0;padding:0;background:none;border:0;border-top:1px soli
 }
 .veh-switch{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.veh-switch button{flex:none;white-space:nowrap}
 `;
-var PANEL_MARKUP = `<div id="panel" class="panel" aria-live="polite"></div>
+var PANEL_MARKUP = `${TESTIGO_SPRITE}<div id="panel" class="panel" aria-live="polite"></div>
 <datalist id="amp-marcas">${vehicleSuggestions().makes.map((m) => `<option value="${plain(m)}">`).join("")}</datalist><datalist id="amp-modelos">${vehicleSuggestions().models.map((m) => `<option value="${plain(m.model)}" label="${plain(m.make)}">`).join("")}</datalist><template id="vehicleFormTpl"><div class="grid2">
 <div><label for="nvClass">Clase</label><select id="nvClass" required><option value="">Elige la clase</option>${vehicleClasses.classes.map((c) => option(c.id, c.name)).join("")}</select></div>
 <div><label for="nvFuel">Combustible</label><select id="nvFuel">${vehicleClasses.fuels.map((f) => option(f.id, f.name)).join("")}</select></div>
@@ -151194,6 +151381,7 @@ function proximos(s){const p=s.structuredPlan;if(!p)return null;const orden={urg
  const lista=todos.filter(e=>e.state in orden).sort((a,b)=>orden[a.state]-orden[b.state]).slice(0,3);const sin=todos.filter(e=>e.state==='sin_dato').length;
  const filas=lista.map(e=>h('li',{class:SHEET_ST[e.state]},h('span',{class:'led'}),h('span',{},e.code?h('span',{class:'code',text:e.code}):null,' '+e.element,h('span',{class:'when',text:(e.state==='al_dia'?(e.due?'Toca '+e.due:''):e.label)||e.frequency||''})),h('span',{class:'pill'},e.state==='urgente'?'Urgente':e.state==='pronto'?'Pronto':'Al d\xEDa')));
  return h('section',{class:'details proximos','aria-label':'Pr\xF3ximos servicios'},h('h3',{text:'Pr\xF3ximos servicios'}),filas.length?h('ul',{},...filas):h('p',{class:'note',text:'Registra tus \xFAltimos servicios para saber cu\xE1l toca primero.'}),filas.length&&sin?h('p',{class:'note',text:sin+(sin===1?' elemento':' elementos')+' sin registro todav\xEDa.'}):null);}
+function testigoDe(n){const ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');const use=document.createElementNS(ns,'use');for(const [k,v] of [['class','tg'],['viewBox','0 0 24 24'],['fill','none'],['stroke','currentColor'],['stroke-width','1.8'],['stroke-linecap','round'],['stroke-linejoin','round'],['aria-hidden','true']])svg.setAttribute(k,v);use.setAttribute('href','#tg-'+n);svg.append(use);return svg;}
 function sheetBoard(s,reload){const r=s.recommendations;const b=h('div',{class:'board ficha','aria-label':'Ficha de '+s.label});
  b.append(h('p',{class:'cap'},h('span',{text:'Ficha de '+s.label+(s.ownerName?' \xB7 '+s.ownerName:'')}),h('b',{text:s.plate||'Sin placa'})));const top=[gauge(r)];const notice=h('p',{class:'note'},'${PLAN_TECH_NOTICE} ${PLAN_REFERENCE_NOTICE} AutoMantPro no responde por su mala aplicaci\xF3n o incumplimiento, seg\xFAn los ',h('a',{href:'/terminos',target:'_blank',rel:'noopener',text:'t\xE9rminos y condiciones'}),'.');
  if(r.headline)top.push(h('p',{class:'lead2',text:r.headline}));
@@ -151203,7 +151391,7 @@ if(r.next&&s.editor==='dueno')top.push(btn('Agendar '+r.next.serviceName.toLower
  const next=planBlock(s,r,reload);const order={urgente:0,pronto:1,sin_dato:2,al_dia:3};let selected=sheetSelected[s.id]||[...s.systems].sort((x,y)=>order[x.state]-order[y.state])[0]?.n||1;const det=h('div',{class:'fic-det sec-fic'});const pts=[],rowsBtn=[];
  const show=()=>{sheetSelected[s.id]=selected;pts.forEach(x=>x.el.classList.toggle('sel',x.n===selected));rowsBtn.forEach(x=>x.el.classList.toggle('sel',x.n===selected));const sys=s.systems.find(x=>x.n===selected);det.replaceChildren(h('h3',{text:(sys.code||sys.n)+' \xB7 '+sys.name+' \xB7 '+sysState(sys)}));for(const f of sys.findings||[])det.append(h('p',{class:'note',text:f}));if(next.rowsFor){det.append(next.rowsFor(sys));}else if(sys.services.length){const ul=h('ul',{});for(const it of sys.services)ul.append(...svcRow(s,it,reload,true));det.append(ul);}else det.append(h('p',{class:'note',text:'El plan de este veh\xEDculo no tiene servicios en este sistema.'}));};
  const pick=n=>{selected=n;show();};const leg=h('ol',{class:'leyenda'});const NOW=s.systems;for(const sys of NOW){const row=h('button',{type:'button',onclick:()=>pick(sys.n)},h('span',{class:'n',text:String(sys.n)}),h('span',{class:'nm',text:(sys.code?sys.code+' \xB7 ':'')+sys.name}),h('b',{text:sysState(sys)}));rowsBtn.push({n:sys.n,el:row});leg.append(h('li',{class:SHEET_PT[sys.state]},row));}
- const scan=h('section',{class:'escaner ficha-auto','aria-label':'Sistemas de '+s.label});if(s.image){const car=h('div',{class:'auto'},h('img',{src:s.image,alt:'',width:'1000',height:'500',decoding:'async'}));const mask=h('span',{class:'mascara'},h('span',{class:'haz'}));const url='url("'+s.image+'")';mask.style.setProperty('mask-image',url);mask.style.setProperty('-webkit-mask-image',url);car.append(mask);NOW.forEach((sys,i)=>{const at=s.points[i];if(!at)return;const pt=h('button',{type:'button',class:'pt '+SHEET_PT[sys.state],'aria-label':sys.n+' '+sys.name+': '+STATE_NAME[sys.state],onclick:()=>pick(sys.n)},String(sys.n));pt.style.setProperty('left',at[0]+'%');pt.style.setProperty('top',at[1]+'%');pt.style.setProperty('--d',(6.4*at[0]/145).toFixed(2)+'s');pts.push({n:sys.n,el:pt});car.append(pt);});scan.append(car);if('IntersectionObserver' in window)new IntersectionObserver(e=>scan.classList.toggle('corre',e[0].isIntersecting&&!document.hidden)).observe(scan);}
+ const scan=h('section',{class:'escaner ficha-auto','aria-label':'Sistemas de '+s.label});if(s.image){const car=h('div',{class:'auto'},h('img',{src:s.image,alt:'',width:'1000',height:'500',decoding:'async'}));const mask=h('span',{class:'mascara'},h('span',{class:'haz'}));const url='url("'+s.image+'")';mask.style.setProperty('mask-image',url);mask.style.setProperty('-webkit-mask-image',url);car.append(mask);NOW.forEach((sys,i)=>{const at=s.points[i];if(!at)return;const pt=h('button',{type:'button',class:'pt '+SHEET_PT[sys.state],'aria-label':sys.n+' '+sys.name+': '+STATE_NAME[sys.state],onclick:()=>pick(sys.n)},testigoDe(sys.n),String(sys.n));pt.style.setProperty('left',at[0]+'%');pt.style.setProperty('top',at[1]+'%');pt.style.setProperty('--d',(6.4*at[0]/145).toFixed(2)+'s');pts.push({n:sys.n,el:pt});car.append(pt);});scan.append(car);if('IntersectionObserver' in window)new IntersectionObserver(e=>scan.classList.toggle('corre',e[0].isIntersecting&&!document.hidden)).observe(scan);}
  scan.append(h('h3',{text:'Informe por sistemas'}),leg);next.redraw=show;
  // Un solo bloque (26/11/2026): niveles y marcado arriba, el sistema elegido con todo su plan y sus componentes, y el pie.
  const unit=h('div',{class:'sec-fic plan-unit',id:'plan-'+s.id},scan,...top,next,det,next.footer||h('span',{}));b.append(unit);show();
@@ -151256,8 +151444,10 @@ function recordForm(s,e,rec,reload,appt){
   }catch(err){status(err.message);save.disabled=false;}};
  return f;}
 async function recordPhotos(s,e,r,area){area.replaceChildren(h('p',{class:'note',text:'Cargando fotos\u2026'}));try{const data=await api('/pilot/vehicle-sheet/photos?vehicleId='+encodeURIComponent(s.id)+'&serviceId='+encodeURIComponent(e.serviceId));const mine=data.items.filter(p=>p.recordId===r.id);area.replaceChildren();for(const p of mine){const x=await fetch(apiUrl('/pilot/vehicle-sheet/photos/'+p.id+'?vehicleId='+encodeURIComponent(s.id)),{headers:{Authorization:'Bearer '+token}});if(x.ok)area.append(h('img',{class:'ot-photo',alt:'Foto de '+e.element+' ('+p.by+')',src:URL.createObjectURL(await x.blob())}));}if(!mine.length)area.append(h('p',{class:'note',text:'Este registro no tiene fotos.'}));}catch(err){area.replaceChildren(h('p',{class:'note',text:err.message}));}}
+// Insumos y repuestos de una operaci\xF3n: cada uno con su especificaci\xF3n, cantidad y c\xF3digo del fabricante.
+function insumos(list){return h('ul',{class:'insumos','aria-label':'Insumos y repuestos'},...list.map(p=>h('li',{},h('b',{text:p.kind?p.name+' \xB7 '+p.kind:p.name}),(p.unit||p.qty>1||p.spec)?h('span',{text:[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' unidades':null,p.spec].filter(Boolean).join(' \xB7 ')}):null,h('span',{class:'cod',text:p.code?'C\xF3digo '+p.code:'Sin c\xF3digo del fabricante'}),p.alt?h('span',{text:'Equivalentes: '+p.alt}):null,p.page?h('span',{class:'cod',text:'Manual p\xE1g. '+p.page}):null)));}
 function entryHistory(s,e,reload){const recs=(s.records||[]).filter(r=>r.serviceId===e.serviceId);const box=h('div',{class:'hist'});
- const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.torque?'Par de apriete: '+g.torque:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null,g.repuestos.length?'Repuestos: '+g.repuestos.map(p=>[p.qty>1?p.qty+' \xD7':null,p.name,p.code].filter(Boolean).join(' ')).join('; '):null])if(t)box.append(h('p',{class:'note',text:t}));}
+ const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
  for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.qty>1?p.qty+' \xD7':null,p.name,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
   const area=h('div',{class:'chips'});const acts=h('div',{class:'acts'});acts.append(btn('Fotos','ghost',()=>recordPhotos(s,e,r,area)));
   if(r.canEdit)acts.append(btn('Corregir','ghost',()=>{line.replaceWith(recordForm(s,e,r,reload));}),btn('Quitar','ghost',async()=>{if(!window.confirm('\xBFQuitar este registro del historial? El plan se recalcula sin \xE9l.'))return;try{const x=await api('/pilot/plan-records/remove',{method:'POST',body:JSON.stringify({id:r.id})});status(x.message);reload();}catch(err){status(err.message);}}));
@@ -157372,9 +157562,9 @@ var PilotPanelStore = class {
         return null;
       throw err4;
     });
-    const ficha = reportSystems(recommendations.items, inspection);
+    const ficha2 = reportSystems(recommendations.items, inspection);
     const own2 = makerSystems(maker);
-    const systems = own2.length ? codedSystems(recommendations.items, own2) : ficha;
+    const systems = own2.length ? codedSystems(recommendations.items, own2) : ficha2;
     const otros = [];
     const style = bodyStyleFor(vehicle), illustration = illustrationFor(vehicle);
     return {
