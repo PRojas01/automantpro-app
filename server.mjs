@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='900fb00bfe13b325b0d4d1db8b80403d9959dc15'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2fc541cb1ca9c614d63555193179ec4a0fcb480c'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118306,7 +118306,11 @@ function smtpExplain(code6) {
   if (code6 === "SMTP_RELAY_503")
     return "El puente no tiene la clave o no est\xE1 disponible: revisa automantpro-correo-clave.php en cPanel.";
   if (code6 === "SMTP_RELAY_429")
-    return "El puente lleg\xF3 a su tope de env\xEDos por hora.";
+    return "El puente lleg\xF3 a su tope de env\xEDos por hora o por destinatario (3 por hora).";
+  if (code6 === "SMTP_RELAY_422")
+    return "El puente rechaz\xF3 el mensaje: solo env\xEDa el correo de contrase\xF1a con un enlace de automantpro.app y el de prueba. Revisa que el archivo de cPanel sea la \xFAltima versi\xF3n.";
+  if (code6 === "SMTP_RELAY_TEMPLATE")
+    return "Este mensaje no tiene plantilla y el puente solo env\xEDa plantillas fijas.";
   if (code6 === "SMTP_RELAY_CONNECTION")
     return "No se pudo abrir la direcci\xF3n del puente: revisa MAIL_RELAY_URL y que tenga candado (https).";
   if (code6.startsWith("SMTP_RELAY_"))
@@ -118343,7 +118347,9 @@ function buildMessage(config, mail, date2 = /* @__PURE__ */ new Date()) {
   ].join("\r\n");
 }
 async function sendByRelay(relay, mail, request) {
-  const body = JSON.stringify({ to: mail.to, subject: mail.subject, text: mail.text });
+  if (!mail.template)
+    throw new Error("SMTP_RELAY_TEMPLATE");
+  const body = JSON.stringify({ template: mail.template.kind, to: mail.to, ...mail.template.kind === "password" ? { link: mail.template.link } : {} });
   const timestamp = String(Math.floor(Date.now() / 1e3));
   const signature = createHmac3("sha256", relay.key).update(`${timestamp}.${body}`).digest("hex");
   let response;
@@ -141638,7 +141644,7 @@ function registerSettingsRoutes(app2, deps) {
       return fail27("Espera medio minuto antes de repetir la prueba.", 429);
     lastMailTest.set(session.userId, Date.now());
     try {
-      await sendMail(config, { to: account.email, subject: "Prueba de correo de AutoMantPro", text: "Este es un correo de prueba enviado desde Ajustes. Si lo ves, el env\xEDo funciona." });
+      await sendMail(config, { to: account.email, template: { kind: "prueba" }, subject: "Prueba de correo de AutoMantPro", text: "Este es un correo de prueba enviado desde Ajustes. Si lo ves, el env\xEDo funciona." });
     } catch (error) {
       const code6 = error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED";
       const reason = smtpReason(error.reason);
@@ -147665,6 +147671,7 @@ import { randomUUID as randomUUID34 } from "node:crypto";
 // packages/api/dist/infrastructure/mail/password-mail.js
 var passwordMail = (to, link) => ({
   to,
+  template: { kind: "password", link },
   subject: "Tu enlace para crear una contrase\xF1a nueva en AutoMantPro",
   text: `Hola.
 
