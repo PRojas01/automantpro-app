@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='73d8c57c51a9a5ad5516c0a5ab5c0204a15fc19c'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e0728ea06bd7c6a55145abbf4381f6fb2c9bf726'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -141573,7 +141573,7 @@ function registerSettingsRoutes(app2, deps) {
       const code6 = error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED";
       request.log.warn({ code: code6 }, "test mail not sent");
       await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}`);
-      return fail27(`No se envi\xF3 (${code6}). ${smtpExplain(code6)}`, 502);
+      return fail27(`No se envi\xF3 (${code6}). ${smtpExplain(code6)}`, 200);
     }
     await deps.audit("admin.settings.mail_test", session.userId, "Correo de prueba aceptado por el servidor");
     return render(request, reply, session, { kind: "ok", text: "El servidor acept\xF3 el correo de prueba. Revisa tu bandeja y el spam; si no llega, el problema est\xE1 en la entrega (DNS o filtro del destino)." });
