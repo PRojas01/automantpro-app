@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d888e203ea11cfe3beb69e8361a78f8cb5c04859'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e894700f16251d3c4d4ef986fd03616db1bd66c0'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -117354,6 +117354,29 @@ ${ACABADO}`;
   }
 });
 
+// packages/api/dist/interfaces/ui/tablero-sitio.js
+var PESO, TRAMA, TARJETAS3, oscuro3, TABLERO_SITIO;
+var init_tablero_sitio = __esm({
+  "packages/api/dist/interfaces/ui/tablero-sitio.js"() {
+    "use strict";
+    PESO = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
+    TRAMA = "repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)";
+    TARJETAS3 = ".card,.pcard,.option,.profile-card,.beneficios li,.tile,.kpi,.trust,.proposal,.taller,.vacio,.choice,.reco,.veh,form.login";
+    oscuro3 = (p) => `${p}{background:#121316!important}
+${p} body{background:${TRAMA},radial-gradient(110% 60% at 50% 0%,#25272d 0%,#17181c 55%,#101114 100%) fixed!important}
+${p} :is(${TARJETAS3}){background-image:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 60%,rgba(255,255,255,0))!important;border-color:rgba(255,255,255,.075)!important;border-radius:14px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 30px -16px rgba(0,0,0,.85)!important}
+${p} :is(.cta,.btn.primary,button.primary){background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(227,178,74,.7)!important}
+@media (max-width:760px){${p}:not(#g):not(#h) .menu-sitio{background:#16181d!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:18px!important;padding:4px!important}}`;
+    TABLERO_SITIO = `
+/* La publicidad de los paneles y p\xE1ginas no flota sobre el contenido. */
+${PESO} body .ad-strip.fijo{position:relative!important;bottom:auto!important;box-shadow:none!important}
+${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${oscuro3(`${PESO}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+@media (prefers-reduced-motion:no-preference){main :is(.card,.tile,.profile-card){animation:amp-entra .45s ease-out both}@keyframes amp-entra{from{opacity:0;transform:translateY(8px)}}}
+`;
+  }
+});
+
 // packages/api/dist/interfaces/ui/sistema.js
 var SISTEMA;
 var init_sistema = __esm({
@@ -117364,6 +117387,7 @@ var init_sistema = __esm({
     init_paletas();
     init_negro_ambar();
     init_armonia();
+    init_tablero_sitio();
     SISTEMA = `
 /* Fondo (3/11/2026): la ilustraci\xF3n del auto, muy tenue arriba a la derecha y desvanecida hacia abajo.
    Encima va el color de fondo del tema al 92 %, as\xED funciona igual en claro y oscuro y el texto
@@ -117475,6 +117499,24 @@ body>.cabecera-sitio{padding-top:max(8px,env(safe-area-inset-top))}
    Tel\xE9fono: 4 columnas (Inicio, Soluciones, Planes, Servicios / Talleres, Instalar app, Ingresar \xD72). Tableta: 7 columnas en una fila. */
 @media (max-width:1023px){.menu-sitio{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px!important;padding:4px 0;overflow:visible!important}.menu-desliza{display:contents}.menu-sitio a{flex-direction:column;justify-content:center;gap:4px;min-height:56px;padding:6px 4px!important;font:600 12px/1.15 var(--c-font);white-space:normal;text-align:center}.menu-sitio a .ico{width:20px;height:20px}}
 @media (max-width:760px){.menu-sitio{grid-template-columns:repeat(4,minmax(0,1fr))}.menu-sitio a.ingresar{grid-column:span 2;flex-direction:row;gap:8px;font-size:14px}}
+/* Tel\xE9fono (30/11/2026): el men\xFA pasa a una barra flotante abajo con cinco accesos; el resto va en \xABM\xE1s\xBB. */
+.menu-mas{display:none}
+@media (max-width:760px){
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio{position:fixed!important;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;z-index:50;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;margin:0!important;padding:4px!important;overflow:visible!important;background:var(--c-surface)!important;border:1px solid var(--c-line)!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(0,0,0,.45)!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza{display:contents}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a[href$="/soluciones"],html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a[href$="/servicios"],html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a[href$="/instalar"]{display:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a:first-child{order:1}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a[href$="/talleres"]{order:2}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio>a.ingresar{order:3}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a[href$="/planes"]{order:4}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas{order:5}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-desliza>a,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio>a.ingresar,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas>summary{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px!important;grid-column:auto!important;min-width:0;min-height:52px!important;margin:0;padding:4px 2px!important;border-radius:14px!important;font:600 11px/1.1 var(--c-font)!important;text-align:center}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio a .ico,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio summary .ico{width:22px!important;height:22px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas{display:block;position:static;margin:0;padding:0;background:none;border:0;box-shadow:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas>summary{list-style:none;cursor:pointer;color:var(--c-ink)}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas>summary::-webkit-details-marker{display:none}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas>summary::after{content:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas-lista{position:absolute;right:0;bottom:calc(100% + 8px);display:grid;gap:4px;min-width:200px;padding:6px;background:var(--c-surface);border:1px solid var(--c-line);border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) .menu-sitio .menu-mas-lista a{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:10px!important;min-height:46px!important;padding:0 12px!important;font:600 14px/1.2 var(--c-font)!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body:has(.menu-sitio){padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+/* La publicidad no flota en el tel\xE9fono: va en su sitio y no tapa la barra ni el contenido. */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .ad-strip.portada,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .ad-strip.fijo{position:relative!important;bottom:auto!important;box-shadow:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body.pilot-menu .menu-sitio{display:none!important}
+}
 /* Tel\xE9fonos de 320\u2013360 px (25/11/2026): la cabecera cabe sin desbordar; el t\xEDtulo baja a dos l\xEDneas si hace falta. */
 @media (max-width:360px){.cabecera-sitio{column-gap:8px}.cabecera-sitio .marca img{height:30px;padding:3px 5px}.cabecera-sitio a.pill{padding:0 10px;font-size:13px}.cabecera-sitio .acciones-sitio{gap:6px}.cabecera-sitio .titulo-sitio{white-space:normal}}
 /* Tableta (651\u20131000 px): el t\xEDtulo va en la fila del logo pero puede partir en dos l\xEDneas, as\xED no se monta sobre el logo. */
@@ -117482,7 +117524,7 @@ body>.cabecera-sitio{padding-top:max(8px,env(safe-area-inset-top))}
 ${PALETAS_CSS}
 ${NEGRO_AMBAR_CSS}
 ${ARMONIA}
-${LOGO_VARIANTES_CSS}`;
+${LOGO_VARIANTES_CSS}${TABLERO_SITIO}`;
   }
 });
 
@@ -117647,13 +117689,13 @@ function itemMenu(href, icono, label5, cls = "") {
 }
 function menuSitio(actual = "", base = "") {
   const item2 = itemMenu;
-  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}</nav>`;
+  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}<details class="menu-mas"><summary>${iconoLinea("mas")}<span>M\xE1s</span></summary><div class="menu-mas-lista">${item2("/soluciones", "soluciones", "Soluciones")}${item2("/servicios", "servicios", "Servicios")}${item2("/instalar", "instalar", "Instalar app")}</div></details></nav>`;
   const marcado = actual ? html.replace(`href="${actual}"`, `href="${actual}" aria-current="page"`) : html;
   if (!base)
     return marcado;
   let salida = marcado;
   for (const ruta of ["/", "/soluciones", "/planes", "/servicios", "/talleres", "/instalar"]) {
-    salida = salida.replace(`href="${ruta}"`, `href="${base}${ruta}"`);
+    salida = salida.replaceAll(`href="${ruta}"`, `href="${base}${ruta}"`);
   }
   return salida;
 }
@@ -117664,7 +117706,7 @@ function temaScript(nonce2) {
 function cabeceraSitio(nonce2 = "", conScript = true, extra = "") {
   const tema = nonce2 ? `<button id="tema-sitio" class="tema" type="button" aria-label="Cambiar de tema">${SOL}${LUNA}</button>` : "";
   const script = nonce2 && conScript ? temaScript(nonce2) : "";
-  return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Asistente Inteligente de <em>Mantenimiento Automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
+  return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Asistente de <em>mantenimiento automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
 }
 function pieSitio(nav = siteLinksNav(null)) {
   return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal">Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
@@ -117692,6 +117734,7 @@ var init_navegacion = __esm({
       chat: '<path d="M4.5 6.5h15v9h-9l-4 3.5v-3.5h-2z"/>',
       estrella: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/>',
       llave: '<circle cx="8" cy="8" r="3.5"/><path d="M10.5 10.5 20 20M16 16l2-2M13.5 13.5l2-2"/>',
+      mas: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
       campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
     };
     SVG = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -118942,17 +118985,17 @@ var init_intro_video = __esm({
 });
 
 // packages/api/dist/interfaces/entry/tablero.js
-var SOMBRA, TRAMA, PESO, oscuro3, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT;
+var SOMBRA, TRAMA2, PESO2, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
   "packages/api/dist/interfaces/entry/tablero.js"() {
     "use strict";
     SOMBRA = "inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(0,0,0,.25),0 14px 30px -16px rgba(0,0,0,.85)";
-    TRAMA = "repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)";
-    PESO = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
-    oscuro3 = (p) => {
+    TRAMA2 = "repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)";
+    PESO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
+    oscuro4 = (p) => {
       const s = (list7) => list7.split(",").map((x) => `${p} ${x.trim()}`).join(",");
       return `${p}{background:#121316!important;--c-muted:#b4b6bc}
-${s("body")}{background:${TRAMA},radial-gradient(110% 60% at 50% 0%,#25272d 0%,#17181c 55%,#101114 100%) fixed!important}
+${s("body")}{background:${TRAMA2},radial-gradient(110% 60% at 50% 0%,#25272d 0%,#17181c 55%,#101114 100%) fixed!important}
 ${s(".home .board,.home .escaner,.home .gestionar,.home .beneficios>li")}{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 45%,rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:14px!important;box-shadow:${SOMBRA}!important}
 ${s(".home .hero")}{background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008))!important;border:1px solid rgba(255,255,255,.045)!important;border-radius:18px!important;box-shadow:none!important}
 ${s(".home .access")}{background:none!important;border:1px solid transparent!important;box-shadow:none!important}
@@ -118963,8 +119006,8 @@ ${s(".home .board>ul li")}{border-bottom:1px solid rgba(255,255,255,.05)}
 ${s(".ad-strip,.pie")}{background:rgba(255,255,255,.018)!important;border-color:rgba(255,255,255,.06)!important}`;
     };
     TABLERO_STYLES = `
-${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
-@media (prefers-color-scheme:dark){${oscuro3(`${PESO}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+${oscuro4(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${oscuro4(`${PESO2}:root:not([data-tema="claro"]):not([data-paleta])`)}}
 .board .estado>svg{width:108px;height:108px}
 .board .arco{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c-bad) 60%,transparent))}
 .board .marcas{stroke:var(--c-muted);opacity:.75;stroke-linecap:round}
@@ -118978,7 +119021,7 @@ ${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
  .home .escaner .leyenda{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;align-self:center}
  .home .escaner .leyenda li{font-size:12.8px;gap:5px}
 }
-@media (max-width:480px){.home .escaner .leyenda{column-gap:6px}.home .escaner .leyenda li{font-size:12.2px;gap:4px}}
+@media (max-width:480px){${PESO2} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO2} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
 @keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
 @keyframes amp-tope{0%{stroke-dasharray:0 277}45%{stroke-dasharray:207.3 277}100%{stroke-dasharray:161.7 277}}
 @keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
@@ -119007,6 +119050,18 @@ ${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
 (function(){var t=document.querySelector('.board .estado>svg .valor');if(!t||!window.requestAnimationFrame||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
 var fin=Number(t.textContent),ini=null;function paso(n){if(ini===null)ini=n+500;var k=Math.min(1,Math.max(0,(n-ini)/2200));
 t.textContent=String(Math.round(k<.45?100*k/.45:100-(100-fin)*(k-.45)/.55));if(k<1)window.requestAnimationFrame(paso);}window.requestAnimationFrame(paso);})();
+`;
+    panel = (p) => {
+      const s = (list7) => list7.split(",").map((x) => `${p} ${x.trim()}`).join(",");
+      return `${p}{background:#121316!important;--c-muted:#b4b6bc}
+${s("body")}{background:${TRAMA2},radial-gradient(110% 60% at 50% 0%,#25272d 0%,#17181c 55%,#101114 100%) fixed!important}
+${s("#panel .pcard,#chat>section,#servicios button")}{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 45%,rgba(255,255,255,.012))!important;border:1px solid rgba(255,255,255,.075)!important;border-radius:14px!important;box-shadow:${SOMBRA}!important}
+${s("#panel .pcard :is(button.primary,.cta)")}{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(227,178,74,.7)!important}`;
+    };
+    PANEL_TABLERO_STYLES = `
+${panel(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${panel(`${PESO2}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+@media (prefers-reduced-motion:no-preference){#servicios.listo button,#panel .pcard{animation:amp-entra .4s ease-out both}@keyframes amp-entra{from{opacity:0;transform:translateY(8px)}}}
 `;
   }
 });
@@ -129935,8 +129990,8 @@ function monthRange(month) {
   const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
   if (!m)
     return null;
-  const from = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1));
-  const to = new Date(Date.UTC(Number(m[1]), Number(m[2]), 1));
+  const from = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 1, 5));
+  const to = new Date(Date.UTC(Number(m[1]), Number(m[2]), 1, 5));
   return { from, to };
 }
 function revenueCsv(report, planLabel) {
@@ -151277,8 +151332,11 @@ function chatLine(t){const order=Boolean(t.code);const other=panelData&&panelDat
   if(order)kids.push(h('p',{class:'note',text:'Un mensaje no aprueba cobros: lo extra se aprueba con la novedad de la orden.'}));}
  else kids.push(h('p',{class:'note',text:t.blocked?'Conversaci\xF3n bloqueada.':'Conversaci\xF3n cerrada: solo para consulta.'}));
  kids.push(history);return h('div',{class:'stack'},...kids);}
-function chatsCard(){const body=h('div',{class:'stack'},h('p',{class:'note',text:'Cargando\u2026'}));const c=card('Chats',null,h('p',{class:'note',text:'Conversa aqu\xED con quienes compartes una cita, una orden, una solicitud, una flota o tu equipo. No se comparten tel\xE9fonos.'}),body,assistantBox());
- api('/pilot/chats').then(d=>{if(!d.enabled){body.replaceChildren(h('p',{class:'note',text:'Los chats se activan con la pr\xF3xima actualizaci\xF3n.'}));return;}if(!d.items.length){body.replaceChildren(h('p',{class:'note',text:'Todav\xEDa no tienes conversaciones. Se abren con cada cita, orden o solicitud.'}));return;}body.replaceChildren(...d.items.map(t=>h('div',{class:'line chat-item'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+(t.code?' \xB7 '+t.code:'')+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),chatLine(t),h('details',{},h('summary',{text:t.key.indexOf('equipo:')===0?'Reportar':'Reportar o bloquear'}),chatSafety(t)))));}).catch(err=>body.replaceChildren(h('p',{class:'note',role:'alert',text:err.message})));return c;}
+// Una sola entrada de chats (30/11/2026): se elige con qui\xE9n y se ve solo esa conversaci\xF3n.
+function chatsCard(){const pick=h('select',{'aria-label':'Con qui\xE9n quieres conversar'},h('option',{value:'',text:'Asistente y soporte AutoMantPro'}));const area=h('div',{class:'stack'});const info=h('p',{class:'note'});const c=card('Chats',null,pick,info,area,h('p',{class:'note',text:'No se comparten tel\xE9fonos.'}));let threads=[];
+ const show=()=>{const t=threads.find(x=>x.key===pick.value);if(!t){area.replaceChildren(assistantBox());return;}area.replaceChildren(h('div',{class:'line chat-item'},h('div',{class:'who'},h('div',{},h('b',{text:t.title}),h('small',{text:t.detail+(t.code?' \xB7 '+t.code:'')+(t.open?'':' \xB7 cerrada')+(t.last?' \xB7 '+t.last:'')}))),chatLine(t),h('details',{},h('summary',{text:t.key.indexOf('equipo:')===0?'Reportar':'Reportar o bloquear'}),chatSafety(t))));};
+ pick.onchange=show;show();
+ api('/pilot/chats').then(d=>{if(!d.enabled){info.textContent='Los chats con talleres y clientes se activan con la pr\xF3xima actualizaci\xF3n.';return;}threads=d.items;if(!threads.length){info.textContent='Las conversaciones con talleres y clientes se abren con cada cita, orden o solicitud.';return;}for(const t of threads)pick.append(h('option',{value:t.key,text:t.title+(t.code?' \xB7 '+t.code:'')+(t.unread?' \xB7 '+t.unread+' sin leer':'')}));const nuevos=threads.filter(t=>t.unread);info.textContent=nuevos.length?'Tienes mensajes sin leer.':'';if(nuevos.length){pick.value=nuevos[0].key;show();}}).catch(err=>{info.setAttribute('role','alert');info.textContent=err.message;});return c;}
 function messagesUnread(){if(!msgUnread||msgUnread.token!==token||Date.now()-msgUnread.at>15000)msgUnread={token,at:Date.now(),req:api('/pilot/messages/unread').catch(()=>({enabled:false,counts:{}}))};return msgUnread.req;}
 function messagesBox(code,other,label){const title=label||'Mensajes de esta orden';const wrap=h('div',{});messagesUnread().then(u=>{if(!u||!u.enabled)return;const n=u.counts[code]||0;const summary=h('summary',{text:title+(n?' \xB7 '+n+' sin leer':'')});const body=h('div',{class:'stack'});let loaded=false;
  const draw=t=>{const list=h('div',{class:'msgs'},...t.items.map(m=>h('div',{class:m.mine?'msg me':'msg'},h('span',{text:m.body}),h('small',{text:(m.mine?'T\xFA':m.side==='asistente'?'Asistente':m.side==='taller'?'Taller':'Cliente')+' \xB7 '+ecDate(m.createdAt,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(m.mine&&m.seen?' \xB7 visto':'')}))));if(!t.items.length)list.append(h('p',{class:'note',text:'Todav\xEDa no hay mensajes.'}));const kids=[list];
@@ -151715,6 +151773,80 @@ function buildMenu(name){const items=MENU_ITEMS[role]||MENU_ITEMS.dueno;el('acco
 function clearMenu(){el('accountMenu').hidden=true;el('mobileMenu').hidden=true;el('mobileMore').hidden=true;el('accountNav').replaceChildren();el('accountFoot').replaceChildren();el('mobileMore').replaceChildren();el('accountWho').textContent='';document.body.classList.remove('pilot-menu');}
 `;
 
+// packages/api/dist/interfaces/ui/panel-movil.js
+var PANEL_MOVIL_CSS = `
+#servicios{display:none}
+/* El selector ya dice con qui\xE9n se habla: el subt\xEDtulo repetido queda solo para lectores de pantalla. */
+#chats h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not(.sin-red) #chat #composer{display:none}
+@media (max-width:899px){
+ #servicios.abierto{display:block;margin:0 0 10px}
+ #servicios .volver{width:100%;min-height:44px;margin:0;padding:0 12px;border:1px solid var(--c-line)!important;border-radius:12px!important;background:var(--c-surface)!important;color:var(--c-ink)!important;font:600 14px/1.2 var(--c-font);text-align:left;cursor:pointer}
+ #chat [data-oculto]{display:none!important}
+ /* Avisos est\xE1n en la campana y en la barra; el panel se actualiza solo. */
+ body.panel-uno #chat #bell,body.panel-uno #chat #reloadPanel{display:none}
+}
+`;
+var PANEL_MOVIL_SCRIPT = `
+(function(){
+const chat=document.getElementById('chat'),panel=document.getElementById('panel');
+/* Con sesi\xF3n, la barra de abajo es la del panel: los enlaces del sitio van dentro de \xABM\xE1s\xBB. */
+const mas=document.getElementById('mobileMore');
+if(mas&&'MutationObserver' in window){const sitio=()=>{if(!mas.childElementCount||mas.querySelector('[data-sitio]'))return;for(const [texto,href] of [['Inicio','/'],['Talleres','/talleres'],['Planes','/planes'],['Servicios','/servicios']]){const a=document.createElement('a');a.className='more-link';a.dataset.sitio='1';a.href=href;a.textContent=texto;mas.append(a);}};new MutationObserver(sitio).observe(mas,{childList:true});sitio();}
+const red=()=>document.body.classList.toggle('sin-red',navigator.onLine===false);window.addEventListener('online',red);window.addEventListener('offline',red);red();
+if(!chat||!panel||!('MutationObserver' in window))return;
+const menu=document.createElement('nav');menu.id='servicios';menu.setAttribute('aria-label','Volver al inicio del panel');
+let actual='',casaActual='',turno=0;
+/* Todo lo que el panel dibuja es una secci\xF3n, tambi\xE9n la ficha del veh\xEDculo y los bloques plegables. */
+const secciones=()=>[...panel.children,...chat.querySelectorAll(':scope > section')].filter(s=>s.id!=='offlineStatus'&&s.id!=='composer'&&!s.hidden&&!s.classList.contains('hidden')&&!s.classList.contains('ad-strip')&&nombre(s));
+const nombre=s=>{if(s.classList.contains('ficha'))return 'Mi veh\xEDculo';const h=s.querySelector(s.tagName==='DETAILS'?':scope > summary':'h2');if(!h)return '';const t=h.firstChild&&h.firstChild.textContent;return String(t||h.textContent).trim();};
+/* Lo primero que se ve: el resumen de cada perfil. */
+const inicio=lista=>{for(const re of [/^Hoy en/,/^Resumen/,/^Mi veh\xEDculo/,/^Mi garaje/,/^Tu garaje/,/^Chats/]){const s=lista.find(x=>re.test(nombre(x)));if(s)return nombre(s);}return nombre(lista[0]);};
+const boton=(texto,fn,cls)=>{const b=document.createElement('button');b.type='button';if(cls)b.className=cls;b.textContent=texto;b.onclick=fn;return b;};
+const ir=n=>{actual=n===casaActual?'':n;pintar();const mas=document.getElementById('mobileMore');if(mas)mas.hidden=true;window.scrollTo(0,0);};
+function modo(){const mas=document.getElementById('mobileMore');if(!mas||!mas.childElementCount)return;const texto=completo()?'Ver una secci\xF3n a la vez':'Ver todo el panel';let b=mas.querySelector('[data-modo]');if(!b){b=boton(texto,()=>{try{localStorage.setItem('amp-panel',completo()?'':'todo');}catch(e){}mas.hidden=true;actual='';pintar();window.scrollTo(0,0);},'more-link');b.dataset.modo='1';mas.append(b);}if(b.textContent!==texto)b.textContent=texto;}
+function enlaces(lista){
+ const mas=document.getElementById('mobileMore');if(!mas||!mas.childElementCount)return;
+ const fijos=new Set([...mas.querySelectorAll(':scope > :not([data-seccion]):not([data-modo])')].map(x=>x.textContent.trim()));const nombres=[...new Set(lista.map(nombre))].filter(n=>n!=='Chats'&&!fijos.has(n));const firma=nombres.join('|');
+ if(mas.dataset.firma===firma&&mas.querySelector('[data-seccion]'))return;mas.dataset.firma=firma;
+ for(const viejo of mas.querySelectorAll('[data-seccion]'))viejo.remove();
+ const botones=nombres.map(n=>{const b=boton(n,()=>ir(n),'more-link');b.dataset.seccion='1';return b;});mas.prepend(...botones);
+}
+const completo=()=>{try{return localStorage.getItem('amp-panel')==='todo';}catch(e){return false;}};
+function pintar(){
+ const lista=secciones();
+ modo();
+ document.body.classList.toggle('panel-uno',!completo());
+ if(completo()){menu.classList.remove('abierto');for(const s of chat.querySelectorAll('[data-oculto]'))delete s.dataset.oculto;enlaces(lista);return;}
+ if(!panel.children.length||lista.length<2){menu.classList.remove('abierto');for(const s of chat.querySelectorAll('[data-oculto]'))delete s.dataset.oculto;return;}
+ if(!menu.isConnected)panel.before(menu);
+ const casa=casaActual=inicio(lista);if(actual&&!lista.some(s=>nombre(s)===actual))actual='';const ver=actual||casa;
+ const aviso=s=>s.id==='instalar-app'||s.id==='crear-acceso'||/^(Tu taller|Tu almac\xE9n|Completa tu)/.test(nombre(s));
+ for(const s of lista){if(nombre(s)===ver||(ver===casa&&aviso(s)))delete s.dataset.oculto;else s.dataset.oculto='1';}
+ for(const s of chat.querySelectorAll(':scope > h2, :scope > h3, :scope > details, :scope > div:not(#panel):not(.row2)'))s.dataset.oculto='1';
+ menu.classList.toggle('abierto',ver!==casa);
+ menu.replaceChildren(...(ver!==casa?[boton('\u2190 Inicio',()=>ir(casa),'volver')]:[]));
+ enlaces(lista);
+}
+/* Cualquier salto (men\xFA inferior, campana, enlaces #\u2026) abre primero la secci\xF3n donde est\xE1 el destino. */
+function revelar(id){
+ const destino=document.getElementById(id);if(!destino)return;
+ if(completo())return;const lista=secciones();const s=lista.find(x=>x===destino||x.contains(destino));
+ if(s){actual=nombre(s);pintar();return;}
+ let n=destino;while(n&&n.parentElement!==chat)n=n.parentElement;
+ if(n){actual='';pintar();menu.classList.add('abierto');menu.replaceChildren(boton('\u2190 Inicio',()=>{pintar();},'volver'));for(const x of secciones())x.dataset.oculto='1';delete n.dataset.oculto;let h=n.previousElementSibling;if(h&&h.tagName==='H3')delete h.dataset.oculto;}
+}
+if(typeof menuGo==='function'){const ir=menuGo;menuGo=function(id){revelar(id==='chat'?'chats':id);return ir(id);};}
+document.addEventListener('click',e=>{const a=e.target&&e.target.closest&&e.target.closest('a[href^="#"]');if(a&&chat.contains(a))revelar(a.getAttribute('href').slice(1));},true);
+const programar=()=>{if(turno)return;turno=requestAnimationFrame(()=>{turno=0;observar.disconnect();pintar();if(location.hash.length>1)revelar(location.hash.slice(1));observar.observe(chat,opciones);});};
+const opciones={childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']};
+const observar=new MutationObserver(programar);observar.observe(chat,opciones);
+})();
+`;
+
+// packages/api/dist/interfaces/pilot-page.js
+init_tablero();
+
 // packages/api/dist/interfaces/pilot-catalog-view.js
 var CATALOG_SCRIPT = `
 const TARIFF_NOTE='Valor referencial; el presupuesto final lo da el taller.';
@@ -151913,7 +152045,7 @@ main #login>div>h2,main #login h2#entrar,main #login h2#crear{margin:0 0 12px!im
 .pasos li[aria-current="step"] span,.pasos li.hecho span{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-on-accent)}
 .paso-txt{margin:0 0 4px;color:var(--c-muted);font-size:13px}
 #login button.atras{background:transparent;color:var(--c-accent);border:1px solid var(--c-line);margin-top:0}
-@media (prefers-reduced-motion:reduce){.cod-wa{transition:none}}${PANEL_STYLES}${MENU_STYLES}${THEME_PILOT_LAYER}${SCANNER_LAYER}${PANEL_SOBRIO}${SCAN_STYLES}${SISTEMA}${ESCANER_STYLES}${INTERFAZ_SIMPLE_CSS}${ARMONIA}${CAMPANA_CSS}`)}</style>
+@media (prefers-reduced-motion:reduce){.cod-wa{transition:none}}${PANEL_STYLES}${MENU_STYLES}${THEME_PILOT_LAYER}${SCANNER_LAYER}${PANEL_SOBRIO}${SCAN_STYLES}${SISTEMA}${ESCANER_STYLES}${INTERFAZ_SIMPLE_CSS}${ARMONIA}${CAMPANA_CSS}`)}${PANEL_MOVIL_CSS}${PANEL_TABLERO_STYLES}</style>
 ${MENU_MARKUP}
 <main id="contenido">${cabeceraSitio(nonce2, false, CAMPANA_AVISOS)}<h1>Mi cuenta</h1><p class="intro-cuenta">Entra o crea tu cuenta gratis. Tus veh\xEDculos, citas y avisos est\xE1n aqu\xED.</p>
 <section id="login"><div class="col-crear"><h2 id="crear">Crear cuenta</h2><ol class="pasos" aria-label="Pasos para crear tu cuenta"><li id="signupPaso1Tag" aria-current="step"><span>1</span>Perfil</li><li id="signupPaso2Tag"><span>2</span>Tus datos</li><li id="signupPaso3Tag"><span>3</span>Confirmar por WhatsApp</li></ol><p id="signupPasoTxt" class="paso-txt" aria-live="polite">Paso 1 de 3: elige tu perfil.</p><form id="signupForm"><div id="signupPaso1"><label for="signupRole">Perfil</label><select id="signupRole" required><option value="">Elige tu perfil</option><option value="dueno">Due\xF1o de veh\xEDculo</option><option value="taller">Taller</option><option value="almacen">Almac\xE9n de repuestos</option></select><button id="signupNext" type="button">Siguiente</button></div><div id="signupPaso2" class="hidden"><div id="signupFields"></div><div class="hp" aria-hidden="true"><label for="signupSitio">Sitio web</label><input id="signupSitio" tabindex="-1" autocomplete="off"></div><label class="consent"><input id="signupConsent" type="checkbox" required> Acepto los <a href="/terminos" target="_blank" rel="noopener">t\xE9rminos</a> y la <a href="/privacidad" target="_blank" rel="noopener">privacidad</a> (LOPDP)</label><button type="submit">Continuar</button><button id="signupBack" class="atras" type="button">Atr\xE1s</button></div></form><form id="signupVerifyForm" class="hidden">${codeLink(number2, "signupCodeLink", connect)}<label for="signupCode">C\xF3digo de WhatsApp</label><input id="signupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Confirmar y crear cuenta</button></form></div><div class="col-entrar"><h2 id="entrar">Ingresar</h2><nav class="auth-tabs" aria-label="Forma de ingreso"><button id="codeTab" type="button" aria-selected="true" class="hidden">${iconoLinea("chat")} WhatsApp</button><button id="passwordTab" type="button" aria-selected="false">${iconoLinea("llave")} Usuario o correo</button></nav>${number2 ? `<div id="codeRequestForm">${codeLink(number2, "codeLink", connect)}</div>` : `<form id="codeRequestForm"><label for="codePhone">Tu celular</label><input id="codePhone" autocomplete="tel" required minlength="8" maxlength="20"><button>Pedir c\xF3digo</button></form>`}<form id="codeVerifyForm"${number2 ? "" : ' class="hidden"'}><p class="sub-codigo">\xBFTe lleg\xF3 un c\xF3digo de 6 d\xEDgitos? Escr\xEDbelo aqu\xED.</p><label for="verifyPhone">Tu celular</label><input id="verifyPhone" autocomplete="tel" required minlength="8" maxlength="20"><label for="loginCode">C\xF3digo de WhatsApp</label><input id="loginCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Entrar</button></form><details id="recuperar"><summary>Perd\xED mi n\xFAmero</summary><form id="recoveryForm"><p>Comprueba tu n\xFAmero nuevo. Revisaremos tu solicitud y te contactaremos por ese n\xFAmero para confirmar tu identidad.</p><label for="recOld">N\xFAmero anterior</label><input id="recOld" inputmode="tel" required minlength="8" maxlength="20"><label for="recNew">N\xFAmero nuevo</label><input id="recNew" inputmode="tel" required minlength="8" maxlength="20"><button id="recSend" type="button">Enviarme el c\xF3digo</button><label for="recCode">C\xF3digo de WhatsApp</label><input id="recCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required><label for="recName">Tu nombre completo</label><input id="recName" required minlength="3" maxlength="120"><label for="recDetail">Cu\xE9ntanos qu\xE9 pas\xF3</label><textarea id="recDetail" required minlength="10" maxlength="500"></textarea><button>Enviar solicitud</button></form></details><form id="loginForm" class="hidden"><label for="phone">Celular o correo</label><input id="phone" autocomplete="username" required minlength="3" maxlength="120"><label for="password">Contrase\xF1a</label><input id="password" type="password" autocomplete="current-password" required><button>Entrar</button><button type="button" id="forgotBtn" class="enlace-olvido">\xBFOlvidaste tu contrase\xF1a o nunca creaste una?</button></form><label class="consent remember"><input id="remember" type="checkbox" checked> Mantener la sesi\xF3n abierta en este equipo</label></div></section>
@@ -152023,7 +152155,7 @@ el('recSend').onclick=async()=>{try{await api('/auth/code/request',{method:'POST
 el('recoveryForm').onsubmit=async e=>{e.preventDefault();try{await api('/auth/recovery',{method:'POST',body:JSON.stringify({oldPhone:el('recOld').value,newPhone:el('recNew').value,code:el('recCode').value,name:el('recName').value,detail:el('recDetail').value})});e.target.reset();showResult('Recibimos tu solicitud. Si corresponde a una cuenta, te contactaremos por tu n\xFAmero nuevo.');}catch(err){showResult(err.message);}};
 el('link').onclick=async()=>{const epoch=generation;try{const data=await api('/pilot/whatsapp-link',{method:'POST',body:'{}'});if(epoch!==generation)return;el('linkCode').textContent='Cuando WhatsApp est\xE9 conectado, env\xEDa al n\xFAmero de AutoMantPro: VINCULAR '+data.code+'\\nEl c\xF3digo vence en 10 minutos. No lo compartas.';}catch(err){if(epoch===generation)status(err.message);}};
 (async()=>{const epoch=generation;status('Revisando si ya tienes una sesi\xF3n abierta\u2026');try{const response=await webSession('resume');if(epoch!==generation||token)return;if(!response.ok){status('');return;}const body=await response.json();if(!body.data||!['dueno','taller','almacen'].includes(body.data.user.role)){status('');return;}acceptLogin(body.data);window.scrollTo(0,0);status('Sesi\xF3n abierta: entraste directo a tu panel.');}catch{if(epoch===generation&&!token)status('');}})();
-</script></html>`;
+${PANEL_MOVIL_SCRIPT}</script></html>`;
 }
 async function pilotPageRoutes(app2, options = {}) {
   const config = options.config ?? new LocalAgentConfig();
@@ -155929,8 +156061,8 @@ async function partMoneyFor(conn, userId, role) {
     throw err4;
   }
 }
-async function withPartMoney(conn, userId, role, panel) {
-  return { ...panel, partMoney: await partMoneyFor(conn, userId, role) };
+async function withPartMoney(conn, userId, role, panel2) {
+  return { ...panel2, partMoney: await partMoneyFor(conn, userId, role) };
 }
 
 // packages/api/dist/infrastructure/messaging/pilot-panel-store.js
@@ -157012,21 +157144,21 @@ var PilotPanelStore = class {
     };
   }
   /** Agrega al panel del taller el técnico de cada orden, las órdenes propias y la productividad de la semana. */
-  async withTeam(conn, userId, panel) {
+  async withTeam(conn, userId, panel2) {
     const shop = await this.care.actingShop(conn, userId, "taller", { openOrders: true });
-    panel.team = await shopTeamView(conn, shop, userId, panel.orders.map((o) => o.code));
-    panel.isShopOwner = shop.isOwner;
+    panel2.team = await shopTeamView(conn, shop, userId, panel2.orders.map((o) => o.code));
+    panel2.isShopOwner = shop.isOwner;
     if (shop.isOwner || shop.isAdmin) {
       const number2 = await publicNumber2(conn);
       const list7 = await rows54(conn, "SELECT id, name, role, status FROM `ShopMember` WHERE shopId = ? AND status <> 'removed' ORDER BY status, name LIMIT 30", [shop.id]);
-      panel.members = list7.map((m) => {
+      panel2.members = list7.map((m) => {
         const code6 = ref3("T", m.id);
         const invite = `T\xE9cnico ${code6} | ${String(m.name)} | ACEPTO`;
         return { ref: code6, name: String(m.name), role: m.role === "admin" ? "admin" : "tecnico", active: m.status === "active", link: m.status === "active" ? null : number2 ? `https://wa.me/${number2}?text=${encodeURIComponent(invite)}` : null };
       });
     } else
-      panel.members = null;
-    return panel;
+      panel2.members = null;
+    return panel2;
   }
   /** Un aviso por orden y por día al dueño cuando el taller sube fotos de avance (no uno por foto). */
   /** C3: el taller subió su factura; el dueño la ve y la descarga desde su panel. */
@@ -157269,7 +157401,7 @@ async function localAgentRoutes(app2, options = {}) {
   const inboundMedia = options.inboundMedia ?? new MysqlInboundMediaStore();
   const outbox = options.outbox ?? new MysqlOutboxDeliveryStore(void 0, { groupNotices: groupNoticesEnabled(options.env ?? process.env) });
   const imports = new MysqlImportedContactStore();
-  const panel = options.panel ?? new PilotPanelStore();
+  const panel2 = options.panel ?? new PilotPanelStore();
   const inbox = options.inbox ?? new NotificationInboxStore();
   const answerCode = options.answerCode ?? answerCodeRequest;
   const hasAccount = options.hasAccount ?? (async (phone) => await findActiveUserByPhone(phone).catch(() => null) !== null);
@@ -157404,7 +157536,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!query.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_VEHICLE" } });
     try {
-      const result = await panel.panel(request.userId, query.data.vehicleId);
+      const result = await panel2.panel(request.userId, query.data.vehicleId);
       let isVerifiedExpert2 = false;
       let expertProfile = null;
       try {
@@ -157460,7 +157592,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!query.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_VEHICLE" } });
     try {
-      return { data: await panel.vehicleSheet(request.userId, query.data.vehicleId), error: null };
+      return { data: await panel2.vehicleSheet(request.userId, query.data.vehicleId), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157508,7 +157640,7 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(422).send({ data: null, error: { code: "INVALID_OVERRIDE" } });
     try {
       return { data: await idempotent(request.userId, request.headers["idempotency-key"], parsed.data, async () => {
-        await panel.savePlanOverride(request.userId, request.userRole, parsed.data);
+        await panel2.savePlanOverride(request.userId, request.userRole, parsed.data);
         return { saved: true };
       }), error: null };
     } catch (err4) {
@@ -157527,7 +157659,7 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(422).send({ data: null, error: { code: "INVALID_OVERRIDE" } });
     try {
       return { data: await idempotent(request.userId, request.headers["idempotency-key"], parsed.data, async () => {
-        await panel.resetPlanOverride(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId);
+        await panel2.resetPlanOverride(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId);
         return { saved: true };
       }), error: null };
     } catch (err4) {
@@ -157548,7 +157680,7 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(422).send({ data: null, error: { code: "INVALID_RECORDED_AT" } });
     try {
       return { data: await idempotent(request.userId, request.headers["idempotency-key"], parsed.data, async () => {
-        const r = await panel.recordLastService(request.userId, request.userRole, parsed.data);
+        const r = await panel2.recordLastService(request.userId, request.userRole, parsed.data);
         return { saved: true, id: r.id };
       }), error: null };
     } catch (err4) {
@@ -157562,7 +157694,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_SERVICE_RECORD", message: chatErrorMessage("INVALID_SERVICE_RECORD") } });
     try {
-      await panel.updateServiceRecord(request.userId, request.userRole, parsed.data);
+      await panel2.updateServiceRecord(request.userId, request.userRole, parsed.data);
       return { data: { saved: true, message: "Registro actualizado." }, error: null };
     } catch (err4) {
       return recordError(err4, reply);
@@ -157575,7 +157707,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      await panel.removeServiceRecord(request.userId, request.userRole, parsed.data.id);
+      await panel2.removeServiceRecord(request.userId, request.userRole, parsed.data.id);
       return { data: { removed: true, message: "Registro quitado del historial." }, error: null };
     } catch (err4) {
       return recordError(err4, reply);
@@ -157588,7 +157720,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "REASON_REQUIRED", message: "Escribe el motivo de la anulaci\xF3n." } });
     try {
-      return { data: await panel.voidServiceRecord(request.userId, parsed.data.id, parsed.data.reason), error: null };
+      return { data: await panel2.voidServiceRecord(request.userId, parsed.data.id, parsed.data.reason), error: null };
     } catch (err4) {
       return recordError(err4, reply);
     }
@@ -157601,14 +157733,14 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_REPORT", message: "Escribe los hallazgos y lo que se hizo." } });
     try {
-      return { data: await panel.saveReport(request.userId, String(request.userRole), Number(params2.data.code.slice(3)), { ...body.data, pending: body.data.pending || null }), error: null };
+      return { data: await panel2.saveReport(request.userId, String(request.userRole), Number(params2.data.code.slice(3)), { ...body.data, pending: body.data.pending || null }), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
   });
   app2.get("/pilot/fleet", { preHandler: [pilot, authenticate] }, async (request, reply) => {
     try {
-      return { data: await panel.fleet(request.userId, String(request.userRole)), error: null };
+      return { data: await panel2.fleet(request.userId, String(request.userRole)), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157618,7 +157750,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success || !FLEET_WEB_ACTIONS.includes(parsed.data.action))
       return reply.code(422).send({ data: null, error: { code: "INVALID_FLEET_FORM", message: "Revisa los datos del formulario: placa como ABC-1234, RUC de 13 d\xEDgitos, fecha y hora v\xE1lidas." } });
     try {
-      return { data: await panel.fleetCommand(request.userId, String(request.userRole), parsed.data), error: null };
+      return { data: await panel2.fleetCommand(request.userId, String(request.userRole), parsed.data), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157628,7 +157760,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_IMPORT", message: "Pega de 1 a 30 veh\xEDculos, uno por l\xEDnea." } });
     try {
-      return { data: await panel.importCards(request.userId, String(request.userRole), parsed.data.lines), error: null };
+      return { data: await panel2.importCards(request.userId, String(request.userRole), parsed.data.lines), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157636,7 +157768,7 @@ async function localAgentRoutes(app2, options = {}) {
   app2.get("/pilot/cash", { preHandler: [pilot, authenticate] }, async (request, reply) => {
     const month = external_exports.string().regex(/^\d{4}-\d{2}$/).safeParse(request.query.month);
     try {
-      return { data: await panel.cash(request.userId, String(request.userRole), month.success ? month.data : null), error: null };
+      return { data: await panel2.cash(request.userId, String(request.userRole), month.success ? month.data : null), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157646,7 +157778,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_EXPENSE", message: "Revisa el gasto: categor\xEDa, descripci\xF3n, monto y fecha." } });
     try {
-      return { data: await panel.addExpense(request.userId, String(request.userRole), body.data), error: null };
+      return { data: await panel2.addExpense(request.userId, String(request.userRole), body.data), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157659,14 +157791,14 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "REASON_REQUIRED", message: "Escribe el motivo de la anulaci\xF3n." } });
     try {
-      return { data: await panel.voidExpense(request.userId, String(request.userRole), params2.data.id, body.data.reason), error: null };
+      return { data: await panel2.voidExpense(request.userId, String(request.userRole), params2.data.id, body.data.reason), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
   });
   app2.get("/pilot/my-plan", { preHandler: [pilot, authenticate] }, async (request, reply) => {
     try {
-      return { data: await panel.myPlan(request.userId, String(request.userRole)), error: null };
+      return { data: await panel2.myPlan(request.userId, String(request.userRole)), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157676,7 +157808,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PLAN", message: "Elige un plan de la lista." } });
     try {
-      return { data: await panel.planRequest(request.userId, String(request.userRole), body.data.name), error: null };
+      return { data: await panel2.planRequest(request.userId, String(request.userRole), body.data.name), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157686,7 +157818,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: await panel.planRenew(request.userId, String(request.userRole), body.data.number), error: null };
+      return { data: await panel2.planRenew(request.userId, String(request.userRole), body.data.number), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157696,7 +157828,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PAYMENT", message: "Escribe el n\xFAmero de comprobante o transferencia." } });
     try {
-      return { data: await panel.planPayment(request.userId, String(request.userRole), { number: body.data.number, reference: body.data.reference, note: body.data.note || null, dataUrl: body.data.dataUrl || null }), error: null };
+      return { data: await panel2.planPayment(request.userId, String(request.userRole), { number: body.data.number, reference: body.data.reference, note: body.data.note || null, dataUrl: body.data.dataUrl || null }), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157710,7 +157842,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "REASON_REQUIRED", message: "Escribe el motivo para archivar el veh\xEDculo." } });
     try {
-      return { data: await panel.archiveVehicle(request.userId, params2.data.vehicleId, body.data.reason), error: null };
+      return { data: await panel2.archiveVehicle(request.userId, params2.data.vehicleId, body.data.reason), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157720,7 +157852,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (request.userRole !== "dueno" || !params2.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: await panel.reactivateVehicle(request.userId, params2.data.vehicleId), error: null };
+      return { data: await panel2.reactivateVehicle(request.userId, params2.data.vehicleId), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157730,7 +157862,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_INTAKE", message: "Revisa los datos del ingreso." } });
     try {
-      return { data: await idempotent(request.userId, request.headers["idempotency-key"], parsed.data, () => panel.registerIntake(request.userId, request.userRole, parsed.data)), error: null };
+      return { data: await idempotent(request.userId, request.headers["idempotency-key"], parsed.data, () => panel2.registerIntake(request.userId, request.userRole, parsed.data)), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157758,7 +157890,7 @@ async function localAgentRoutes(app2, options = {}) {
     const intake = { fuel: b.fuel, requested: b.requested, damages: b.damages, items: b.items, notes: b.notes, diagnosisFeeUsd: b.diagnosisFeeUsd ?? null };
     const cardCommand = card2.data;
     try {
-      return { data: await idempotent(request.userId, request.headers["idempotency-key"], b, () => panel.receiveWalkIn(request.userId, request.userRole, cardCommand, intake)), error: null };
+      return { data: await idempotent(request.userId, request.headers["idempotency-key"], b, () => panel2.receiveWalkIn(request.userId, request.userRole, cardCommand, intake)), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157769,7 +157901,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!params2.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: await panel.renewWalkInLink(request.userId, request.userRole, params2.data.id), error: null };
+      return { data: await panel2.renewWalkInLink(request.userId, request.userRole, params2.data.id), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157780,7 +157912,7 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     const body = external_exports.object({ reason: external_exports.string().trim().min(3).max(190).optional() }).safeParse(request.body ?? {});
     try {
-      return { data: await panel.cancelWalkIn(request.userId, request.userRole, params2.data.id, body.success ? body.data.reason ?? null : null), error: null };
+      return { data: await panel2.cancelWalkIn(request.userId, request.userRole, params2.data.id, body.success ? body.data.reason ?? null : null), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157793,7 +157925,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!params2.success || !parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PHOTO", message: "No pudimos leer la foto." } });
     try {
-      return { data: await panel.addOrderPhoto(request.userId, request.userRole, orderNumber2(params2.data.code), parsed.data.kind, parsed.data.dataUrl), error: null };
+      return { data: await panel2.addOrderPhoto(request.userId, request.userRole, orderNumber2(params2.data.code), parsed.data.kind, parsed.data.dataUrl), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157804,7 +157936,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!params2.success || !parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_IN_PERSON", message: "Escribe qui\xE9n aprob\xF3, si es el titular o un autorizado, adjunta la foto del papel firmado y confirma." } });
     try {
-      return { data: await panel.recordInPersonApproval(request.userId, request.userRole, orderNumber2(params2.data.code), parsed.data), error: null };
+      return { data: await panel2.recordInPersonApproval(request.userId, request.userRole, orderNumber2(params2.data.code), parsed.data), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157814,7 +157946,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!params2.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: { items: await panel.orderPhotos(request.userId, request.userRole, orderNumber2(params2.data.code)) }, error: null };
+      return { data: { items: await panel2.orderPhotos(request.userId, request.userRole, orderNumber2(params2.data.code)) }, error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157825,7 +157957,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PHOTO", message: "No pudimos leer la foto." } });
     try {
-      return { data: await panel.addServicePhoto(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId, parsed.data.dataUrl, parsed.data.recordId), error: null };
+      return { data: await panel2.addServicePhoto(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId, parsed.data.dataUrl, parsed.data.recordId), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157835,7 +157967,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: { items: await panel.listServicePhotos(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId) }, error: null };
+      return { data: { items: await panel2.listServicePhotos(request.userId, request.userRole, parsed.data.vehicleId, parsed.data.serviceId) }, error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157846,7 +157978,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!id3.success || !vehicle.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      const photo = await panel.getServicePhoto(request.userId, request.userRole, vehicle.data, id3.data);
+      const photo = await panel2.getServicePhoto(request.userId, request.userRole, vehicle.data, id3.data);
       return reply.header("Content-Type", photo.mime).header("X-Content-Type-Options", "nosniff").send(photo.data);
     } catch (err4) {
       return error(err4, reply);
@@ -157858,7 +157990,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PHOTO", message: "No pudimos leer la foto." } });
     try {
-      return { data: await panel.uploadPartProof(request.userId, request.userRole, parsed.data.ref.toUpperCase(), parsed.data.dataUrl), error: null };
+      return { data: await panel2.uploadPartProof(request.userId, request.userRole, parsed.data.ref.toUpperCase(), parsed.data.dataUrl), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157868,7 +158000,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_PHOTO", message: "No pudimos leer la foto." } });
     try {
-      return { data: await panel.uploadReturnPhoto(request.userId, request.userRole, parsed.data.ref.toUpperCase(), parsed.data.dataUrl), error: null };
+      return { data: await panel2.uploadReturnPhoto(request.userId, request.userRole, parsed.data.ref.toUpperCase(), parsed.data.dataUrl), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -157878,7 +158010,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      const photo = await panel.returnPhotoOf(request.userId, request.userRole, parsed.data.ref.toUpperCase());
+      const photo = await panel2.returnPhotoOf(request.userId, request.userRole, parsed.data.ref.toUpperCase());
       return reply.header("Content-Type", photo.mime).header("X-Content-Type-Options", "nosniff").send(photo.data);
     } catch (err4) {
       return error(err4, reply);
@@ -157889,7 +158021,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!parsed.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      const photo = await panel.partProofPhoto(request.userId, request.userRole, parsed.data.ref.toUpperCase());
+      const photo = await panel2.partProofPhoto(request.userId, request.userRole, parsed.data.ref.toUpperCase());
       return reply.header("Content-Type", photo.mime).header("X-Content-Type-Options", "nosniff").send(photo.data);
     } catch (err4) {
       return error(err4, reply);
@@ -157900,7 +158032,7 @@ async function localAgentRoutes(app2, options = {}) {
     if (!params2.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      const photo = await panel.orderPhoto(request.userId, request.userRole, orderNumber2(params2.data.code), params2.data.id);
+      const photo = await panel2.orderPhoto(request.userId, request.userRole, orderNumber2(params2.data.code), params2.data.id);
       return reply.header("Content-Type", photo.mime).header("X-Content-Type-Options", "nosniff").send(photo.data);
     } catch (err4) {
       return error(err4, reply);
