@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e0728ea06bd7c6a55145abbf4381f6fb2c9bf726'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3ee53bd4acbcecde51aafa156aae8589966c4337'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118261,6 +118261,21 @@ function smtpIssues(env = process.env) {
     issues.push("SMTP_PORT debe ser un n\xFAmero (465).");
   return issues;
 }
+function smtpReasonExplain(reason) {
+  if (reason === "ENOTFOUND" || reason === "EAI_AGAIN")
+    return "El nombre del servidor no existe: SMTP_HOST est\xE1 mal escrito.";
+  if (reason === "ECONNREFUSED")
+    return "El servidor o la red rechaz\xF3 la conexi\xF3n: revisa SMTP_PORT (465); el hosting puede estar bloqueando la salida.";
+  if (["ETIMEDOUT", "ENETUNREACH", "EHOSTUNREACH", "ECONNRESET", "EACCES", "EPERM"].includes(reason))
+    return "No se llega al servidor desde el hosting: probablemente bloquea la salida de correo.";
+  if (reason === "ERR_TLS_CERT_ALTNAME_INVALID")
+    return "El certificado no corresponde a ese nombre: usa en SMTP_HOST el servidor que muestra cPanel.";
+  if (/CERT|SELF_SIGNED|UNABLE_TO/.test(reason))
+    return "No se pudo verificar el certificado del servidor.";
+  if (reason === "EPROTO" || /SSL|WRONG_VERSION/.test(reason))
+    return "Ese puerto no admite cifrado desde el inicio: usa SMTP_PORT 465.";
+  return "";
+}
 function smtpExplain(code6) {
   if (code6 === "SMTP_535")
     return "El servidor rechaz\xF3 el usuario o la contrase\xF1a (SMTP_USER o SMTP_PASS).";
@@ -118319,7 +118334,7 @@ async function sendMail(config, mail, connect = secure) {
         replies.push(code6);
     }
   });
-  socket.on("error", (error) => failed?.(new Error(error.message.startsWith("SMTP_") ? error.message : "SMTP_CONNECTION")));
+  socket.on("error", (error) => failed?.(error.message.startsWith("SMTP_") ? new Error(error.message) : Object.assign(new Error("SMTP_CONNECTION"), { reason: smtpReason(error.code) })));
   socket.on("close", () => failed?.(new Error("SMTP_CLOSED")));
   const reply = () => new Promise((resolve3, reject) => {
     failed = reject;
@@ -118355,12 +118370,13 @@ async function sendMail(config, mail, connect = secure) {
     socket.end();
   }
 }
-var ADDRESS, TIMEOUT_MS, base64, secure;
+var ADDRESS, TIMEOUT_MS, smtpReason, base64, secure;
 var init_smtp = __esm({
   "packages/api/dist/infrastructure/mail/smtp.js"() {
     "use strict";
     ADDRESS = /^[^\s<>@,;:"]+@[^\s<>@,;:"]+\.[^\s<>@,;:"]+$/;
     TIMEOUT_MS = 15e3;
+    smtpReason = (code6) => typeof code6 === "string" && /^[A-Z][A-Z0-9_]{2,60}$/.test(code6) ? code6 : "";
     base64 = (value2) => Buffer.from(value2, "utf8").toString("base64");
     secure = (config) => tlsConnect({ host: config.host, port: config.port, servername: config.host });
   }
@@ -141571,9 +141587,11 @@ function registerSettingsRoutes(app2, deps) {
       await sendMail(config, { to: account.email, subject: "Prueba de correo de AutoMantPro", text: "Este es un correo de prueba enviado desde Ajustes. Si lo ves, el env\xEDo funciona." });
     } catch (error) {
       const code6 = error instanceof Error && error.message.startsWith("SMTP_") ? error.message : "MAIL_FAILED";
-      request.log.warn({ code: code6 }, "test mail not sent");
-      await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}`);
-      return fail27(`No se envi\xF3 (${code6}). ${smtpExplain(code6)}`, 200);
+      const reason = smtpReason(error.reason);
+      request.log.warn({ code: code6, reason }, "test mail not sent");
+      await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}${reason ? ` ${reason}` : ""}`);
+      const target = /^[a-z0-9.-]{1,120}$/i.test(config.host) ? ` Servidor probado: ${config.host}, puerto ${config.port}.` : " SMTP_HOST no tiene forma de nombre de servidor.";
+      return fail27(`No se envi\xF3 (${code6}${reason ? `: ${reason}` : ""}). ${smtpReasonExplain(reason) || smtpExplain(code6)}${target}`, 200);
     }
     await deps.audit("admin.settings.mail_test", session.userId, "Correo de prueba aceptado por el servidor");
     return render(request, reply, session, { kind: "ok", text: "El servidor acept\xF3 el correo de prueba. Revisa tu bandeja y el spam; si no llega, el problema est\xE1 en la entrega (DNS o filtro del destino)." });
