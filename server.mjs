@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3ee53bd4acbcecde51aafa156aae8589966c4337'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='900fb00bfe13b325b0d4d1db8b80403d9959dc15'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -99793,7 +99793,7 @@ var require_crypto = __commonJS({
     "use strict";
     var asn = require_asn1();
     var {
-      createHmac: createHmac5,
+      createHmac: createHmac6,
       createVerify,
       createSign,
       timingSafeEqual: timingSafeEqual6,
@@ -100045,7 +100045,7 @@ var require_crypto = __commonJS({
         let options;
         switch (type) {
           case "HS":
-            raw = createHmac5(alg, key2).update(input).digest("base64");
+            raw = createHmac6(alg, key2).update(input).digest("base64");
             break;
           case "ES":
             raw = derToJose(directSign(alg, Buffer.from(input, "utf-8"), key2), algorithm).toString("base64");
@@ -100078,7 +100078,7 @@ var require_crypto = __commonJS({
         signature = Buffer.from(signature, "base64");
         if (type === "HS") {
           try {
-            return timingSafeEqual6(createHmac5(alg, key2).update(input).digest(), signature);
+            return timingSafeEqual6(createHmac6(alg, key2).update(input).digest(), signature);
           } catch {
             return false;
           }
@@ -118243,8 +118243,24 @@ var init_registration_store = __esm({
 });
 
 // packages/api/dist/infrastructure/mail/smtp.js
+import { createHmac as createHmac3 } from "node:crypto";
 import { connect as tlsConnect } from "node:tls";
+function relayUrl(value2) {
+  try {
+    const url = new URL(value2);
+    const local = url.protocol === "http:" && ["127.0.0.1", "localhost"].includes(url.hostname);
+    return (url.protocol === "https:" || local) && !url.username && !url.password ? url : null;
+  } catch {
+    return null;
+  }
+}
 function smtpConfig(env = process.env) {
+  if (env.MAIL_RELAY_URL?.trim()) {
+    const url = relayUrl(env.MAIL_RELAY_URL.trim()), key2 = env.MAIL_RELAY_KEY?.trim() ?? "";
+    if (!url || key2.length < RELAY_KEY_MIN)
+      return null;
+    return { host: url.hostname, port: Number(url.port) || 443, user: "", pass: "", from: "", relay: { url: url.href, key: key2 } };
+  }
   const host = env.SMTP_HOST?.trim(), user = env.SMTP_USER?.trim(), pass = env.SMTP_PASS;
   const from = env.SMTP_FROM?.trim() || user;
   const port = Number(env.SMTP_PORT || 465);
@@ -118253,6 +118269,12 @@ function smtpConfig(env = process.env) {
   return { host, port, user, pass, from };
 }
 function smtpIssues(env = process.env) {
+  if (env.MAIL_RELAY_URL?.trim()) {
+    return [
+      ...relayUrl(env.MAIL_RELAY_URL.trim()) ? [] : ["MAIL_RELAY_URL debe ser una direcci\xF3n https:// sin usuario ni clave."],
+      ...(env.MAIL_RELAY_KEY?.trim().length ?? 0) >= RELAY_KEY_MIN ? [] : [`MAIL_RELAY_KEY falta o tiene menos de ${RELAY_KEY_MIN} caracteres.`]
+    ];
+  }
   const issues = ["SMTP_HOST", "SMTP_USER", "SMTP_PASS"].filter((name) => !env[name]?.trim()).map((name) => `Falta la variable ${name}.`);
   const from = env.SMTP_FROM?.trim() || env.SMTP_USER?.trim();
   if (from && !ADDRESS.test(from))
@@ -118277,6 +118299,18 @@ function smtpReasonExplain(reason) {
   return "";
 }
 function smtpExplain(code6) {
+  if (code6 === "SMTP_RELAY_401")
+    return "El puente rechaz\xF3 la firma: la clave de MAIL_RELAY_KEY y la de cPanel deben ser id\xE9nticas (revisa tambi\xE9n la hora del servidor).";
+  if (code6 === "SMTP_RELAY_404")
+    return "No se encontr\xF3 el archivo del puente: revisa MAIL_RELAY_URL.";
+  if (code6 === "SMTP_RELAY_503")
+    return "El puente no tiene la clave o no est\xE1 disponible: revisa automantpro-correo-clave.php en cPanel.";
+  if (code6 === "SMTP_RELAY_429")
+    return "El puente lleg\xF3 a su tope de env\xEDos por hora.";
+  if (code6 === "SMTP_RELAY_CONNECTION")
+    return "No se pudo abrir la direcci\xF3n del puente: revisa MAIL_RELAY_URL y que tenga candado (https).";
+  if (code6.startsWith("SMTP_RELAY_"))
+    return "El puente no pudo enviar el mensaje.";
   if (code6 === "SMTP_535")
     return "El servidor rechaz\xF3 el usuario o la contrase\xF1a (SMTP_USER o SMTP_PASS).";
   if (code6 === "SMTP_CONNECTION")
@@ -118308,9 +118342,28 @@ function buildMessage(config, mail, date2 = /* @__PURE__ */ new Date()) {
     body
   ].join("\r\n");
 }
-async function sendMail(config, mail, connect = secure) {
+async function sendByRelay(relay, mail, request) {
+  const body = JSON.stringify({ to: mail.to, subject: mail.subject, text: mail.text });
+  const timestamp = String(Math.floor(Date.now() / 1e3));
+  const signature = createHmac3("sha256", relay.key).update(`${timestamp}.${body}`).digest("hex");
+  let response;
+  try {
+    response = await request(relay.url, { method: "POST", headers: { "Content-Type": "application/json", "X-AMP-Timestamp": timestamp, "X-AMP-Signature": signature }, body, redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    const cause = error.cause?.code;
+    throw Object.assign(new Error("SMTP_RELAY_CONNECTION"), { reason: smtpReason(cause) });
+  }
+  const answer = (await response.text()).trim();
+  if (response.status !== 200)
+    throw new Error(`SMTP_RELAY_${response.status}`);
+  if (answer !== "ENVIADO")
+    throw new Error("SMTP_RELAY_ANSWER");
+}
+async function sendMail(config, mail, connect = secure, request = fetch) {
   if (!ADDRESS.test(mail.to))
     throw new Error("SMTP_BAD_ADDRESS");
+  if (config.relay)
+    return sendByRelay(config.relay, mail, request);
   const socket = connect(config);
   let buffer = "";
   let waiting = null;
@@ -118370,12 +118423,13 @@ async function sendMail(config, mail, connect = secure) {
     socket.end();
   }
 }
-var ADDRESS, TIMEOUT_MS, smtpReason, base64, secure;
+var ADDRESS, TIMEOUT_MS, RELAY_KEY_MIN, smtpReason, base64, secure;
 var init_smtp = __esm({
   "packages/api/dist/infrastructure/mail/smtp.js"() {
     "use strict";
     ADDRESS = /^[^\s<>@,;:"]+@[^\s<>@,;:"]+\.[^\s<>@,;:"]+$/;
     TIMEOUT_MS = 15e3;
+    RELAY_KEY_MIN = 32;
     smtpReason = (code6) => typeof code6 === "string" && /^[A-Z][A-Z0-9_]{2,60}$/.test(code6) ? code6 : "";
     base64 = (value2) => Buffer.from(value2, "utf8").toString("base64");
     secure = (config) => tlsConnect({ host: config.host, port: config.port, servername: config.host });
@@ -141591,7 +141645,7 @@ function registerSettingsRoutes(app2, deps) {
       request.log.warn({ code: code6, reason }, "test mail not sent");
       await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}${reason ? ` ${reason}` : ""}`);
       const target = /^[a-z0-9.-]{1,120}$/i.test(config.host) ? ` Servidor probado: ${config.host}, puerto ${config.port}.` : " SMTP_HOST no tiene forma de nombre de servidor.";
-      return fail27(`No se envi\xF3 (${code6}${reason ? `: ${reason}` : ""}). ${smtpReasonExplain(reason) || smtpExplain(code6)}${target}`, 200);
+      return fail27(`No se envi\xF3 (${code6}${reason ? `: ${reason}` : ""}). ${(config.relay ? "" : smtpReasonExplain(reason)) || smtpExplain(code6)}${target}`, 200);
     }
     await deps.audit("admin.settings.mail_test", session.userId, "Correo de prueba aceptado por el servidor");
     return render(request, reply, session, { kind: "ok", text: "El servidor acept\xF3 el correo de prueba. Revisa tu bandeja y el spam; si no llega, el problema est\xE1 en la entrega (DNS o filtro del destino)." });
@@ -155207,15 +155261,15 @@ import { randomUUID as randomUUID51 } from "node:crypto";
 
 // packages/api/dist/infrastructure/qr/qr-token.js
 var QRCode = __toESM(require_lib6(), 1);
-import { createHmac as createHmac3, randomBytes as randomBytes15, timingSafeEqual as timingSafeEqual4 } from "node:crypto";
+import { createHmac as createHmac4, randomBytes as randomBytes15, timingSafeEqual as timingSafeEqual4 } from "node:crypto";
 var secret2 = () => {
   const key2 = process.env.QR_LINK_SECRET ?? process.env.LOGIN_CODE_SECRET ?? process.env.JWT_SECRET;
   if (!key2)
     throw new Error("QR_LINK_SECRET, LOGIN_CODE_SECRET o JWT_SECRET debe estar configurado para los QR de v\xEDnculo");
   return key2;
 };
-var sign = (payload) => createHmac3("sha256", secret2()).update(`qr:${payload}`).digest("base64url");
-var qrTokenHash = (token2) => createHmac3("sha256", secret2()).update(`qrhash:${token2}`).digest("hex");
+var sign = (payload) => createHmac4("sha256", secret2()).update(`qr:${payload}`).digest("base64url");
+var qrTokenHash = (token2) => createHmac4("sha256", secret2()).update(`qrhash:${token2}`).digest("hex");
 var QR_TOKEN_SHAPE = /^[A-Za-z0-9_-]{20,300}\.[A-Za-z0-9_-]{43}$/;
 function signQrToken(kind, subjectId, expiresAtMs) {
   const payload = Buffer.from(`${kind}|${subjectId}|${Math.floor(expiresAtMs / 1e3)}|${randomBytes15(12).toString("hex")}`).toString("base64url");
@@ -162302,7 +162356,7 @@ async function legalRoutes(app2, options = {}) {
 // packages/api/dist/interfaces/whatsapp-ingress.routes.js
 init_zod();
 init_inbound_webhook_store();
-import { createHmac as createHmac4, timingSafeEqual as timingSafeEqual5 } from "node:crypto";
+import { createHmac as createHmac5, timingSafeEqual as timingSafeEqual5 } from "node:crypto";
 var messageSchema = external_exports.object({
   id: external_exports.string().min(1).max(191),
   from: external_exports.string().regex(/^\d{6,32}$/),
@@ -162378,7 +162432,7 @@ async function whatsappIngressRoutes(app2, options) {
     if (typeof signature !== "string" || !/^sha256=[a-fA-F0-9]{64}$/.test(signature) || !Buffer.isBuffer(request.body)) {
       return reply.code(401).send({ error: "INVALID_SIGNATURE" });
     }
-    const expected = createHmac4("sha256", env.WA_APP_SECRET).update(request.body).digest();
+    const expected = createHmac5("sha256", env.WA_APP_SECRET).update(request.body).digest();
     const given = Buffer.from(signature.slice(7), "hex");
     if (!timingSafeEqual5(given, expected))
       return reply.code(401).send({ error: "INVALID_SIGNATURE" });
