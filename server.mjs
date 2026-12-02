@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cd4bf0692315775bfa08ecbbf20e551f4b85d7ea'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5d7392129fbd1468e6698b6b707e04d2d747b0b9'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -121338,7 +121338,81 @@ var init_data_store = __esm({
             optional4("SELECT s.name AS shopName, v.plate, b.createdAt FROM `VehicleShopBlock` b JOIN `Shop` s ON s.id = b.shopId JOIN `Vehicle` v ON v.id = b.vehicleId WHERE v.userId = ?", [userId]),
             optional4("SELECT body, createdAt FROM `ChatMessage` WHERE authorId = ? ORDER BY createdAt", [userId])
           ]);
-          const pilot = { whatsappIdentity: identity, localRequests: requests, localOffers: offers, notices, operatorReplies: replies, serviceRecords: records, symptoms, alerts, ratingsGiven, ratingsReceived, shopMemberships: memberships, workOrderChanges: changes, importedContact: imported, webLoginCodes, vehicleCards: cards, fleets, fleetMemberships, fleetAssignments: assignments, odometerReadings: odometer2, vehicleExpenses: expenses, chatMessages, orderMessages, shopBlocks };
+          const [shops, stores, subscriptions, receipts, ads, serviceRequests, orders, expert, enrollments2, transactions, transfers, waitlist, feedback, relationMessages] = await Promise.all([
+            optional4("SELECT name, address, city, zone, lat, lng, ruc, hours, weeklyHours, contactName, email, specialties, description, experienceYears, verificationStatus, mapListed, mapConsentAt, mapPrecision, offersPickup, showOwnerName, founder, chargesVat, ratingAvg, ratingCount, coverMime, coverUpdatedAt, createdAt FROM `Shop` WHERE userId = ?", [userId]),
+            optional4("SELECT name, address, city, zone, lat, lng, ruc, hours, contactName, email, categories, delivery, verificationStatus, chargesVat, ratingAvg, ratingCount, createdAt FROM `Store` WHERE userId = ?", [userId]),
+            optional4("SELECT `number`, plan, period, months, units, status, startsAt, expiresAt, amountUsd, subtotalUsd, ivaUsd, method, reference, invoiceNumber, source, reportedAt, verifiedAt, decisionReason, createdAt FROM `Subscription` WHERE userId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT s.`number` AS subscriptionNumber, r.mime, LENGTH(r.data) AS bytes, r.createdAt FROM `SubscriptionReceipt` r JOIN `Subscription` s ON s.id = r.subscriptionId WHERE r.userId = ? ORDER BY r.createdAt", [userId]),
+            optional4("SELECT businessName, title, body, linkUrl, formats, city, zone, startDate, endDate, days, subtotalUsd, ivaUsd, totalUsd, status, imageMime, proofMime, proofReference, submittedAt, decidedAt, rejectReason, invoiceNumber, createdAt FROM `AdCampaign` WHERE ownerUserId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT `number`, category, description, city, zone, status, closeReason, createdAt FROM `ServiceRequest` WHERE ownerId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT orderType, status, stage, total, cancelReason, createdAt FROM `Order` WHERE fromUserId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT especialidades, verificationStatus, motivo, verifiedAt, tipoDocumentoRevisado, createdAt FROM `ExpertProfile` WHERE userId = ?", [userId]),
+            optional4("SELECT e.code, c.titulo AS course, e.estado, e.beca, e.compartirConTaller, e.certificadoPublico, e.consentVersion, e.consentAt, e.respuestas, e.nota, e.aprobadoAt, e.createdAt FROM `Enrollment` e LEFT JOIN `Course` c ON c.id = e.courseId WHERE e.userId = ? ORDER BY e.createdAt", [userId]),
+            optional4("SELECT kind, amount, status, createdAt FROM `Transaction` WHERE userId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT v.plate, t.status, t.fromUserId = ? AS sent, t.expiresAt, t.usedAt, t.createdAt FROM `VehicleTransfer` t JOIN `Vehicle` v ON v.id = t.vehicleId WHERE t.fromUserId = ? OR t.toUserId = ? ORDER BY t.createdAt", [userId, userId, userId]),
+            optional4("SELECT s.name AS shopName, w.wantedDate, w.notifiedAt, w.createdAt FROM `AppointmentWaitlist` w JOIN `Shop` s ON s.id = w.shopId WHERE w.ownerUserId = ? ORDER BY w.createdAt", [userId]),
+            optional4("SELECT target, score, comment, sentiment, reason, createdAt FROM `Feedback` WHERE userId = ? ORDER BY createdAt", [userId]),
+            optional4("SELECT body, kind, fromUserId = ? AS sent, relayedAt, createdAt FROM `RelationshipMessage` WHERE fromUserId = ? OR toUserId = ? ORDER BY createdAt", [userId, userId, userId])
+          ]);
+          const [shopExpenses, shopForms, shopFormEntries, shopSupplies2, partProposals, workOrderReports, workOrderPhotos, recordPhotos, pushDevices] = await Promise.all([
+            optional4("SELECT e.category, e.description, e.amount, e.spentOn, e.voidedAt, e.voidReason, e.createdAt FROM `ShopExpense` e JOIN `Shop` s ON s.id = e.shopId WHERE s.userId = ? ORDER BY e.createdAt", [userId]),
+            optional4("SELECT t.name, t.purpose, t.fields, t.active, t.createdAt FROM `ShopFormTemplate` t JOIN `Shop` s ON s.id = t.shopId WHERE s.userId = ? ORDER BY t.createdAt", [userId]),
+            optional4("SELECT f.templateName, f.`values`, f.note, v.plate, f.createdAt FROM `ShopFormEntry` f LEFT JOIN `Vehicle` v ON v.id = f.vehicleId LEFT JOIN `Shop` s ON s.id = f.shopId WHERE v.userId = ? OR s.userId = ? ORDER BY f.createdAt", [userId, userId]),
+            optional4("SELECT p.name, p.unit, p.stock, p.minStock, p.unitPriceUsd, p.createdAt FROM `ShopSupply` p JOIN `Shop` s ON s.id = p.shopId WHERE s.userId = ? ORDER BY p.createdAt", [userId]),
+            optional4("SELECT p.marca, p.modelo, p.anioDesde, p.anioHasta, p.componentId, p.nombre, p.codigo, p.cantidad, p.status, p.decidedAt, p.createdAt FROM `PartProposal` p JOIN `Shop` s ON s.id = p.shopId WHERE s.userId = ? OR p.createdBy = ? ORDER BY p.createdAt", [userId, userId]),
+            optional4("SELECT w.number, r.findings, r.measurements, r.done, r.pending, r.author, r.createdAt FROM `WorkOrderReport` r JOIN `WorkOrder` w ON w.id = r.workOrderId WHERE w.ownerId = ? OR r.createdBy = ? ORDER BY r.createdAt", [userId, userId]),
+            optional4("SELECT w.number, p.kind, p.mime, LENGTH(p.data) AS bytes, p.createdAt FROM `WorkOrderPhoto` p JOIN `WorkOrder` w ON w.id = p.workOrderId WHERE w.ownerId = ? OR p.createdBy = ? ORDER BY p.createdAt", [userId, userId]),
+            optional4("SELECT v.plate, p.serviceId, p.mime, LENGTH(p.data) AS bytes, p.createdRole, p.createdAt FROM `VehicleRecordPhoto` p JOIN `Vehicle` v ON v.id = p.vehicleId WHERE v.userId = ? OR p.createdBy = ? ORDER BY p.createdAt", [userId, userId]),
+            optional4("SELECT createdAt FROM `PushSubscription` WHERE userId = ? ORDER BY createdAt", [userId])
+          ]);
+          const pilot = {
+            whatsappIdentity: identity,
+            localRequests: requests,
+            localOffers: offers,
+            notices,
+            operatorReplies: replies,
+            serviceRecords: records,
+            symptoms,
+            alerts,
+            ratingsGiven,
+            ratingsReceived,
+            shopMemberships: memberships,
+            workOrderChanges: changes,
+            importedContact: imported,
+            webLoginCodes,
+            vehicleCards: cards,
+            fleets,
+            fleetMemberships,
+            fleetAssignments: assignments,
+            odometerReadings: odometer2,
+            vehicleExpenses: expenses,
+            chatMessages,
+            orderMessages,
+            shopBlocks,
+            shops,
+            stores,
+            subscriptions,
+            subscriptionReceipts: receipts,
+            ads,
+            serviceRequests,
+            orders,
+            expertProfile: expert,
+            enrollments: enrollments2,
+            transactions,
+            vehicleTransfers: transfers,
+            appointmentWaitlist: waitlist,
+            feedback,
+            relationMessages,
+            shopExpenses,
+            shopForms,
+            shopFormEntries,
+            shopSupplies: shopSupplies2,
+            partProposals,
+            workOrderReports,
+            workOrderPhotos,
+            vehicleRecordPhotos: recordPhotos,
+            pushDevices
+          };
           return { user, vehicles, appointments, workOrders, quotes, relations, sanctions, agentMessages, agentActions, agentTurns, pilot };
         });
       }
@@ -133069,19 +133143,6 @@ function termsSections(data4) {
   const c = company(data4);
   return [
     {
-      title: "Cursos y capacitaci\xF3n",
-      paragraphs: ["Pendiente de revisi\xF3n legal. Esta secci\xF3n aplica a los cursos en l\xEDnea y a la capacitaci\xF3n de t\xE9cnicos."],
-      items: [
-        "Datos tratados: cuenta del alumno, inscripci\xF3n, consentimiento LOPDP y su versi\xF3n, avance por lecci\xF3n, respuestas, calificaci\xF3n y, si se emite, c\xF3digo y estado del certificado. Para pagos tambi\xE9n se registra la referencia de transferencia; el comprobante es informaci\xF3n no confiable.",
-        "El t\xE9cnico decide al inscribirse si comparte su avance con su taller y si permite que su certificado sea p\xFAblico. Puede cambiar la visibilidad del certificado desde Mis cursos.",
-        "Los documentos que el experto entregue para revisi\xF3n de identidad o experiencia se borran al tomar la decisi\xF3n. Se conserva \xFAnicamente el resultado de la revisi\xF3n y el tipo de documento revisado.",
-        "El experto concede a AutoMantPro una licencia no exclusiva para alojar, mostrar y distribuir el contenido del curso mientras est\xE9 publicado y para administrar reportes o reclamos relacionados.",
-        "El experto declara ser autor o contar con autorizaci\xF3n suficiente sobre el material que publica, y mantiene la responsabilidad por su contenido.",
-        "No se permite publicar material de terceros sin autorizaci\xF3n, incluidos videos, textos, im\xE1genes, marcas o documentos protegidos.",
-        "Puedes reportar contenido desde la p\xE1gina de cada curso. AutoMantPro revisar\xE1 el reporte y podr\xE1 ocultar el contenido mientras lo analiza."
-      ]
-    },
-    {
       title: "1. Qui\xE9nes somos y aceptaci\xF3n",
       paragraphs: [
         `Estos t\xE9rminos regulan el uso de AutoMantPro, plataforma tecnol\xF3gica operada por ${c.name}, con RUC ${c.ruc}, domicilio en ${c.address} y representada legalmente por ${c.representative} (en adelante, \xABAutoMantPro\xBB).`,
@@ -133194,22 +133255,25 @@ function termsSections(data4) {
     {
       title: "16. Contacto",
       paragraphs: [`Por el WhatsApp oficial de AutoMantPro o al correo ${c.email}.`]
+    },
+    {
+      title: "17. Cursos y capacitaci\xF3n",
+      paragraphs: ["Esta secci\xF3n aplica a los cursos en l\xEDnea y a la capacitaci\xF3n de t\xE9cnicos (expertos que publican cursos y alumnos que los toman)."],
+      items: [
+        "Datos tratados: cuenta del alumno, inscripci\xF3n, consentimiento LOPDP y su versi\xF3n, avance por lecci\xF3n, respuestas, calificaci\xF3n y, si se emite, c\xF3digo y estado del certificado. Para pagos tambi\xE9n se registra la referencia de transferencia; el comprobante es informaci\xF3n no confiable.",
+        "El t\xE9cnico decide al inscribirse si comparte su avance con su taller y si permite que su certificado sea p\xFAblico. Puede cambiar la visibilidad del certificado desde Mis cursos.",
+        "Los documentos que el experto entregue para revisi\xF3n de identidad o experiencia se borran al tomar la decisi\xF3n. Se conserva \xFAnicamente el resultado de la revisi\xF3n y el tipo de documento revisado.",
+        "El experto concede a AutoMantPro una licencia no exclusiva para alojar, mostrar y distribuir el contenido del curso mientras est\xE9 publicado y para administrar reportes o reclamos relacionados.",
+        "El experto declara ser autor o contar con autorizaci\xF3n suficiente sobre el material que publica, y mantiene la responsabilidad por su contenido.",
+        "No se permite publicar material de terceros sin autorizaci\xF3n, incluidos videos, textos, im\xE1genes, marcas o documentos protegidos.",
+        "Puedes reportar contenido desde la p\xE1gina de cada curso. AutoMantPro revisar\xE1 el reporte y podr\xE1 ocultar el contenido mientras lo analiza."
+      ]
     }
   ];
 }
 function privacySections(data4) {
   const c = company(data4);
   return [
-    {
-      title: "Cursos y capacitaci\xF3n",
-      paragraphs: ["Pendiente de revisi\xF3n legal. Para esta secci\xF3n tratamos los datos de cuenta, inscripci\xF3n, versi\xF3n del consentimiento LOPDP, avance por lecci\xF3n, respuestas, calificaciones y certificado; para pagos, la referencia de transferencia y el comprobante enviado, que se considera dato no confiable."],
-      items: [
-        "El t\xE9cnico decide si comparte su avance con el taller y si su certificado queda p\xFAblico.",
-        "Al decidir sobre el registro del experto se borran los documentos recibidos; se conserva solo el resultado y el tipo de documento revisado.",
-        "El experto declara la autor\xEDa y concede una licencia no exclusiva para alojar, mostrar y distribuir el contenido del curso mientras est\xE9 publicado.",
-        "No se admite material de terceros sin autorizaci\xF3n. Puedes usar \xABReportar contenido\xBB en cada curso para solicitar una revisi\xF3n."
-      ]
-    },
     {
       title: "1. Responsable del tratamiento",
       paragraphs: [`${c.name}, con RUC ${c.ruc} y domicilio en ${c.address}. Contacto para datos personales: ${c.email}.`]
@@ -133288,6 +133352,16 @@ function privacySections(data4) {
       title: "11. Cambios a esta pol\xEDtica",
       paragraphs: [
         "Si esta pol\xEDtica cambia, publicaremos una nueva versi\xF3n en automantpro.app/privacidad y te avisaremos por WhatsApp antes de aplicarla."
+      ]
+    },
+    {
+      title: "12. Cursos y capacitaci\xF3n",
+      paragraphs: ["Para los cursos y la capacitaci\xF3n tratamos los datos de cuenta, inscripci\xF3n, versi\xF3n del consentimiento LOPDP, avance por lecci\xF3n, respuestas, calificaciones y certificado; para pagos, la referencia de transferencia y el comprobante enviado, que se considera dato no confiable."],
+      items: [
+        "El t\xE9cnico decide si comparte su avance con el taller y si su certificado queda p\xFAblico.",
+        "Al decidir sobre el registro del experto se borran los documentos recibidos; se conserva solo el resultado y el tipo de documento revisado.",
+        "El experto declara la autor\xEDa y concede una licencia no exclusiva para alojar, mostrar y distribuir el contenido del curso mientras est\xE9 publicado.",
+        "No se admite material de terceros sin autorizaci\xF3n. Puedes usar \xABReportar contenido\xBB en cada curso para solicitar una revisi\xF3n."
       ]
     }
   ];
