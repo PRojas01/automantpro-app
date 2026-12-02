@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='f640185edab0c305c7ac4e305f1a4c685cc18914'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='577c42147da729312556b0316dacf995dc9a2c92'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -2290,6 +2290,10 @@ var init_inspection_statements = __esm({
       { kind: "addColumn", target: "Vehicle.bodyStyle", sql: "ALTER TABLE `Vehicle` ADD COLUMN `bodyStyle` VARCHAR(30) NULL" },
       // Ficha: transmisión manual o automática; el plan quita el embrague o el filtro de caja que no corresponde.
       { kind: "addColumn", target: "Vehicle.transmission", sql: "ALTER TABLE `Vehicle` ADD COLUMN `transmission` VARCHAR(12) NULL" },
+      // Motor, cilindrada y tracción (02/12/2026): eligen la fila del manual que corresponde (columnas por motor y 4WD).
+      { kind: "addColumn", target: "Vehicle.engineCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `engineCode` VARCHAR(40) NULL" },
+      { kind: "addColumn", target: "Vehicle.displacementL", sql: "ALTER TABLE `Vehicle` ADD COLUMN `displacementL` DECIMAL(3,1) NULL" },
+      { kind: "addColumn", target: "Vehicle.drive", sql: "ALTER TABLE `Vehicle` ADD COLUMN `drive` VARCHAR(8) NULL" },
       { kind: "createTable", target: "VehicleInspection", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspection` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `appointmentId` VARCHAR(191) NULL, `actorUserId` VARCHAR(191) NOT NULL, `km` INT NULL, `note` VARCHAR(300) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehicleInspection_vehicleId_createdAt_idx` (`vehicleId`, `createdAt`), INDEX `VehicleInspection_shopId_idx` (`shopId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
       // Formato único de recepción y entrega (T2/F1): la misma lista, ligada a la orden de trabajo.
       { kind: "addColumn", target: "VehicleInspection.stage", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `stage` VARCHAR(10) NULL" },
@@ -4428,21 +4432,21 @@ var require_parser_cache = __commonJS({
       }
       hash3 = mixNumber(hash3, fields.length);
       for (let i = 0; i < fields.length; ++i) {
-        const field2 = fields[i];
+        const field3 = fields[i];
         hash3 = mixNumber(
           hash3,
-          field2.columnType | field2.characterSet << 8 | field2.decimals << 24
+          field3.columnType | field3.characterSet << 8 | field3.decimals << 24
         );
-        hash3 = mixNumber(hash3, field2.flags);
-        hash3 = mixString(hash3, field2.name);
-        if (field2.extendedTypeName !== void 0) {
-          hash3 = mixString(hash3, field2.extendedTypeName);
+        hash3 = mixNumber(hash3, field3.flags);
+        hash3 = mixString(hash3, field3.name);
+        if (field3.extendedTypeName !== void 0) {
+          hash3 = mixString(hash3, field3.extendedTypeName);
         }
-        if (field2.extendedFormat !== void 0) {
-          hash3 = mixString(hash3, field2.extendedFormat);
+        if (field3.extendedFormat !== void 0) {
+          hash3 = mixString(hash3, field3.extendedFormat);
         }
         if (includeTable) {
-          hash3 = mixString(hash3, field2.table);
+          hash3 = mixString(hash3, field3.table);
         }
       }
       return hash3 & 1073741823;
@@ -4483,16 +4487,16 @@ var require_parser_cache = __commonJS({
         this.extendedFormats = new Array(count3);
         this.tables = this.nestTables === false ? null : new Array(count3);
         for (let i = 0; i < count3; ++i) {
-          const field2 = fields[i];
-          this.columnTypes[i] = field2.columnType;
-          this.characterSets[i] = field2.characterSet;
-          this.flags[i] = field2.flags;
-          this.decimals[i] = field2.decimals;
-          this.names[i] = field2.name;
-          this.extendedTypeNames[i] = field2.extendedTypeName;
-          this.extendedFormats[i] = field2.extendedFormat;
+          const field3 = fields[i];
+          this.columnTypes[i] = field3.columnType;
+          this.characterSets[i] = field3.characterSet;
+          this.flags[i] = field3.flags;
+          this.decimals[i] = field3.decimals;
+          this.names[i] = field3.name;
+          this.extendedTypeNames[i] = field3.extendedTypeName;
+          this.extendedFormats[i] = field3.extendedFormat;
           if (this.tables !== null) {
-            this.tables[i] = field2.table;
+            this.tables[i] = field3.table;
           }
         }
       }
@@ -4508,8 +4512,8 @@ var require_parser_cache = __commonJS({
           return false;
         }
         for (let i = 0; i < fields.length; ++i) {
-          const field2 = fields[i];
-          if (this.columnTypes[i] !== field2.columnType || this.characterSets[i] !== field2.characterSet || this.flags[i] !== field2.flags || this.decimals[i] !== field2.decimals || this.names[i] !== field2.name || this.extendedTypeNames[i] !== field2.extendedTypeName || this.extendedFormats[i] !== field2.extendedFormat || this.tables !== null && this.tables[i] !== field2.table) {
+          const field3 = fields[i];
+          if (this.columnTypes[i] !== field3.columnType || this.characterSets[i] !== field3.characterSet || this.flags[i] !== field3.flags || this.decimals[i] !== field3.decimals || this.names[i] !== field3.name || this.extendedTypeNames[i] !== field3.extendedTypeName || this.extendedFormats[i] !== field3.extendedFormat || this.tables !== null && this.tables[i] !== field3.table) {
             return false;
           }
         }
@@ -13840,13 +13844,13 @@ ${msg}:
       "__proto__"
     ]);
     exports.privateObjectProps = privateObjectProps;
-    var fieldEscape = (field2, isEval = true) => {
-      if (privateObjectProps.has(field2)) {
+    var fieldEscape = (field3, isEval = true) => {
+      if (privateObjectProps.has(field3)) {
         throw new Error(
-          `The field name (${field2}) can't be the same as an object's private property.`
+          `The field name (${field3}) can't be the same as an object's private property.`
         );
       }
-      return isEval ? srcEscape(field2) : field2;
+      return isEval ? srcEscape(field3) : field3;
     };
     exports.fieldEscape = fieldEscape;
   }
@@ -13940,12 +13944,12 @@ var require_local_date = __commonJS({
       }
       return new Date(wallTime - offset2);
     }
-    function usesLocalDate(field2, options, config) {
+    function usesLocalDate(field3, options, config) {
       const timezone = options.timezone || config.timezone;
       if (timezone && timezone !== "local") {
         return false;
       }
-      const type = field2.columnType;
+      const type = field3.columnType;
       if (type !== Types.DATE && type !== Types.DATETIME && type !== Types.TIMESTAMP && type !== Types.NEWDATE) {
         return false;
       }
@@ -16176,9 +16180,9 @@ var require_column_definition = __commonJS({
       }
       static toPacket(column2, sequenceId) {
         let length = 17;
-        fields.forEach((field2) => {
+        fields.forEach((field3) => {
           length += Packet.lengthCodedStringLength(
-            column2[field2],
+            column2[field3],
             CharsetToEncoding[column2.characterSet]
           );
         });
@@ -19289,9 +19293,9 @@ var require_text_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function readCodeFor(field2, encodingExpr, config, options) {
-      const type = field2.columnType;
-      const charset = field2.characterSet;
+    function readCodeFor(field3, encodingExpr, config, options) {
+      const type = field3.columnType;
+      const charset = field3.characterSet;
       const supportBigNumbers = Boolean(
         options.supportBigNumbers || config.supportBigNumbers
       );
@@ -19300,7 +19304,7 @@ var require_text_parser = __commonJS({
       );
       const timezone = options.timezone || config.timezone;
       const dateStrings = options.dateStrings || config.dateStrings;
-      if (field2.extendedFormat === "json") {
+      if (field3.extendedFormat === "json") {
         return config.jsonStrings ? `packet.readLengthCodedString(${encodingExpr})` : `packet.parseJson(${encodingExpr}, ${supportBigNumbers})`;
       }
       switch (type) {
@@ -19356,19 +19360,19 @@ var require_text_parser = __commonJS({
       if (typeof config.typeCast === "function" && typeof options.typeCast !== "function") {
         options.typeCast = config.typeCast;
       }
-      function wrap(field2, _this) {
+      function wrap(field3, _this) {
         return {
-          type: typeNames[field2.columnType],
-          extendedTypeName: field2.extendedTypeName,
-          extendedFormat: field2.extendedFormat,
-          length: field2.columnLength,
-          db: field2.schema,
-          table: field2.table,
-          name: field2.name,
-          string: function(encoding = field2.encoding) {
-            if (field2.columnType === Types.JSON && encoding === field2.encoding) {
+          type: typeNames[field3.columnType],
+          extendedTypeName: field3.extendedTypeName,
+          extendedFormat: field3.extendedFormat,
+          length: field3.columnLength,
+          db: field3.schema,
+          table: field3.table,
+          name: field3.name,
+          string: function(encoding = field3.encoding) {
+            if (field3.columnType === Types.JSON && encoding === field3.encoding) {
               console.warn(
-                `typeCast: JSON column "${field2.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
+                `typeCast: JSON column "${field3.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
               );
             }
             return _this.packet.readLengthCodedString(encoding);
@@ -19390,7 +19394,7 @@ var require_text_parser = __commonJS({
         parserFn("this[`wrap${i}`] = wrap(fields[i], _this);");
         parserFn("}");
       }
-      if (fields.some((field2) => LocalDate.usesLocalDate(field2, options, config))) {
+      if (fields.some((field3) => LocalDate.usesLocalDate(field3, options, config))) {
         parserFn("LocalDate.checkTimezone();");
       }
       parserFn("}");
@@ -19474,7 +19478,7 @@ var require_static_text_parser = __commonJS({
     }
     function readField({
       packet,
-      field: field2,
+      field: field3,
       type,
       charset,
       encoding,
@@ -19489,7 +19493,7 @@ var require_static_text_parser = __commonJS({
       );
       const timezone = options.timezone || config.timezone;
       const dateStrings = options.dateStrings || config.dateStrings;
-      if (field2.extendedFormat === "json") {
+      if (field3.extendedFormat === "json") {
         return config.jsonStrings ? packet.readLengthCodedString(encoding) : packet.parseJson(encoding, supportBigNumbers);
       }
       switch (type) {
@@ -19540,19 +19544,19 @@ var require_static_text_parser = __commonJS({
           return packet.readLengthCodedString(encoding);
       }
     }
-    function createTypecastField(field2, packet) {
+    function createTypecastField(field3, packet) {
       return {
-        type: typeNames[field2.columnType],
-        extendedTypeName: field2.extendedTypeName,
-        extendedFormat: field2.extendedFormat,
-        length: field2.columnLength,
-        db: field2.schema,
-        table: field2.table,
-        name: field2.name,
-        string: function(encoding = field2.encoding) {
-          if (field2.columnType === Types.JSON && encoding === field2.encoding) {
+        type: typeNames[field3.columnType],
+        extendedTypeName: field3.extendedTypeName,
+        extendedFormat: field3.extendedFormat,
+        length: field3.columnLength,
+        db: field3.schema,
+        table: field3.table,
+        name: field3.name,
+        string: function(encoding = field3.encoding) {
+          if (field3.columnType === Types.JSON && encoding === field3.encoding) {
             console.warn(
-              `typeCast: JSON column "${field2.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
+              `typeCast: JSON column "${field3.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
             );
           }
           return packet.readLengthCodedString(encoding);
@@ -19566,21 +19570,21 @@ var require_static_text_parser = __commonJS({
       };
     }
     function getTextParser(fields, options, config) {
-      if (fields.some((field2) => LocalDate.usesLocalDate(field2, options, config))) {
+      if (fields.some((field3) => LocalDate.usesLocalDate(field3, options, config))) {
         LocalDate.checkTimezone();
       }
       return {
         next(packet, fields2, options2) {
           const result = options2.rowsAsArray ? [] : {};
           for (let i = 0; i < fields2.length; i++) {
-            const field2 = fields2[i];
+            const field3 = fields2[i];
             const typeCast = options2.typeCast ? options2.typeCast : config.typeCast;
             const next = () => readField({
               packet,
-              field: field2,
-              type: field2.columnType,
-              encoding: field2.encoding,
-              charset: field2.characterSet,
+              field: field3,
+              type: field3.columnType,
+              encoding: field3.encoding,
+              charset: field3.characterSet,
               config,
               options: options2
             });
@@ -19588,22 +19592,22 @@ var require_static_text_parser = __commonJS({
             if (options2.typeCast === false) {
               value2 = packet.readLengthCodedBuffer();
             } else if (typeof typeCast === "function") {
-              value2 = typeCast(createTypecastField(field2, packet), next);
+              value2 = typeCast(createTypecastField(field3, packet), next);
             } else {
               value2 = next();
             }
             if (options2.rowsAsArray) {
               result.push(value2);
             } else if (typeof options2.nestTables === "string") {
-              result[`${helpers.fieldEscape(field2.table, false)}${options2.nestTables}${helpers.fieldEscape(field2.name, false)}`] = value2;
+              result[`${helpers.fieldEscape(field3.table, false)}${options2.nestTables}${helpers.fieldEscape(field3.name, false)}`] = value2;
             } else if (options2.nestTables) {
-              const tableName = helpers.fieldEscape(field2.table, false);
+              const tableName = helpers.fieldEscape(field3.table, false);
               if (!result[tableName]) {
                 result[tableName] = {};
               }
-              result[tableName][helpers.fieldEscape(field2.name, false)] = value2;
+              result[tableName][helpers.fieldEscape(field3.name, false)] = value2;
             } else {
-              result[helpers.fieldEscape(field2.name, false)] = value2;
+              result[helpers.fieldEscape(field3.name, false)] = value2;
             }
           }
           return result;
@@ -20384,17 +20388,17 @@ var require_query2 = __commonJS({
       readField(packet, connection) {
         this._receivedFieldsCount++;
         if (this._fields[this._resultIndex].length !== this._fieldCount) {
-          const field2 = new Packets.ColumnDefinition(
+          const field3 = new Packets.ColumnDefinition(
             packet,
             connection.clientEncoding,
             connection._mariadbExtendedMetadata
           );
-          this._fields[this._resultIndex].push(field2);
+          this._fields[this._resultIndex].push(field3);
           if (connection.config.debug) {
             console.log("        Column definition:");
-            console.log(`          name: ${field2.name}`);
-            console.log(`          type: ${field2.columnType}`);
-            console.log(`         flags: ${field2.flags}`);
+            console.log(`          name: ${field3.name}`);
+            console.log(`          type: ${field3.columnType}`);
+            console.log(`         flags: ${field3.flags}`);
           }
         }
         if (this._receivedFieldsCount === this._fieldCount) {
@@ -20557,7 +20561,7 @@ var require_binary_parser = __commonJS({
     for (const t in Types) {
       typeNames[Types[t]] = t;
     }
-    function readCodeFor(field2, config, options, fieldNum) {
+    function readCodeFor(field3, config, options, fieldNum) {
       const supportBigNumbers = Boolean(
         options.supportBigNumbers || config.supportBigNumbers
       );
@@ -20566,11 +20570,11 @@ var require_binary_parser = __commonJS({
       );
       const timezone = options.timezone || config.timezone;
       const dateStrings = options.dateStrings || config.dateStrings;
-      const unsigned = field2.flags & FieldFlags.UNSIGNED;
-      if (field2.extendedFormat === "json") {
+      const unsigned = field3.flags & FieldFlags.UNSIGNED;
+      if (field3.extendedFormat === "json") {
         return config.jsonStrings ? `packet.readLengthCodedString(fields[${fieldNum}].encoding)` : `packet.parseJson(fields[${fieldNum}].encoding, ${supportBigNumbers});`;
       }
-      switch (field2.columnType) {
+      switch (field3.columnType) {
         case Types.TINY:
           return unsigned ? "packet.readInt8();" : "packet.readSInt8();";
         case Types.SHORT:
@@ -20590,8 +20594,8 @@ var require_binary_parser = __commonJS({
         case Types.DATETIME:
         case Types.TIMESTAMP:
         case Types.NEWDATE:
-          if (helpers.typeMatch(field2.columnType, dateStrings, Types)) {
-            return `packet.readDateTimeString(${parseInt(field2.decimals, 10)}, ${null}, ${field2.columnType});`;
+          if (helpers.typeMatch(field3.columnType, dateStrings, Types)) {
+            return `packet.readDateTimeString(${parseInt(field3.decimals, 10)}, ${null}, ${field3.columnType});`;
           }
           return `packet.readDateTime(${helpers.srcEscape(timezone)});`;
         case Types.TIME:
@@ -20617,7 +20621,7 @@ var require_binary_parser = __commonJS({
           }
           return unsigned ? "packet.readInt64();" : "packet.readSInt64();";
         default:
-          if (field2.characterSet === Charsets.BINARY) {
+          if (field3.characterSet === Charsets.BINARY) {
             return "packet.readLengthCodedBuffer();";
           }
           return `packet.readLengthCodedString(fields[${fieldNum}].encoding)`;
@@ -20626,40 +20630,40 @@ var require_binary_parser = __commonJS({
     function compile(fields, options, config) {
       const parserFn = genFunc();
       const nullBitmapLength = Math.floor((fields.length + 7 + 2) / 8);
-      function fieldMetadata(field2) {
+      function fieldMetadata(field3) {
         return {
-          type: typeNames[field2.columnType],
-          extendedTypeName: field2.extendedTypeName,
-          extendedFormat: field2.extendedFormat,
-          length: field2.columnLength,
-          db: field2.schema,
-          table: field2.table,
-          name: field2.name
+          type: typeNames[field3.columnType],
+          extendedTypeName: field3.extendedTypeName,
+          extendedFormat: field3.extendedFormat,
+          length: field3.columnLength,
+          db: field3.schema,
+          table: field3.table,
+          name: field3.name
         };
       }
-      function wrap(field2, packet) {
+      function wrap(field3, packet) {
         return {
-          ...fieldMetadata(field2),
-          string: function(encoding = field2.encoding) {
-            if (field2.columnType === Types.JSON && encoding === field2.encoding) {
+          ...fieldMetadata(field3),
+          string: function(encoding = field3.encoding) {
+            if (field3.columnType === Types.JSON && encoding === field3.encoding) {
               console.warn(
-                `typeCast: JSON column "${field2.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
+                `typeCast: JSON column "${field3.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
               );
             }
             if ([Types.DATETIME, Types.NEWDATE, Types.TIMESTAMP, Types.DATE].includes(
-              field2.columnType
+              field3.columnType
             )) {
               return packet.readDateTimeString(
-                parseInt(field2.decimals, 10),
+                parseInt(field3.decimals, 10),
                 " ",
-                field2.columnType
+                field3.columnType
               );
             }
-            if (field2.columnType === Types.TINY) {
-              const unsigned = field2.flags & FieldFlags.UNSIGNED;
+            if (field3.columnType === Types.TINY) {
+              const unsigned = field3.flags & FieldFlags.UNSIGNED;
               return String(unsigned ? packet.readInt8() : packet.readSInt8());
             }
-            if (field2.columnType === Types.TIME) {
+            if (field3.columnType === Types.TIME) {
               return packet.readTimeString();
             }
             return packet.readLengthCodedString(encoding);
@@ -20672,9 +20676,9 @@ var require_binary_parser = __commonJS({
           }
         };
       }
-      function wrapNull(field2) {
+      function wrapNull(field3) {
         return {
-          ...fieldMetadata(field2),
+          ...fieldMetadata(field3),
           string: function() {
             return null;
           },
@@ -20689,7 +20693,7 @@ var require_binary_parser = __commonJS({
       parserFn("(function(){");
       parserFn("return class BinaryRow {");
       parserFn("constructor() {");
-      if (fields.some((field2) => LocalDate.usesLocalDate(field2, options, config))) {
+      if (fields.some((field3) => LocalDate.usesLocalDate(field3, options, config))) {
         parserFn("LocalDate.checkTimezone();");
       }
       parserFn("}");
@@ -20788,10 +20792,10 @@ var require_static_binary_parser = __commonJS({
       typeNames[Types[t]] = t;
     }
     function getBinaryParser(fields, queryOptions, config) {
-      if (fields.some((field2) => LocalDate.usesLocalDate(field2, queryOptions, config))) {
+      if (fields.some((field3) => LocalDate.usesLocalDate(field3, queryOptions, config))) {
         LocalDate.checkTimezone();
       }
-      function readCode(field2, config2, options, fieldNum, packet) {
+      function readCode(field3, config2, options, fieldNum, packet) {
         const supportBigNumbers = Boolean(
           options.supportBigNumbers || config2.supportBigNumbers
         );
@@ -20800,11 +20804,11 @@ var require_static_binary_parser = __commonJS({
         );
         const timezone = options.timezone || config2.timezone;
         const dateStrings = options.dateStrings || config2.dateStrings;
-        const unsigned = field2.flags & FieldFlags.UNSIGNED;
-        if (field2.extendedFormat === "json") {
-          return config2.jsonStrings ? packet.readLengthCodedString(field2.encoding) : packet.parseJson(field2.encoding, supportBigNumbers);
+        const unsigned = field3.flags & FieldFlags.UNSIGNED;
+        if (field3.extendedFormat === "json") {
+          return config2.jsonStrings ? packet.readLengthCodedString(field3.encoding) : packet.parseJson(field3.encoding, supportBigNumbers);
         }
-        switch (field2.columnType) {
+        switch (field3.columnType) {
           case Types.TINY:
             return unsigned ? packet.readInt8() : packet.readSInt8();
           case Types.SHORT:
@@ -20824,10 +20828,10 @@ var require_static_binary_parser = __commonJS({
           case Types.DATETIME:
           case Types.TIMESTAMP:
           case Types.NEWDATE:
-            return helpers.typeMatch(field2.columnType, dateStrings, Types) ? packet.readDateTimeString(
-              parseInt(field2.decimals, 10),
+            return helpers.typeMatch(field3.columnType, dateStrings, Types) ? packet.readDateTimeString(
+              parseInt(field3.decimals, 10),
               null,
-              field2.columnType
+              field3.columnType
             ) : packet.readDateTime(timezone);
           case Types.TIME:
             return packet.readTimeString();
@@ -20845,18 +20849,18 @@ var require_static_binary_parser = __commonJS({
               return unsigned ? packet.readInt64JSNumber() : packet.readSInt64JSNumber();
             return bigNumberStrings ? unsigned ? packet.readInt64String() : packet.readSInt64String() : unsigned ? packet.readInt64() : packet.readSInt64();
           default:
-            return field2.characterSet === Charsets.BINARY ? packet.readLengthCodedBuffer() : packet.readLengthCodedString(fields[fieldNum].encoding);
+            return field3.characterSet === Charsets.BINARY ? packet.readLengthCodedBuffer() : packet.readLengthCodedString(fields[fieldNum].encoding);
         }
       }
-      function wrapNull(field2) {
+      function wrapNull(field3) {
         return {
-          type: typeNames[field2.columnType],
-          extendedTypeName: field2.extendedTypeName,
-          extendedFormat: field2.extendedFormat,
-          length: field2.columnLength,
-          db: field2.schema,
-          table: field2.table,
-          name: field2.name,
+          type: typeNames[field3.columnType],
+          extendedTypeName: field3.extendedTypeName,
+          extendedFormat: field3.extendedFormat,
+          length: field3.columnLength,
+          db: field3.schema,
+          table: field3.table,
+          name: field3.name,
           string: function() {
             return null;
           },
@@ -20882,28 +20886,28 @@ var require_static_binary_parser = __commonJS({
           let currentFieldNullBit = 4;
           let nullByteIndex = 0;
           for (let i = 0; i < fields2.length; i++) {
-            const field2 = fields2[i];
+            const field3 = fields2[i];
             const typeCast = options.typeCast !== void 0 ? options.typeCast : config.typeCast;
             let value2;
             if (nullBitmaskBytes[nullByteIndex] & currentFieldNullBit) {
-              value2 = typeof typeCast === "function" ? typeCast(wrapNull(field2), () => null) : null;
+              value2 = typeof typeCast === "function" ? typeCast(wrapNull(field3), () => null) : null;
             } else if (options.typeCast === false) {
               value2 = packet.readLengthCodedBuffer();
             } else {
-              const next = () => readCode(field2, config, options, i, packet);
+              const next = () => readCode(field3, config, options, i, packet);
               value2 = typeof typeCast === "function" ? typeCast(
                 {
-                  type: typeNames[field2.columnType],
-                  extendedTypeName: field2.extendedTypeName,
-                  extendedFormat: field2.extendedFormat,
-                  length: field2.columnLength,
-                  db: field2.schema,
-                  table: field2.table,
-                  name: field2.name,
-                  string: function(encoding = field2.encoding) {
-                    if (field2.columnType === Types.JSON && encoding === field2.encoding) {
+                  type: typeNames[field3.columnType],
+                  extendedTypeName: field3.extendedTypeName,
+                  extendedFormat: field3.extendedFormat,
+                  length: field3.columnLength,
+                  db: field3.schema,
+                  table: field3.table,
+                  name: field3.name,
+                  string: function(encoding = field3.encoding) {
+                    if (field3.columnType === Types.JSON && encoding === field3.encoding) {
                       console.warn(
-                        `typeCast: JSON column "${field2.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
+                        `typeCast: JSON column "${field3.name}" is interpreted as BINARY by default, recommended to manually set utf8 encoding: \`field.string("utf8")\``
                       );
                     }
                     if ([
@@ -20911,20 +20915,20 @@ var require_static_binary_parser = __commonJS({
                       Types.NEWDATE,
                       Types.TIMESTAMP,
                       Types.DATE
-                    ].includes(field2.columnType)) {
+                    ].includes(field3.columnType)) {
                       return packet.readDateTimeString(
-                        parseInt(field2.decimals, 10),
+                        parseInt(field3.decimals, 10),
                         " ",
-                        field2.columnType
+                        field3.columnType
                       );
                     }
-                    if (field2.columnType === Types.TINY) {
-                      const unsigned = field2.flags & FieldFlags.UNSIGNED;
+                    if (field3.columnType === Types.TINY) {
+                      const unsigned = field3.flags & FieldFlags.UNSIGNED;
                       return String(
                         unsigned ? packet.readInt8() : packet.readSInt8()
                       );
                     }
-                    if (field2.columnType === Types.TIME) {
+                    if (field3.columnType === Types.TIME) {
                       return packet.readTimeString();
                     }
                     return packet.readLengthCodedString(encoding);
@@ -20943,19 +20947,19 @@ var require_static_binary_parser = __commonJS({
               result[i] = value2;
             } else if (typeof options.nestTables === "string") {
               const key2 = helpers.fieldEscape(
-                field2.table + options.nestTables + field2.name,
+                field3.table + options.nestTables + field3.name,
                 false
               );
               result[key2] = value2;
             } else if (options.nestTables === true) {
-              const tableName = helpers.fieldEscape(field2.table, false);
+              const tableName = helpers.fieldEscape(field3.table, false);
               if (!result[tableName]) {
                 result[tableName] = {};
               }
-              const fieldName = helpers.fieldEscape(field2.name, false);
+              const fieldName = helpers.fieldEscape(field3.name, false);
               result[tableName][fieldName] = value2;
             } else {
-              const key2 = helpers.fieldEscape(field2.name, false);
+              const key2 = helpers.fieldEscape(field3.name, false);
               result[key2] = value2;
             }
             currentFieldNullBit *= 2;
@@ -21051,13 +21055,13 @@ var require_execute2 = __commonJS({
       }
       readField(packet, connection) {
         let fields;
-        const field2 = new Packets.ColumnDefinition(
+        const field3 = new Packets.ColumnDefinition(
           packet,
           connection.clientEncoding,
           connection._mariadbExtendedMetadata
         );
         this._receivedFieldsCount++;
-        this._fields[this._resultIndex].push(field2);
+        this._fields[this._resultIndex].push(field3);
         if (this._receivedFieldsCount === this._fieldCount) {
           fields = this._fields[this._resultIndex];
           this.emit("fields", fields, this._resultIndex);
@@ -24671,6 +24675,76 @@ var init_flow_extras = __esm({
   }
 });
 
+// packages/api/dist/domain/maintenance/plan-variant.js
+function rowEngines(r) {
+  return field(r, "motor").split("|").map((s) => s.trim()).filter(Boolean);
+}
+function litres(text20) {
+  const m = /(?:^|[^0-9.])(\d\.\d)(?:\s*l\b|\s|$)/i.exec(` ${text20} `);
+  return m ? Number(m[1]) : null;
+}
+function normalizeDrive(v) {
+  const s = fold2(v).replace(/\s+/g, "");
+  if (["4x4", "4wd", "awd", "4x4/awd", "total", "integral"].includes(s))
+    return "4x4";
+  if (["4x2", "2wd", "fwd", "rwd", "delantera", "trasera", "sencilla"].includes(s))
+    return "4x2";
+  return null;
+}
+function engineMatches(options, v) {
+  const code6 = engineKey(v.engineCode);
+  const cc = Number(v.displacementL);
+  const hasCc = Number.isFinite(cc) && cc > 0;
+  if (!code6 && !hasCc)
+    return null;
+  return options.some((opt2) => {
+    const key2 = engineKey(opt2);
+    if (code6.length >= 3 && key2 && (key2.includes(code6) || code6.includes(key2) && key2.length >= 3 && /[A-Z]/.test(key2)))
+      return true;
+    const l = litres(opt2);
+    return !code6 && hasCc && l !== null && Math.abs(l - cc) < 0.05;
+  });
+}
+function marketMatches(r) {
+  return OUR_MARKETS.has(fold2(field(r, "mercado")));
+}
+function driveMatches(r, v) {
+  const row2 = normalizeDrive(field(r, "traccion")), veh = normalizeDrive(v.drive);
+  return !row2 || !veh || row2 === veh;
+}
+function filterByVariant(rows76, v) {
+  const base = rows76.filter((r) => marketMatches(r) && driveMatches(r, v));
+  const withEngine = base.filter((r) => rowEngines(r).length);
+  const cc = Number(v.displacementL);
+  const decidable = Boolean(engineKey(v.engineCode)) || Number.isFinite(cc) && cc > 0 && withEngine.every((r) => rowEngines(r).some((o) => litres(o) !== null));
+  if (decidable)
+    return { rows: base.filter((r) => {
+      const o = rowEngines(r);
+      return !o.length || engineMatches(o, v) === true;
+    }), engineChoices: [] };
+  const distinct = /* @__PURE__ */ new Map();
+  for (const r of withEngine) {
+    const label5 = rowEngines(r).join(" / ");
+    distinct.set(engineKey(label5), label5);
+  }
+  if (distinct.size <= 1)
+    return { rows: base, engineChoices: [] };
+  return { rows: base.filter((r) => !rowEngines(r).length), engineChoices: [...distinct.values()].sort() };
+}
+var OUR_MARKETS, fold2, engineKey, field;
+var init_plan_variant = __esm({
+  "packages/api/dist/domain/maintenance/plan-variant.js"() {
+    "use strict";
+    OUR_MARKETS = /* @__PURE__ */ new Set(["", "general", "general export", "exportacion general", "ecuador", "latam", "latinoamerica", "sudamerica", "andino", "region andina"]);
+    fold2 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    engineKey = (s) => fold2(s).replace(/[^a-z0-9]/g, "").toUpperCase();
+    field = (r, k) => {
+      const o = r;
+      return String(o[k] ?? o.extra?.[k] ?? "").trim();
+    };
+  }
+});
+
 // packages/api/dist/domain/maintenance/component-parts.json
 var component_parts_default;
 var init_component_parts = __esm({
@@ -26242,9 +26316,9 @@ function componentFrequency(km10, months2) {
   return parts.length ? `Cada ${parts.join(" o ")}${parts.length === 2 ? ", lo que ocurra primero" : ""}` : "Inspeccionar en cada servicio";
 }
 function modelRank(planModel, vehicleModel) {
-  const model = fold2(vehicleModel);
+  const model = fold3(vehicleModel);
   let best = -1;
-  for (const option2 of String(planModel ?? "").split("|").map(fold2).filter(Boolean)) {
+  for (const option2 of String(planModel ?? "").split("|").map(fold3).filter(Boolean)) {
     if (option2 === "generico")
       best = Math.max(best, 0);
     else if (option2.endsWith("*")) {
@@ -26257,10 +26331,15 @@ function modelRank(planModel, vehicleModel) {
   return best;
 }
 function matchingComponentRows(rows76, v) {
-  const make = fold2(v.make), model = fold2(v.model), fuel2 = fold2(v.fuel), year3 = Number(v.year);
+  return matchingComponentVariant(rows76, v).rows;
+}
+function matchingComponentVariant(rows76, v) {
+  const make = fold3(v.make), model = fold3(v.model), fuel2 = fold3(v.fuel), year3 = Number(v.year);
   if (!make || !model || !Number.isFinite(year3))
-    return [];
-  return rows76.filter((r) => !componentSourceError(r) && fold2(r.marca) === make && modelRank(r.modelo, model) >= 0 && year3 >= r.anioDesde && year3 <= r.anioHasta && (!r.combustible || fold2(r.combustible) === fuel2)).sort((a, b) => modelRank(a.modelo, model) - modelRank(b.modelo, model));
+    return { rows: [], engineChoices: [] };
+  const base = rows76.filter((r) => !componentSourceError(r) && fold3(r.marca) === make && modelRank(r.modelo, model) >= 0 && year3 >= r.anioDesde && year3 <= r.anioHasta && (!r.combustible || fold3(r.combustible) === fuel2));
+  const { rows: fitted, engineChoices } = filterByVariant(base, v);
+  return { rows: fitted.sort((a, b) => modelRank(a.modelo, model) - modelRank(b.modelo, model)), engineChoices };
 }
 function matching(rows76, v) {
   const out = /* @__PURE__ */ new Map();
@@ -26278,7 +26357,7 @@ function buildComponentPlan(vehicle, level, rows76, generic = {}) {
   if (!includesLevel(level, "intermedio"))
     return null;
   const sourced = matching(rows76, vehicle);
-  const electrified = Boolean(vehicle.electric) || ["hev", "phev", "bev"].includes(fold2(vehicle.fuel));
+  const electrified = Boolean(vehicle.electric) || ["hev", "phev", "bev"].includes(fold3(vehicle.fuel));
   let fromSource = 0, referential = 0;
   const systems = COMPONENT_SYSTEMS.map((sys) => ({
     id: sys.id,
@@ -26298,12 +26377,13 @@ function buildComponentPlan(vehicle, level, rows76, generic = {}) {
   })).filter((s) => s.entries.length);
   return { level, systems, fromSource, referential };
 }
-var COMPONENT_SYSTEMS, fold2, COMPONENT_IDS, nf;
+var COMPONENT_SYSTEMS, fold3, COMPONENT_IDS, nf;
 var init_system_components = __esm({
   "packages/api/dist/domain/maintenance/system-components.js"() {
     "use strict";
     init_component_parts2();
     init_levels();
+    init_plan_variant();
     COMPONENT_SYSTEMS = [
       {
         id: "motor",
@@ -26414,7 +26494,7 @@ var init_system_components = __esm({
         ]
       }
     ];
-    fold2 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold3 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     COMPONENT_IDS = new Set(COMPONENT_SYSTEMS.flatMap((s) => s.components.map((c) => c.id)));
     nf = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, "\xA0");
   }
@@ -26465,14 +26545,16 @@ function parseCsv(input) {
   return rows76;
 }
 function importKey(r) {
-  return [fold3(r.marca), fold3(r.modelo), r.anioDesde, r.anioHasta, fold3(r.combustible ?? ""), r.componentId].join("|");
+  const base = [fold4(r.marca), fold4(r.modelo), r.anioDesde, r.anioHasta, fold4(r.combustible ?? ""), r.componentId].join("|");
+  const motor = engineKey(r.extra?.motor ?? "");
+  return motor ? `${base}|m:${motor}` : base;
 }
 function findItem(system, item2) {
-  const s = fold3(system), i = fold3(item2), ik = key(item2);
-  const sys = COMPONENT_SYSTEMS.find((x) => fold3(x.name) === s || x.id === key(system));
+  const s = fold4(system), i = fold4(item2), ik = key(item2);
+  const sys = COMPONENT_SYSTEMS.find((x) => fold4(x.name) === s || x.id === key(system));
   if (!sys)
     return `sistema \xAB${system}\xBB no est\xE1 en el cat\xE1logo (${COMPONENT_SYSTEMS.map((x) => x.name).join(", ")})`;
-  const comp = sys.components.find((c) => fold3(c.name) === i || c.id === ik);
+  const comp = sys.components.find((c) => fold4(c.name) === i || c.id === ik);
   return comp ? { componentId: comp.id } : `\xEDtem \xAB${item2}\xBB no pertenece al sistema ${sys.name}`;
 }
 function previewImport(csv, existing = []) {
@@ -26563,14 +26645,15 @@ function previewImport(csv, existing = []) {
     counts2[l.status]++;
   return { lines, counts: counts2, fatal: null };
 }
-var IMPORT_LIMITS, fold3, key, ALIASES, GUIDE_ALIASES, LONG_COLUMNS, extraKey, importId, wholeOrNull, rowsToSave;
+var IMPORT_LIMITS, fold4, key, ALIASES, GUIDE_ALIASES, LONG_COLUMNS, extraKey, legacyImportKey, importId, legacyImportId, wholeOrNull, rowsToSave;
 var init_component_import = __esm({
   "packages/api/dist/domain/maintenance/component-import.js"() {
     "use strict";
+    init_plan_variant();
     init_system_components();
     IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 40, maxCell: 300, maxLongCell: 1500, maxKm: 2e6, maxMonths: 600 };
-    fold3 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-    key = (s) => fold3(s).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+    fold4 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    key = (s) => fold4(s).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     ALIASES = {
       sistema: "sistema",
       item: "item",
@@ -26599,7 +26682,9 @@ var init_component_import = __esm({
     GUIDE_ALIASES = { operaciones: "operacion", pasos: "operacion", referencia_procedimiento: "ref_procedimiento", procedimiento: "ref_procedimiento", ref_manual: "ref_procedimiento", partes: "repuestos", piezas: "repuestos", revision_km: "inspeccion_km", revision_meses: "inspeccion_meses", uso_severo_km: "severo_km", uso_severo_meses: "severo_meses", especificaciones: "especificacion", par_apriete: "torque" };
     LONG_COLUMNS = /* @__PURE__ */ new Set(["operacion", "repuestos"]);
     extraKey = (h) => GUIDE_ALIASES[key(h)] ?? key(h).slice(0, 40);
+    legacyImportKey = (r) => importKey({ ...r, extra: null });
     importId = (r, shopId = "") => createHash2("sha256").update(`${shopId}#${importKey(r)}`).digest("hex").slice(0, 36);
+    legacyImportId = (r, shopId = "") => createHash2("sha256").update(`${shopId}#${legacyImportKey(r)}`).digest("hex").slice(0, 36);
     wholeOrNull = (v) => v === "" ? null : /^\d+$/.test(v) ? Number(v) : "bad";
     rowsToSave = (preview) => preview.lines.filter((l) => (l.status === "nueva" || l.status === "actualizada") && l.row).map((l) => l.row);
   }
@@ -26622,6 +26707,7 @@ var init_component_source_store = __esm({
     "use strict";
     init_apply();
     init_component_import();
+    init_plan_variant();
     parseExtra = (value2) => {
       try {
         const o = JSON.parse(String(value2 ?? "{}"));
@@ -26671,8 +26757,17 @@ var init_component_source_store = __esm({
           await conn.query("START TRANSACTION");
           try {
             for (const r of rows76) {
-              const id3 = importId(r, shopId);
-              const [before] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE id = ?", [id3]);
+              let id3 = importId(r, shopId);
+              let [before] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE id = ?", [id3]);
+              const legacy = legacyImportId(r, shopId);
+              if (!before[0] && legacy !== id3) {
+                const [old] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE id = ?", [legacy]);
+                const o = old[0];
+                if (o && engineKey(parseExtra(o.extra).motor ?? "") === engineKey(r.extra?.motor ?? "")) {
+                  id3 = legacy;
+                  before = old;
+                }
+              }
               const prevRow = before[0];
               const prev = prevRow ? toImportedRow(prevRow) : null;
               await conn.query("INSERT INTO `VehicleComponentSource` (id, shopId, marca, modelo, anioDesde, anioHasta, combustible, componentId, intervalKm, intervalMonths, fuente, sourceUrl, verifiedAt, referencial, extra, updatedBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE intervalKm = VALUES(intervalKm), intervalMonths = VALUES(intervalMonths), fuente = VALUES(fuente), sourceUrl = VALUES(sourceUrl), verifiedAt = VALUES(verifiedAt), referencial = VALUES(referencial), extra = VALUES(extra), updatedBy = VALUES(updatedBy), updatedAt = UTC_TIMESTAMP(3)", [id3, shopId, r.marca, r.modelo, r.anioDesde, r.anioHasta, r.combustible ?? "", r.componentId, r.intervalKm, r.intervalMonths, r.fuente, r.sourceUrl, r.verifiedAt, r.referencial ? 1 : 0, JSON.stringify(r.extra), actor.userId]);
@@ -28582,7 +28677,7 @@ var init_shop_indicators = __esm({
 
 // packages/api/dist/domain/maintenance/model-family.js
 function familyRank(family, vehicleModel) {
-  const f = fold4(family), model = fold4(vehicleModel);
+  const f = fold5(family), model = fold5(vehicleModel);
   if (!f || !model)
     return -1;
   if (f === model)
@@ -28592,12 +28687,12 @@ function familyRank(family, vehicleModel) {
   const next = model.slice(f.length + 1).split(" ")[0];
   return OTHER_MODEL_WORDS.includes(next) ? -1 : f.split(" ").length;
 }
-var OTHER_MODEL_WORDS, fold4;
+var OTHER_MODEL_WORDS, fold5;
 var init_model_family = __esm({
   "packages/api/dist/domain/maintenance/model-family.js"() {
     "use strict";
     OTHER_MODEL_WORDS = ["cross", "sport", "plus", "pro"];
-    fold4 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold5 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   }
 });
 
@@ -28685,27 +28780,27 @@ function validateEcuadorVehicleCatalog(entries = ecuadorVehicleCatalog) {
   });
 }
 function ecuatorianVehicleFor(vehicle, entries = ecuadorVehicleCatalog) {
-  const rawMake = fold5(vehicle.make);
+  const rawMake = fold6(vehicle.make);
   const make = MAKE_ALIASES[rawMake] ?? rawMake;
-  const model = fold5(vehicle.model);
+  const model = fold6(vehicle.model);
   const year3 = Number(vehicle.year);
   if (!make || !model || !Number.isInteger(year3))
     return null;
   const names = (entry2) => [entry2.model, ...entry2.aliases];
-  const candidates = entries.filter((entry2) => fold5(entry2.make) === make && year3 >= entry2.yearFrom && year3 <= entry2.yearTo);
-  const exact = candidates.find((entry2) => names(entry2).some((candidate) => fold5(candidate) === model));
+  const candidates = entries.filter((entry2) => fold6(entry2.make) === make && year3 >= entry2.yearFrom && year3 <= entry2.yearTo);
+  const exact = candidates.find((entry2) => names(entry2).some((candidate) => fold6(candidate) === model));
   if (exact)
     return exact;
-  const score2 = (entry2) => Math.max(...names(entry2).map((candidate) => familyRank(fold5(candidate), model)));
+  const score2 = (entry2) => Math.max(...names(entry2).map((candidate) => familyRank(fold6(candidate), model)));
   return candidates.filter((entry2) => score2(entry2) >= 0).sort((a, b) => score2(b) - score2(a))[0] ?? null;
 }
-var fold5, MAKE_ALIASES, ecuadorVehicleCatalog;
+var fold6, MAKE_ALIASES, ecuadorVehicleCatalog;
 var init_ecuador_vehicle_catalog2 = __esm({
   "packages/api/dist/domain/maintenance/ecuador-vehicle-catalog.js"() {
     "use strict";
     init_model_family();
     init_ecuador_vehicle_catalog();
-    fold5 = (value2) => String(value2 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+    fold6 = (value2) => String(value2 ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
     MAKE_ALIASES = { gwm: "great wall" };
     ecuadorVehicleCatalog = ecuador_vehicle_catalog_default.entries;
     validateEcuadorVehicleCatalog();
@@ -38081,7 +38176,7 @@ ${lines.join("\n")}${hint}` : `Todav\xEDa no hay ofertas para ${code6}.` };
 // packages/api/dist/application/local-marketplace/part-money-chat.js
 function parsePartMoney(text20) {
   const parts = text20.trim().replace(/\s+/g, " ").split("|").map((s) => s.trim());
-  const words = fold6(parts[0] ?? "").split(" ");
+  const words = fold7(parts[0] ?? "").split(" ");
   const code6 = (value2) => value2 && REF.test(value2) ? value2.toUpperCase() : void 0;
   const last = words[words.length - 1];
   const verb = words.slice(0, -1).join(" ");
@@ -38089,7 +38184,7 @@ function parsePartMoney(text20) {
     if (parts.length !== 3 && parts.length !== 4)
       return { action: "partCharge", requestRef: null };
     const amountUsd = parseAmount(parts[1] ?? "");
-    return { action: "partCharge", requestRef: code6(last), amountUsd: amountUsd ?? NaN, method: fold6(parts[2] ?? ""), reference: parts[3] || null };
+    return { action: "partCharge", requestRef: code6(last), amountUsd: amountUsd ?? NaN, method: fold7(parts[2] ?? ""), reference: parts[3] || null };
   }
   if ((verb === "confirmo pago" || verb === "observo pago") && code6(last)) {
     if (parts.length > 2)
@@ -38110,12 +38205,12 @@ function parsePartMoney(text20) {
   }
   return void 0;
 }
-var fold6, REF;
+var fold7, REF;
 var init_part_money_chat = __esm({
   "packages/api/dist/application/local-marketplace/part-money-chat.js"() {
     "use strict";
     init_workflow();
-    fold6 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold7 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     REF = /^s-[0-9a-f]{6}$/i;
   }
 });
@@ -38236,7 +38331,7 @@ function categoryOfService(serviceId) {
 function categoryName(id3) {
   return CATEGORIES.find((c) => c.id === id3)?.name ?? id3;
 }
-function fold7(text20) {
+function fold8(text20) {
   return text20.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
 function placeLabel(text20) {
@@ -38248,10 +38343,10 @@ function placeLabel(text20) {
 function categoriesOf(services) {
   const found = /* @__PURE__ */ new Set();
   for (const raw of services) {
-    const value2 = fold7(String(raw));
+    const value2 = fold8(String(raw));
     if (!value2)
       continue;
-    const byId = CATEGORIES.find((c) => c.id === value2 || fold7(c.name) === value2);
+    const byId = CATEGORIES.find((c) => c.id === value2 || fold8(c.name) === value2);
     if (byId) {
       found.add(byId.id);
       continue;
@@ -38290,26 +38385,26 @@ function googleMapsSearchUrl(parts) {
 function placesOf(shops) {
   const byCity = /* @__PURE__ */ new Map();
   for (const shop of shops) {
-    const key2 = fold7(shop.city);
+    const key2 = fold8(shop.city);
     if (!key2)
       continue;
     const entry2 = byCity.get(key2) ?? { city: placeLabel(shop.city), zones: /* @__PURE__ */ new Map() };
-    if (shop.zone && fold7(shop.zone))
-      entry2.zones.set(fold7(shop.zone), placeLabel(shop.zone));
+    if (shop.zone && fold8(shop.zone))
+      entry2.zones.set(fold8(shop.zone), placeLabel(shop.zone));
     byCity.set(key2, entry2);
   }
   return [...byCity.values()].map((e9) => ({ city: e9.city, zones: [...e9.zones.values()].sort((a, b) => a.localeCompare(b, "es")) })).sort((a, b) => a.city.localeCompare(b.city, "es"));
 }
 function searchShops(records, query) {
-  const city = fold7(query.city ?? "");
-  const zone = fold7(query.zone ?? "");
+  const city = fold8(query.city ?? "");
+  const zone = fold8(query.zone ?? "");
   const service = query.service && CATEGORIES.some((c) => c.id === query.service) ? query.service : "";
   const origin = query.origin && insideEcuador(query.origin.lat, query.origin.lng) ? query.origin : null;
-  const scored = records.filter((r) => !city || fold7(r.city) === city).map((r) => {
+  const scored = records.filter((r) => !city || fold8(r.city) === city).map((r) => {
     const categories = categoriesOf(r.services);
     const point = r.precision === "exacta" && r.lat !== null && r.lng !== null && insideEcuador(r.lat, r.lng) ? { lat: r.lat, lng: r.lng } : null;
     const offers = !service || categories.includes(service);
-    const inZone = !!zone && fold7(r.zone ?? "") === zone;
+    const inZone = !!zone && fold8(r.zone ?? "") === zone;
     const distance = origin && point ? Math.round(distanceKm(origin, point) * 10) / 10 : null;
     const rating = r.ratingCount >= MIN_RATINGS ? { avg: Math.round(r.ratingAvg * 10) / 10, count: r.ratingCount } : null;
     const reasons = [];
@@ -38400,14 +38495,14 @@ var init_workshop_map = __esm({
 function budgetLines(value2) {
   return value2.split(";").map((chunk) => chunk.trim()).filter(Boolean).map((chunk) => {
     const [head = "", ...rest] = chunk.split(":");
-    const kind = fold8(head) === "repuesto" ? "repuesto" : fold8(head) === "mano de obra" ? "mano_obra" : fold8(head) === "insumo" ? "insumo" : head;
+    const kind = fold9(head) === "repuesto" ? "repuesto" : fold9(head) === "mano de obra" ? "mano_obra" : fold9(head) === "insumo" ? "insumo" : head;
     const f = rest.join(":").split(/,\s+/).map((x) => x.trim());
     const price = (x) => Number(String(x ?? "").replace(/[$\s]/g, "").replace(/\.(?=\d{3}\b)/g, "").replace(",", "."));
     if (kind === "mano_obra")
       return { kind, description: f[0], brand: null, quantity: Number(f[1]), unitPrice: price(f[2]), quality: null };
     if (kind === "insumo")
       return { kind, description: (f[0] ?? "").toUpperCase(), brand: null, quantity: Number(String(f[1] ?? "").replace(",", ".")), unitPrice: f[2] ? price(f[2]) : 0, quality: null };
-    return { kind, description: f[0], brand: f[1] || null, quantity: Number(f[2]), unitPrice: price(f[3]), quality: f[4] ? fold8(f[4]) : "nuevo" };
+    return { kind, description: f[0], brand: f[1] || null, quantity: Number(f[2]), unitPrice: price(f[3]), quality: f[4] ? fold9(f[4]) : "nuevo" };
   });
 }
 function normalizePlate(value2) {
@@ -38418,7 +38513,7 @@ function normalizePlate(value2) {
 function parseAccountCommand(raw) {
   const message2 = raw.replace(VISIT_SUFFIX, "");
   const parts = message2.split("|").map((s) => s.trim());
-  const verb = fold8(parts[0] ?? "");
+  const verb = fold9(parts[0] ?? "");
   let command = null;
   if (verb === "registrarme" && parts.length === 4 && accepted(parts[3]))
     command = { action: "registerOwner", name: parts[1], city: parts[2] };
@@ -38427,7 +38522,7 @@ function parseAccountCommand(raw) {
   else if (verb === "registrar almacen" && parts.length === 8 && accepted(parts[7]))
     command = { action: "registerStore", name: parts[1], ruc: parts[2], city: parts[3], zone: parts[4], address: parts[5], categories: parts[6] };
   else if (verb === "vehiculo" && parts.length === 7)
-    command = { action: "addVehicle", vehicleClass: classOf(parts[1]), fuel: fold8(parts[2] ?? "").replace(/\s+/g, "_"), make: parts[3], model: parts[4], year: Number(parts[5]), currentKm: Number((parts[6] ?? "").replace(/[.\s,]/g, "")) };
+    command = { action: "addVehicle", vehicleClass: classOf(parts[1]), fuel: fold9(parts[2] ?? "").replace(/\s+/g, "_"), make: parts[3], model: parts[4], year: Number(parts[5]), currentKm: Number((parts[6] ?? "").replace(/[.\s,]/g, "")) };
   else if ((withPlate(verb, "plan") || withPlate(verb, "plan completo")) && parts.length === 1)
     command = { action: "plan", full: verb.startsWith("plan completo"), ...withPlate(verb, "plan") ?? withPlate(verb, "plan completo") };
   else if ((verb === "mi vehiculo" || verb === "mi vehiculo asignado") && parts.length === 1)
@@ -38457,13 +38552,13 @@ function parseAccountCommand(raw) {
   else if ((withPlate(verb, "inspeccion") || withPlate(verb, "ultima inspeccion")) && parts.length === 1)
     command = { action: "lastInspection", ...withPlate(verb, "inspeccion") ?? withPlate(verb, "ultima inspeccion") };
   else if (/^ingreso [cC]-[0-9a-fA-F]{6}$/.test(verb) && (parts.length === 6 || parts.length === 7))
-    command = { action: "checkIn", appointmentRef: ref2(verb), km: kmOf(parts[1]), fuel: fold8(parts[2] ?? ""), condition: parts[3], inventory: parts[4], requested: parts[5], ...parts[6] ? { diagnosisFeeUsd: feeOf(parts[6]) } : {} };
+    command = { action: "checkIn", appointmentRef: ref2(verb), km: kmOf(parts[1]), fuel: fold9(parts[2] ?? ""), condition: parts[3], inventory: parts[4], requested: parts[5], ...parts[6] ? { diagnosisFeeUsd: feeOf(parts[6]) } : {} };
   else if (/^presupuesto ot-\d{1,7}$/.test(verb) && parts.length === 2)
     command = { action: "budget", orderNumber: orderOf(verb), lines: budgetLines(parts[1] ?? "") };
   else if (/^calificar ot-\d{1,7}$/.test(verb) && (parts.length === 5 || parts.length === 6))
     command = { action: "rateShop", orderNumber: orderOf(verb), quality: Number(parts[1]), service: Number(parts[2]), timeliness: Number(parts[3]), price: Number(parts[4]), comment: parts[5] ?? "" };
   else if (/^calificar s-[0-9a-f]{6}$/.test(verb) && (parts.length === 6 || parts.length === 7))
-    command = { action: "rateStore", requestRef: ref2(verb), rightPart: fold8(parts[1] ?? "") === "si", quality: Number(parts[2]), timeliness: Number(parts[3]), price: Number(parts[4]), service: Number(parts[5]), comment: parts[6] ?? "" };
+    command = { action: "rateStore", requestRef: ref2(verb), rightPart: fold9(parts[1] ?? "") === "si", quality: Number(parts[2]), timeliness: Number(parts[3]), price: Number(parts[4]), service: Number(parts[5]), comment: parts[6] ?? "" };
   else if ((verb === "mis datos" || verb === "mi perfil") && parts.length === 1)
     command = { action: "myProfile" };
   else if ((verb === "mis datos" || verb === "mi perfil") && parts.length === 3)
@@ -38545,25 +38640,25 @@ function parseAccountCommand(raw) {
   else if (/^ajustar insumo i-[0-9a-f]{6}$/.test(verb) && (parts.length === 2 || parts.length === 3))
     command = { action: "supplyAdjust", supplyRef: ref2(verb), stock: qtyOf(parts[1]), note: parts[2] ? parts[2] : null };
   else if (/^usar insumo i-[0-9a-f]{6}$/.test(verb) && parts.length === 3 && /^ot-\d{1,7}$/i.test(parts[1] ?? ""))
-    command = { action: "supplyUse", supplyRef: ref2(verb), orderNumber: orderOf(fold8(parts[1] ?? "")), qty: qtyOf(parts[2]) };
+    command = { action: "supplyUse", supplyRef: ref2(verb), orderNumber: orderOf(fold9(parts[1] ?? "")), qty: qtyOf(parts[2]) };
   else if (["insumos", "mis insumos", "inventario"].includes(verb) && parts.length === 1)
     command = { action: "supplyList" };
   else if (/^objetar aprobacion ot-\d{1,7}$/.test(verb) && parts.length === 2 && (parts[1] ?? "").trim().length >= 3)
     command = { action: "objectInPerson", orderNumber: orderOf(verb), reason: parts[1] ?? "" };
-  else if (/^revisar ot-\d{1,7}$/.test(verb) && parts.length === 2 && ["ok", "aprobado", "aprobar", "enviar"].includes(fold8(parts[1] ?? "")))
+  else if (/^revisar ot-\d{1,7}$/.test(verb) && parts.length === 2 && ["ok", "aprobado", "aprobar", "enviar"].includes(fold9(parts[1] ?? "")))
     command = { action: "budgetReview", orderNumber: orderOf(verb), ok: true, reason: null };
-  else if (/^revisar ot-\d{1,7}$/.test(verb) && parts.length === 3 && ["devolver", "corregir", "rehacer"].includes(fold8(parts[1] ?? "")))
+  else if (/^revisar ot-\d{1,7}$/.test(verb) && parts.length === 3 && ["devolver", "corregir", "rehacer"].includes(fold9(parts[1] ?? "")))
     command = { action: "budgetReview", orderNumber: orderOf(verb), ok: false, reason: parts[2] ?? null };
   else if (/^listo ot-\d{1,7}$/.test(verb) && parts.length <= 2)
     command = { action: "orderReady", orderNumber: orderOf(verb), note: parts[1] ? parts[1] : null };
-  else if (/^calidad ot-\d{1,7}$/.test(verb) && parts.length === 2 && ["ok", "aprobada", "aprobado", "bien"].includes(fold8(parts[1] ?? "")))
+  else if (/^calidad ot-\d{1,7}$/.test(verb) && parts.length === 2 && ["ok", "aprobada", "aprobado", "bien"].includes(fold9(parts[1] ?? "")))
     command = { action: "orderQc", orderNumber: orderOf(verb), ok: true, reason: null };
-  else if (/^calidad ot-\d{1,7}$/.test(verb) && parts.length === 3 && ["rehacer", "devolver", "corregir"].includes(fold8(parts[1] ?? "")))
+  else if (/^calidad ot-\d{1,7}$/.test(verb) && parts.length === 3 && ["rehacer", "devolver", "corregir"].includes(fold9(parts[1] ?? "")))
     command = { action: "orderQc", orderNumber: orderOf(verb), ok: false, reason: parts[2] ?? null };
   else if (/^quitar tecnico [tT]-[0-9a-fA-F]{6}$/.test(verb) && parts.length === 1)
     command = { action: "removeTechnician", memberRef: ref2(verb) };
-  else if (/^rol [tT]-[0-9a-fA-F]{6}$/.test(verb) && parts.length === 2 && ["tecnico", "mecanico", "administrador", "admin"].includes(fold8(parts[1] ?? "")))
-    command = { action: "memberRole", memberRef: ref2(verb), role: ["administrador", "admin"].includes(fold8(parts[1] ?? "")) ? "admin" : "tecnico" };
+  else if (/^rol [tT]-[0-9a-fA-F]{6}$/.test(verb) && parts.length === 2 && ["tecnico", "mecanico", "administrador", "admin"].includes(fold9(parts[1] ?? "")))
+    command = { action: "memberRole", memberRef: ref2(verb), role: ["administrador", "admin"].includes(fold9(parts[1] ?? "")) ? "admin" : "tecnico" };
   else if (/^(tecnico|unirme) [tT]-[0-9a-fA-F]{6}$/.test(verb) && parts.length === 3 && accepted(parts[2]))
     command = { action: "joinAsTechnician", memberRef: ref2(verb), name: parts[1] };
   else if (/^(taller|almacen) [sS]-[0-9a-fA-F]{6}$/.test(verb) && parts.length === 1)
@@ -38581,11 +38676,11 @@ function parseAccountCommand(raw) {
   else if (/^hecho( .{3,80})?$/.test(verb) && parts.length === 1)
     command = { action: "reminderDone", service: verb === "hecho" ? null : message2.split("|")[0].trim().replace(/^\S+\s+/, "") };
   else if (/^cobro ot-[0-9]{1,7}$/.test(verb) && (parts.length === 3 || parts.length === 4))
-    command = { action: "shopPayment", orderNumber: orderOf(verb), amount: money2(parts[1]), method: fold8(parts[2] ?? ""), reference: parts[3] || null };
+    command = { action: "shopPayment", orderNumber: orderOf(verb), amount: money2(parts[1]), method: fold9(parts[2] ?? ""), reference: parts[3] || null };
   else if (/^(confirmo|observo) pago ot-[0-9]{1,7}$/.test(verb) && parts.length <= 2)
     command = { action: "paymentAnswer", orderNumber: orderOf(verb), confirm: verb.startsWith("confirmo"), note: parts[1] || null };
   else if (/^reembolso ot-[0-9]{1,7}$/.test(verb) && (parts.length === 3 || parts.length === 4))
-    command = { action: "shopRefund", orderNumber: orderOf(verb), amount: money2(parts[1]), method: fold8(parts[2] ?? ""), reference: parts[3] || null };
+    command = { action: "shopRefund", orderNumber: orderOf(verb), amount: money2(parts[1]), method: fold9(parts[2] ?? ""), reference: parts[3] || null };
   else if (/^(confirmo|observo) reembolso ot-[0-9]{1,7}$/.test(verb) && parts.length <= 2)
     command = { action: "refundAnswer", orderNumber: orderOf(verb), confirm: verb.startsWith("confirmo"), note: parts[1] || null };
   else if (/^(confirmo|observo) ingreso ot-\d{1,7}$/.test(verb) && parts.length <= 2)
@@ -38599,12 +38694,12 @@ function parseAccountCommand(raw) {
   else if (/^rechazar cita c-[0-9a-f]{6}$/.test(verb) && parts.length === 2)
     command = { action: "declineAppointment", appointmentRef: ref2(verb), reason: parts[1] };
   else if (verb === "ficha" && (parts.length === 8 || parts.length === 9))
-    command = { action: "createCard", plate: normalizePlate(parts[1] ?? ""), vehicleClass: classOf(parts[2]), fuel: fold8(parts[3] ?? "").replace(/\s+/g, "_"), make: parts[4], model: parts[5], year: Number(parts[6]), currentKm: kmOf(parts[7]), services: (parts[8] ?? "").split(",").map((x) => x.trim()).filter(Boolean) };
+    command = { action: "createCard", plate: normalizePlate(parts[1] ?? ""), vehicleClass: classOf(parts[2]), fuel: fold9(parts[3] ?? "").replace(/\s+/g, "_"), make: parts[4], model: parts[5], year: Number(parts[6]), currentKm: kmOf(parts[7]), services: (parts[8] ?? "").split(",").map((x) => x.trim()).filter(Boolean) };
   else if (/^ficha f-[2-9a-hjkmnp-z]{8}$/.test(verb) && parts.length === 1)
     command = { action: "cardPreview", cardCode: secretOf(verb) };
   else if (/^ficha f-[2-9a-hjkmnp-z]{8}$/.test(verb) && parts.length === 2 && accepted(parts[1]))
     command = { action: "claimCard", cardCode: secretOf(verb), name: null, city: null, intoFleet: false };
-  else if (/^ficha f-[2-9a-hjkmnp-z]{8}$/.test(verb) && parts.length === 3 && fold8(parts[1] ?? "") === "flota" && accepted(parts[2]))
+  else if (/^ficha f-[2-9a-hjkmnp-z]{8}$/.test(verb) && parts.length === 3 && fold9(parts[1] ?? "") === "flota" && accepted(parts[2]))
     command = { action: "claimCard", cardCode: secretOf(verb), name: null, city: null, intoFleet: true };
   else if (/^ficha f-[2-9a-hjkmnp-z]{8}$/.test(verb) && parts.length === 4 && accepted(parts[3]))
     command = { action: "claimCard", cardCode: secretOf(verb), name: parts[1], city: parts[2], intoFleet: false };
@@ -38619,7 +38714,7 @@ function parseAccountCommand(raw) {
   else if (verb === "registrar flota" && parts.length === 6 && accepted(parts[5]))
     command = { action: "registerFleet", name: parts[1], ruc: parts[2], city: parts[3], person: parts[4] };
   else if (verb === "vehiculo flota" && (parts.length === 8 || parts.length === 9))
-    command = { action: "fleetVehicle", plate: normalizePlate(parts[1] ?? ""), vehicleClass: classOf(parts[2]), fuel: fold8(parts[3] ?? "").replace(/\s+/g, "_"), make: parts[4], model: parts[5], year: Number(parts[6]), currentKm: kmOf(parts[7]), unitCode: parts[8] ? parts[8] : null };
+    command = { action: "fleetVehicle", plate: normalizePlate(parts[1] ?? ""), vehicleClass: classOf(parts[2]), fuel: fold9(parts[3] ?? "").replace(/\s+/g, "_"), make: parts[4], model: parts[5], year: Number(parts[6]), currentKm: kmOf(parts[7]), unitCode: parts[8] ? parts[8] : null };
   else if (plateAfter(verb, "retirar") && parts.length === 1)
     command = { action: "retireVehicle", plate: plateAfter(verb, "retirar") };
   else if (["agregar conductor", "agregar chofer", "agregar supervisor", "agregar administrador de flota"].includes(verb) && parts.length === 2)
@@ -38669,7 +38764,7 @@ function parseAccountCommand(raw) {
   else if (verb === "panel flota" && parts.length === 1)
     command = { action: "panelLink" };
   else if (verb === "mapa" && (parts.length === 3 || parts.length === 4) && accepted(parts[parts.length - 1])) {
-    const sector = parts.length === 4 && fold8(parts[1] ?? "") === "sector";
+    const sector = parts.length === 4 && fold9(parts[1] ?? "") === "sector";
     const point = parsePoint(parts[sector ? 2 : 1] ?? "");
     if ((parts.length === 3 || sector) && point)
       command = { action: "shopMap", lat: point.lat, lng: point.lng, precision: sector ? "sector" : "exacta" };
@@ -38682,7 +38777,7 @@ function parseAccountCommand(raw) {
   else if (["mi suscripcion", "suscripcion", "mi plan pagado"].includes(verb) && parts.length === 1)
     command = { action: "mySubscription" };
   else if (/^(quiero|contratar) (el )?plan .{2,40}$/.test(verb) && parts.length <= 3) {
-    const extras = parts.slice(1).map((p) => fold8(p));
+    const extras = parts.slice(1).map((p) => fold9(p));
     const period = "anual";
     const unitsText = extras.find((p) => /^\d{1,3}( vehiculos?)?$/.test(p));
     if (extras.every((p) => p === "anual" || p === "mensual" || p === unitsText))
@@ -38697,8 +38792,8 @@ function parseAccountCommand(raw) {
     command = { action: "courseList" };
   else if (/^curso cu-\d{4}$/.test(verb) && parts.length === 1)
     command = { action: "courseDetail", code: verb.toUpperCase().slice(6) };
-  else if (/^inscribirme cu-\d{4}$/.test(verb) && (parts.length === 1 || accepted(parts[1]) && parts.slice(2).every((p) => ["compartir", "publico"].includes(fold8(p)))))
-    command = { action: "courseEnroll", code: verb.toUpperCase().match(/CU-\d{4}/)[0], consent: parts.length > 1, share: parts.slice(2).some((p) => fold8(p) === "compartir"), publicCertificate: parts.slice(2).some((p) => fold8(p) === "publico") };
+  else if (/^inscribirme cu-\d{4}$/.test(verb) && (parts.length === 1 || accepted(parts[1]) && parts.slice(2).every((p) => ["compartir", "publico"].includes(fold9(p)))))
+    command = { action: "courseEnroll", code: verb.toUpperCase().match(/CU-\d{4}/)[0], consent: parts.length > 1, share: parts.slice(2).some((p) => fold9(p) === "compartir"), publicCertificate: parts.slice(2).some((p) => fold9(p) === "publico") };
   else if (/^pago in-\d{4}$/.test(verb) && parts.length === 1)
     command = { action: "coursePayment", code: verb.toUpperCase().replace("PAGO ", "") };
   else if (verb === "listo" && parts.length === 1)
@@ -38731,7 +38826,7 @@ function parseAccountCommand(raw) {
 function isInvalidAccountCommand(value2) {
   return !!value2 && "invalid" in value2;
 }
-var text3, score, budgetLine, code2, ruc, INVITE_ALPHABET, secretCode, ref62, plate, vehicleClass, classOf, fuel, year, odometer, day, hour, usd2, accountCommandSchema, ACCOUNT_CHAT_HELP, fold8, accepted, orderOf, OFFER_RE, offerOf, feeOf, kmOf, ref2, when, PLATE, withPlate, plateAfter, secretOf, gallonsOf, FUEL_VERBS, qtyOf, money2, VISIT_SUFFIX;
+var text3, score, budgetLine, code2, ruc, INVITE_ALPHABET, secretCode, ref62, plate, vehicleClass, classOf, fuel, year, odometer, day, hour, usd2, accountCommandSchema, ACCOUNT_CHAT_HELP, fold9, accepted, orderOf, OFFER_RE, offerOf, feeOf, kmOf, ref2, when, PLATE, withPlate, plateAfter, secretOf, gallonsOf, FUEL_VERBS, qtyOf, money2, VISIT_SUFFIX;
 var init_commands = __esm({
   "packages/api/dist/application/chat-account/commands.js"() {
     "use strict";
@@ -38749,7 +38844,7 @@ var init_commands = __esm({
     ref62 = (prefix) => external_exports.string().regex(new RegExp(`^${prefix}-[0-9A-F]{6}$`));
     plate = external_exports.string().regex(/^[A-Z]{2,3}-\d{3,4}[A-Z]?$/);
     vehicleClass = external_exports.string().refine((v) => classIds.includes(v));
-    classOf = (text20) => resolveClassId(text20 ?? "") ?? fold8(text20 ?? "").replace(/\s+/g, "_");
+    classOf = (text20) => resolveClassId(text20 ?? "") ?? fold9(text20 ?? "").replace(/\s+/g, "_");
     fuel = external_exports.string().refine((v) => fuelIds.includes(v));
     year = external_exports.number().int().min(1970).max((/* @__PURE__ */ new Date()).getFullYear() + 1);
     odometer = external_exports.number().int().min(0).max(2e6);
@@ -38953,12 +39048,12 @@ var init_commands = __esm({
       "Baja y privacidad: BAJA (dejar de recibir avisos por WhatsApp) \xB7 ALTA (volver a recibirlos) \xB7 Eliminar mi cuenta (pide borrar tus datos personales)",
       "Conductor: Unirme flota J-XXXXXXXX | nombre | ACEPTO \xB7 Mi veh\xEDculo \xB7 Kilometraje | km \xB7 S\xEDntoma | descripci\xF3n \xB7 Combustible | USD | km \xB7 Gasto | concepto | USD \xB7 Salir de flota \xB7 Taller: Mis flotas \xB7 Aceptar convenio K-XXXXXX \xB7 Rechazar convenio K-XXXXXX"
     ].join("\n");
-    fold8 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    accepted = (value2) => fold8(value2 ?? "") === "acepto";
+    fold9 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    accepted = (value2) => fold9(value2 ?? "") === "acepto";
     orderOf = (verb) => Number(verb.match(/ot-(\d+)$/)?.[1]);
     OFFER_RE = /^(pagar[ií]a|ofrezco|oferta)\s+\$?\s*(\d{1,6}(?:[.,]\d{1,2})?)\s*(usd)?$/i;
     offerOf = (value2) => Number((value2.trim().match(OFFER_RE)?.[2] ?? "").replace(",", "."));
-    feeOf = (value2) => Number(fold8(value2).replace(/diagnostico|usd|\$/g, "").trim().replace(",", "."));
+    feeOf = (value2) => Number(fold9(value2).replace(/diagnostico|usd|\$/g, "").trim().replace(",", "."));
     kmOf = (value2) => Number(String(value2 ?? "").replace(/km/i, "").replace(/[.\s,]/g, ""));
     ref2 = (verb) => (verb.match(/[a-z]-[0-9a-f]{6}$/i)?.[0] ?? "").toUpperCase();
     when = (value2) => /^\d{4}-\d{2}-\d{2}$/.test(String(value2 ?? "").trim()) ? { dueAt: String(value2).trim(), dueKm: null } : { dueAt: null, dueKm: kmOf(value2) };
@@ -41020,17 +41115,17 @@ function validateSpecs(list7) {
 }
 function specFor(vehicle, list7 = SPECS) {
   const year3 = Number(vehicle.year);
-  const fits2 = (s) => fold9(s.make) === fold9(vehicle.make) && year3 >= s.yearFrom && year3 <= s.yearTo && (!s.fuel || s.fuel === vehicle.fuel);
+  const fits2 = (s) => fold10(s.make) === fold10(vehicle.make) && year3 >= s.yearFrom && year3 <= s.yearTo && (!s.fuel || s.fuel === vehicle.fuel);
   const best = list7.filter((s) => fits2(s) && s.model !== "*" && familyRank(s.model, vehicle.model) >= 0).sort((a, b) => familyRank(b.model, vehicle.model) - familyRank(a.model, vehicle.model))[0];
   return best ?? list7.find((s) => fits2(s) && s.model === "*") ?? null;
 }
-var fold9, SPECS;
+var fold10, SPECS;
 var init_vehicle_specs2 = __esm({
   "packages/api/dist/domain/maintenance/vehicle-specs.js"() {
     "use strict";
     init_model_family();
     init_vehicle_specs();
-    fold9 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold10 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     SPECS = validateSpecs(vehicle_specs_default);
   }
 });
@@ -41040,10 +41135,10 @@ function matchModelPlanRows(rows76, vehicle) {
   const year3 = Number(vehicle.year);
   if (!Number.isFinite(year3))
     return [];
-  const make = fold10(vehicle.make);
-  const model = fold10(vehicle.model);
-  const canonical2 = fold10(ecuatorianVehicleFor(vehicle)?.model ?? vehicle.model);
-  const fuel2 = fold10(vehicle.fuel);
+  const make = fold11(vehicle.make);
+  const model = fold11(vehicle.model);
+  const canonical2 = fold11(ecuatorianVehicleFor(vehicle)?.model ?? vehicle.model);
+  const fuel2 = fold11(vehicle.fuel);
   if (!make || !model)
     return [];
   const out = [];
@@ -41051,13 +41146,13 @@ function matchModelPlanRows(rows76, vehicle) {
     const r = raw;
     if (!truthy(r.verificado))
       continue;
-    if (fold10(r.marca) !== make || fold10(r.modelo) !== model && fold10(r.modelo) !== canonical2 && fold10(r.modelo) !== GENERIC && familyRank(r.modelo, model) < 0)
+    if (fold11(r.marca) !== make || fold11(r.modelo) !== model && fold11(r.modelo) !== canonical2 && fold11(r.modelo) !== GENERIC && familyRank(r.modelo, model) < 0)
       continue;
     const from = Number(r.anioDesde);
     const to = Number(r.anioHasta);
     if (!Number.isFinite(from) || !Number.isFinite(to) || year3 < from || year3 > to)
       continue;
-    const combust = r.combustible === null || r.combustible === void 0 ? null : fold10(r.combustible);
+    const combust = r.combustible === null || r.combustible === void 0 ? null : fold11(r.combustible);
     if (combust && combust !== fuel2)
       continue;
     const intervalKm = r.intervalKm === null || r.intervalKm === void 0 ? null : positiveInt(r.intervalKm);
@@ -41074,19 +41169,19 @@ function matchModelPlanRows(rows76, vehicle) {
 function modelPlanIntervals(rows76, vehicle) {
   const intervals = {};
   const matched = matchModelPlanRows(rows76, vehicle);
-  const rank = (r) => fold10(r.modelo) === GENERIC ? -1 : Math.max(0, familyRank(r.modelo, vehicle.model));
+  const rank = (r) => fold11(r.modelo) === GENERIC ? -1 : Math.max(0, familyRank(r.modelo, vehicle.model));
   for (const row2 of [...matched].sort((a, b) => rank(a) - rank(b))) {
     intervals[row2.serviceId] = { km: row2.intervalKm, months: row2.intervalMonths };
   }
   return intervals;
 }
-var fold10, truthy, positiveInt, positiveNum, GENERIC;
+var fold11, truthy, positiveInt, positiveNum, GENERIC;
 var init_model_plan = __esm({
   "packages/api/dist/domain/maintenance/model-plan.js"() {
     "use strict";
     init_model_family();
     init_ecuador_vehicle_catalog2();
-    fold10 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold11 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     truthy = (v) => v === true || v === 1 || v === "1" || String(v ?? "").trim().toLowerCase() === "true";
     positiveInt = (v) => {
       const n3 = Number(v);
@@ -42289,7 +42384,7 @@ function bodyStyleFor(vehicle) {
     return null;
   if (cls === "camion")
     return "camion-liviano";
-  const name = fold11(`${String(vehicle.make ?? "")} ${String(vehicle.model ?? "")}`);
+  const name = fold12(`${String(vehicle.make ?? "")} ${String(vehicle.model ?? "")}`);
   for (const [style, words] of KEYWORDS2)
     if (words.test(name))
       return style;
@@ -42349,7 +42444,7 @@ function reportSystems(items, inspection) {
   const state = [...otros].sort((a, b) => RANK[a.state] - RANK[b.state])[0].state;
   return [...systems, { n: 9, id: "otros", name: "Equipo de carga y otros", state, services: otros, findings: [], upToDate: otros.filter((s) => s.state === "al_dia").length }];
 }
-var BODY_STYLES, isBodyStyle, fold11, KEYWORDS2, SYSTEM_POINTS, CLASS_ILLUSTRATIONS, SYSTEMS, SYSTEM_OF_SERVICE, SYSTEM_BY_ID, FICHA_SYSTEM_IDS, RANK;
+var BODY_STYLES, isBodyStyle, fold12, KEYWORDS2, SYSTEM_POINTS, CLASS_ILLUSTRATIONS, SYSTEMS, SYSTEM_OF_SERVICE, SYSTEM_BY_ID, FICHA_SYSTEM_IDS, RANK;
 var init_ficha = __esm({
   "packages/api/dist/application/panel/ficha.js"() {
     "use strict";
@@ -42367,7 +42462,7 @@ var init_ficha = __esm({
       { id: "camion-liviano", label: "Cami\xF3n liviano" }
     ];
     isBodyStyle = (value2) => BODY_STYLES.some((b) => b.id === value2);
-    fold11 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+    fold12 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
     KEYWORDS2 = [
       ["pickup-doble", /\b(hilux|d-?max|dmax|bt-?50|ranger|frontier|np300|navara|l200|amarok|tacoma|f-?150|poer|wingle|t60|doble cabina)\b/],
       ["pickup-sencilla", /\b(cabina sencilla|cabina simple|saveiro|strada)\b/],
@@ -42738,7 +42833,7 @@ var init_vehicle_costs_store = __esm({
 
 // packages/api/dist/application/panel/rtv-calendar.js
 function calendarFor(city, calendars = RTV_CALENDARS) {
-  return calendars[fold12(city ?? "")] ?? calendars.nacional ?? NATIONAL_RTV_CALENDAR;
+  return calendars[fold13(city ?? "")] ?? calendars.nacional ?? NATIONAL_RTV_CALENDAR;
 }
 function rtvMonth(plate2, city, calendars) {
   const digits = String(plate2 ?? "").match(/\d/g);
@@ -42801,7 +42896,7 @@ function soatAlert(expiresAt, now) {
     return null;
   return { kind: "soat", title: "SOAT", detail: left.daysLeft < 0 ? `Venci\xF3 el ${shownDate(left.date)}` : left.daysLeft === 0 ? "Vence hoy" : `Vence el ${shownDate(left.date)} (${left.daysLeft} ${left.daysLeft === 1 ? "d\xEDa" : "d\xEDas"})`, state: left.daysLeft <= 7 ? "urgente" : "pronto", when: "" };
 }
-var NATIONAL_RTV_CALENDAR, RTV_CALENDARS, MONTH_NAMES, fold12, shownDate;
+var NATIONAL_RTV_CALENDAR, RTV_CALENDARS, MONTH_NAMES, fold13, shownDate;
 var init_rtv_calendar = __esm({
   "packages/api/dist/application/panel/rtv-calendar.js"() {
     "use strict";
@@ -42812,7 +42907,7 @@ var init_rtv_calendar = __esm({
       guayaquil: NATIONAL_RTV_CALENDAR
     };
     MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-    fold12 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    fold13 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
     shownDate = (iso5) => `${iso5.slice(8, 10)}/${iso5.slice(5, 7)}/${iso5.slice(0, 4)}`;
   }
 });
@@ -43236,9 +43331,9 @@ Para mandar uno a un taller con convenio: Agendar PLACA | K-XXXXXX | AAAA-MM-DD 
         const branches = await rows21(conn, "SELECT s.id, s.name, s.city, s.zone, s.userId, s.verificationStatus FROM `Shop` s JOIN `User` u ON u.id = s.userId WHERE s.ruc = ? AND u.deletedAt IS NULL ORDER BY s.city, s.name LIMIT 10", [ruc2]);
         if (!branches.length)
           fail7("SHOP_NOT_FOUND");
-        const fold26 = (v) => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-        const wanted = branch ? fold26(branch) : "";
-        const matches = wanted ? branches.filter((b) => [b.city, b.zone, b.name].some((v) => fold26(v).includes(wanted))) : branches;
+        const fold27 = (v) => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+        const wanted = branch ? fold27(branch) : "";
+        const matches = wanted ? branches.filter((b) => [b.city, b.zone, b.name].some((v) => fold27(v).includes(wanted))) : branches;
         if (matches.length !== 1) {
           const list7 = (matches.length ? matches : branches).map((b) => `\u2022 ${b.name} (${b.city}${b.zone ? `, ${b.zone}` : ""})`).join("\n");
           return { userId, message: `${matches.length ? `El RUC ${ruc2} tiene ${matches.length} sucursales` : `Ninguna sucursal del RUC ${ruc2} coincide con \xAB${branch}\xBB`}:
@@ -43420,7 +43515,7 @@ function parseInspection(text20, items) {
   const entries = /* @__PURE__ */ new Map();
   let restOk = false;
   for (const raw of text20.split(/[;\n]+/).map((s) => s.trim()).filter(Boolean)) {
-    const token2 = fold13(raw);
+    const token2 = fold14(raw);
     if (token2 === "resto ok" || token2 === "todo lo demas ok" || token2 === "demas ok") {
       restOk = true;
       continue;
@@ -43550,7 +43645,7 @@ function areaStates(entries, items) {
     return { id: area.id, name: area.name, state, inspected: done.length, total: list7.length };
   }).filter((a) => a.total > 0);
 }
-var INSPECTION_AREAS, INSPECTION_ITEMS, TWO_WHEELS, SPARK, InspectionParseError, statusFromMeasure, fold13, STATUS_WORDS, STATUS_ICON, formatMeasure, INSPECTION_SERVICES;
+var INSPECTION_AREAS, INSPECTION_ITEMS, TWO_WHEELS, SPARK, InspectionParseError, statusFromMeasure, fold14, STATUS_WORDS, STATUS_ICON, formatMeasure, INSPECTION_SERVICES;
 var init_inspection_checklist = __esm({
   "packages/api/dist/domain/maintenance/inspection-checklist.js"() {
     "use strict";
@@ -43621,7 +43716,7 @@ var init_inspection_checklist = __esm({
       }
     };
     statusFromMeasure = (item2, measure) => item2.thresholds.cambiar(measure) ? "cambiar" : item2.thresholds.observar(measure) ? "observar" : "ok";
-    fold13 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+    fold14 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
     STATUS_WORDS = { ok: "ok", bien: "ok", bueno: "ok", observar: "observar", revisar: "observar", pronto: "observar", cambiar: "cambiar", cambio: "cambiar", urgente: "cambiar", na: "no_aplica", "n/a": "no_aplica", "no aplica": "no_aplica" };
     STATUS_ICON = { ok: "\u{1F7E2}", observar: "\u{1F7E0}", cambiar: "\u{1F534}", no_aplica: "\u26AA" };
     formatMeasure = (e9) => e9.measure === null ? "" : ` (${String(e9.measure).replace(".", ",")} ${e9.unit ?? ""})`.replace(" )", ")");
@@ -44274,10 +44369,11 @@ function text4(value2, min, max) {
     fail10("INVALID_EDIT_VALUE");
   return v;
 }
-var CATEGORY_NAME, rows26, ProfileEditError, fail10, PROFILE_ACTIONS, fold14, PROFILE_FIELDS, VEHICLE_FIELDS, BUSINESS_FIELDS, REVIEWED_BUSINESS_FIELDS, SHOP_ONLY_FIELDS, WITH_ARTICLE, PLATE2, shown, ProfileEditStore;
+var CATEGORY_NAME, rows26, ProfileEditError, fail10, PROFILE_ACTIONS, fold15, PROFILE_FIELDS, VEHICLE_FIELDS, BUSINESS_FIELDS, REVIEWED_BUSINESS_FIELDS, SHOP_ONLY_FIELDS, WITH_ARTICLE, PLATE2, shown, ProfileEditStore;
 var init_profile_edit_store = __esm({
   "packages/api/dist/infrastructure/messaging/profile-edit-store.js"() {
     "use strict";
+    init_plan_variant();
     init_vat();
     init_shop_vehicle_access();
     init_maintenance();
@@ -44300,13 +44396,13 @@ var init_profile_edit_store = __esm({
       throw new ProfileEditError(code6);
     };
     PROFILE_ACTIONS = ["myProfile", "editProfile", "editVehicle", "myBusiness", "editBusiness"];
-    fold14 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+    fold15 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
     PROFILE_FIELDS = { nombre: "name", ciudad: "city", correo: "email", email: "email", sector: "zone", barrio: "zone", "barrio o sector": "zone", "sector o barrio": "zone" };
-    VEHICLE_FIELDS = { marca: "make", modelo: "model", ano: "year", a\u00F1o: "year", placa: "plate", clase: "vehicleClass", combustible: "fuel", uso: "usageProfile", transmision: "transmission", caja: "transmission" };
+    VEHICLE_FIELDS = { marca: "make", modelo: "model", ano: "year", a\u00F1o: "year", placa: "plate", clase: "vehicleClass", combustible: "fuel", uso: "usageProfile", transmision: "transmission", caja: "transmission", motor: "engineCode", cilindrada: "displacementL", traccion: "drive" };
     BUSINESS_FIELDS = { nombre: "name", "nombre comercial": "name", horario: "hours", direccion: "address", sector: "zone", ciudad: "city", servicios: "specialties", categorias: "categories", entregas: "delivery", iva: "chargesVat", "cobra iva": "chargesVat", correo: "email", contacto: "contactName", ruc: "ruc", descripcion: "description", "sobre el taller": "description", experiencia: "experienceYears", "anos de experiencia": "experienceYears" };
     REVIEWED_BUSINESS_FIELDS = /* @__PURE__ */ new Set(["name", "address", "city", "ruc"]);
     SHOP_ONLY_FIELDS = /* @__PURE__ */ new Set(["specialties", "description", "experienceYears"]);
-    WITH_ARTICLE = { bodyStyle: "el tipo de veh\xEDculo", name: "el nombre", city: "la ciudad", email: "el correo", make: "la marca", model: "el modelo", year: "el a\xF1o", plate: "la placa", vehicleClass: "la clase", fuel: "el combustible", usageProfile: "el uso", transmission: "la transmisi\xF3n", hours: "el horario", address: "la direcci\xF3n", zone: "el sector", specialties: "los servicios", categories: "las categor\xEDas", delivery: "las entregas", chargesVat: "el cobro de IVA", contactName: "el contacto", ruc: "el RUC", description: "la descripci\xF3n", experienceYears: "los a\xF1os de experiencia" };
+    WITH_ARTICLE = { bodyStyle: "el tipo de veh\xEDculo", name: "el nombre", city: "la ciudad", email: "el correo", make: "la marca", model: "el modelo", year: "el a\xF1o", plate: "la placa", engineCode: "el motor", displacementL: "la cilindrada", drive: "la tracci\xF3n", vehicleClass: "la clase", fuel: "el combustible", usageProfile: "el uso", transmission: "la transmisi\xF3n", hours: "el horario", address: "la direcci\xF3n", zone: "el sector", specialties: "los servicios", categories: "las categor\xEDas", delivery: "las entregas", chargesVat: "el cobro de IVA", contactName: "el contacto", ruc: "el RUC", description: "la descripci\xF3n", experienceYears: "los a\xF1os de experiencia" };
     PLATE2 = /^[A-Z]{2,3}-\d{3,4}[A-Z]?$/;
     shown = (v) => v === null || v === void 0 || v === "" ? "\u2014" : String(v);
     ProfileEditStore = class {
@@ -44373,10 +44469,10 @@ var init_profile_edit_store = __esm({
         return { userId, message: lines.join("\n"), data: { profile, vehicles, business } };
       }
       async editProfile(conn, userId, role, rawField, rawValue) {
-        const column2 = PROFILE_FIELDS[fold14(rawField)] ?? fail10("INVALID_EDIT_FIELD");
+        const column2 = PROFILE_FIELDS[fold15(rawField)] ?? fail10("INVALID_EDIT_FIELD");
         let value2;
         if (column2 === "email") {
-          value2 = ["ninguno", "no", "-"].includes(fold14(rawValue)) ? null : rawValue.trim().toLowerCase();
+          value2 = ["ninguno", "no", "-"].includes(fold15(rawValue)) ? null : rawValue.trim().toLowerCase();
           if (value2 !== null && !/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(value2))
             fail10("INVALID_EDIT_VALUE");
           if (value2 !== null && (await rows26(conn, "SELECT id FROM `User` WHERE email = ? AND id <> ? LIMIT 1", [value2, userId])).length)
@@ -44395,7 +44491,7 @@ var init_profile_edit_store = __esm({
       async editVehicle(conn, userId, role, command) {
         if (role !== "dueno")
           fail10("FORBIDDEN");
-        const column2 = VEHICLE_FIELDS[fold14(command.field)] ?? fail10("INVALID_EDIT_FIELD");
+        const column2 = VEHICLE_FIELDS[fold15(command.field)] ?? fail10("INVALID_EDIT_FIELD");
         let vehicle;
         if (command.vehicleId) {
           const [own2] = await rows26(conn, "SELECT * FROM `Vehicle` WHERE id = ? AND userId = ? AND deletedAt IS NULL FOR UPDATE", [command.vehicleId, userId]);
@@ -44420,35 +44516,60 @@ var init_profile_edit_store = __esm({
           if (taken.length)
             fail10("PLATE_TAKEN");
         } else if (column2 === "vehicleClass" || column2 === "fuel") {
-          value2 = (column2 === "vehicleClass" ? resolveClassId(command.value) : null) ?? fold14(command.value).replace(/\s+/g, "_");
+          value2 = (column2 === "vehicleClass" ? resolveClassId(command.value) : null) ?? fold15(command.value).replace(/\s+/g, "_");
           if (!(column2 === "vehicleClass" ? classIds : fuelIds).includes(value2))
             fail10("INVALID_EDIT_VALUE");
         } else if (column2 === "usageProfile") {
-          value2 = fold14(command.value);
+          value2 = fold15(command.value);
           if (!["urbano", "carretera", "severo"].includes(value2))
             fail10("INVALID_EDIT_VALUE");
         } else if (column2 === "transmission") {
-          value2 = fold14(command.value).replace(/^automatico$/, "automatica");
+          value2 = fold15(command.value).replace(/^automatico$/, "automatica");
           if (!["manual", "automatica"].includes(value2))
             fail10("INVALID_EDIT_VALUE");
         } else if (column2 === "bodyStyle") {
           value2 = command.value.trim();
           if (!isBodyStyle(value2))
             fail10("INVALID_EDIT_VALUE");
+        } else if (column2 === "engineCode") {
+          const raw = command.value.trim().toUpperCase().replace(/\s+/g, " ");
+          if (raw && !/^[A-Z0-9][A-Z0-9 .\-\/]{1,39}$/.test(raw))
+            fail10("INVALID_EDIT_VALUE");
+          value2 = raw || null;
+        } else if (column2 === "displacementL") {
+          const raw = command.value.trim().replace(",", ".").replace(/\s*l(itros?)?$/i, "");
+          if (raw === "")
+            value2 = null;
+          else {
+            const n3 = Number(raw);
+            if (!Number.isFinite(n3) || n3 < 0.5 || n3 > 9.9)
+              fail10("INVALID_EDIT_VALUE");
+            value2 = Math.round(n3 * 10) / 10;
+          }
+        } else if (column2 === "drive") {
+          value2 = command.value.trim() === "" ? null : normalizeDrive(command.value);
+          if (command.value.trim() !== "" && !value2)
+            fail10("INVALID_EDIT_VALUE");
         } else
           value2 = text4(command.value, 1, column2 === "model" ? 80 : 60);
-        await conn.query(`UPDATE \`Vehicle\` SET ${column2} = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?`, [value2, vehicle.id]);
+        try {
+          await conn.query(`UPDATE \`Vehicle\` SET ${column2} = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?`, [value2, vehicle.id]);
+        } catch (err4) {
+          if (err4.code === "ER_BAD_FIELD_ERROR")
+            fail10("FEATURE_UPDATE_PENDING");
+          throw err4;
+        }
         await this.audit(conn, userId, role, "account.vehicle.edited", "Vehicle", String(vehicle.id), { [column2]: vehicle[column2] ?? null }, { [column2]: value2 });
         const after = { ...vehicle, [column2]: value2 };
-        const replan = ["make", "model", "year", "vehicleClass", "fuel", "usageProfile", "transmission"].includes(column2) ? " El plan se recalcula con el dato nuevo: escribe Plan para verlo." : "";
+        const replan = ["make", "model", "year", "vehicleClass", "fuel", "usageProfile", "transmission", "engineCode", "displacementL", "drive"].includes(column2) ? " El plan se recalcula con el dato nuevo: escribe Plan para verlo." : "";
         return { userId, message: `Listo: corregimos ${WITH_ARTICLE[column2]}. Tu veh\xEDculo: ${after.make} ${after.model} ${after.year}${after.plate ? ` (${after.plate})` : ""}.${replan}`, data: { vehicleId: vehicle.id, field: column2, value: value2 } };
       }
       /** Ficha del vehículo: el dueño, o el taller y sus técnicos si lo atendieron. El taller avisa al dueño de cada cambio. */
-      async editSheet(conn, userId, role, vehicleId, field2, value2) {
+      async editSheet(conn, userId, role, vehicleId, field3, value2) {
         const [vehicle] = await rows26(conn, "SELECT * FROM `Vehicle` WHERE id = ? AND deletedAt IS NULL FOR UPDATE", [vehicleId]);
         if (!vehicle)
           fail10("VEHICLE_NOT_FOUND");
-        const driving = role === "dueno" && String(vehicle.userId) !== userId && fold14(field2) === "kilometraje" && (await myVehicles(conn, userId, true)).some((v) => v.access === "driver" && v.id === vehicleId);
+        const driving = role === "dueno" && String(vehicle.userId) !== userId && fold15(field3) === "kilometraje" && (await myVehicles(conn, userId, true)).some((v) => v.access === "driver" && v.id === vehicleId);
         if (role === "dueno") {
           if (String(vehicle.userId) !== userId && !driving)
             fail10("FORBIDDEN");
@@ -44459,7 +44580,7 @@ var init_profile_edit_store = __esm({
         } else
           fail10("FORBIDDEN");
         let result;
-        const key2 = fold14(field2);
+        const key2 = fold15(field3);
         if (key2 === "kilometraje") {
           const km10 = Number(value2.trim());
           if (!Number.isInteger(km10) || km10 < 0 || km10 > 2e6)
@@ -44475,7 +44596,7 @@ var init_profile_edit_store = __esm({
           result = await this.applyVehicleEdit(conn, userId, role, vehicle, column2, { value: value2 });
         }
         if (role === "taller")
-          await conn.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID19(), `sheet-edit:${vehicleId}:${key2}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `Tu taller actualiz\xF3 un dato de la ficha de tu ${String(vehicle.make)} ${String(vehicle.model)}: ${field2}. Rev\xEDsalo en tu panel.` })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID19(), `sheet-edit:${vehicleId}:${key2}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `Tu taller actualiz\xF3 un dato de la ficha de tu ${String(vehicle.make)} ${String(vehicle.model)}: ${field3}. Rev\xEDsalo en tu panel.` })]);
         return result;
       }
       async myBusiness(conn, userId, role) {
@@ -44514,10 +44635,10 @@ Los datos del negocio los cambia su due\xF1o.` };
         if (member && member.role !== "admin")
           fail10("FORBIDDEN");
         const table2 = role === "taller" ? "Shop" : "Store";
-        const field2 = fold14(rawField);
-        if (field2 === "ruc" && member)
+        const field3 = fold15(rawField);
+        if (field3 === "ruc" && member)
           fail10("RUC_LOCKED");
-        const column2 = BUSINESS_FIELDS[field2] ?? fail10("INVALID_EDIT_FIELD");
+        const column2 = BUSINESS_FIELDS[field3] ?? fail10("INVALID_EDIT_FIELD");
         if (SHOP_ONLY_FIELDS.has(column2) && table2 !== "Shop" || (column2 === "categories" || column2 === "delivery") && table2 !== "Store")
           fail10("INVALID_EDIT_FIELD");
         const [business] = member ? await rows26(conn, "SELECT * FROM `Shop` WHERE id = ? FOR UPDATE", [member.id]) : await rows26(conn, `SELECT * FROM \`${table2}\` WHERE userId = ? FOR UPDATE`, [userId]);
@@ -44540,12 +44661,12 @@ Los datos del negocio los cambia su due\xF1o.` };
             fail10("INVALID_EDIT_VALUE");
           value2 = JSON.stringify(list7);
         } else if (column2 === "delivery" || column2 === "chargesVat") {
-          const v = fold14(rawValue);
+          const v = fold15(rawValue);
           if (!["si", "no"].includes(v))
             fail10("INVALID_EDIT_VALUE");
           value2 = v === "si";
         } else if (column2 === "email") {
-          value2 = ["ninguno", "no", "-"].includes(fold14(rawValue)) ? null : rawValue.trim().toLowerCase();
+          value2 = ["ninguno", "no", "-"].includes(fold15(rawValue)) ? null : rawValue.trim().toLowerCase();
           if (value2 !== null && !/^[^\s@]{1,64}@[^\s@]{1,190}\.[a-z]{2,}$/.test(value2))
             fail10("INVALID_EDIT_VALUE");
         } else
@@ -45471,11 +45592,11 @@ var init_courses_store = __esm({
         const [row2] = rowsOf(await c.query("SELECT value FROM `AppSetting` WHERE name=?", ["courses.commission"]));
         return row2 ? String(row2.value) : null;
       }
-      async contentChange(c, courseId, actorId, field2, before, after) {
+      async contentChange(c, courseId, actorId, field3, before, after) {
         const [course] = rowsOf(await c.query("SELECT firstPublishedAt FROM `Course` WHERE id=?", [courseId]));
         if (!course?.firstPublishedAt || JSON.stringify(before) === JSON.stringify(after))
           return;
-        await c.query("INSERT INTO `CourseChange` (id,courseId,actorUserId,campo,antes,despues) VALUES (?,?,?,?,?,?)", [randomUUID23(), courseId, actorId, field2, JSON.stringify(before) ?? null, JSON.stringify(after) ?? null]);
+        await c.query("INSERT INTO `CourseChange` (id,courseId,actorUserId,campo,antes,despues) VALUES (?,?,?,?,?,?)", [randomUUID23(), courseId, actorId, field3, JSON.stringify(before) ?? null, JSON.stringify(after) ?? null]);
       }
       async listPublished(filters = {}) {
         return this.run(async (c) => rowsOf(await c.query("SELECT c.id,c.slug,c.code,c.titulo,c.especialidad,c.nivel,c.horas,c.precioUsd,c.notaMinima,c.altoVoltajeGas,u.name expertName FROM `Course` c JOIN `User` u ON u.id=c.expertId WHERE c.estado='publicado' AND (? IS NULL OR c.especialidad=?) AND (? IS NULL OR c.nivel=?) ORDER BY c.updatedAt DESC", [filters.especialidad ?? null, filters.especialidad ?? null, filters.nivel ?? null, filters.nivel ?? null])).map((r) => ({ ...r, id: String(r.id), slug: String(r.slug), code: String(r.code), titulo: String(r.titulo), especialidad: String(r.especialidad), nivel: String(r.nivel), horas: Number(r.horas), precioUsd: r.precioUsd === null ? null : Number(r.precioUsd), notaMinima: Number(r.notaMinima), altoVoltajeGas: Boolean(r.altoVoltajeGas), expertName: String(r.expertName) })));
@@ -45617,8 +45738,8 @@ var init_courses_store = __esm({
             }
             await c.query("UPDATE `Course` SET slug = COALESCE(?,slug), titulo = COALESCE(?,titulo), especialidad = COALESCE(?,especialidad), nivel = COALESCE(?,nivel), horas = COALESCE(?,horas), precioUsd = ?, notaMinima = COALESCE(?,notaMinima), inscripcionesAbiertas = COALESCE(?,inscripcionesAbiertas), altoVoltajeGas = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ? AND expertId = ?", [input.slug ?? null, input.titulo ?? null, input.especialidad ?? null, input.nivel ?? null, input.horas ?? null, input.precioUsd === void 0 ? before.precioUsd : input.precioUsd, input.notaMinima ?? null, input.inscripcionesAbiertas ?? null, isHighVoltageOrGas(input.especialidad ?? String(before.especialidad)), courseId, expertId]);
             if (before.estado === "publicado")
-              for (const [field2, oldValue, newValue] of changed2)
-                await c.query("INSERT INTO `CourseChange` (id, courseId, actorUserId, campo, antes, despues) VALUES (?, ?, ?, ?, ?, ?)", [randomUUID23(), courseId, expertId, field2, oldValue === null ? null : String(oldValue), newValue === null ? null : String(newValue)]);
+              for (const [field3, oldValue, newValue] of changed2)
+                await c.query("INSERT INTO `CourseChange` (id, courseId, actorUserId, campo, antes, despues) VALUES (?, ?, ?, ?, ?, ?)", [randomUUID23(), courseId, expertId, field3, oldValue === null ? null : String(oldValue), newValue === null ? null : String(newValue)]);
             return true;
           } catch (error) {
             throw error;
@@ -46162,7 +46283,7 @@ var init_whatsapp = __esm({
 
 // packages/api/dist/application/chat-account/self-service.js
 function parseSelfService(message2) {
-  const text20 = fold15(String(message2 ?? "").slice(0, 200));
+  const text20 = fold16(String(message2 ?? "").slice(0, 200));
   if (BAJA.test(text20))
     return "baja";
   if (ALTA.test(text20))
@@ -46178,11 +46299,11 @@ function helpMessage(role) {
   return `${base}
 Para dejar de recibir avisos: BAJA.`;
 }
-var fold15, BAJA, ALTA, DELETE, HELP, OPT_OUT_ALLOWED_KINDS, PANEL, OWNER, HELP_BY_ROLE, SELF_SERVICE_MESSAGES;
+var fold16, BAJA, ALTA, DELETE, HELP, OPT_OUT_ALLOWED_KINDS, PANEL, OWNER, HELP_BY_ROLE, SELF_SERVICE_MESSAGES;
 var init_self_service = __esm({
   "packages/api/dist/application/chat-account/self-service.js"() {
     "use strict";
-    fold15 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.!¡¿?]+/g, " ").replace(/\s+/g, " ").trim();
+    fold16 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.!¡¿?]+/g, " ").replace(/\s+/g, " ").trim();
     BAJA = /^(baja|stop|darme de baja|dar de baja|no quiero recibir (mas )?mensajes)$/;
     ALTA = /^(alta|darme de alta)$/;
     DELETE = /^(eliminar|borrar|cerrar) (mi cuenta|mis datos|mi cuenta y mis datos)$/;
@@ -46412,7 +46533,7 @@ var init_record_photos = __esm({
 function photoKindFrom(word, role) {
   if (!word)
     return role === "taller" ? "avance" : role === "dueno" ? "reclamo" : null;
-  const w = fold16(word);
+  const w = fold17(word);
   return KIND_WORDS.find(([pattern]) => pattern.test(w))?.[1] ?? null;
 }
 async function downloadCloudMedia(mediaId, env = process.env, fetchImpl = fetch) {
@@ -46459,7 +46580,7 @@ async function saveInboundPhoto(conn, input, fetchImpl, env) {
   const photo = await inboundPhoto(conn, input.wamid, input.mediaId, fetchImpl, env);
   return `\u{1F4F7} ${(await attachServicePhoto(conn, userId, role, vehicleId, serviceId, photo)).message}`;
 }
-var fail14, KIND_WORDS, fold16, MysqlInboundMediaStore;
+var fail14, KIND_WORDS, fold17, MysqlInboundMediaStore;
 var init_whatsapp_photo = __esm({
   "packages/api/dist/infrastructure/messaging/whatsapp-photo.js"() {
     "use strict";
@@ -46480,7 +46601,7 @@ var init_whatsapp_photo = __esm({
       [/^comprobante|^pago|^transferencia/, "comprobante"],
       [/^factura/, "factura"]
     ];
-    fold16 = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    fold17 = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     MysqlInboundMediaStore = class {
       connect;
       constructor(connect = openConnection) {
@@ -46579,8 +46700,8 @@ import { createHash as createHash7, randomBytes as randomBytes5, randomUUID as r
 function serviceIds(list7) {
   const out = /* @__PURE__ */ new Set();
   for (const raw of list7) {
-    const key2 = fold17(raw);
-    const id3 = CATEGORY_IDS.find((c) => c === key2) ?? serviceTaxonomy.categories.find((c) => fold17(c.name) === key2 || fold17(c.name).startsWith(key2))?.id;
+    const key2 = fold18(raw);
+    const id3 = CATEGORY_IDS.find((c) => c === key2) ?? serviceTaxonomy.categories.find((c) => fold18(c.name) === key2 || fold18(c.name).startsWith(key2))?.id;
     if (id3)
       out.add(id3);
   }
@@ -46695,7 +46816,7 @@ function campaignOpen(config, now) {
   return hour2 >= config.fromHour && hour2 < config.toHour;
 }
 function founderDecision(message2) {
-  const t = fold17(message2).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+  const t = fold18(message2).replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
   if (!t || t.length > 160)
     return null;
   if (/\b(rechazo|rechazamos|rechazar|no acepto|no acepta|no aceptamos|no gracias|no me interesa|no nos interesa|no estoy interesad[oa]|no estamos interesad[oa]s|no deseo|no deseamos|no quiero|no queremos|no por ahora)\b/.test(t))
@@ -46708,7 +46829,7 @@ function founderDecision(message2) {
     return "rechazo";
   return null;
 }
-var rows32, FounderError, fail15, digest, fold17, CATEGORY_IDS, CATEGORY_NAMES, founderItem, FIELD_NAME, FOUNDER_SENDER, founderCampaignState, FounderStore;
+var rows32, FounderError, fail15, digest, fold18, CATEGORY_IDS, CATEGORY_NAMES, founderItem, FIELD_NAME, FOUNDER_SENDER, founderCampaignState, FounderStore;
 var init_founder_store = __esm({
   "packages/api/dist/infrastructure/founders/founder-store.js"() {
     "use strict";
@@ -46730,7 +46851,7 @@ var init_founder_store = __esm({
       throw new FounderError(code6);
     };
     digest = (token2) => createHash7("sha256").update(token2).digest("hex");
-    fold17 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    fold18 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     CATEGORY_IDS = serviceTaxonomy.categories.map((c) => c.id);
     CATEGORY_NAMES = new Map(serviceTaxonomy.categories.map((c) => [c.id, c.name]));
     founderItem = external_exports.object({
@@ -47018,16 +47139,16 @@ var init_founder_store = __esm({
 
 // packages/api/dist/application/chat-account/auto-reply.js
 function isAutoReply(message2) {
-  const t = fold18(String(message2 ?? ""));
+  const t = fold19(String(message2 ?? ""));
   if (!t)
     return false;
   return BOT_PATTERNS.some((p) => p.test(t));
 }
-var fold18, BOT_PATTERNS;
+var fold19, BOT_PATTERNS;
 var init_auto_reply = __esm({
   "packages/api/dist/application/chat-account/auto-reply.js"() {
     "use strict";
-    fold18 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+    fold19 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
     BOT_PATTERNS = [
       /no puedo ayudarte con eso/,
       /alguien de (nuestro|mi) equipo te (respondera|contactara|atendera|escribira)/,
@@ -47047,19 +47168,19 @@ var init_auto_reply = __esm({
 
 // packages/api/dist/application/chat-account/confirmation.js
 function actionToConfirm(command) {
-  const text20 = fold19(command);
+  const text20 = fold20(command);
   return ACTIONS.find(([pattern]) => pattern.test(text20))?.[1] ?? null;
 }
 function confirmationAnswer(message2) {
-  const text20 = fold19(String(message2 ?? "").slice(0, 20)).replace(/[.!¡¿?]+/g, "").trim();
+  const text20 = fold20(String(message2 ?? "").slice(0, 20)).replace(/[.!¡¿?]+/g, "").trim();
   return text20 === "si" || text20 === "no" ? text20 : null;
 }
-var CONFIRMATION_MINUTES, fold19, ACTIONS, CONFIRMATION_MESSAGES;
+var CONFIRMATION_MINUTES, fold20, ACTIONS, CONFIRMATION_MESSAGES;
 var init_confirmation = __esm({
   "packages/api/dist/application/chat-account/confirmation.js"() {
     "use strict";
     CONFIRMATION_MINUTES = 30;
-    fold19 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+    fold20 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
     ACTIONS = [
       [/^aprobar\b/, "APROBAR"],
       [/^(rechazar|rechazo)\b/, "RECHAZAR"],
@@ -47903,10 +48024,10 @@ function doneHint2(items) {
 function pickDone(open2, query, matchedId = null) {
   if (!open2.length)
     return { kind: "none" };
-  const q = query ? fold20(query) : "";
+  const q = query ? fold21(query) : "";
   if (!q)
     return open2.length === 1 ? { kind: "one", item: open2[0] } : { kind: "choose", items: [...open2] };
-  const found = open2.filter((i) => i.serviceId === matchedId || fold20(i.serviceName) === q || q.length >= 4 && fold20(i.serviceName).includes(q));
+  const found = open2.filter((i) => i.serviceId === matchedId || fold21(i.serviceName) === q || q.length >= 4 && fold21(i.serviceName).includes(q));
   if (found.length === 1)
     return { kind: "one", item: found[0] };
   if (found.length > 1)
@@ -47922,13 +48043,13 @@ function nextMilestone(item2) {
   const byDate = (item2.intervalMonths ?? null) !== null ? `en ${formatMonth(new Date(item2.dueDate))}` : null;
   return [byKm, byDate].filter(Boolean).join(" o ") || "sin fecha calculada";
 }
-var km3, fold20;
+var km3, fold21;
 var init_reminder_done = __esm({
   "packages/api/dist/application/panel/reminder-done.js"() {
     "use strict";
     init_recommendations();
     km3 = (n3, unit = "km") => `${Math.round(n3).toLocaleString("es-EC")} ${unit ?? "km"}`;
-    fold20 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold21 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   }
 });
 
@@ -48038,14 +48159,14 @@ var init_deferred_work = __esm({
 // packages/api/dist/infrastructure/messaging/vehicle-care-store.js
 import { createHash as createHash9, randomUUID as randomUUID28 } from "node:crypto";
 function matchService(text20) {
-  const f = fold21(text20);
-  const exact = SERVICES2.find((s) => s.id === f || fold21(s.name) === f);
+  const f = fold22(text20);
+  const exact = SERVICES2.find((s) => s.id === f || fold22(s.name) === f);
   if (exact)
     return exact.id;
   for (const [pattern, id3] of SYNONYMS)
     if (pattern.test(f))
       return id3;
-  return SERVICES2.find((s) => fold21(s.name).includes(f) && f.length >= 5)?.id ?? null;
+  return SERVICES2.find((s) => fold22(s.name).includes(f) && f.length >= 5)?.id ?? null;
 }
 async function shopReport(conn, shopId, shopName, period, now = /* @__PURE__ */ new Date()) {
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5));
@@ -48099,7 +48220,7 @@ async function activeVehicle(conn, userId, includeAssigned = false) {
     fail17("VEHICLE_REQUIRED");
   return list7[0];
 }
-var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold21, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
+var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold22, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
 var init_vehicle_care_store = __esm({
   "packages/api/dist/infrastructure/messaging/vehicle-care-store.js"() {
     "use strict";
@@ -48149,7 +48270,7 @@ var init_vehicle_care_store = __esm({
     fail17 = (code6) => {
       throw new VehicleCareError(code6);
     };
-    fold21 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold22 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     createHashLike = (text20) => createHash9("sha256").update(text20).digest("hex").slice(0, 12);
     short4 = (prefix, id3) => `${prefix}-${id3.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     prefixOf3 = (code6) => `${code6.slice(2).toLowerCase()}%`;
@@ -48786,7 +48907,7 @@ Lo agregu\xE9 a la atenci\xF3n de ${label5} y avisamos a los responsables de ${S
           }
           return { userId, message: `${diagnosis.message}
 
-Lo agregu\xE9 a la atenci\xF3n de tu ${label5}. Si quieres que un taller lo revise: Buscar servicio | ${fold21(diagnosis.systemLabel)} | ciudad | sector | ${command.description.slice(0, 60)}` };
+Lo agregu\xE9 a la atenci\xF3n de tu ${label5}. Si quieres que un taller lo revise: Buscar servicio | ${fold22(diagnosis.systemLabel)} | ciudad | sector | ${command.description.slice(0, 60)}` };
         }
         if (command.action === "reminders") {
           await conn.query("UPDATE `Vehicle` SET remindersOptIn = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE userId = ? AND fleetId IS NULL AND deletedAt IS NULL", [command.on, userId]);
@@ -49322,7 +49443,7 @@ ${summary ?? ""}`.trim());
           return { userId, message: `Propuesta enviada al due\xF1o: visita ${code6} para ${formatEcDateTime(at)}. Te avisaremos cuando responda.` };
         }
         await this.insertAlert(conn, String(vehicle.id), command.label, command.dueAt, command.dueKm, userId, shop.id);
-        await this.notifyOwner(conn, owner, String(vehicle.id), `shopalert:${String(vehicle.id)}:${fold21(command.label)}:${command.dueAt ?? command.dueKm}`, "care.alert", `\u{1F514} ${shop.name} program\xF3 un recordatorio para tu ${label5}: "${command.label}" ${command.dueAt ? `el ${(/* @__PURE__ */ new Date(`${command.dueAt}T12:00:00Z`)).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : `a los ${Number(command.dueKm).toLocaleString("es-EC")} km`}.`);
+        await this.notifyOwner(conn, owner, String(vehicle.id), `shopalert:${String(vehicle.id)}:${fold22(command.label)}:${command.dueAt ?? command.dueKm}`, "care.alert", `\u{1F514} ${shop.name} program\xF3 un recordatorio para tu ${label5}: "${command.label}" ${command.dueAt ? `el ${(/* @__PURE__ */ new Date(`${command.dueAt}T12:00:00Z`)).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : `a los ${Number(command.dueKm).toLocaleString("es-EC")} km`}.`);
         return { userId, message: `Alerta creada para el ${label5}. El due\xF1o y tu taller la recibir\xE1n por WhatsApp cuando llegue el momento.` };
       }
       async budget(conn, userId, shop, command) {
@@ -91941,14 +92062,14 @@ var require_request2 = __commonJS({
       this.headers = {};
       this.rawHeaders = [];
       const headers = options.headers || {};
-      for (const field2 in headers) {
-        const fieldLowerCase = field2.toLowerCase();
-        if ((fieldLowerCase === "user-agent" || fieldLowerCase === "content-type") && headers[field2] === void 0) {
+      for (const field3 in headers) {
+        const fieldLowerCase = field3.toLowerCase();
+        if ((fieldLowerCase === "user-agent" || fieldLowerCase === "content-type") && headers[field3] === void 0) {
           this.headers[fieldLowerCase] = void 0;
           continue;
         }
-        const value2 = headers[field2];
-        assert(value2 !== void 0, 'invalid value "undefined" for header ' + field2);
+        const value2 = headers[field3];
+        assert(value2 !== void 0, 'invalid value "undefined" for header ' + field3);
         this.headers[fieldLowerCase] = "" + value2;
       }
       if ("user-agent" in this.headers === false) {
@@ -92444,9 +92565,9 @@ var require_response = __commonJS({
       response._lightMyRequest.headers = Object.assign({}, response.getHeaders());
       ["Date", "Connection", "Transfer-Encoding"].forEach((name) => {
         const regex = new RegExp("\\r\\n" + name + ": ([^\\r]*)\\r\\n");
-        const field2 = response._header?.match(regex);
-        if (field2) {
-          response._lightMyRequest.headers[name.toLowerCase()] = field2[1];
+        const field3 = response._header?.match(regex);
+        if (field3) {
+          response._lightMyRequest.headers[name.toLowerCase()] = field3[1];
         }
       });
     }
@@ -116193,7 +116314,7 @@ function modelsForMake(make) {
 function vehicleSuggestions() {
   return initial;
 }
-var SRI_MODELS, OUTSIDE_SRI, fold22, MAKE_ALIASES2, makeKey, byMake, initial;
+var SRI_MODELS, OUTSIDE_SRI, fold23, MAKE_ALIASES2, makeKey, byMake, initial;
 var init_sri_vehicle_models2 = __esm({
   "packages/api/dist/domain/maintenance/sri-vehicle-models.js"() {
     "use strict";
@@ -116205,9 +116326,9 @@ var init_sri_vehicle_models2 = __esm({
       ["JAC", "JS2"],
       ["JAC", "JS3"]
     ];
-    fold22 = (v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase().replace(/\s+/g, " ");
+    fold23 = (v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase().replace(/\s+/g, " ");
     MAKE_ALIASES2 = { GWM: "GREAT WALL", VW: "VOLKSWAGEN" };
-    makeKey = (make) => MAKE_ALIASES2[fold22(make)] ?? fold22(make);
+    makeKey = (make) => MAKE_ALIASES2[fold23(make)] ?? fold23(make);
     byMake = /* @__PURE__ */ new Map();
     for (const m of SRI_MODELS) {
       const key2 = makeKey(m.make);
@@ -117831,7 +117952,7 @@ var init_navegacion = __esm({
 });
 
 // packages/api/dist/application/auth/code-request.js
-var phoneDigits, fold23, isCodeRequest, isHomeEntry, isSiteEntry;
+var phoneDigits, fold24, isCodeRequest, isHomeEntry, isSiteEntry;
 var init_code_request = __esm({
   "packages/api/dist/application/auth/code-request.js"() {
     "use strict";
@@ -117839,10 +117960,10 @@ var init_code_request = __esm({
       const d = phone.replace(/\D/g, "");
       return /^0\d{9}$/.test(d) ? `593${d.slice(1)}` : d;
     };
-    fold23 = (text20) => text20.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    isCodeRequest = (text20) => text20.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold23(text20)) && /automantpro/.test(fold23(text20));
-    isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold23(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text20));
-    isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold23(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text20)));
+    fold24 = (text20) => text20.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    isCodeRequest = (text20) => text20.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold24(text20)) && /automantpro/.test(fold24(text20));
+    isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold24(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold24(text20));
+    isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold24(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold24(text20)));
   }
 });
 
@@ -124721,7 +124842,7 @@ function parseDirectoryImport(raw) {
   });
   return { items, errors };
 }
-var rows40, fold24, MAX_DIRECTORY_IMPORT, text7, entry, CONTACT, DirectoryStore;
+var rows40, fold25, MAX_DIRECTORY_IMPORT, text7, entry, CONTACT, DirectoryStore;
 var init_directory_store = __esm({
   "packages/api/dist/infrastructure/directory/directory-store.js"() {
     "use strict";
@@ -124729,7 +124850,7 @@ var init_directory_store = __esm({
     init_zod();
     init_apply();
     rows40 = async (c, sql, args = []) => (await c.query(sql, args))[0];
-    fold24 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    fold25 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     MAX_DIRECTORY_IMPORT = 200;
     text7 = (min, max) => external_exports.string().trim().min(min).max(max);
     entry = external_exports.object({
@@ -124786,9 +124907,9 @@ var init_directory_store = __esm({
           return [];
         try {
           const list7 = await this.run(async (c) => (await rows40(c, "SELECT id,name,city,zone,services,source,active FROM `DirectoryShop` WHERE active=true AND city=? ORDER BY name LIMIT 500", [city])).map(_DirectoryStore.view));
-          const taken = new Set(registeredNames.map(fold24));
-          const z = fold24(zone);
-          return list7.filter((s) => !taken.has(fold24(s.name)) && (!opts.service || categoriesOf(s.services).includes(opts.service))).map((s) => ({ ...s, sameZone: Boolean(z) && fold24(s.zone ?? "") === z })).sort((x, y) => Number(y.sameZone) - Number(x.sameZone) || x.name.localeCompare(y.name, "es")).slice(0, limit);
+          const taken = new Set(registeredNames.map(fold25));
+          const z = fold25(zone);
+          return list7.filter((s) => !taken.has(fold25(s.name)) && (!opts.service || categoriesOf(s.services).includes(opts.service))).map((s) => ({ ...s, sameZone: Boolean(z) && fold25(s.zone ?? "") === z })).sort((x, y) => Number(y.sameZone) - Number(x.sameZone) || x.name.localeCompare(y.name, "es")).slice(0, limit);
         } catch (err4) {
           if (err4.code === "ER_NO_SUCH_TABLE")
             return [];
@@ -132736,8 +132857,8 @@ function createLegalLoader(settings, ttlMs = 6e4) {
         return cached;
       const data4 = emptyLegalData();
       try {
-        for (const field2 of LEGAL_FIELDS)
-          data4[field2.key] = await settings.get(legalSettingKey(field2.key));
+        for (const field3 of LEGAL_FIELDS)
+          data4[field3.key] = await settings.get(legalSettingKey(field3.key));
       } catch {
       }
       cached = data4;
@@ -134484,9 +134605,9 @@ var require_multipart = __commonJS({
           return skipPart(part);
         }
         if (curField) {
-          const field2 = curField;
-          field2.emit("end");
-          field2.removeAllListeners("end");
+          const field3 = curField;
+          field3.emit("end");
+          field3.removeAllListeners("end");
         }
         part.on("header", function(header) {
           let contype;
@@ -135695,15 +135816,15 @@ var require_multipart2 = __commonJS({
               const reqBodyKeys = Object.keys(req2.body);
               for (let i = 0; i < reqBodyKeys.length; ++i) {
                 const key2 = reqBodyKeys[i];
-                const field2 = req2.body[key2];
-                if (field2.value !== void 0) {
-                  body[key2] = field2.value;
-                } else if (field2._buf) {
-                  body[key2] = field2._buf;
-                } else if (Array.isArray(field2)) {
+                const field3 = req2.body[key2];
+                if (field3.value !== void 0) {
+                  body[key2] = field3.value;
+                } else if (field3._buf) {
+                  body[key2] = field3._buf;
+                } else if (Array.isArray(field3)) {
                   const items = [];
-                  for (let i2 = 0; i2 < field2.length; ++i2) {
-                    const item2 = field2[i2];
+                  for (let i2 = 0; i2 < field3.length; ++i2) {
+                    const item2 = field3[i2];
                     if (item2.value !== void 0) {
                       items.push(item2.value);
                     } else if (item2._buf) {
@@ -136034,20 +136155,20 @@ var require_multipart2 = __commonJS({
         try {
           const fields = Array.isArray(container) ? container : Object.values(container);
           for (let i = 0; i < fields.length; ++i) {
-            const field2 = fields[i];
-            if (Array.isArray(field2)) {
-              for (const subField of filesFromFields.call(this, field2)) {
+            const field3 = fields[i];
+            if (Array.isArray(field3)) {
+              for (const subField of filesFromFields.call(this, field3)) {
                 yield subField;
               }
             }
-            if (!field2.file) {
+            if (!field3.file) {
               continue;
             }
-            if (!field2._buf) {
+            if (!field3._buf) {
               throw new FileBufferNotFoundError();
             }
-            field2.file = Readable.from(field2._buf);
-            yield field2;
+            field3.file = Readable.from(field3._buf);
+            yield field3;
           }
         } catch (err4) {
           this.log.error({ err: err4 }, "save request file failed");
@@ -136101,7 +136222,7 @@ var require_multipart2 = __commonJS({
           parent.type = "string";
           parent.format = "binary";
           delete parent.isFile;
-          return (field2) => !!field2.file;
+          return (field3) => !!field3.file;
         },
         error: {
           message: "should be a file"
@@ -138899,19 +139020,19 @@ var init_plan_coverage = __esm({
 // packages/api/dist/interfaces/admin/component-import.js
 function uploadAndManual(csrf) {
   const options = COMPONENT_OPTIONS.map((s) => `<optgroup label="${escapeHtml(s.system)}">${s.items.map((i) => `<option value="${escapeHtml(i.value)}">${escapeHtml(i.name)}</option>`).join("")}</optgroup>`).join("");
-  const field2 = (name, label5, attrs = "") => `<label for="cm-${name}">${label5}</label><input id="cm-${name}" name="${name}" ${attrs}>`;
+  const field3 = (name, label5, attrs = "") => `<label for="cm-${name}">${label5}</label><input id="cm-${name}" name="${name}" ${attrs}>`;
   return `<div class="card"><h2>Subir un paquete</h2><p class="muted">Uno o varios archivos .csv o .zip (hasta 5 MB cada uno). Se agrega a lo ya cargado: no borra nada.</p>
 <form method="post" action="/admin/component-import/upload" enctype="multipart/form-data"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input type="file" name="files" accept=".csv,.zip" multiple required><button type="submit">Ver vista previa del paquete</button></form></div>
 <div class="card"><h2>Agregar una operaci\xF3n a mano</h2><form method="post" action="/admin/component-import"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input type="hidden" name="action" value="manual">
 <label for="cm-componente">Componente</label><select id="cm-componente" name="componente"><option value="|">Fuera del cat\xE1logo (usa los campos del fabricante)</option>${options}</select>
-${field2("marca", "Marca", 'required maxlength="60"')}${field2("modelo", "Modelo (varias con \xAB|\xBB, familia con \xAB*\xBB)", 'required maxlength="80"')}
-${field2("anio_desde", "A\xF1o desde", 'required type="number" min="1950" max="2100"')}${field2("anio_hasta", "A\xF1o hasta", 'required type="number" min="1950" max="2100"')}
+${field3("marca", "Marca", 'required maxlength="60"')}${field3("modelo", "Modelo (varias con \xAB|\xBB, familia con \xAB*\xBB)", 'required maxlength="80"')}
+${field3("anio_desde", "A\xF1o desde", 'required type="number" min="1950" max="2100"')}${field3("anio_hasta", "A\xF1o hasta", 'required type="number" min="1950" max="2100"')}
 <label for="cm-combustible">Combustible</label><select id="cm-combustible" name="combustible"><option value="">Todos</option>${["gasolina", "diesel", "hev", "phev", "bev", "glp_gnv"].map((f) => `<option>${f}</option>`).join("")}</select>
-${field2("intervalo_km", "Cada cu\xE1ntos km", 'type="number" min="1" max="2000000"')}${field2("intervalo_meses", "Cada cu\xE1ntos meses", 'type="number" min="1" max="600"')}
-${field2("fuente", "Fuente (manual y p\xE1gina)", 'maxlength="300"')}${field2("url", "Direcci\xF3n de la fuente (https://\u2026)", 'type="url" maxlength="300"')}${field2("fecha", "Fecha de consulta", 'type="date"')}
-${field2("sistema_fabricante", "Sistema seg\xFAn el fabricante (opcional)", 'maxlength="100"')}${field2("codigo_sistema", "C\xF3digo del sistema (opcional)", 'maxlength="40"')}${field2("item_fabricante", "Operaci\xF3n seg\xFAn el fabricante (opcional)", 'maxlength="120"')}${field2("codigo_item", "C\xF3digo de la operaci\xF3n (opcional)", 'maxlength="40"')}
-${field2("accion", "Acci\xF3n: inspeccionar, reemplazar\u2026 (opcional)", 'maxlength="80"')}${field2("operacion", "Operaci\xF3n paso a paso (opcional)", 'maxlength="600"')}${field2("ref_procedimiento", "Procedimiento del manual: secci\xF3n y p\xE1gina (opcional)", 'maxlength="200"')}${field2("repuestos", "Repuestos: nombre | n\xFAmero de parte | cantidad; \u2026 (opcional)", 'maxlength="600"')}
-${field2("inspeccion_km", "Revisar cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field2("severo_km", "Uso severo: cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field2("especificacion", "Fluido, norma o capacidad (opcional)", 'maxlength="200"')}${field2("torque", "Par de apriete, solo taller y t\xE9cnico (opcional)", 'maxlength="120"')}
+${field3("intervalo_km", "Cada cu\xE1ntos km", 'type="number" min="1" max="2000000"')}${field3("intervalo_meses", "Cada cu\xE1ntos meses", 'type="number" min="1" max="600"')}
+${field3("fuente", "Fuente (manual y p\xE1gina)", 'maxlength="300"')}${field3("url", "Direcci\xF3n de la fuente (https://\u2026)", 'type="url" maxlength="300"')}${field3("fecha", "Fecha de consulta", 'type="date"')}
+${field3("sistema_fabricante", "Sistema seg\xFAn el fabricante (opcional)", 'maxlength="100"')}${field3("codigo_sistema", "C\xF3digo del sistema (opcional)", 'maxlength="40"')}${field3("item_fabricante", "Operaci\xF3n seg\xFAn el fabricante (opcional)", 'maxlength="120"')}${field3("codigo_item", "C\xF3digo de la operaci\xF3n (opcional)", 'maxlength="40"')}
+${field3("accion", "Acci\xF3n: inspeccionar, reemplazar\u2026 (opcional)", 'maxlength="80"')}${field3("operacion", "Operaci\xF3n paso a paso (opcional)", 'maxlength="600"')}${field3("ref_procedimiento", "Procedimiento del manual: secci\xF3n y p\xE1gina (opcional)", 'maxlength="200"')}${field3("repuestos", "Repuestos: nombre | n\xFAmero de parte | cantidad; \u2026 (opcional)", 'maxlength="600"')}
+${field3("inspeccion_km", "Revisar cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field3("severo_km", "Uso severo: cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field3("especificacion", "Fluido, norma o capacidad (opcional)", 'maxlength="200"')}${field3("torque", "Par de apriete, solo taller y t\xE9cnico (opcional)", 'maxlength="120"')}
 <button type="submit">Ver vista previa</button></form></div>`;
 }
 function coverageCard(rows76) {
@@ -140133,16 +140254,16 @@ function registerBillingRoutes(app2, deps) {
     const offer = catalog.find((o) => o.key === key2);
     if (!offer)
       return errorPage(request, reply, session, "Plan no encontrado.", 404);
-    const priceOf = (field2) => {
-      const raw = str4(body[field2], 12);
+    const priceOf = (field3) => {
+      const raw = str4(body[field3], 12);
       if (!raw)
         return void 0;
       return parseAmount2(raw);
     };
-    const whole3 = (field2) => {
-      if (!(field2 in body))
+    const whole3 = (field3) => {
+      if (!(field3 in body))
         return void 0;
-      const raw = str4(body[field2], 7);
+      const raw = str4(body[field3], 7);
       if (!raw)
         return null;
       return /^\d{1,6}$/.test(raw) ? Number(raw) : NaN;
@@ -140151,12 +140272,12 @@ function registerBillingRoutes(app2, deps) {
     const name = str4(body.name, 40);
     if (name.length >= 2)
       override.name = name;
-    for (const field2 of ["priceMonthly", "priceYearly", "volumePrice"]) {
-      const value2 = priceOf(field2);
+    for (const field3 of ["priceMonthly", "priceYearly", "volumePrice"]) {
+      const value2 = priceOf(field3);
       if (value2 === null)
         return catalogPage(request, reply, session, { kind: "error", text: "Precio no v\xE1lido: escribe por ejemplo 24,00." }, 400);
       if (value2 !== void 0)
-        override[field2] = value2;
+        override[field3] = value2;
     }
     const volumeFrom = whole3("volumeFrom");
     if (Number.isNaN(volumeFrom))
@@ -140165,14 +140286,14 @@ function registerBillingRoutes(app2, deps) {
       override.volumeFrom = volumeFrom;
     const limits = {};
     let touched = false;
-    for (const field2 of ["vehicles", "workOrdersPerMonth", "quotesPerMonth", "technicians", "premiumClients"]) {
-      const value2 = whole3(field2);
+    for (const field3 of ["vehicles", "workOrdersPerMonth", "quotesPerMonth", "technicians", "premiumClients"]) {
+      const value2 = whole3(field3);
       if (value2 === void 0)
         continue;
       if (Number.isNaN(value2))
         return catalogPage(request, reply, session, { kind: "error", text: "Los topes deben ser n\xFAmeros enteros, o vac\xEDo para sin tope." }, 400);
       touched = true;
-      limits[field2] = value2;
+      limits[field3] = value2;
     }
     if (touched)
       override.limits = { ...offer.limits, ...limits };
@@ -141661,8 +141782,8 @@ function registerSettingsRoutes(app2, deps) {
     let db = null;
     const legal = emptyLegalData();
     try {
-      for (const field2 of LEGAL_FIELDS)
-        legal[field2.key] = await deps.settings.get(legalSettingKey(field2.key));
+      for (const field3 of LEGAL_FIELDS)
+        legal[field3.key] = await deps.settings.get(legalSettingKey(field3.key));
     } catch {
     }
     const ai = deps.copilot ? await deps.copilot.status().catch(() => null) : null;
@@ -141823,18 +141944,18 @@ function registerSettingsRoutes(app2, deps) {
       recordLoginAttempt(account.email, request.ip, false);
       return render(request, reply, session, { kind: "error", text: "La contrase\xF1a actual no es correcta." }, 400);
     }
-    const values2 = LEGAL_FIELDS.map((field2) => ({ field: field2, value: typeof body[field2.key] === "string" ? String(body[field2.key]).trim() : "" }));
-    for (const { field: field2, value: value2 } of values2) {
-      const error = validateLegalField(field2.key, value2);
+    const values2 = LEGAL_FIELDS.map((field3) => ({ field: field3, value: typeof body[field3.key] === "string" ? String(body[field3.key]).trim() : "" }));
+    for (const { field: field3, value: value2 } of values2) {
+      const error = validateLegalField(field3.key, value2);
       if (error)
         return render(request, reply, session, { kind: "error", text: error }, 400);
     }
     try {
-      for (const { field: field2, value: value2 } of values2) {
+      for (const { field: field3, value: value2 } of values2) {
         if (value2)
-          await deps.settings.set(legalSettingKey(field2.key), value2, account.id);
+          await deps.settings.set(legalSettingKey(field3.key), value2, account.id);
         else
-          await deps.settings.remove(legalSettingKey(field2.key));
+          await deps.settings.remove(legalSettingKey(field3.key));
       }
     } catch {
       return render(request, reply, session, { kind: "error", text: "Base de datos no disponible." }, 503);
@@ -143181,7 +143302,7 @@ function value(values2, key2) {
   const v = values2[key2];
   return Array.isArray(v) ? "" : e7(v);
 }
-function field(values2, name, label5, attrs = "") {
+function field2(values2, name, label5, attrs = "") {
   return `<label for="f-${name}">${e7(label5)}</label><input id="f-${name}" name="${name}" value="${value(values2, name)}" ${attrs}>`;
 }
 function select(values2, name, label5, options, placeholder) {
@@ -143196,11 +143317,11 @@ function checkbox(values2, name, label5) {
 function vehicleFields2(values2) {
   return `${select(values2, "vehicleClass", "Clase de veh\xEDculo", vehicleClasses.classes.map((c) => [c.id, c.name]), "Elige\u2026")}
     ${select(values2, "fuel", "Combustible", vehicleClasses.fuels.map((f) => [f.id, f.name]), "Elige\u2026")}
-    ${field(values2, "make", "Marca", 'required maxlength="60" placeholder="Toyota"')}
-    ${field(values2, "model", "Modelo", 'required maxlength="60" placeholder="Corolla"')}
-    ${field(values2, "year", "A\xF1o", 'required inputmode="numeric" maxlength="4" placeholder="2020"')}
-    ${field(values2, "currentKm", "Kilometraje actual", 'required inputmode="numeric" placeholder="45000"')}
-    ${field(values2, "plate", "Placa (opcional)", 'maxlength="9" placeholder="ABC-1234"')}
+    ${field2(values2, "make", "Marca", 'required maxlength="60" placeholder="Toyota"')}
+    ${field2(values2, "model", "Modelo", 'required maxlength="60" placeholder="Corolla"')}
+    ${field2(values2, "year", "A\xF1o", 'required inputmode="numeric" maxlength="4" placeholder="2020"')}
+    ${field2(values2, "currentKm", "Kilometraje actual", 'required inputmode="numeric" placeholder="45000"')}
+    ${field2(values2, "plate", "Placa (opcional)", 'maxlength="9" placeholder="ABC-1234"')}
     ${select(values2, "usageProfile", "Uso", USAGE_OPTIONS)}
     ${checkbox(values2, "reminders", "Acepta recordatorios por WhatsApp")}`;
 }
@@ -143220,10 +143341,10 @@ function newUserView(input) {
   const tabs3 = ["dueno", "taller", "almacen"].map((p) => `<a href="/admin/users/new?perfil=${p}"${p === input.perfil ? ' class="active"' : ""}>${e7(ROLE_LABELS[p])}</a>`).join("");
   const common = `<div class="card"><h2>Datos b\xE1sicos</h2>
     ${input_phone(v)}
-    ${field(v, "name", input.perfil === "dueno" ? "Nombre y apellido" : "Nombre del responsable", 'required minlength="3" maxlength="60"')}
-    ${field(v, "city", "Ciudad", 'required maxlength="120" placeholder="Quito"')}
-    ${field(v, "email", "Correo (opcional)", 'type="email" maxlength="191"')}
-    ${field(v, "source", "C\xF3mo nos conoci\xF3 (opcional)", 'maxlength="40" placeholder="Redes, taller, recomendaci\xF3n\u2026"')}
+    ${field2(v, "name", input.perfil === "dueno" ? "Nombre y apellido" : "Nombre del responsable", 'required minlength="3" maxlength="60"')}
+    ${field2(v, "city", "Ciudad", 'required maxlength="120" placeholder="Quito"')}
+    ${field2(v, "email", "Correo (opcional)", 'type="email" maxlength="191"')}
+    ${field2(v, "source", "C\xF3mo nos conoci\xF3 (opcional)", 'maxlength="40" placeholder="Redes, taller, recomendaci\xF3n\u2026"')}
     <label for="f-notes">Notas internas (opcional)</label><textarea id="f-notes" name="notes" maxlength="1000" rows="3">${value(v, "notes")}</textarea>
     ${checkbox(v, "consent", "Acept\xF3 el tratamiento de datos (LOPDP) y los t\xE9rminos por WhatsApp")}
   </div>`;
@@ -143231,11 +143352,11 @@ function newUserView(input) {
   if (input.perfil === "dueno") {
     specific = `<div class="card"><h2>Primer veh\xEDculo</h2>${vehicleFields2(v)}</div>`;
   } else {
-    const business = `${field(v, "businessName", "Nombre comercial", 'required maxlength="120"')}
-      ${field(v, "ruc", "RUC", 'required inputmode="numeric" maxlength="13" placeholder="1790000000001" class="mono"')}
-      ${field(v, "address", "Direcci\xF3n", 'required maxlength="200"')}
-      ${field(v, "zone", "Zona o barrio (opcional)", 'maxlength="120"')}
-      ${field(v, "hours", "Horario (opcional)", 'maxlength="120" placeholder="Lun\u2013Vie 08:00\u201318:00"')}`;
+    const business = `${field2(v, "businessName", "Nombre comercial", 'required maxlength="120"')}
+      ${field2(v, "ruc", "RUC", 'required inputmode="numeric" maxlength="13" placeholder="1790000000001" class="mono"')}
+      ${field2(v, "address", "Direcci\xF3n", 'required maxlength="200"')}
+      ${field2(v, "zone", "Zona o barrio (opcional)", 'maxlength="120"')}
+      ${field2(v, "hours", "Horario (opcional)", 'maxlength="120" placeholder="Lun\u2013Vie 08:00\u201318:00"')}`;
     if (input.perfil === "taller") {
       const chosen = Array.isArray(v.services) ? v.services.map(String) : v.services ? [String(v.services)] : [];
       const services = serviceTaxonomy.categories.map((c) => `<label><input type="checkbox" name="services" value="${e7(c.id)}"${chosen.includes(c.id) ? " checked" : ""}> ${e7(c.name)}</label>`).join("");
@@ -143257,7 +143378,7 @@ function newUserView(input) {
   <button class="full" type="submit">Guardar registro</button></form></div>`;
 }
 function input_phone(values2) {
-  return field(values2, "phone", "Tel\xE9fono de WhatsApp", 'required inputmode="tel" placeholder="099 123 4567" class="mono"');
+  return field2(values2, "phone", "Tel\xE9fono de WhatsApp", 'required inputmode="tel" placeholder="099 123 4567" class="mono"');
 }
 function verificationForm(kind, id3, userId, csrf) {
   return `<form method="post" action="/admin/verifications/${kind}/${e7(id3)}">${csrfField13(csrf)}
@@ -151530,7 +151651,10 @@ function svcActions(s,it,reload){const box=h('div',{class:'fic-acc'});const plan
 function svcRow(s,it,reload,readOnly){const last=readOnly?(s.records||[]).find(r=>r.serviceId===it.serviceId):null;return [h('li',{class:SHEET_ST[it.state]||'sd'},h('span',{class:'led'}),h('span',{},it.categoryName?h('span',{class:'code',text:svcCode(it)}):null,it.serviceName,h('span',{class:'when',text:[it.label,it.detail].filter(Boolean).join(' \xB7 ')}),readOnly?h('span',{class:'when',text:last?'\xDAltimo registro: '+recLine(last):'Sin registros en el historial'}):null),h('span',{class:'pill',text:STATE_NAME[it.state]||'Sin dato'})),...(readOnly||s.editor==='conductor'?[]:[svcActions(s,it,reload)])];}
 function sheetData(s,reload){const send=(field,value)=>api('/pilot/vehicle-sheet/edit',{method:'POST',body:JSON.stringify({vehicleId:s.id,field,value})}).then(r=>{setTimeout(reload,0);return r;});const options=name=>{const sel=el('vehicleFormTpl').content.querySelector(name);return sel&&sel.options?Array.from(sel.options).filter(o=>o.value).map(o=>[o.value,o.textContent]):null;};const fromList=l=>l?Object.fromEntries(l):null;const body=s.bodyStyles.map(b=>[b.id,b.label]);const classes=options('#nvClass'),fuels=options('#nvFuel');const lock=s.editor==='conductor'?{locked:'Lo corrige tu flota'}:{};
  const rows=[editRow('Kilometraje',s.km,v=>send('kilometraje',v),{type:'number'}),editRow('Tipo de veh\xEDculo',s.bodyStyle,v=>send('tipo',v),{choices:body,labels:fromList(body),...lock}),editRow('Marca',s.make,v=>send('marca',v),Object.assign({list:'amp-marcas',max:'60'},lock)),editRow('Modelo',s.model,v=>send('modelo',v),Object.assign({list:'amp-modelos',max:'80',make:s.make},lock)),editRow('A\xF1o',s.year,v=>send('a\xF1o',v),{type:'number',...lock}),editRow('Placa',s.plate,v=>send('placa',v),lock),editRow('Uso',s.usageProfile,v=>send('uso',v),{choices:[['urbano','Urbano'],['carretera','Carretera'],['severo','Severo']],labels:{urbano:'Urbano',carretera:'Carretera',severo:'Severo'},...lock}),editRow('Transmisi\xF3n',s.transmission,v=>send('transmision',v),{choices:[['manual','Manual'],['automatica','Autom\xE1tica']],labels:{manual:'Manual',automatica:'Autom\xE1tica'},...lock})];
- if(classes)rows.push(editRow('Clase',s.vehicleClass,v=>send('clase',v),{choices:classes,labels:fromList(classes),...lock}));if(fuels)rows.push(editRow('Combustible',s.fuel,v=>send('combustible',v),{choices:fuels,labels:fromList(fuels),...lock}));return h('div',{class:'list'},...rows);}
+ const motores=[...new Set((s.engineChoices||[]).flatMap(x=>String(x).split(' / ')))].map(m=>[m,m]);
+ rows.push(editRow('Motor',s.engineCode,v=>send('motor',v),Object.assign(motores.length?{choices:motores,labels:fromList(motores)}:{max:'40'},lock)),editRow('Cilindrada (L)',s.displacementL,v=>send('cilindrada',v),{type:'number',...lock}),editRow('Tracci\xF3n',s.drive,v=>send('traccion',v),{choices:[['4x2','4x2'],['4x4','4x4']],labels:{'4x2':'4x2','4x4':'4x4 / AWD'},...lock}));
+ const elige=motores.length&&!s.engineCode?h('p',{class:'note',role:'status',text:'El manual de este modelo trae planes para varios motores ('+motores.map(m=>m[0]).join(', ')+'). Elige el motor para usar el plan correcto; mientras tanto se muestra el plan general.'}):null;
+ if(classes)rows.push(editRow('Clase',s.vehicleClass,v=>send('clase',v),{choices:classes,labels:fromList(classes),...lock}));if(fuels)rows.push(editRow('Combustible',s.fuel,v=>send('combustible',v),{choices:fuels,labels:fromList(fuels),...lock}));return h('div',{class:'list'},...(elige?[elige]:[]),...rows);}
 function inspectionForm(s,reload,opts){opts=opts||{};const prior=opts.prior||null;const c=s.checklist;const key='amp-inspeccion-'+s.id+(opts.stage?'-'+opts.stage+'-'+opts.orderCode:'');const PLAN_TXT={urgente:'Plan: vencido',pronto:'Plan: pr\xF3ximo',sin_dato:'Plan: sin dato',al_dia:'Plan: al d\xEDa'};const ST_TXT={ok:'bien',observar:'observar',cambiar:'cambiar',no_aplica:'no aplica'};let draft={};try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{};}catch{draft={};}const keep=()=>{try{sessionStorage.setItem(key,JSON.stringify(draft));}catch{}};const OPTS=[['ok','Bien'],['observar','Observar'],['cambiar','Cambiar'],['no_aplica','No aplica']];const entry=code=>draft[code]||(draft[code]={status:null,measure:''});const marked=it=>{const d=draft[it.code];return Boolean(d&&(d.status||(it.auto&&d.measure!=='')));};const sync=[];const counter=h('small',{});const refresh=()=>{sync.forEach(f=>f());const done=c.items.filter(marked).length;counter.textContent=done+' de '+c.items.length+' revisados';};
  const form=h('form',{class:'ins-form','aria-label':opts.stage==='recepcion'?'Revisi\xF3n de recepci\xF3n':opts.stage==='entrega'?'Revisi\xF3n de entrega':'Registrar inspecci\xF3n'});if(opts.stage)form.append(h('h3',{text:(opts.stage==='recepcion'?'Revisi\xF3n de recepci\xF3n \xB7 ':'Revisi\xF3n de entrega \xB7 ')+opts.orderCode}),h('p',{class:'note',text:opts.stage==='recepcion'?'Misma lista que la entrega. Cada punto muestra c\xF3mo est\xE1 en el plan del veh\xEDculo: revisa primero lo vencido, pr\xF3ximo o sin dato.':'Misma lista que la recepci\xF3n. Cada punto muestra c\xF3mo lleg\xF3 el veh\xEDculo; marca c\xF3mo sale despu\xE9s del servicio.'}));c.areas.forEach((area,i)=>{const list=c.items.filter(x=>x.area===area.id);if(!list.length)return;const count=h('small',{});const box=h('details',{open:i===0},h('summary',{},h('span',{text:area.name}),count));sync.push(()=>{count.textContent=list.filter(marked).length+'/'+list.length;});for(const it of list){const d=entry(it.code);const op=h('div',{class:'ins-op',role:'group','aria-label':it.name});const opts=OPTS.map(([v,label])=>{const b=h('button',{type:'button',class:'chip',onclick:()=>{d.status=d.status===v?null:v;keep();refresh();}},label);sync.push(()=>b.setAttribute('aria-pressed',String(d.status===v)));return b;});op.append(...opts);const info=[it.plan?PLAN_TXT[it.plan]+(it.serviceName?' ('+it.serviceName+')':''):null,prior&&prior[it.code]?'Al ingreso: '+ST_TXT[prior[it.code]]:it.last?'\xDAltima revisi\xF3n: '+ST_TXT[it.last]:null].filter(Boolean).join(' \xB7 ');const row=h('div',{class:'ins-it'+(it.plan==='urgente'||it.plan==='pronto'||it.plan==='sin_dato'?' ins-pend':''),'data-code':it.code},h('div',{},h('b',{text:it.code+' \xB7 '+it.name}),h('small',{text:it.hint}),info?h('small',{class:'ins-plan',text:info}):null),op);if(it.unit){const m=h('input',{type:'number',step:'0.1',min:'0',max:'1000',inputmode:'decimal','aria-label':'Medida de '+it.name+' en '+it.unit,value:d.measure});m.addEventListener('input',()=>{d.measure=m.value;if(it.auto&&m.value!=='')d.status=null;keep();refresh();});row.append(h('label',{class:'ins-med'},m,it.unit),it.auto?h('small',{text:'Con la medida, el estado se calcula al guardar.'}):null);}box.append(row);}form.append(box);});
  const note=h('textarea',{maxlength:'300',placeholder:'Nota para el due\xF1o (opcional)','aria-label':'Nota para el due\xF1o'});const rest=btn('Marcar el resto como bien','ghost',()=>{for(const it of c.items){const d=entry(it.code);if(!d.status&&!(it.auto&&d.measure!==''))d.status='ok';}keep();refresh();});const save=h('button',{class:'primary'},'Guardar inspecci\xF3n');form.append(h('div',{class:'ins-pie'},counter,rest),note,h('p',{class:'note',text:'Al guardar, el due\xF1o recibe el resumen en su orden y su ficha, lo revisado en buen estado queda en el historial del plan y se crean las alertas de lo que hay que cambiar u observar.'}),save);
@@ -153098,15 +153222,15 @@ function categoryFor(service) {
 }
 function rankNearby(records, query) {
   const category = categoryFor(query.service);
-  const city = fold7(query.city ?? "");
-  const zone = fold7(query.zone ?? "");
+  const city = fold8(query.city ?? "");
+  const zone = fold8(query.zone ?? "");
   const origin = query.origin && insideEcuador(query.origin.lat, query.origin.lng) ? query.origin : null;
   const scored = records.map((r) => {
     const categories = categoriesOf(r.services);
     const point = r.published && r.precision === "exacta" && r.lat !== null && r.lng !== null && insideEcuador(r.lat, r.lng) ? { lat: r.lat, lng: r.lng } : null;
     const distance = origin && point ? Math.round(distanceKm(origin, point) * 10) / 10 : null;
-    const sameCity = !!city && fold7(r.city) === city;
-    const sameZone = sameCity && !!zone && fold7(r.zone ?? "") === zone;
+    const sameCity = !!city && fold8(r.city) === city;
+    const sameZone = sameCity && !!zone && fold8(r.zone ?? "") === zone;
     const rating = r.ratingCount >= MIN_RATINGS ? { avg: Math.round(r.ratingAvg * 10) / 10, count: r.ratingCount } : null;
     const shop = {
       id: r.id,
@@ -153977,8 +154101,8 @@ init_system_components();
 var CSV_MAX_ROWS = 500;
 var CSV_MAX_CHARS = 2e5;
 var clean3 = (v) => v.replace(/\s+/g, " ").trim();
-var fold25 = (v) => clean3(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-var COMPONENT_IDS2 = new Map(COMPONENT_SYSTEMS.flatMap((s) => s.components.flatMap((c) => [[c.id, c.id], [fold25(c.name), c.id]])));
+var fold26 = (v) => clean3(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var COMPONENT_IDS2 = new Map(COMPONENT_SYSTEMS.flatMap((s) => s.components.flatMap((c) => [[c.id, c.id], [fold26(c.name), c.id]])));
 function splitLine(line2, sep) {
   const out = [];
   let cur = "", quoted2 = false;
@@ -154051,7 +154175,7 @@ function parseCatalogCsv(text20) {
       return void bad2("La marca debe tener de 2 a 60 caracteres.");
     if (model.length > 60)
       return void bad2("El modelo puede tener hasta 60 caracteres.");
-    const componentId = component ? COMPONENT_IDS2.get(fold25(component)) : void 0;
+    const componentId = component ? COMPONENT_IDS2.get(fold26(component)) : void 0;
     if (component && !componentId)
       return void bad2("El componente no est\xE1 en el plan. Escr\xEDbelo como en el plan, por ejemplo: Pastillas.");
     if ([partBrand, partCode, oemCode].some((v) => v.length > 60))
@@ -156284,10 +156408,10 @@ var missingTable2 = (err4) => err4?.code === "ER_NO_SUCH_TABLE";
 var ShopFormError = class extends Error {
   code;
   field;
-  constructor(code6, field2) {
+  constructor(code6, field3) {
     super(code6);
     this.code = code6;
-    this.field = field2;
+    this.field = field3;
   }
 };
 var ShopFormStore = class {
@@ -158026,7 +158150,7 @@ var PilotPanelStore = class {
     const locked = lockedItems(all, level);
     const levels = levelSummary(all, level);
     const generic = Object.fromEntries(all.map((i) => [i.serviceId, { km: i.intervalKm ?? null, months: i.intervalMonths ?? null }]));
-    const componentPlan = buildComponentPlan({ make: vehicle.make, model: vehicle.model, year: vehicle.year, fuel: vehicle.fuel, electric: vehicle.fuel === "bev" }, level, [...COMPONENT_SOURCES, ...await verifiedComponentRows(conn, String(vehicle.make ?? ""), shopId ?? "")], generic);
+    const componentPlan = buildComponentPlan({ make: vehicle.make, model: vehicle.model, year: vehicle.year, fuel: vehicle.fuel, electric: vehicle.fuel === "bev", engineCode: vehicle.engineCode, displacementL: vehicle.displacementL, drive: vehicle.drive }, level, [...COMPONENT_SOURCES, ...await verifiedComponentRows(conn, String(vehicle.make ?? ""), shopId ?? "")], generic);
     if (componentPlan) {
       const confirmed = confirmedParts(await approvedParts(conn, String(vehicle.make ?? "")), vehicle);
       for (const system of componentPlan.systems)
@@ -158086,6 +158210,10 @@ var PilotPanelStore = class {
       fuel: vehicle.fuel ? String(vehicle.fuel) : null,
       usageProfile: vehicle.usageProfile ? String(vehicle.usageProfile) : null,
       transmission: vehicle.transmission === "manual" || vehicle.transmission === "automatica" ? String(vehicle.transmission) : null,
+      engineCode: vehicle.engineCode ? String(vehicle.engineCode) : null,
+      displacementL: Number(vehicle.displacementL) > 0 ? Number(vehicle.displacementL) : null,
+      drive: vehicle.drive === "4x2" || vehicle.drive === "4x4" ? String(vehicle.drive) : null,
+      engineChoices: matchingComponentVariant([...COMPONENT_SOURCES, ...await verifiedComponentRows(conn, String(vehicle.make ?? ""), "").catch(() => [])], vehicle).engineChoices,
       ownerName: editor === "taller" && vehicle.ownerName && await showsOwnerName(conn, viewer.shopId) ? String(vehicle.ownerName) : null,
       editor,
       bodyStyle: style,
@@ -158568,8 +158696,8 @@ async function localAgentRoutes(app2, options = {}) {
     const parsed = external_exports.object({ target: external_exports.enum(["perfil", "vehiculo", "negocio"]), field: external_exports.string().trim().min(2).max(30), value: external_exports.string().trim().min(1).max(300), vehicleId: external_exports.string().uuid().optional() }).strict().safeParse(request.body);
     if (!parsed.success || parsed.data.target === "vehiculo" !== Boolean(parsed.data.vehicleId))
       return reply.code(422).send({ data: null, error: { code: "INVALID_EDIT_VALUE", message: chatErrorMessage("INVALID_EDIT_VALUE") } });
-    const { target, field: field2, value: value2, vehicleId } = parsed.data;
-    const command = target === "perfil" ? { action: "editProfile", field: field2, value: value2 } : target === "vehiculo" ? { action: "editVehicle", field: field2, value: value2, vehicleId } : { action: "editBusiness", field: field2, value: value2 };
+    const { target, field: field3, value: value2, vehicleId } = parsed.data;
+    const command = target === "perfil" ? { action: "editProfile", field: field3, value: value2 } : target === "vehiculo" ? { action: "editVehicle", field: field3, value: value2, vehicleId } : { action: "editBusiness", field: field3, value: value2 };
     const conn = await openConnection();
     try {
       await conn.query("START TRANSACTION");
@@ -162371,7 +162499,7 @@ var HEADERS3 = {
 };
 var clip = (value2, max) => typeof value2 === "string" ? value2.replace(/\s+/g, " ").trim().slice(0, max) : "";
 function selected(a, b) {
-  return fold7(a) === fold7(b) ? " selected" : "";
+  return fold8(a) === fold8(b) ? " selected" : "";
 }
 function storeCard(st) {
   const tags = [
@@ -162410,9 +162538,9 @@ function shopCard(shop, number2, index) {
 function renderMapPage(input) {
   const nonce2 = escapeHtml(input.nonce);
   const places = placesOf(input.records);
-  const cityEntry = places.find((p) => fold7(p.city) === fold7(input.city)) ?? null;
+  const cityEntry = places.find((p) => fold8(p.city) === fold8(input.city)) ?? null;
   const city = cityEntry?.city ?? "";
-  const zone = cityEntry?.zones.find((z) => fold7(z) === fold7(input.zone)) ?? "";
+  const zone = cityEntry?.zones.find((z) => fold8(z) === fold8(input.zone)) ?? "";
   const service = CATEGORIES.some((c) => c.id === input.service) ? input.service : "";
   const shops = searchShops(input.records, { city, zone, service });
   const google = googleMapsSearchUrl({ service, zone, city: city || "Ecuador" });
@@ -162429,7 +162557,7 @@ function renderMapPage(input) {
   const empty = `<div class="vacio"><p>Todav\xEDa no hay talleres revisados con esos filtros.</p>
     <p><a href="${escapeHtml(google)}" rel="noopener" target="_blank">Ver talleres en Google Maps</a> (sin revisi\xF3n de AutoMantPro)
     o <a href="${escapeHtml(invite)}" rel="noopener">invita a tu taller de confianza</a> desde tu WhatsApp.</p></div>`;
-  const stores = (input.stores ?? []).filter((st) => (!city || fold7(st.city) === fold7(city)) && (!zone || fold7(st.zone ?? "") === fold7(zone))).slice(0, 30);
+  const stores = (input.stores ?? []).filter((st) => (!city || fold8(st.city) === fold8(city)) && (!zone || fold8(st.zone ?? "") === fold8(zone))).slice(0, 30);
   const storesSection = stores.length ? `<h2 class="titulo" id="almacenes">Almacenes de repuestos ${escapeHtml(zone ? `en ${zone}, ${city}` : city ? `en ${city}` : "en Ecuador")}</h2><ol class="lista">${stores.map(storeCard).join("")}</ol>` : "";
   const list7 = `<p class="aviso-ref">${escapeHtml(SHOP_REFERRAL_NOTICE)}</p>` + (shops.length ? `<ol class="lista" id="lista">${shops.map((s, i) => shopCard(s, input.number, i)).join("")}</ol>` : empty);
   const data4 = JSON.stringify(shops.map((s) => ({ id: s.id, name: s.name, point: s.point, zone: s.zone, city: s.city }))).replace(/</g, "\\u003c");
