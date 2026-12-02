@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e61d92869bf4f77a22e474c6a5e0edbba68034f0'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='f640185edab0c305c7ac4e305f1a4c685cc18914'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -24418,6 +24418,7 @@ __export(apply_exports, {
   EXPECTED_TABLES: () => EXPECTED_TABLES2,
   applySchema: () => applySchema,
   getSchemaStatus: () => getSchemaStatus,
+  missingColumns: () => missingColumns,
   missingDbEnv: () => missingDbEnv,
   openConnection: () => openConnection
 });
@@ -24459,6 +24460,11 @@ async function count2(conn, sql, params2) {
 function split(target) {
   const dot = target.indexOf(".");
   return dot < 0 ? [target, ""] : [target.slice(0, dot), target.slice(dot + 1)];
+}
+async function missingColumns(conn, statements = ALL_STATEMENTS) {
+  const [rowsRaw] = await conn.query("SELECT table_name AS t, column_name AS c FROM information_schema.columns WHERE table_schema = DATABASE()");
+  const have = new Set((Array.isArray(rowsRaw) ? rowsRaw : []).map((r) => `${String(r.t).toLowerCase()}.${String(r.c).toLowerCase()}`));
+  return statements.filter((s) => s.kind === "addColumn" && !have.has(s.target.toLowerCase())).map((s) => s.target);
 }
 async function shouldApply(conn, statement) {
   const [table2, name] = split(statement.target);
@@ -24511,6 +24517,10 @@ async function applySchemaNow(conn, statements = ALL_STATEMENTS) {
   for (const [index, statement] of statements.entries()) {
     const base = { index, kind: statement.kind, target: statement.target };
     try {
+      if (statement.kind === "addColumn" && await tableExists(conn, split(statement.target)[0]) === 0) {
+        results.push({ ...base, status: "failed", error: { code: "NO_TABLE", message: "no se encontr\xF3 la tabla" } });
+        continue;
+      }
       if (!await shouldApply(conn, statement)) {
         results.push({ ...base, status: "skipped" });
         continue;
@@ -141540,9 +141550,11 @@ function settingsView(input) {
   const remove = input.whatsapp.stored ? `<button type="submit" name="action" value="remove">Quitar y usar el secreto de GoDaddy</button>` : "";
   const flash = input.flash ? `<p class="${input.flash.kind === "ok" ? "ok" : "error"}" role="status">${escapeHtml(input.flash.text)}</p>` : "";
   const readiness = input.db?.readiness?.length ? `<p class="error">La revisi\xF3n /ready no pasa. Falta: ${escapeHtml(input.db.readiness.slice(0, 10).join(", "))}.</p>` : "";
-  const db = input.db ? input.db.present >= input.db.total ? `<p class="ok">Tablas completas (${input.db.present} de ${input.db.total}).</p>${readiness}<p class="muted">Si la versi\xF3n publicada trae columnas nuevas, apl\xEDcalas aqu\xED. Es seguro repetirlo.</p>
+  const faltan = input.db?.columnsMissing;
+  const columnas = faltan == null ? "" : faltan.length ? `<p class="error">Faltan ${faltan.length} columna(s): ${escapeHtml(faltan.slice(0, 12).join(", "))}${faltan.length > 12 ? "\u2026" : ""}. Pulsa \xABAplicar actualizaciones\xBB.</p>` : `<p class="ok">Columnas completas.</p>`;
+  const db = input.db ? (input.db.present >= input.db.total ? `<p class="ok">Tablas completas (${input.db.present} de ${input.db.total}).</p>${readiness}<p class="muted">Si la versi\xF3n publicada trae columnas nuevas, apl\xEDcalas aqu\xED. Es seguro repetirlo.</p>
          <form method="post" action="/admin/settings/schema">${csrf}<button type="submit">Aplicar actualizaciones</button></form>` : `<p>${input.db.present} de ${input.db.total} tablas. Hay actualizaciones pendientes.</p>
-         <form method="post" action="/admin/settings/schema">${csrf}<button type="submit">Aplicar actualizaciones</button></form>` : `<p class="error">No se pudo consultar la base de datos.</p>`;
+         <form method="post" action="/admin/settings/schema">${csrf}<button type="submit">Aplicar actualizaciones</button></form>`) + columnas : `<p class="error">No se pudo consultar la base de datos.</p>`;
   return `<div class="stack"><h1>Ajustes</h1>${flash}
   <div class="card"><h2>N\xFAmero p\xFAblico de WhatsApp</h2>${current}
     <form method="post" action="/admin/settings/whatsapp" autocomplete="off">${csrf}
@@ -141667,7 +141679,8 @@ function registerSettingsRoutes(app2, deps) {
     try {
       const s = await withConn((conn) => getSchemaStatus(conn));
       const readiness = await databaseReadinessIssues().catch((err4) => [`conexi\xF3n (${err4.code ?? "error"})`]);
-      db = { present: s.present.length, total: s.present.length + s.missing.length, readiness };
+      const columnsMissing = await withConn((conn) => missingColumns(conn)).catch(() => null);
+      db = { present: s.present.length, total: s.present.length + s.missing.length, readiness, columnsMissing };
     } catch {
       db = null;
     }
@@ -141867,10 +141880,12 @@ function registerSettingsRoutes(app2, deps) {
       return reply;
     let flash;
     try {
-      const report = await withConn((conn) => applySchema(conn));
+      const { report, pending } = await withConn(async (conn) => ({ report: await applySchema(conn), pending: await missingColumns(conn) }));
       const fails = report.results.filter((r) => r.status === "failed");
       const failed = fails[0];
-      flash = failed ? { kind: "error", text: `No se pudo aplicar ${fails.length} cambio(s) (se aplicaron ${report.applied}): ` + fails.slice(0, 5).map((f) => `${f.target} [${f.error?.code ?? "?"}] ${f.error?.message ?? "error desconocido"}`).join(" \xB7 ") } : { kind: "ok", text: `Base de datos actualizada: ${report.after.tables} tablas.` };
+      const cols = report.results.filter((r) => r.status === "applied" && r.kind === "addColumn").map((r) => r.target);
+      const detalle = ` Columnas agregadas ahora: ${cols.length ? cols.slice(0, 12).join(", ") : "ninguna"}.` + (pending.length ? ` Columnas que a\xFAn faltan (${pending.length}): ${pending.slice(0, 12).join(", ")}.` : " No falta ninguna columna.");
+      flash = failed ? { kind: "error", text: `No se pudo aplicar ${fails.length} cambio(s) (se aplicaron ${report.applied}): ` + fails.slice(0, 5).map((f) => `${f.target} [${f.error?.code ?? "?"}] ${f.error?.message ?? "error desconocido"}`).join(" \xB7 ") + "." + detalle } : pending.length ? { kind: "error", text: `Se aplicaron ${report.applied} cambios, pero la base a\xFAn no tiene todas las columnas.${detalle}` } : { kind: "ok", text: `Base de datos actualizada: ${report.after.tables} tablas.${detalle}` };
       if (!failed)
         await deps.audit("admin.settings.schema", ctx.session.userId, `Esquema aplicado: ${report.applied} cambios`);
     } catch (err4) {

@@ -23483,6 +23483,10 @@ async function applySchemaNow(conn2, statements = ALL_STATEMENTS) {
   for (const [index, statement] of statements.entries()) {
     const base = { index, kind: statement.kind, target: statement.target };
     try {
+      if (statement.kind === "addColumn" && await tableExists(conn2, split(statement.target)[0]) === 0) {
+        results.push({ ...base, status: "failed", error: { code: "NO_TABLE", message: "no se encontr\xF3 la tabla" } });
+        continue;
+      }
       if (!await shouldApply(conn2, statement)) {
         results.push({ ...base, status: "skipped" });
         continue;
