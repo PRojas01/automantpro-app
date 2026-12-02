@@ -23111,6 +23111,8 @@ var INSPECTION_STATEMENTS = [
   { kind: "addColumn", target: "Vehicle.engineCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `engineCode` VARCHAR(40) NULL" },
   { kind: "addColumn", target: "Vehicle.displacementL", sql: "ALTER TABLE `Vehicle` ADD COLUMN `displacementL` DECIMAL(3,1) NULL" },
   { kind: "addColumn", target: "Vehicle.drive", sql: "ALTER TABLE `Vehicle` ADD COLUMN `drive` VARCHAR(8) NULL" },
+  // Condiciones de uso severo que marca el dueño (02/12/2026): letras A–F del manual de taller, p. ej. «ACE».
+  { kind: "addColumn", target: "Vehicle.severeConditions", sql: "ALTER TABLE `Vehicle` ADD COLUMN `severeConditions` VARCHAR(12) NULL" },
   { kind: "createTable", target: "VehicleInspection", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspection` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `appointmentId` VARCHAR(191) NULL, `actorUserId` VARCHAR(191) NOT NULL, `km` INT NULL, `note` VARCHAR(300) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehicleInspection_vehicleId_createdAt_idx` (`vehicleId`, `createdAt`), INDEX `VehicleInspection_shopId_idx` (`shopId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
   // Formato único de recepción y entrega (T2/F1): la misma lista, ligada a la orden de trabajo.
   { kind: "addColumn", target: "VehicleInspection.stage", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `stage` VARCHAR(10) NULL" },
@@ -23307,6 +23309,10 @@ var PLAN_RECORD_STATEMENTS = [
   { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
+  // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
+  { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
+  { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
+  { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
   { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
   // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
   { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },

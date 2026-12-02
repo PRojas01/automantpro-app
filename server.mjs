@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='577c42147da729312556b0316dacf995dc9a2c92'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='caf23e12e60278719dea03e73dc44eeacb6fcd2f'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -2294,6 +2294,8 @@ var init_inspection_statements = __esm({
       { kind: "addColumn", target: "Vehicle.engineCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `engineCode` VARCHAR(40) NULL" },
       { kind: "addColumn", target: "Vehicle.displacementL", sql: "ALTER TABLE `Vehicle` ADD COLUMN `displacementL` DECIMAL(3,1) NULL" },
       { kind: "addColumn", target: "Vehicle.drive", sql: "ALTER TABLE `Vehicle` ADD COLUMN `drive` VARCHAR(8) NULL" },
+      // Condiciones de uso severo que marca el dueño (02/12/2026): letras A–F del manual de taller, p. ej. «ACE».
+      { kind: "addColumn", target: "Vehicle.severeConditions", sql: "ALTER TABLE `Vehicle` ADD COLUMN `severeConditions` VARCHAR(12) NULL" },
       { kind: "createTable", target: "VehicleInspection", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspection` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `appointmentId` VARCHAR(191) NULL, `actorUserId` VARCHAR(191) NOT NULL, `km` INT NULL, `note` VARCHAR(300) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehicleInspection_vehicleId_createdAt_idx` (`vehicleId`, `createdAt`), INDEX `VehicleInspection_shopId_idx` (`shopId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
       // Formato único de recepción y entrega (T2/F1): la misma lista, ligada a la orden de trabajo.
       { kind: "addColumn", target: "VehicleInspection.stage", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `stage` VARCHAR(10) NULL" },
@@ -3468,6 +3470,10 @@ var init_plan_record_statements = __esm({
       { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
+      // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
+      { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
       { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
       // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
       { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
@@ -24745,6 +24751,220 @@ var init_plan_variant = __esm({
   }
 });
 
+// packages/api/dist/domain/maintenance/plan-guide.js
+function parseSevereConditions(value2) {
+  const letters = String(value2 ?? "").toUpperCase().replace(/\bY\b/g, ",").match(/[A-Z]/g) ?? [];
+  return [...new Set(letters)].filter((l) => l in SEVERE_CONDITIONS).sort();
+}
+function severeSuggestion(v, today = /* @__PURE__ */ new Date()) {
+  if (v.usageProfile === "severo")
+    return null;
+  const marked = parseSevereConditions(v.severeConditions);
+  if (marked.length)
+    return `Marcaste condiciones de uso severo (${marked.join(", ")}). Los manuales piden el programa de uso severo en esos casos: c\xE1mbialo en \xABUso\xBB si se cumplen a menudo.`;
+  const year3 = Number(v.year);
+  if (Number.isInteger(year3) && year3 > 1950 && today.getUTCFullYear() - year3 >= 10)
+    return "Tu veh\xEDculo tiene 10 a\xF1os o m\xE1s. Algunos fabricantes piden el programa de uso severo desde esa edad: revisa el manual y c\xE1mbialo en \xABUso\xBB si corresponde.";
+  return null;
+}
+function actionText(value2) {
+  const raw = clean(value2, 80);
+  if (/^[IARTLC](\s*[\/,+]\s*[IARTLC])*$/i.test(raw))
+    return raw.toUpperCase().split(/\s*[\/,+]\s*/).map((c) => ACTION_CODES[c]).join(" / ");
+  return raw;
+}
+function pressureText(value2) {
+  const raw = clean(value2, 60);
+  if (!raw)
+    return null;
+  const nums = raw.split(/[\/;]/).map((x) => Number(x.trim().replace(",", ".")));
+  if (![2, 4].includes(nums.length) || nums.some((n3) => !Number.isFinite(n3) || n3 < 100 || n3 > 900))
+    return "bad";
+  const one = (n3) => `${Math.round(n3)} kPa (${Math.round(n3 * PSI_PER_KPA)} psi)`;
+  const [d, t, dc, tc] = nums;
+  return `Delantera ${one(d)} \xB7 Trasera ${one(t)}${dc !== void 0 && tc !== void 0 ? ` \xB7 Con carga: delantera ${one(dc)}, trasera ${one(tc)}` : ""}`;
+}
+function parseTorque(value2) {
+  const items = [], errors = [];
+  const text20 = String(value2 ?? "");
+  if (!text20.includes("|"))
+    return { items, errors };
+  for (const piece of text20.split(/[;\n]/)) {
+    if (!piece.trim())
+      continue;
+    const [elemento = "", valor = "", unidad = "", rango = "", angulo = "", secuencia = ""] = piece.split("|").map((x) => x.trim());
+    const v = Number(valor.replace(",", "."));
+    const factor = TORQUE_UNITS.find(([re]) => re.test(unidad.replace(/\s+/g, "")))?.[1];
+    if (!clean(elemento, 80) || !(v > 0 && v < 5e3) || !factor) {
+      errors.push(`par de apriete \xAB${clean(piece, 60)}\xBB: usa elemento | valor | unidad (N\xB7m, kgf\xB7m o lbf\xB7ft)`);
+      continue;
+    }
+    const range = /^(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)$/.exec(rango);
+    if (rango && !range) {
+      errors.push(`par de apriete \xAB${clean(elemento, 40)}\xBB: el rango va como 100-120`);
+      continue;
+    }
+    const [lo, hi] = range ? [Number(range[1].replace(",", ".")), Number(range[2].replace(",", "."))] : [null, null];
+    if (lo !== null && hi !== null && (lo > hi || v < lo || v > hi)) {
+      errors.push(`par de apriete \xAB${clean(elemento, 40)}\xBB: el valor queda fuera de su rango`);
+      continue;
+    }
+    items.push({ elemento: clean(elemento, 80), nm: nm(v * factor), ...lo !== null && hi !== null ? { minNm: nm(lo * factor), maxNm: nm(hi * factor) } : {}, ...clean(angulo, 20) ? { angulo: clean(angulo, 20) } : {}, ...clean(secuencia, 120) ? { secuencia: clean(secuencia, 120) } : {}, ...factor !== 1 ? { original: `${valor} ${unidad}` } : {} });
+    if (items.length === 20)
+      break;
+  }
+  return { items, errors };
+}
+function parseClearances(value2) {
+  const items = [], errors = [];
+  for (const piece of String(value2 ?? "").split(/[;\n]/)) {
+    if (!piece.trim())
+      continue;
+    const [parametro = "", min = "", max = "", unidad = ""] = piece.split("|").map((x) => x.trim());
+    const num8 = (s) => s === "" ? null : Number(s.replace(",", "."));
+    const lo = num8(min), hi = num8(max);
+    if (!clean(parametro, 80) || !clean(unidad, 10) || lo === null && hi === null || [lo, hi].some((n3) => n3 !== null && !(Number.isFinite(n3) && n3 >= 0)) || lo !== null && hi !== null && lo > hi) {
+      errors.push(`holgura \xAB${clean(piece, 60)}\xBB: usa par\xE1metro | m\xEDn | m\xE1x | unidad`);
+      continue;
+    }
+    items.push({ parametro: clean(parametro, 80), min: lo, max: hi, unidad: clean(unidad, 10) });
+    if (items.length === 12)
+      break;
+  }
+  return { items, errors };
+}
+function parseTools(value2) {
+  const text20 = String(value2 ?? "");
+  if (!text20.includes("|"))
+    return [];
+  return text20.split(/[;\n]/).map((x) => x.split("|").map((y) => y.trim())).filter(([n3]) => clean(n3, 80)).slice(0, 12).map(([n3 = "", c = ""]) => ({ name: clean(n3, 80), code: clean(c, 40) || null }));
+}
+function guideErrors(extra) {
+  const out = [...parseTorque(extra.torque).errors, ...parseClearances(extra.holguras).errors];
+  if (pressureText(extra.presion_kpa) === "bad")
+    out.push("presi\xF3n: usa delantera/trasera en kPa (230/250) o con carga (230/250/250/280)");
+  if (clean(extra.severo_condiciones, 40) && !parseSevereConditions(extra.severo_condiciones).length)
+    out.push("condiciones de uso severo: letras de la A a la F (A, C, E)");
+  if (clean(extra.horas, 10) && whole(extra.horas) === null)
+    out.push("horas de motor: n\xFAmero entero positivo");
+  for (const k of ["primer_km", "primer_meses"])
+    if (clean(extra[k], 10) && whole(extra[k]) === null)
+      out.push(`${k.replace("_", " ")}: n\xFAmero entero positivo`);
+  return out;
+}
+function parseGuideParts(value2) {
+  const out = [];
+  for (const piece of String(value2 ?? "").split(/[;\n]/)) {
+    const [name = "", code6 = "", qty = "", spec = "", unit = "", alt = "", kind = "", page3 = "", tol = "", required = "", kit = ""] = piece.split("|").map((x) => x.trim());
+    if (!clean(name, 80))
+      continue;
+    const u = clean(unit, 8);
+    const n3 = Number((qty || "1").replace(",", "."));
+    const valid = n3 > 0 && n3 < 1e3 && (Number.isInteger(n3) ? u !== "" || n3 < 100 : u !== "");
+    const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12), tol: clean(tol, 20), kit: clean(kit, 60) }).filter(([, v]) => v));
+    const obligatorio = /^(s[ií]|1|true|obligatorio)$/i.test(required);
+    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra, ...obligatorio ? { required: true } : {} });
+    if (out.length === GUIDE_LIMITS.repuestos)
+      break;
+  }
+  return out;
+}
+function every(km10, months2) {
+  const parts = [km10 !== null ? `${String(km10).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} km` : null, months2 !== null ? `${months2} ${months2 === 1 ? "mes" : "meses"}` : null].filter(Boolean);
+  return parts.length ? `Cada ${parts.join(" o ")}` : "";
+}
+function severeIntervals(extra) {
+  const km10 = whole(extra.severo_km), months2 = whole(extra.severo_meses);
+  return { ...km10 !== null ? { severeKm: km10 } : {}, ...months2 !== null ? { severeMonths: months2 } : {} };
+}
+function limitNumber(extra) {
+  const num8 = (v) => {
+    const n3 = Number(String(v ?? "").trim().replace(",", "."));
+    return Number.isFinite(n3) && n3 > 0 ? n3 : null;
+  };
+  const value2 = num8(extra.limite);
+  const unit = clean(extra.unidad_limite, 8).toLowerCase();
+  if (value2 === null || !unit)
+    return "";
+  const warn = num8(extra.limite_aviso);
+  return { value: value2, unit, kind: /^(max|máx)/i.test(clean(extra.limite_tipo, 12)) ? "maximo" : "minimo", ...warn !== null ? { warn } : {} };
+}
+function limitText(extra) {
+  const parametro = clean(extra.parametro, 60), nominal = clean(extra.valor_nominal, 20), limite = clean(extra.limite, 20), unidad = clean(extra.unidad_limite, 8);
+  if (!limite)
+    return "";
+  return `${parametro ? `${parametro}: ` : ""}${nominal ? `nominal ${nominal}${unidad ? ` ${unidad}` : ""}, ` : ""}l\xEDmite ${limite}${unidad ? ` ${unidad}` : ""}`.slice(0, GUIDE_LIMITS.limite);
+}
+function planGuide(extra) {
+  const guide = { accion: actionText(extra.accion), operacion: clean(extra.operacion, GUIDE_LIMITS.operacion), refProcedimiento: clean(extra.ref_procedimiento, GUIDE_LIMITS.refProcedimiento), repuestos: parseGuideParts(extra.repuestos) };
+  const optional4 = {
+    especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion),
+    torque: clean(extra.torque, GUIDE_LIMITS.torque),
+    revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)),
+    primerCambio: every(whole(extra.primer_km), whole(extra.primer_meses)).replace(/^Cada /, ""),
+    criticidad: CRITICIDADES.find((c) => c === clean(extra.criticidad, 12).toLowerCase()) ?? "",
+    condicion: clean(extra.condicion, GUIDE_LIMITS.condicion),
+    limite: limitText(extra),
+    limiteNum: limitNumber(extra),
+    verificacion: clean(extra.verificacion, GUIDE_LIMITS.verificacion),
+    advertencias: clean(extra.advertencias, GUIDE_LIMITS.advertencias),
+    variante: [extra.motor, extra.transmision, extra.traccion, extra.carroceria].map((v) => clean(v, 40)).filter(Boolean).join(" \xB7 ").slice(0, GUIDE_LIMITS.variante),
+    edicion: clean(extra.edicion_manual, GUIDE_LIMITS.edicion),
+    herramientas: clean(extra.herramientas, GUIDE_LIMITS.herramientas),
+    tiempoMin: whole(extra.tiempo_min) ?? 0,
+    codigoProcedimiento: clean(extra.codigo_procedimiento, GUIDE_LIMITS.codigoProcedimiento),
+    gama: clean(extra.gama, GUIDE_LIMITS.gama),
+    presion: (() => {
+      const p = pressureText(extra.presion_kpa);
+      return p && p !== "bad" ? p : "";
+    })(),
+    pares: parseTorque(extra.torque).items,
+    holguras: parseClearances(extra.holguras).items,
+    herramientasLista: parseTools(extra.herramientas),
+    indicador: clean(extra.indicador, 160),
+    horas: whole(extra.horas) ?? 0,
+    reinicio: clean(extra.reinicio_indicador, 300),
+    rodaje: clean(extra.rodaje, 300),
+    severoCondiciones: parseSevereConditions(extra.severo_condiciones)
+  };
+  const found = Object.fromEntries(Object.entries(optional4).filter(([, v]) => Array.isArray(v) ? v.length : v));
+  return guide.operacion || guide.refProcedimiento || guide.repuestos.length || Object.keys(found).length ? { ...guide, ...found } : null;
+}
+function guideLine(guide) {
+  return [guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento ? `${guide.codigoProcedimiento} \xB7 ` : ""}${guide.refProcedimiento}` : guide.codigoProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
+}
+var SEVERE_CONDITIONS, ACTION_CODES, PSI_PER_KPA, TORQUE_UNITS, nm, GUIDE_LIMITS, CRITICIDADES, clean, whole, withoutTorque, withoutReliability, guidePartsText;
+var init_plan_guide = __esm({
+  "packages/api/dist/domain/maintenance/plan-guide.js"() {
+    "use strict";
+    SEVERE_CONDITIONS = {
+      A: "Recorridos cortos repetidos (menos de 8 km) o mucho tiempo en ralent\xED",
+      B: "Caminos en mal estado, lodo o lastre",
+      C: "Polvo o arena",
+      D: "Fr\xEDo extremo o sal en la v\xEDa",
+      E: "Remolque, carga pesada o monta\xF1a frecuente",
+      F: "Calor ambiente alto o tr\xE1fico pesado con temperatura alta"
+    };
+    ACTION_CODES = { I: "Inspeccionar y corregir o reemplazar si hace falta", A: "Ajustar", R: "Reemplazar", T: "Apretar al par especificado", L: "Lubricar", C: "Limpiar" };
+    PSI_PER_KPA = 0.1450377;
+    TORQUE_UNITS = [[/^n\s*[·.\-]?\s*m$/i, 1], [/^kgf?\s*[·.\-]?\s*m$/i, 9.80665], [/^(lbf?\s*[·.\-]?\s*ft|ft\s*[·.\-]?\s*lbf?|lb\s*ft)$/i, 1.355818], [/^(lbf?\s*[·.\-]?\s*in|in\s*[·.\-]?\s*lbf?)$/i, 0.1129848]];
+    nm = (n3) => Math.round(n3 * 10) / 10;
+    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300, codigoProcedimiento: 80, gama: 80, variante: 120, edicion: 40, condicion: 200, limite: 160, verificacion: 300, advertencias: 300 };
+    CRITICIDADES = ["seguridad", "legal", "motor", "confort"];
+    clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+    whole = (v) => {
+      const n3 = Number(String(v ?? "").trim());
+      return Number.isInteger(n3) && n3 > 0 ? n3 : null;
+    };
+    withoutTorque = ({ torque: _torque, pares: _pares, ...guide }) => guide;
+    withoutReliability = ({ primerCambio: _a, criticidad: _b, condicion: _c, limite: _d, verificacion: _e, advertencias: _f, limiteNum: _g, holguras: _h, ...guide }) => ({
+      ...guide,
+      repuestos: guide.repuestos.map(({ required: _r, kit: _k, ...part }) => part)
+    });
+    guidePartsText = (parts) => parts.map((p) => [p.unit ? `${p.qty} ${p.unit}` : p.qty > 1 ? `${p.qty} \xD7` : "", p.name, p.spec ? `(${p.spec})` : "", p.code ?? ""].filter(Boolean).join(" ")).join("; ");
+  }
+});
+
 // packages/api/dist/domain/maintenance/component-parts.json
 var component_parts_default;
 var init_component_parts = __esm({
@@ -26624,6 +26844,7 @@ function previewImport(csv, existing = []) {
       extra: Object.fromEntries(extraCols.map(({ h, i }) => [extraKey(h), cells[i] ?? ""]).filter(([k, v]) => k && v))
     };
     row2.referencial = componentSourceError(row2) !== null;
+    errors.push(...guideErrors(row2.extra));
     if (!errors.length) {
       const k = importKey(row2);
       if (seen.has(k))
@@ -26650,6 +26871,7 @@ var init_component_import = __esm({
   "packages/api/dist/domain/maintenance/component-import.js"() {
     "use strict";
     init_plan_variant();
+    init_plan_guide();
     init_system_components();
     IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 40, maxCell: 300, maxLongCell: 1500, maxKm: 2e6, maxMonths: 600 };
     fold4 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
@@ -26679,8 +26901,8 @@ var init_component_import = __esm({
       fecha: "fecha",
       fecha_verificacion: "fecha"
     };
-    GUIDE_ALIASES = { operaciones: "operacion", pasos: "operacion", referencia_procedimiento: "ref_procedimiento", procedimiento: "ref_procedimiento", ref_manual: "ref_procedimiento", partes: "repuestos", piezas: "repuestos", revision_km: "inspeccion_km", revision_meses: "inspeccion_meses", uso_severo_km: "severo_km", uso_severo_meses: "severo_meses", especificaciones: "especificacion", par_apriete: "torque" };
-    LONG_COLUMNS = /* @__PURE__ */ new Set(["operacion", "repuestos"]);
+    GUIDE_ALIASES = { operaciones: "operacion", pasos: "operacion", referencia_procedimiento: "ref_procedimiento", procedimiento: "ref_procedimiento", ref_manual: "ref_procedimiento", partes: "repuestos", piezas: "repuestos", revision_km: "inspeccion_km", revision_meses: "inspeccion_meses", uso_severo_km: "severo_km", uso_severo_meses: "severo_meses", especificaciones: "especificacion", par_apriete: "torque", presion: "presion_kpa", presion_llantas: "presion_kpa", juego_libre: "holguras", holgura: "holguras", condiciones_severo: "severo_condiciones", horas_motor: "horas", luz_indicadora: "indicador", reinicio: "reinicio_indicador" };
+    LONG_COLUMNS = /* @__PURE__ */ new Set(["operacion", "repuestos", "torque", "holguras", "herramientas"]);
     extraKey = (h) => GUIDE_ALIASES[key(h)] ?? key(h).slice(0, 40);
     legacyImportKey = (r) => importKey({ ...r, extra: null });
     importId = (r, shopId = "") => createHash2("sha256").update(`${shopId}#${importKey(r)}`).digest("hex").slice(0, 36);
@@ -28480,79 +28702,6 @@ var init_component_sources2 = __esm({
   }
 });
 
-// packages/api/dist/domain/maintenance/plan-guide.js
-function parseGuideParts(value2) {
-  const out = [];
-  for (const piece of String(value2 ?? "").split(/[;\n]/)) {
-    const [name = "", code6 = "", qty = "", spec = "", unit = "", alt = "", kind = "", page3 = "", tol = "", required = "", kit = ""] = piece.split("|").map((x) => x.trim());
-    if (!clean(name, 80))
-      continue;
-    const u = clean(unit, 8);
-    const n3 = Number((qty || "1").replace(",", "."));
-    const valid = n3 > 0 && n3 < 1e3 && (Number.isInteger(n3) ? u !== "" || n3 < 100 : u !== "");
-    const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12), tol: clean(tol, 20), kit: clean(kit, 60) }).filter(([, v]) => v));
-    const obligatorio = /^(s[ií]|1|true|obligatorio)$/i.test(required);
-    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra, ...obligatorio ? { required: true } : {} });
-    if (out.length === GUIDE_LIMITS.repuestos)
-      break;
-  }
-  return out;
-}
-function every(km10, months2) {
-  const parts = [km10 !== null ? `${String(km10).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} km` : null, months2 !== null ? `${months2} ${months2 === 1 ? "mes" : "meses"}` : null].filter(Boolean);
-  return parts.length ? `Cada ${parts.join(" o ")}` : "";
-}
-function severeIntervals(extra) {
-  const km10 = whole(extra.severo_km), months2 = whole(extra.severo_meses);
-  return { ...km10 !== null ? { severeKm: km10 } : {}, ...months2 !== null ? { severeMonths: months2 } : {} };
-}
-function limitNumber(extra) {
-  const num8 = (v) => {
-    const n3 = Number(String(v ?? "").trim().replace(",", "."));
-    return Number.isFinite(n3) && n3 > 0 ? n3 : null;
-  };
-  const value2 = num8(extra.limite);
-  const unit = clean(extra.unidad_limite, 8).toLowerCase();
-  if (value2 === null || !unit)
-    return "";
-  const warn = num8(extra.limite_aviso);
-  return { value: value2, unit, kind: /^(max|máx)/i.test(clean(extra.limite_tipo, 12)) ? "maximo" : "minimo", ...warn !== null ? { warn } : {} };
-}
-function limitText(extra) {
-  const parametro = clean(extra.parametro, 60), nominal = clean(extra.valor_nominal, 20), limite = clean(extra.limite, 20), unidad = clean(extra.unidad_limite, 8);
-  if (!limite)
-    return "";
-  return `${parametro ? `${parametro}: ` : ""}${nominal ? `nominal ${nominal}${unidad ? ` ${unidad}` : ""}, ` : ""}l\xEDmite ${limite}${unidad ? ` ${unidad}` : ""}`.slice(0, GUIDE_LIMITS.limite);
-}
-function planGuide(extra) {
-  const guide = { accion: clean(extra.accion, 80), operacion: clean(extra.operacion, GUIDE_LIMITS.operacion), refProcedimiento: clean(extra.ref_procedimiento, GUIDE_LIMITS.refProcedimiento), repuestos: parseGuideParts(extra.repuestos) };
-  const optional4 = { especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion), torque: clean(extra.torque, GUIDE_LIMITS.torque), revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)), primerCambio: every(whole(extra.primer_km), whole(extra.primer_meses)).replace(/^Cada /, ""), criticidad: CRITICIDADES.find((c) => c === clean(extra.criticidad, 12).toLowerCase()) ?? "", condicion: clean(extra.condicion, GUIDE_LIMITS.condicion), limite: limitText(extra), limiteNum: limitNumber(extra), verificacion: clean(extra.verificacion, GUIDE_LIMITS.verificacion), advertencias: clean(extra.advertencias, GUIDE_LIMITS.advertencias), variante: [extra.motor, extra.transmision, extra.traccion, extra.carroceria].map((v) => clean(v, 40)).filter(Boolean).join(" \xB7 ").slice(0, GUIDE_LIMITS.variante), edicion: clean(extra.edicion_manual, GUIDE_LIMITS.edicion), herramientas: clean(extra.herramientas, GUIDE_LIMITS.herramientas), tiempoMin: whole(extra.tiempo_min) ?? 0, codigoProcedimiento: clean(extra.codigo_procedimiento, GUIDE_LIMITS.codigoProcedimiento), gama: clean(extra.gama, GUIDE_LIMITS.gama) };
-  const found = Object.fromEntries(Object.entries(optional4).filter(([, v]) => v));
-  return guide.operacion || guide.refProcedimiento || guide.repuestos.length || Object.keys(found).length ? { ...guide, ...found } : null;
-}
-function guideLine(guide) {
-  return [guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento ? `${guide.codigoProcedimiento} \xB7 ` : ""}${guide.refProcedimiento}` : guide.codigoProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
-}
-var GUIDE_LIMITS, CRITICIDADES, clean, whole, withoutTorque, withoutReliability, guidePartsText;
-var init_plan_guide = __esm({
-  "packages/api/dist/domain/maintenance/plan-guide.js"() {
-    "use strict";
-    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300, codigoProcedimiento: 80, gama: 80, variante: 120, edicion: 40, condicion: 200, limite: 160, verificacion: 300, advertencias: 300 };
-    CRITICIDADES = ["seguridad", "legal", "motor", "confort"];
-    clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-    whole = (v) => {
-      const n3 = Number(String(v ?? "").trim());
-      return Number.isInteger(n3) && n3 > 0 ? n3 : null;
-    };
-    withoutTorque = ({ torque: _torque, ...guide }) => guide;
-    withoutReliability = ({ primerCambio: _a, criticidad: _b, condicion: _c, limite: _d, verificacion: _e, advertencias: _f, limiteNum: _g, ...guide }) => ({
-      ...guide,
-      repuestos: guide.repuestos.map(({ required: _r, kit: _k, ...part }) => part)
-    });
-    guidePartsText = (parts) => parts.map((p) => [p.unit ? `${p.qty} ${p.unit}` : p.qty > 1 ? `${p.qty} \xD7` : "", p.name, p.spec ? `(${p.spec})` : "", p.code ?? ""].filter(Boolean).join(" ")).join("; ");
-  }
-});
-
 // packages/api/dist/domain/maintenance/maker-plan.js
 import { createHash as createHash3 } from "node:crypto";
 function makerItems(vehicle, rows76) {
@@ -28574,7 +28723,13 @@ function makerItems(vehicle, rows76) {
       continue;
     used.add(serviceId);
     const guide = planGuide(x);
-    out.push({ ...guide ? { guide } : {}, ...severeIntervals(x), serviceId, catalog: Boolean(linked), code: code6, name, systemCode, systemName: systemName || systemCode, intervalKm: row2.intervalKm ?? null, intervalMonths: row2.intervalMonths ?? null, cite: { fuente: row2.fuente, sourceUrl: row2.sourceUrl, verifiedAt: row2.verifiedAt } });
+    const whole3 = (v) => {
+      const n3 = Number(String(v ?? "").trim());
+      return Number.isInteger(n3) && n3 > 0 ? n3 : void 0;
+    };
+    const firstKm = whole3(x.primer_km), firstMonths = whole3(x.primer_meses), hours2 = whole3(x.horas), conditions = parseSevereConditions(x.severo_condiciones);
+    const triggers = { ...firstKm ? { firstKm } : {}, ...firstMonths ? { firstMonths } : {}, ...hours2 ? { hours: hours2 } : {}, ...conditions.length ? { severeConditions: conditions } : {} };
+    out.push({ ...guide ? { guide } : {}, ...severeIntervals(x), ...triggers, serviceId, catalog: Boolean(linked), code: code6, name, systemCode, systemName: systemName || systemCode, intervalKm: row2.intervalKm ?? null, intervalMonths: row2.intervalMonths ?? null, cite: { fuente: row2.fuente, sourceUrl: row2.sourceUrl, verifiedAt: row2.verifiedAt } });
   }
   const byCode = new Intl.Collator("es", { numeric: true });
   return out.sort((a, b) => byCode.compare(`${a.systemCode} ${a.systemName}`, `${b.systemCode} ${b.systemName}`) || byCode.compare(`${a.code} ${a.name}`, `${b.code} ${b.name}`));
@@ -36313,7 +36468,7 @@ function computeItem(input, serviceId) {
   const rule = resolveRules(classId, fuelId).find((r) => r.serviceId === serviceId);
   if (!rule)
     return null;
-  const severe = (input.usageProfile ?? "urbano") === "severo";
+  const severe = (input.usageProfile ?? "urbano") === "severo" && !input.intervals?.[serviceId]?.normal;
   const factor = severe ? rule.severeFactor : 1;
   const maker = input.intervals?.[serviceId];
   const makerKm = severe && maker?.severeKm ? maker.severeKm : maker?.km;
@@ -36354,6 +36509,9 @@ function computeItem(input, serviceId) {
   } else {
     const interval2 = effKm;
     dueKm = kmActive ? (Math.floor(input.odometerKm / interval2) + 1) * interval2 : input.odometerKm;
+    const firstKm = maker?.firstKm ?? null;
+    if (kmActive && firstKm && firstKm < interval2 && input.odometerKm < firstKm)
+      dueKm = firstKm;
     remainingKm = kmActive ? dueKm - input.odometerKm : null;
     const kmPerDay = estimateKmPerDay(input);
     dueDate2 = kmActive && kmPerDay > 0 ? new Date(today.getTime() + Math.round(remainingKm / kmPerDay) * MS_PER_DAY) : today;
@@ -36365,7 +36523,8 @@ function computeItem(input, serviceId) {
       const start = new Date(Date.UTC(year3, 0, 1));
       const every3 = Math.max(1, Math.round(effMonths));
       const age = Math.max(0, (today.getUTCFullYear() - year3) * 12 + today.getUTCMonth());
-      const byTime = addMonths(start, (Math.floor(age / every3) + 1) * every3);
+      const firstMonths = maker?.firstMonths ?? null;
+      const byTime = firstMonths && firstMonths < every3 && age < firstMonths ? addMonths(start, firstMonths) : addMonths(start, (Math.floor(age / every3) + 1) * every3);
       if (!kmActive || kmPerDay <= 0 || byTime.getTime() < dueDate2.getTime()) {
         dueDate2 = byTime;
         remainingDays = daysBetween(today, byTime);
@@ -41223,6 +41382,12 @@ function levelNote(vehicle, level) {
   const parts = ["intermedio", "avanzado"].map((l) => [l, locked.filter((i) => i.level === l).length]).filter(([, n3]) => n3 > 0).map(([l, n3]) => `${n3} en ${PLAN_LEVEL_LABELS[l]} (${PLAN_LEVEL_OFFER[l]}${l === "avanzado" ? ", solo flotas" : ""})`);
   return `Plan ${PLAN_LEVEL_LABELS[level]}. Vista previa de lo que no incluye: ${parts.join(" y ")}. Escribe Planes para verlo.`;
 }
+function makerFit(m, vehicle, usage, classId) {
+  const mine = parseSevereConditions(vehicle.severeConditions);
+  const normal = usage === "severo" && Boolean(m.severeConditions?.length) && mine.length > 0 && !m.severeConditions.some((c) => mine.includes(c));
+  const hours2 = usageUnitOf(classId) === "h" && m.hours ? m.hours : null;
+  return { km: hours2 ?? m.intervalKm, months: m.intervalMonths, severeKm: normal || hours2 ? null : m.severeKm ?? null, severeMonths: normal ? null : m.severeMonths ?? null, firstKm: hours2 ? null : m.firstKm ?? null, firstMonths: m.firstMonths ?? null, normal };
+}
 function makerPlanItem(m, odometerKm, lastServices, today = /* @__PURE__ */ new Date()) {
   const last = lastServices.find((l) => l.serviceId === m.serviceId);
   const dueKm = last?.nextKm ?? (last?.km ?? odometerKm) + (m.intervalKm ?? 0);
@@ -41247,7 +41412,7 @@ function planFor(vehicle) {
     const converted = overrideIntervals(overrides);
     const modelIntervals = modelPlanIntervals(Array.isArray(vehicle.modelPlan) ? vehicle.modelPlan : [], { ...vehicle, fuel: fuelId });
     const maker = makerOf(vehicle);
-    const makerIntervals = Object.fromEntries(maker.filter((m) => m.catalog).map((m) => [m.serviceId, { km: m.intervalKm, months: m.intervalMonths, severeKm: m.severeKm ?? null, severeMonths: m.severeMonths ?? null }]));
+    const makerIntervals = Object.fromEntries(maker.filter((m) => m.catalog).map((m) => [m.serviceId, makerFit(m, vehicle, usage, classId)]));
     const baseIntervals = { ...spec?.intervals ?? {}, ...modelIntervals, ...makerIntervals, ...converted.intervals };
     const plan2 = buildPlan({ vehicle: { classId, fuelId, year: Number(vehicle.year) || null, transmission: vehicle.transmission === "manual" || vehicle.transmission === "automatica" ? vehicle.transmission : null }, odometerKm: Number(vehicle.currentKm) || 0, usageProfile: usage, lastServices, intervals: baseIntervals });
     plan2.items = plan2.items.filter((item2) => !converted.disabled.has(item2.serviceId)).map((item2) => {
@@ -41261,8 +41426,10 @@ function planFor(vehicle) {
     plan2.items = plan2.items.map((item2) => COMPONENT_ONLY.has(item2.serviceId) && !done.has(item2.serviceId) ? { ...item2, status: "sin_registro" } : item2);
     const present = new Set(plan2.items.map((i) => i.serviceId));
     for (const m of maker)
-      if (!present.has(m.serviceId) && !converted.disabled.has(m.serviceId))
-        plan2.items.push(makerPlanItem(usage === "severo" ? { ...m, intervalKm: m.severeKm ?? m.intervalKm, intervalMonths: m.severeMonths ?? m.intervalMonths } : m, Number(vehicle.currentKm) || 0, lastServices));
+      if (!present.has(m.serviceId) && !converted.disabled.has(m.serviceId)) {
+        const fit = makerFit(m, vehicle, usage, classId);
+        plan2.items.push(makerPlanItem({ ...m, intervalKm: (usage === "severo" ? fit.severeKm : null) ?? fit.km, intervalMonths: (usage === "severo" ? fit.severeMonths : null) ?? fit.months }, Number(vehicle.currentKm) || 0, lastServices));
+      }
     return plan2;
   } catch {
     return null;
@@ -41332,6 +41499,7 @@ var init_plan_text = __esm({
     "use strict";
     init_critical_items();
     init_catalogs();
+    init_plan_guide();
     init_plan_engine();
     init_maintenance();
     init_plan_formatter();
@@ -44374,6 +44542,7 @@ var init_profile_edit_store = __esm({
   "packages/api/dist/infrastructure/messaging/profile-edit-store.js"() {
     "use strict";
     init_plan_variant();
+    init_plan_guide();
     init_vat();
     init_shop_vehicle_access();
     init_maintenance();
@@ -44398,11 +44567,11 @@ var init_profile_edit_store = __esm({
     PROFILE_ACTIONS = ["myProfile", "editProfile", "editVehicle", "myBusiness", "editBusiness"];
     fold15 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
     PROFILE_FIELDS = { nombre: "name", ciudad: "city", correo: "email", email: "email", sector: "zone", barrio: "zone", "barrio o sector": "zone", "sector o barrio": "zone" };
-    VEHICLE_FIELDS = { marca: "make", modelo: "model", ano: "year", a\u00F1o: "year", placa: "plate", clase: "vehicleClass", combustible: "fuel", uso: "usageProfile", transmision: "transmission", caja: "transmission", motor: "engineCode", cilindrada: "displacementL", traccion: "drive" };
+    VEHICLE_FIELDS = { marca: "make", modelo: "model", ano: "year", a\u00F1o: "year", placa: "plate", clase: "vehicleClass", combustible: "fuel", uso: "usageProfile", transmision: "transmission", caja: "transmission", motor: "engineCode", cilindrada: "displacementL", traccion: "drive", condiciones: "severeConditions", "condiciones severas": "severeConditions" };
     BUSINESS_FIELDS = { nombre: "name", "nombre comercial": "name", horario: "hours", direccion: "address", sector: "zone", ciudad: "city", servicios: "specialties", categorias: "categories", entregas: "delivery", iva: "chargesVat", "cobra iva": "chargesVat", correo: "email", contacto: "contactName", ruc: "ruc", descripcion: "description", "sobre el taller": "description", experiencia: "experienceYears", "anos de experiencia": "experienceYears" };
     REVIEWED_BUSINESS_FIELDS = /* @__PURE__ */ new Set(["name", "address", "city", "ruc"]);
     SHOP_ONLY_FIELDS = /* @__PURE__ */ new Set(["specialties", "description", "experienceYears"]);
-    WITH_ARTICLE = { bodyStyle: "el tipo de veh\xEDculo", name: "el nombre", city: "la ciudad", email: "el correo", make: "la marca", model: "el modelo", year: "el a\xF1o", plate: "la placa", engineCode: "el motor", displacementL: "la cilindrada", drive: "la tracci\xF3n", vehicleClass: "la clase", fuel: "el combustible", usageProfile: "el uso", transmission: "la transmisi\xF3n", hours: "el horario", address: "la direcci\xF3n", zone: "el sector", specialties: "los servicios", categories: "las categor\xEDas", delivery: "las entregas", chargesVat: "el cobro de IVA", contactName: "el contacto", ruc: "el RUC", description: "la descripci\xF3n", experienceYears: "los a\xF1os de experiencia" };
+    WITH_ARTICLE = { bodyStyle: "el tipo de veh\xEDculo", name: "el nombre", city: "la ciudad", email: "el correo", make: "la marca", model: "el modelo", year: "el a\xF1o", plate: "la placa", engineCode: "el motor", displacementL: "la cilindrada", drive: "la tracci\xF3n", severeConditions: "las condiciones de uso", vehicleClass: "la clase", fuel: "el combustible", usageProfile: "el uso", transmission: "la transmisi\xF3n", hours: "el horario", address: "la direcci\xF3n", zone: "el sector", specialties: "los servicios", categories: "las categor\xEDas", delivery: "las entregas", chargesVat: "el cobro de IVA", contactName: "el contacto", ruc: "el RUC", description: "la descripci\xF3n", experienceYears: "los a\xF1os de experiencia" };
     PLATE2 = /^[A-Z]{2,3}-\d{3,4}[A-Z]?$/;
     shown = (v) => v === null || v === void 0 || v === "" ? "\u2014" : String(v);
     ProfileEditStore = class {
@@ -44546,6 +44715,12 @@ var init_profile_edit_store = __esm({
               fail10("INVALID_EDIT_VALUE");
             value2 = Math.round(n3 * 10) / 10;
           }
+        } else if (column2 === "severeConditions") {
+          const raw = command.value.trim();
+          const letters = parseSevereConditions(raw);
+          if (raw && !/^ningun[ao]?$/i.test(raw) && (!letters.length || /[^a-fA-F\s,\/y]/.test(raw)))
+            fail10("INVALID_EDIT_VALUE");
+          value2 = letters.length ? letters.join("") : null;
         } else if (column2 === "drive") {
           value2 = command.value.trim() === "" ? null : normalizeDrive(command.value);
           if (command.value.trim() !== "" && !value2)
@@ -44561,7 +44736,7 @@ var init_profile_edit_store = __esm({
         }
         await this.audit(conn, userId, role, "account.vehicle.edited", "Vehicle", String(vehicle.id), { [column2]: vehicle[column2] ?? null }, { [column2]: value2 });
         const after = { ...vehicle, [column2]: value2 };
-        const replan = ["make", "model", "year", "vehicleClass", "fuel", "usageProfile", "transmission", "engineCode", "displacementL", "drive"].includes(column2) ? " El plan se recalcula con el dato nuevo: escribe Plan para verlo." : "";
+        const replan = ["make", "model", "year", "vehicleClass", "fuel", "usageProfile", "transmission", "engineCode", "displacementL", "drive", "severeConditions"].includes(column2) ? " El plan se recalcula con el dato nuevo: escribe Plan para verlo." : "";
         return { userId, message: `Listo: corregimos ${WITH_ARTICLE[column2]}. Tu veh\xEDculo: ${after.make} ${after.model} ${after.year}${after.plate ? ` (${after.plate})` : ""}.${replan}`, data: { vehicleId: vehicle.id, field: column2, value: value2 } };
       }
       /** Ficha del vehículo: el dueño, o el taller y sus técnicos si lo atendieron. El taller avisa al dueño de cada cambio. */
@@ -151653,8 +151828,17 @@ function sheetData(s,reload){const send=(field,value)=>api('/pilot/vehicle-sheet
  const rows=[editRow('Kilometraje',s.km,v=>send('kilometraje',v),{type:'number'}),editRow('Tipo de veh\xEDculo',s.bodyStyle,v=>send('tipo',v),{choices:body,labels:fromList(body),...lock}),editRow('Marca',s.make,v=>send('marca',v),Object.assign({list:'amp-marcas',max:'60'},lock)),editRow('Modelo',s.model,v=>send('modelo',v),Object.assign({list:'amp-modelos',max:'80',make:s.make},lock)),editRow('A\xF1o',s.year,v=>send('a\xF1o',v),{type:'number',...lock}),editRow('Placa',s.plate,v=>send('placa',v),lock),editRow('Uso',s.usageProfile,v=>send('uso',v),{choices:[['urbano','Urbano'],['carretera','Carretera'],['severo','Severo']],labels:{urbano:'Urbano',carretera:'Carretera',severo:'Severo'},...lock}),editRow('Transmisi\xF3n',s.transmission,v=>send('transmision',v),{choices:[['manual','Manual'],['automatica','Autom\xE1tica']],labels:{manual:'Manual',automatica:'Autom\xE1tica'},...lock})];
  const motores=[...new Set((s.engineChoices||[]).flatMap(x=>String(x).split(' / ')))].map(m=>[m,m]);
  rows.push(editRow('Motor',s.engineCode,v=>send('motor',v),Object.assign(motores.length?{choices:motores,labels:fromList(motores)}:{max:'40'},lock)),editRow('Cilindrada (L)',s.displacementL,v=>send('cilindrada',v),{type:'number',...lock}),editRow('Tracci\xF3n',s.drive,v=>send('traccion',v),{choices:[['4x2','4x2'],['4x4','4x4']],labels:{'4x2':'4x2','4x4':'4x4 / AWD'},...lock}));
+ rows.push(severeRow(s,v=>send('condiciones',v),lock));
+ const sugiere=s.severeSuggestion?h('p',{class:'note',role:'status',text:s.severeSuggestion}):null;
  const elige=motores.length&&!s.engineCode?h('p',{class:'note',role:'status',text:'El manual de este modelo trae planes para varios motores ('+motores.map(m=>m[0]).join(', ')+'). Elige el motor para usar el plan correcto; mientras tanto se muestra el plan general.'}):null;
- if(classes)rows.push(editRow('Clase',s.vehicleClass,v=>send('clase',v),{choices:classes,labels:fromList(classes),...lock}));if(fuels)rows.push(editRow('Combustible',s.fuel,v=>send('combustible',v),{choices:fuels,labels:fromList(fuels),...lock}));return h('div',{class:'list'},...(elige?[elige]:[]),...rows);}
+ if(classes)rows.push(editRow('Clase',s.vehicleClass,v=>send('clase',v),{choices:classes,labels:fromList(classes),...lock}));if(fuels)rows.push(editRow('Combustible',s.fuel,v=>send('combustible',v),{choices:fuels,labels:fromList(fuels),...lock}));return h('div',{class:'list'},...(elige?[elige]:[]),...(sugiere?[sugiere]:[]),...rows);}
+// Condiciones de uso severo de los manuales (02/12/2026): el due\xF1o marca las suyas; solo sugieren el uso severo.
+const SEVERE_TXT={A:'Recorridos cortos repetidos o mucho ralent\xED',B:'Caminos en mal estado, lodo o lastre',C:'Polvo o arena',D:'Fr\xEDo extremo o sal en la v\xEDa',E:'Remolque, carga pesada o monta\xF1a frecuente',F:'Calor alto o tr\xE1fico pesado con temperatura alta'};
+const REASON_TXT={preventivo:'Preventivo programado',condicion:'Por condici\xF3n o inspecci\xF3n',correctivo:'Correctivo o falla',campana:'Campa\xF1a del fabricante',accidente:'Accidente'};
+const WARRANTY_TXT={concesionario:'Concesionario autorizado',original:'Repuesto original'};
+function severeRow(s,save,opts){const row=h('div',{class:'kv'});const mine=s.severeConditions||[];const show=()=>{row.replaceChildren(h('small',{text:'Condiciones de uso'}),h('span',{text:mine.length?mine.map(c=>SEVERE_TXT[c]||c).join(' \xB7 '):'Ninguna marcada'}),opts&&opts.locked?h('p',{text:opts.locked}):btn('Editar','ghost',edit));};
+ const edit=()=>{const f=h('form',{class:'acts'});const boxes=Object.entries(SEVERE_TXT).map(([c,t])=>[c,h('input',{type:'checkbox',checked:mine.includes(c),'aria-label':t})]);f.append(h('p',{class:'note',text:'Marca lo que vive tu veh\xEDculo a menudo. Es la lista de los manuales para el uso severo.'}),...boxes.map(([c,b])=>h('label',{class:'note'},b,' '+SEVERE_TXT[c])),h('button',{class:'primary'},'Guardar'),btn('Cancelar','ghost',show));f.onsubmit=e=>{e.preventDefault();save(boxes.filter(([,b])=>b.checked).map(([c])=>c).join('')||'ninguna').catch(err=>status(err.message));};row.replaceChildren(f);};
+ show();return row;}
 function inspectionForm(s,reload,opts){opts=opts||{};const prior=opts.prior||null;const c=s.checklist;const key='amp-inspeccion-'+s.id+(opts.stage?'-'+opts.stage+'-'+opts.orderCode:'');const PLAN_TXT={urgente:'Plan: vencido',pronto:'Plan: pr\xF3ximo',sin_dato:'Plan: sin dato',al_dia:'Plan: al d\xEDa'};const ST_TXT={ok:'bien',observar:'observar',cambiar:'cambiar',no_aplica:'no aplica'};let draft={};try{draft=JSON.parse(sessionStorage.getItem(key)||'{}')||{};}catch{draft={};}const keep=()=>{try{sessionStorage.setItem(key,JSON.stringify(draft));}catch{}};const OPTS=[['ok','Bien'],['observar','Observar'],['cambiar','Cambiar'],['no_aplica','No aplica']];const entry=code=>draft[code]||(draft[code]={status:null,measure:''});const marked=it=>{const d=draft[it.code];return Boolean(d&&(d.status||(it.auto&&d.measure!=='')));};const sync=[];const counter=h('small',{});const refresh=()=>{sync.forEach(f=>f());const done=c.items.filter(marked).length;counter.textContent=done+' de '+c.items.length+' revisados';};
  const form=h('form',{class:'ins-form','aria-label':opts.stage==='recepcion'?'Revisi\xF3n de recepci\xF3n':opts.stage==='entrega'?'Revisi\xF3n de entrega':'Registrar inspecci\xF3n'});if(opts.stage)form.append(h('h3',{text:(opts.stage==='recepcion'?'Revisi\xF3n de recepci\xF3n \xB7 ':'Revisi\xF3n de entrega \xB7 ')+opts.orderCode}),h('p',{class:'note',text:opts.stage==='recepcion'?'Misma lista que la entrega. Cada punto muestra c\xF3mo est\xE1 en el plan del veh\xEDculo: revisa primero lo vencido, pr\xF3ximo o sin dato.':'Misma lista que la recepci\xF3n. Cada punto muestra c\xF3mo lleg\xF3 el veh\xEDculo; marca c\xF3mo sale despu\xE9s del servicio.'}));c.areas.forEach((area,i)=>{const list=c.items.filter(x=>x.area===area.id);if(!list.length)return;const count=h('small',{});const box=h('details',{open:i===0},h('summary',{},h('span',{text:area.name}),count));sync.push(()=>{count.textContent=list.filter(marked).length+'/'+list.length;});for(const it of list){const d=entry(it.code);const op=h('div',{class:'ins-op',role:'group','aria-label':it.name});const opts=OPTS.map(([v,label])=>{const b=h('button',{type:'button',class:'chip',onclick:()=>{d.status=d.status===v?null:v;keep();refresh();}},label);sync.push(()=>b.setAttribute('aria-pressed',String(d.status===v)));return b;});op.append(...opts);const info=[it.plan?PLAN_TXT[it.plan]+(it.serviceName?' ('+it.serviceName+')':''):null,prior&&prior[it.code]?'Al ingreso: '+ST_TXT[prior[it.code]]:it.last?'\xDAltima revisi\xF3n: '+ST_TXT[it.last]:null].filter(Boolean).join(' \xB7 ');const row=h('div',{class:'ins-it'+(it.plan==='urgente'||it.plan==='pronto'||it.plan==='sin_dato'?' ins-pend':''),'data-code':it.code},h('div',{},h('b',{text:it.code+' \xB7 '+it.name}),h('small',{text:it.hint}),info?h('small',{class:'ins-plan',text:info}):null),op);if(it.unit){const m=h('input',{type:'number',step:'0.1',min:'0',max:'1000',inputmode:'decimal','aria-label':'Medida de '+it.name+' en '+it.unit,value:d.measure});m.addEventListener('input',()=>{d.measure=m.value;if(it.auto&&m.value!=='')d.status=null;keep();refresh();});row.append(h('label',{class:'ins-med'},m,it.unit),it.auto?h('small',{text:'Con la medida, el estado se calcula al guardar.'}):null);}box.append(row);}form.append(box);});
  const note=h('textarea',{maxlength:'300',placeholder:'Nota para el due\xF1o (opcional)','aria-label':'Nota para el due\xF1o'});const rest=btn('Marcar el resto como bien','ghost',()=>{for(const it of c.items){const d=entry(it.code);if(!d.status&&!(it.auto&&d.measure!==''))d.status='ok';}keep();refresh();});const save=h('button',{class:'primary'},'Guardar inspecci\xF3n');form.append(h('div',{class:'ins-pie'},counter,rest),note,h('p',{class:'note',text:'Al guardar, el due\xF1o recibe el resumen en su orden y su ficha, lo revisado en buen estado queda en el historial del plan y se crean las alertas de lo que hay que cambiar u observar.'}),save);
@@ -151708,22 +151892,25 @@ function recordForm(s,e,rec,reload,appt){
  const procRef=h('input',{type:'text',maxlength:'200','aria-label':'Procedimiento del manual',placeholder:'Procedimiento del manual (secci\xF3n o p\xE1gina)',value:rec?rec.procedureRef||'':guide?[guide.codigoProcedimiento,guide.refProcedimiento].filter(Boolean).join(' \xB7 '):''});
  const tools=h('input',{type:'text',maxlength:'300','aria-label':'Herramientas usadas',placeholder:'Herramientas usadas',value:rec?rec.tools||'':guide&&guide.herramientas||''});
  const timeMin=h('input',{type:'number',min:'1',max:'1440',inputmode:'numeric','aria-label':'Tiempo real en minutos',placeholder:guide&&guide.tiempoMin?'Tiempo real (min) \xB7 estimado '+guide.tiempoMin:'Tiempo real (min)',value:rec&&rec.timeMin!==null?rec.timeMin:''});
- const torque=s.editor==='taller'?h('input',{type:'text',maxlength:'300','aria-label':'Pares de apriete aplicados',placeholder:'Pares de apriete aplicados',value:rec?rec.torque||'':guide&&guide.torque||''}):null;
+ const torque=s.editor==='taller'?h('input',{type:'text',maxlength:'300','aria-label':'Pares de apriete aplicados',placeholder:'Pares de apriete aplicados',value:rec?rec.torque||'':guide&&guide.pares&&guide.pares.length?guide.pares.map(t=>t.elemento+' '+t.nm+' N\xB7m'+(t.angulo?' + '+t.angulo:'')).join('; ').slice(0,300):guide&&guide.torque||''}):null;
  const cost=h('input',{type:'number',min:'0',max:'100000',step:'0.01',inputmode:'decimal','aria-label':'Costo en d\xF3lares',placeholder:'Costo $',value:rec&&rec.costUsd!==null?rec.costUsd:''});
  const shopName=h('input',{type:'text',maxlength:'120','aria-label':'Taller',placeholder:'Taller (si fue fuera de AutoMantPro)',value:rec&&rec.source==='dueno'?rec.shopName||'':''});
  const tech=h('input',{type:'text',maxlength:'80','aria-label':'T\xE9cnico',placeholder:'T\xE9cnico que lo hizo',value:rec&&rec.technician||''});
  const finding=h('select',{'aria-label':'Estado encontrado'},h('option',{value:'',text:'Estado encontrado'}),...Object.entries(FINDING).map(([v,t])=>h('option',{value:v,text:t})));finding.value=rec&&rec.finding||'';
  const nextAt=h('input',{type:'date','aria-label':'Fecha del pr\xF3ximo servicio',value:rec&&rec.nextDueAt||''});
  const nextKm=h('input',{type:'number',min:'0',max:'2000000',inputmode:'numeric','aria-label':'Km del pr\xF3ximo servicio',placeholder:'Km del pr\xF3ximo servicio',value:rec&&rec.nextDueKm!==null?rec.nextDueKm:''});
+ const reason=h('select',{'aria-label':'Motivo del trabajo'},h('option',{value:'',text:'Motivo del trabajo'}),...Object.entries(REASON_TXT).map(([v,t])=>h('option',{value:v,text:t})));reason.value=rec&&rec.reason||(guide?'preventivo':'');
+ const warr=Object.fromEntries(Object.entries(WARRANTY_TXT).map(([v,t])=>[v,h('input',{type:'checkbox',checked:!!(rec&&rec.warranty&&rec.warranty.includes(v)),'aria-label':t})]));const warrBox=h('div',{class:'chips'},...Object.entries(WARRANTY_TXT).map(([v,t])=>h('label',{class:'note'},warr[v],' '+t)));
+ const dtc=h('input',{type:'text',maxlength:'60','aria-label':'C\xF3digos de falla (OBD)',placeholder:'C\xF3digos de falla OBD, si hubo (P0301, U0100)',value:rec&&rec.dtc||''});
  const photo=h('input',{type:'file',accept:'image/jpeg,image/png','aria-label':'Foto del servicio (opcional)'});
  const save=h('button',{class:'primary'},rec?'Guardar cambios':'Guardar registro');
  let extra=null;const extraBox=h('div',{});if(!rec&&s.editor==='taller'&&typeof planExtras==='function')loadShopForms(false).then(()=>{extra=planExtras();if(extra)extraBox.append(extra.node);});
- f.append(h('p',{class:'sub',text:(rec?'Corregir':'Nuevo')+' registro \xB7 '+e.element+(appt?' \xB7 cita '+appt.ref:'')}),h('div',{class:'grid2'},done,kmIn),...(guide?[h('p',{class:'note',text:'Operaci\xF3n y repuestos precargados del manual: corrige lo que no se hizo as\xED.'})]:[]),op,procRef,detail,parts,tools,...(torque?[torque]:[]),h('div',{class:'grid2'},timeMin,cost),finding,s.editor==='taller'?tech:shopName,h('p',{class:'sub',text:'Pr\xF3ximo servicio (opcional)'}),h('div',{class:'grid2'},nextAt,nextKm),h('label',{class:'note'},'Foto (opcional) ',photo),extraBox,save,btn('Cancelar','ghost',()=>reload()));
+ f.append(h('p',{class:'sub',text:(rec?'Corregir':'Nuevo')+' registro \xB7 '+e.element+(appt?' \xB7 cita '+appt.ref:'')}),h('div',{class:'grid2'},done,kmIn),...(guide?[h('p',{class:'note',text:'Operaci\xF3n y repuestos precargados del manual: corrige lo que no se hizo as\xED.'})]:[]),op,procRef,detail,parts,tools,...(torque?[torque]:[]),h('div',{class:'grid2'},timeMin,cost),h('div',{class:'grid2'},finding,reason),dtc,warrBox,s.editor==='taller'?tech:shopName,h('p',{class:'sub',text:'Pr\xF3ximo servicio (opcional)'}),h('div',{class:'grid2'},nextAt,nextKm),h('label',{class:'note'},'Foto (opcional) ',photo),extraBox,save,btn('Cancelar','ghost',()=>reload()));
  f.onsubmit=async ev=>{ev.preventDefault();
   const list=[];for(const line of parts.value.split(NL)){const c=line.split('|').map(x=>x.trim());if(!c[0])continue;const q=Number((c[3]||'1').replace(',','.'));const unit=c[4]?c[4].slice(0,8):'';if(!(q>0&&q<1000)||(Number.isInteger(q)?q>99&&!unit:!unit)){status('Cantidad no v\xE1lida en \xAB'+c[0].slice(0,40)+'\xBB: con decimales escribe tambi\xE9n la unidad (L, ml\u2026).');return;}list.push(Object.assign({name:c[0].slice(0,80),brand:c[1]?c[1].slice(0,60):null,code:c[2]?c[2].slice(0,40):null,qty:q},unit?{unit}:{},c[5]?{spec:c[5].slice(0,120)}:{},['fluido','repuesto','consumible'].includes(c[6])?{kind:c[6]}:{}));}
   if(list.length>12){status('M\xE1ximo 12 repuestos por registro.');return;}
   if(extra){const m=extra.missing();if(m){status('Falta: '+m+'.');return;}}
-  const body={km:Number(kmIn.value),doneAt:done.value,operation:op.value.trim()||null,procedureRef:procRef.value.trim()||null,detail:detail.value.trim()||null,parts:list,tools:tools.value.trim()||null,timeMin:timeMin.value===''?null:Number(timeMin.value),torque:torque?(torque.value.trim()||null):null,costUsd:cost.value===''?null:Number(cost.value),technician:s.editor==='taller'?(tech.value.trim()||null):(rec&&rec.technician||null),shopName:s.editor==='taller'?null:(shopName.value.trim()||null),finding:finding.value||null,nextDueAt:nextAt.value||null,nextDueKm:nextKm.value===''?null:Number(nextKm.value)};
+  const body={km:Number(kmIn.value),doneAt:done.value,operation:op.value.trim()||null,procedureRef:procRef.value.trim()||null,detail:detail.value.trim()||null,parts:list,tools:tools.value.trim()||null,timeMin:timeMin.value===''?null:Number(timeMin.value),torque:torque?(torque.value.trim()||null):null,costUsd:cost.value===''?null:Number(cost.value),technician:s.editor==='taller'?(tech.value.trim()||null):(rec&&rec.technician||null),shopName:s.editor==='taller'?null:(shopName.value.trim()||null),finding:finding.value||null,nextDueAt:nextAt.value||null,nextDueKm:nextKm.value===''?null:Number(nextKm.value),reason:reason.value||null,warranty:Object.keys(warr).filter(k=>warr[k].checked),dtc:dtc.value.trim()||null};
   save.disabled=true;
   try{let id=rec&&rec.id;
    if(rec)await api('/pilot/plan-records/update',{method:'POST',body:JSON.stringify(Object.assign({id:rec.id},body))});
@@ -151737,8 +151924,8 @@ async function recordPhotos(s,e,r,area){area.replaceChildren(h('p',{class:'note'
 // Insumos y repuestos de una operaci\xF3n: cada uno con su especificaci\xF3n, cantidad y c\xF3digo del fabricante.
 function insumos(list){return h('ul',{class:'insumos','aria-label':'Insumos y repuestos'},...list.map(p=>h('li',{},h('b',{text:p.kind?p.name+' \xB7 '+p.kind:p.name}),(p.unit||p.qty>1||p.spec||p.required||p.kit)?h('span',{text:[p.unit?p.qty+' '+p.unit+(p.tol?' \xB1 '+p.tol:''):p.qty>1?p.qty+' unidades':null,p.spec,p.required?'Reemplazo obligatorio':null,p.kit?'Kit: '+p.kit:null].filter(Boolean).join(' \xB7 ')}):null,h('span',{class:'cod',text:p.code?'C\xF3digo '+p.code:'Sin c\xF3digo del fabricante'}),p.alt?h('span',{text:'Equivalentes: '+p.alt}):null,p.page?h('span',{class:'cod',text:'Manual p\xE1g. '+p.page}):null)));}
 function entryHistory(s,e,reload){const recs=(s.records||[]).filter(r=>r.serviceId===e.serviceId);const box=h('div',{class:'hist'});
- const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.codigoProcedimiento?'C\xF3digo de procedimiento: '+g.codigoProcedimiento+(g.gama?' \xB7 gama '+g.gama:''):null,g.variante?'Gama: '+g.variante:null,g.primerCambio?'Primer cambio: '+g.primerCambio:null,g.criticidad?'Criticidad: '+g.criticidad:null,g.condicion?'Se adelanta si: '+g.condicion:null,g.limite?'L\xEDmite: '+g.limite:null,g.advertencias?'Advertencias: '+g.advertencias:null,g.verificacion?'Al terminar, comprobar: '+g.verificacion:null,g.edicion?'Edici\xF3n del manual: '+g.edicion:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
- for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' \xD7':null,p.name,p.spec?'('+p.spec+')':null,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,r.tools?h('small',{text:'Herramientas: '+r.tools}):null,r.torque?h('small',{text:'Par de apriete: '+r.torque}):null,r.timeMin?h('small',{text:'Tiempo: '+r.timeMin+' min'}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
+ const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientasLista&&g.herramientasLista.length?'Herramientas: '+g.herramientasLista.map(t=>t.name+(t.code?' ('+t.code+')':'')).join('; '):g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.codigoProcedimiento?'C\xF3digo de procedimiento: '+g.codigoProcedimiento+(g.gama?' \xB7 gama '+g.gama:''):null,g.variante?'Gama: '+g.variante:null,g.primerCambio?'Primer cambio: '+g.primerCambio:null,g.horas?'Con hor\xF3metro: cada '+g.horas+' horas de motor':null,g.indicador?'Tambi\xE9n cuando: '+g.indicador:null,g.severoCondiciones&&g.severoCondiciones.length?'Uso severo si: '+g.severoCondiciones.map(c=>c+') '+(SEVERE_TXT[c]||'')).join(' \xB7 '):null,g.presion?'Presi\xF3n de llantas: '+g.presion:null,...(g.holguras||[]).map(c=>'Holgura \xB7 '+c.parametro+': '+(c.min!==null&&c.max!==null?c.min+'\u2013'+c.max:c.min!==null?'m\xEDn. '+c.min:'m\xE1x. '+c.max)+' '+c.unidad),g.reinicio?'Reiniciar el indicador de servicio: '+g.reinicio:null,g.rodaje?'Rodaje: '+g.rodaje:null,g.criticidad?'Criticidad: '+g.criticidad:null,g.condicion?'Se adelanta si: '+g.condicion:null,g.limite?'L\xEDmite: '+g.limite:null,g.advertencias?'Advertencias: '+g.advertencias:null,g.verificacion?'Al terminar, comprobar: '+g.verificacion:null,g.edicion?'Edici\xF3n del manual: '+g.edicion:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.pares&&g.pares.length)for(const t of g.pares)box.append(h('p',{class:'note',text:'Par de apriete \xB7 '+t.elemento+': '+t.nm+' N\xB7m'+(t.minNm!==undefined?' ('+t.minNm+'\u2013'+t.maxNm+')':'')+(t.angulo?' + '+t.angulo:'')+(t.original?' [manual: '+t.original+']':'')+(t.secuencia?' \xB7 secuencia: '+t.secuencia:'')}));else if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
+ for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' \xD7':null,p.name,p.spec?'('+p.spec+')':null,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,r.tools?h('small',{text:'Herramientas: '+r.tools}):null,r.torque?h('small',{text:'Par de apriete: '+r.torque}):null,r.timeMin?h('small',{text:'Tiempo: '+r.timeMin+' min'}):null,r.reason?h('small',{text:'Motivo: '+(REASON_TXT[r.reason]||r.reason)}):null,r.dtc?h('small',{text:'C\xF3digos de falla: '+r.dtc}):null,r.warranty&&r.warranty.length?h('small',{text:'Garant\xEDa: '+r.warranty.map(w=>WARRANTY_TXT[w]||w).join(' y ').toLowerCase()}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
   const area=h('div',{class:'chips'});const acts=h('div',{class:'acts'});acts.append(btn('Fotos','ghost',()=>recordPhotos(s,e,r,area)));
   if(r.canEdit)acts.append(btn('Corregir','ghost',()=>{line.replaceWith(recordForm(s,e,r,reload));}),btn('Quitar','ghost',async()=>{if(!window.confirm('\xBFQuitar este registro del historial? El plan se recalcula sin \xE9l.'))return;try{const x=await api('/pilot/plan-records/remove',{method:'POST',body:JSON.stringify({id:r.id})});status(x.message);reload();}catch(err){status(err.message);}}));
   if(r.canVoid)acts.append(reasonBtn('Anular con motivo',async(why)=>{if(!window.confirm('\xBFAnular este registro? Ya pas\xF3 el plazo para corregirlo: sale del historial y del plan, y avisamos al due\xF1o con tu motivo.'))return;try{const x=await api('/pilot/plan-records/void',{method:'POST',body:JSON.stringify({id:r.id,reason:why})});status(x.message);reload();}catch(err){status(err.message);}}));
@@ -156686,6 +156873,16 @@ import { randomUUID as randomUUID59 } from "node:crypto";
 var rows49 = async (c, sql, args = []) => (await c.query(sql, args))[0];
 var PART_KINDS = ["fluido", "repuesto", "consumible"];
 var SHOP_EDIT_DAYS = 30;
+var RECORD_REASONS = ["preventivo", "condicion", "correctivo", "campana", "accidente"];
+var WARRANTY_MARKS = ["concesionario", "original"];
+function cleanDtc(v) {
+  const list7 = String(v ?? "").toUpperCase().split(/[\s,;]+/).filter(Boolean);
+  if (!list7.length)
+    return null;
+  if (list7.length > 5 || list7.some((c) => !/^[PBCU][0-9A-F]{4}$/.test(c)))
+    return "bad";
+  return [...new Set(list7)].join(", ");
+}
 var text11 = (v, max) => {
   const s = typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "";
   return s ? s.slice(0, max) : null;
@@ -156721,7 +156918,18 @@ function cleanFields(input) {
   const timeMin = input.timeMin === null || input.timeMin === void 0 ? null : Number(input.timeMin);
   if (timeMin !== null && (!Number.isInteger(timeMin) || timeMin < 1 || timeMin > 1440))
     return null;
+  if (input.reason && !RECORD_REASONS.includes(input.reason))
+    return null;
+  const warranty = Array.isArray(input.warranty) ? [...new Set(input.warranty)] : [];
+  if (warranty.some((w) => !WARRANTY_MARKS.includes(w)))
+    return null;
+  const dtc = cleanDtc(input.dtc);
+  if (dtc === "bad")
+    return null;
   return {
+    reason: input.reason ?? null,
+    warranty: WARRANTY_MARKS.filter((w) => warranty.includes(w)),
+    dtc,
     detail: text11(input.detail, 500),
     parts: cleanParts,
     costUsd: cost === null ? null : Math.round(cost * 100) / 100,
@@ -156738,7 +156946,7 @@ function cleanFields(input) {
   };
 }
 function hasFields(f) {
-  return Boolean(f.detail || f.parts.length || f.costUsd !== null || f.shopName || f.technician || f.finding || f.nextDueAt || f.nextDueKm !== null || f.operation || f.procedureRef || f.tools || f.timeMin !== null || f.torque);
+  return Boolean(f.detail || f.parts.length || f.costUsd !== null || f.shopName || f.technician || f.finding || f.nextDueAt || f.nextDueKm !== null || f.operation || f.procedureRef || f.tools || f.timeMin !== null || f.torque || f.reason || f.warranty.length || f.dtc);
 }
 function canEditRecord(record, viewer, now = Date.now()) {
   if (viewer.role === "dueno")
@@ -156770,6 +156978,7 @@ var parseParts = (v) => {
 };
 async function listPlanRecords(conn, vehicleId, viewer) {
   const queries = [
+    "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, r.reason, r.warranty, r.dtc, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200"
@@ -156807,6 +157016,9 @@ async function listPlanRecords(conn, vehicleId, viewer) {
     appointment: r.appointmentId ? `C-${String(r.appointmentId).replace(/-/g, "").slice(0, 6).toUpperCase()}` : null,
     canEdit: canEditRecord(r, viewer),
     editedAt: ecDay4(r.updatedAt),
+    reason: r.reason ? String(r.reason) : null,
+    warranty: r.warranty ? String(r.warranty).split(",").filter(Boolean) : [],
+    dtc: r.dtc ? String(r.dtc) : null,
     canVoid: viewer.role === "taller" && !!viewer.shopId && String(r.shopId ?? "") === viewer.shopId && !canEditRecord(r, viewer)
   }));
 }
@@ -157295,6 +157507,8 @@ var VehiclePlanOverrideStore = class {
           await c.query("UPDATE `VehicleServiceRecord` SET operation=?, procedureRef=? WHERE id=?", [fields.operation, fields.procedureRef, id3]);
         if (fields.tools || fields.timeMin !== null || role === "taller" && fields.torque)
           await this.saveGuideFields(c, id3, fields, role);
+        if (fields.reason || fields.warranty.length || fields.dtc)
+          await this.saveReasonFields(c, id3, fields);
       } catch (err4) {
         if (err4.code !== "ER_BAD_FIELD_ERROR")
           throw err4;
@@ -157318,6 +157532,17 @@ var VehiclePlanOverrideStore = class {
       if (err4.code !== "ER_BAD_FIELD_ERROR")
         throw err4;
       if (fields.tools || fields.timeMin !== null || torque)
+        throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
+    }
+  }
+  /** Motivo, garantía y códigos de falla (02/12/2026). Antes de «Aplicar actualizaciones» solo falla si traen datos. */
+  async saveReasonFields(c, id3, fields) {
+    try {
+      await c.query("UPDATE `VehicleServiceRecord` SET reason=?, warranty=?, dtc=? WHERE id=?", [fields.reason, fields.warranty.length ? fields.warranty.join(",") : null, fields.dtc, id3]);
+    } catch (err4) {
+      if (err4.code !== "ER_BAD_FIELD_ERROR")
+        throw err4;
+      if (fields.reason || fields.warranty.length || fields.dtc)
         throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
     }
   }
@@ -157349,6 +157574,7 @@ var VehiclePlanOverrideStore = class {
           throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
       }
       await this.saveGuideFields(c, input.id, fields, role);
+      await this.saveReasonFields(c, input.id, fields);
       await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.service-record.update", userId, role, "VehicleServiceRecord", input.id, JSON.stringify({ serviceId: record.serviceId, km: record.km, doneAt: record.doneAt }), JSON.stringify({ ...after, detail: after.detail ? "(texto)" : null, operation: after.operation ? "(texto)" : null })]);
     });
   }
@@ -158213,6 +158439,8 @@ var PilotPanelStore = class {
       engineCode: vehicle.engineCode ? String(vehicle.engineCode) : null,
       displacementL: Number(vehicle.displacementL) > 0 ? Number(vehicle.displacementL) : null,
       drive: vehicle.drive === "4x2" || vehicle.drive === "4x4" ? String(vehicle.drive) : null,
+      severeConditions: parseSevereConditions(vehicle.severeConditions),
+      severeSuggestion: severeSuggestion(vehicle),
       engineChoices: matchingComponentVariant([...COMPONENT_SOURCES, ...await verifiedComponentRows(conn, String(vehicle.make ?? ""), "").catch(() => [])], vehicle).engineChoices,
       ownerName: editor === "taller" && vehicle.ownerName && await showsOwnerName(conn, viewer.shopId) ? String(vehicle.ownerName) : null,
       editor,
@@ -159351,6 +159579,9 @@ var recordFields = {
   tools: external_exports.string().max(300).nullable().optional(),
   timeMin: external_exports.number().int().min(1).max(1440).nullable().optional(),
   torque: external_exports.string().max(300).nullable().optional(),
+  reason: external_exports.enum(["preventivo", "condicion", "correctivo", "campana", "accidente"]).nullable().optional(),
+  warranty: external_exports.array(external_exports.enum(["concesionario", "original"])).max(2).nullable().optional(),
+  dtc: external_exports.string().max(60).nullable().optional(),
   costUsd: external_exports.number().min(0).max(1e5).nullable().optional(),
   shopName: external_exports.string().max(120).nullable().optional(),
   technician: external_exports.string().max(80).nullable().optional(),
