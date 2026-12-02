@@ -20123,9 +20123,9 @@ var require_pool_connection2 = __commonJS({
     "use strict";
     var Connection = require_connection3();
     var PoolConnection = class extends Connection {
-      constructor(pool, options) {
+      constructor(pool2, options) {
         super(options);
-        this._pool = pool;
+        this._pool = pool2;
         this._released = false;
         this.lastActiveTime = Date.now();
         this.once("end", () => {
@@ -20173,9 +20173,9 @@ var require_pool_connection2 = __commonJS({
         if (!this._pool || this._pool._closed) {
           return;
         }
-        const pool = this._pool;
+        const pool2 = this._pool;
         this._pool = null;
-        pool._removeConnection(this);
+        pool2._removeConnection(this);
       }
       promise(promiseImpl) {
         const PromisePoolConnection = require_pool_connection();
@@ -20521,11 +20521,11 @@ var require_pool2 = __commonJS({
     var inheritEvents = require_inherit_events();
     var BasePool = require_pool();
     var PromisePool = class _PromisePool extends EventEmitter {
-      constructor(pool, thePromise) {
+      constructor(pool2, thePromise) {
         super();
-        this.pool = pool;
+        this.pool = pool2;
         this.Promise = thePromise || Promise;
-        inheritEvents(pool, this, ["acquire", "connection", "enqueue", "release"]);
+        inheritEvents(pool2, this, ["acquire", "connection", "enqueue", "release"]);
       }
       getConnection() {
         const corePool = this.pool;
@@ -21264,6 +21264,73 @@ var require_promise = __commonJS({
     )
   );
 })();
+
+// packages/api/src/infrastructure/schema-setup/connection-pool.ts
+var SESSION_STATE = /\b(START\s+TRANSACTION|BEGIN|GET_LOCK|LOCK\s+TABLES|SET\s+(SESSION|@))/i;
+var POOL_DEFAULTS = { connectionLimit: 10, acquireTimeoutMs: 1e4, idleTimeoutMs: 3e4 };
+var pool = null;
+var acquireTimeoutMs = POOL_DEFAULTS.acquireTimeoutMs;
+function connectionPoolEnabled() {
+  return pool !== null;
+}
+async function acquire(current) {
+  let timer;
+  let timedOut = false;
+  const pending = current.getConnection();
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      reject(Object.assign(new Error("No hay conexiones libres con la base de datos"), { code: "DB_POOL_TIMEOUT" }));
+    }, acquireTimeoutMs);
+    timer.unref?.();
+  });
+  pending.then((conn2) => {
+    if (timedOut) conn2.release();
+  }, () => void 0);
+  try {
+    return await Promise.race([pending, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function borrowConnection() {
+  const current = pool;
+  if (!current) throw new Error("El pool de conexiones no est\xE1 activo");
+  const conn2 = await acquire(current);
+  let dirty = false;
+  let broken = false;
+  let returned = false;
+  return {
+    async query(sql, params) {
+      if (returned) throw new Error("La conexi\xF3n ya fue devuelta al pool");
+      if (SESSION_STATE.test(sql)) dirty = true;
+      try {
+        return await conn2.query(sql, params);
+      } catch (error) {
+        if (error.fatal) broken = true;
+        throw error;
+      }
+    },
+    async end() {
+      if (returned) return;
+      returned = true;
+      if (broken) {
+        conn2.destroy();
+        return;
+      }
+      if (dirty) {
+        try {
+          await conn2.query("ROLLBACK");
+          await conn2.query("DO RELEASE_ALL_LOCKS()");
+        } catch {
+          conn2.destroy();
+          return;
+        }
+      }
+      conn2.release();
+    }
+  };
+}
 
 // packages/api/src/infrastructure/schema-setup/local-agent-statements.ts
 var LOCAL_AGENT_TABLES = ["LocalAgentReply", "WhatsAppIdentity", "WhatsAppLinkCode", "PilotIdempotencyReceipt", "LocalAgentTask", "AgentInstruction"];
@@ -23401,6 +23468,7 @@ var CHAT_STATEMENTS = [
 var ALL_STATEMENTS = [...SCHEMA_STATEMENTS, ...EXTRA_STATEMENTS, ...AGENT_STATEMENTS, ...LOCAL_MARKETPLACE_STATEMENTS, ...LOCAL_AGENT_STATEMENTS, ...VEHICLE_CARE_STATEMENTS, ...FLEET_STATEMENTS, ...BILLING_STATEMENTS, ...MAP_STATEMENTS, ...WEB_LOGIN_STATEMENTS, ...PLAN_OVERRIDE_STATEMENTS, ...MODEL_PLAN_STATEMENTS, ...MODEL_PLAN_SEED, ...WORK_ORDER_RECORD_STATEMENTS, ...WORK_ORDER_CLAIM_STATEMENTS, ...COURSES_STATEMENTS, ...INSPECTION_STATEMENTS, ...PART_ORDER_STATEMENTS, ...CATALOG_TARIFF_STATEMENTS, ...RECONTACT_STATEMENTS, ...SUPPLY_STATEMENTS, ...WALKIN_STATEMENTS, ...READY_STATEMENTS, ...REVIEW_STATEMENTS, ...SUBSCRIPTION_RECEIPT_STATEMENTS, ...CASH_STATEMENTS, ...REPORT_STATEMENTS, ...IN_PERSON_STATEMENTS, ...COMPROBANTE_STATEMENTS, ...FOUNDER_STATEMENTS, ...SHOP_COVER_STATEMENTS, ...PLAN_RECORD_STATEMENTS, ...VAT_STATEMENTS, ...OPERATOR_KEY_STATEMENTS, ...AD_STATEMENTS, ...SHOP_FORM_STATEMENTS, ...DIRECTORY_STATEMENTS, ...SHOP_CATALOG_STATEMENTS, ...QR_LINK_STATEMENTS, ...NOTIFICATION_STATEMENTS, ...PART_COMPONENT_STATEMENTS, ...PART_PROPOSAL_STATEMENTS, ...CHAT_STATEMENTS];
 var EXPECTED_TABLES2 = [...EXPECTED_TABLES, ...EXTRA_TABLES, ...AGENT_TABLES, ...LOCAL_MARKETPLACE_TABLES, ...LOCAL_AGENT_TABLES, ...VEHICLE_CARE_TABLES, ...FLEET_TABLES, ...BILLING_TABLES, ...MAP_TABLES, ...WEB_LOGIN_TABLES, ...PLAN_OVERRIDE_TABLES, ...MODEL_PLAN_TABLES, ...WORK_ORDER_RECORD_TABLES, ...WORK_ORDER_CLAIM_TABLES, ...COURSES_TABLES, ...INSPECTION_TABLES, ...PART_ORDER_TABLES, ...CATALOG_TARIFF_TABLES, ...RECONTACT_TABLES, ...SUPPLY_TABLES, "WorkOrderReady", "WorkOrderInPersonApproval", ...REVIEW_TABLES, ...SUBSCRIPTION_RECEIPT_TABLES, ...CASH_TABLES, ...REPORT_TABLES, ...COMPROBANTE_TABLES, ...FOUNDER_TABLES, ...SHOP_PHOTO_TABLES, ...OPERATOR_KEY_TABLES, ...AD_TABLES, ...SHOP_FORM_TABLES, ...DIRECTORY_TABLES, ...SHOP_CATALOG_TABLES, ...QR_LINK_TABLES, ...NOTIFICATION_TABLES, ...PART_PROPOSAL_TABLES, ...CHAT_TABLES];
 async function openConnection(env = process.env) {
+  if (env === process.env && connectionPoolEnabled()) return borrowConnection();
   const mysql = await Promise.resolve().then(() => __toESM(require_promise(), 1));
   let conn2;
   if (env.DATABASE_URL?.trim()) {

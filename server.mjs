@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='56e19fb71f9c75efe020ec0c81628ed3267098b9'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3f38347d5a53a42581d27aaf7ed00a1d7102d755'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -341,3270 +341,6 @@ var init_catalog = __esm({
     money = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 99999 ? round2(v) : void 0;
     count = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1e5 ? v : void 0;
     fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/local-agent-statements.js
-var LOCAL_AGENT_TABLES, LOCAL_AGENT_STATEMENTS;
-var init_local_agent_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/local-agent-statements.js"() {
-    "use strict";
-    LOCAL_AGENT_TABLES = ["LocalAgentReply", "WhatsAppIdentity", "WhatsAppLinkCode", "PilotIdempotencyReceipt", "LocalAgentTask", "AgentInstruction"];
-    LOCAL_AGENT_STATEMENTS = [
-      { kind: "createTable", target: "LocalAgentReply", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentReply` (wamid VARCHAR(191) COLLATE utf8mb4_bin PRIMARY KEY, userId VARCHAR(191) NOT NULL, leaseToken VARCHAR(36) NOT NULL, message TEXT NOT NULL, channel VARCHAR(20) NOT NULL, executedCommand BOOLEAN NOT NULL DEFAULT false, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX LocalAgentReply_user_idx(userId,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "LocalAgentTask", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentTask` (id VARCHAR(191) PRIMARY KEY, type ENUM('responder_consulta','clasificar_mensaje','enviar_aviso_whatsapp','correr_pruebas','tomar_capturas','revisar_diff','reporte_estado') NOT NULL, status ENUM('queued','processing','done','failed') NOT NULL DEFAULT 'queued', payload JSON NULL, result TEXT NULL, errorCode VARCHAR(64) NULL, idempotencyKey VARCHAR(191) NOT NULL UNIQUE, createdBy VARCHAR(191) NOT NULL, leaseToken VARCHAR(64) NULL, leaseUntil DATETIME(3) NULL, attempts INT NOT NULL DEFAULT 0, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), completedAt DATETIME(3) NULL, INDEX LocalAgentTask_status_created_idx(status,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "AgentInstruction", sql: "CREATE TABLE IF NOT EXISTS `AgentInstruction` (id VARCHAR(191) PRIMARY KEY, authorId VARCHAR(191) NOT NULL, kind VARCHAR(40) NOT NULL, risk ENUM('leer','bajo','riesgo') NOT NULL, text TEXT NOT NULL, status ENUM('propuesta','en_cola','procesando','hecha','fallida','rechazada') NOT NULL, result TEXT NULL, errorCode VARCHAR(64) NULL, decidedBy VARCHAR(191) NULL, decidedAt DATETIME(3) NULL, leaseToken VARCHAR(64) NULL, leaseUntil DATETIME(3) NULL, attempts INT NOT NULL DEFAULT 0, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), completedAt DATETIME(3) NULL, INDEX AgentInstruction_status_created_idx(status,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WhatsAppIdentity", sql: "CREATE TABLE IF NOT EXISTS `WhatsAppIdentity` (userId VARCHAR(191) PRIMARY KEY, phone VARCHAR(32) NOT NULL UNIQUE, confirmedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WhatsAppLinkCode", sql: "CREATE TABLE IF NOT EXISTS `WhatsAppLinkCode` (codeHash VARCHAR(64) PRIMARY KEY, userId VARCHAR(191) NOT NULL, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, INDEX WhatsAppLinkCode_user_idx(userId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "PilotIdempotencyReceipt", sql: "CREATE TABLE IF NOT EXISTS `PilotIdempotencyReceipt` (userId VARCHAR(191) NOT NULL, idempotencyKey VARCHAR(120) COLLATE utf8mb4_bin NOT NULL, requestHash CHAR(64) NOT NULL, response JSON NOT NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY(userId,idempotencyKey), INDEX PilotIdempotencyReceipt_expiry_idx(expiresAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Replies to contacts that do not have an account yet carry no userId.
-      { kind: "modifyColumn", target: "LocalAgentReply.userId", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `userId` VARCHAR(191) NULL" },
-      { kind: "modifyColumn", target: "LocalAgentReply.wamid", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/local-marketplace-statements.js
-var LOCAL_MARKETPLACE_TABLES, LOCAL_MARKETPLACE_STATEMENTS;
-var init_local_marketplace_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/local-marketplace-statements.js"() {
-    "use strict";
-    LOCAL_MARKETPLACE_TABLES = ["LocalRequest", "LocalOffer", "NotificationOutbox", "LocalCommandReceipt"];
-    LOCAL_MARKETPLACE_STATEMENTS = [
-      { kind: "createTable", target: "LocalRequest", sql: "CREATE TABLE IF NOT EXISTS `LocalRequest` (id VARCHAR(191) PRIMARY KEY, ownerId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, kind VARCHAR(20) NOT NULL, category VARCHAR(120) NOT NULL, description TEXT NOT NULL, city VARCHAR(120) NOT NULL, zone VARCHAR(120) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'open', chosenOfferId VARCHAR(191) NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX LocalRequest_owner_idx(ownerId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "LocalOffer", sql: "CREATE TABLE IF NOT EXISTS `LocalOffer` (id VARCHAR(191) PRIMARY KEY, requestId VARCHAR(191) NOT NULL, businessId VARCHAR(191) NOT NULL, businessUserId VARCHAR(191) NOT NULL, businessName VARCHAR(191) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', priceUsd DECIMAL(10,2) NULL, durationMin INTEGER NULL, proposedAt DATETIME(3) NULL, notes VARCHAR(300) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY LocalOffer_request_business_key(requestId, businessId), INDEX LocalOffer_business_idx(businessUserId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addColumn", target: "LocalOffer.brand", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `brand` VARCHAR(120) NULL" },
-      { kind: "addColumn", target: "LocalOffer.quality", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `quality` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "LocalOffer.warrantyDays", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `warrantyDays` INTEGER NULL" },
-      { kind: "addColumn", target: "LocalOffer.stockStatus", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `stockStatus` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "LocalOffer.deliveryDate", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `deliveryDate` DATE NULL" },
-      { kind: "addColumn", target: "LocalOffer.stockReason", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `stockReason` VARCHAR(300) NULL" },
-      { kind: "createTable", target: "LocalCommandReceipt", sql: "CREATE TABLE IF NOT EXISTS `LocalCommandReceipt` (id VARCHAR(191) PRIMARY KEY, userId VARCHAR(191) NOT NULL, fingerprint VARCHAR(64) NOT NULL, response JSON NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addColumn", target: "Appointment.localOfferId", sql: "ALTER TABLE `Appointment` ADD COLUMN `localOfferId` VARCHAR(191) NULL" },
-      { kind: "createIndex", target: "Appointment.Appointment_localOfferId_idx", sql: "CREATE INDEX `Appointment_localOfferId_idx` ON `Appointment` (`localOfferId`)" },
-      { kind: "update", target: "Appointment.localOfferId", sql: "UPDATE `Appointment` a JOIN `LocalCommandReceipt` r ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.appointmentId')) COLLATE utf8mb4_unicode_ci = a.id JOIN `LocalOffer` o ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.offerId')) COLLATE utf8mb4_unicode_ci = o.id JOIN `LocalRequest` lr ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.requestId')) COLLATE utf8mb4_unicode_ci = lr.id AND o.requestId = lr.id AND lr.ownerId = r.userId SET a.localOfferId = o.id WHERE a.localOfferId IS NULL AND a.ownerId = r.userId AND a.shopId = o.businessId AND a.status IN ('pending','confirmed')" },
-      // Outbox records represent pending notifications; they never imply delivery.
-      { kind: "createTable", target: "NotificationOutbox", sql: "CREATE TABLE IF NOT EXISTS `NotificationOutbox` (id VARCHAR(191) PRIMARY KEY, dedupKey VARCHAR(191) NOT NULL UNIQUE, recipientUserId VARCHAR(191) NOT NULL, kind VARCHAR(40) NOT NULL, payload JSON NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX NotificationOutbox_status_idx(status, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Delivery state for the WhatsApp bridge or Cloud API; 'sent' means handed to WhatsApp, not read.
-      { kind: "addColumn", target: "NotificationOutbox.attempts", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `attempts` INT NOT NULL DEFAULT 0" },
-      { kind: "addColumn", target: "NotificationOutbox.leaseToken", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `leaseToken` VARCHAR(36) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.lockedAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `lockedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.nextAttemptAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `nextAttemptAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.sentAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `sentAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.deliveredVia", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `deliveredVia` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.lastError", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `lastError` VARCHAR(64) NULL" },
-      // Contacts that are not yet linked to an account can only receive the fixed welcome reply.
-      { kind: "addColumn", target: "NotificationOutbox.recipientPhone", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `recipientPhone` VARCHAR(32) NULL" },
-      { kind: "modifyColumn", target: "NotificationOutbox.recipientUserId", sql: "ALTER TABLE `NotificationOutbox` MODIFY COLUMN `recipientUserId` VARCHAR(191) NULL" },
-      { kind: "createIndex", target: "NotificationOutbox.NotificationOutbox_delivery_idx", sql: "CREATE INDEX `NotificationOutbox_delivery_idx` ON `NotificationOutbox` (status, nextAttemptAt, createdAt)" },
-      { kind: "addForeignKey", target: "LocalRequest.LocalRequest_ownerId_fkey", sql: "ALTER TABLE `LocalRequest` ADD CONSTRAINT `LocalRequest_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "LocalRequest.LocalRequest_vehicleId_fkey", sql: "ALTER TABLE `LocalRequest` ADD CONSTRAINT `LocalRequest_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "LocalOffer.LocalOffer_requestId_fkey", sql: "ALTER TABLE `LocalOffer` ADD CONSTRAINT `LocalOffer_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `LocalRequest` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "LocalOffer.LocalOffer_businessUserId_fkey", sql: "ALTER TABLE `LocalOffer` ADD CONSTRAINT `LocalOffer_businessUserId_fkey` FOREIGN KEY (`businessUserId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "NotificationOutbox.NotificationOutbox_recipientUserId_fkey", sql: "ALTER TABLE `NotificationOutbox` ADD CONSTRAINT `NotificationOutbox_recipientUserId_fkey` FOREIGN KEY (`recipientUserId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "LocalCommandReceipt.LocalCommandReceipt_userId_fkey", sql: "ALTER TABLE `LocalCommandReceipt` ADD CONSTRAINT `LocalCommandReceipt_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      // Cita pedida directo desde el perfil del taller: la llave (dueño, taller, vehículo y hora) evita duplicados y marca la cita como directa.
-      { kind: "addColumn", target: "Appointment.directKey", sql: "ALTER TABLE `Appointment` ADD COLUMN `directKey` VARCHAR(64) NULL" },
-      { kind: "createIndex", target: "Appointment.Appointment_directKey_key", sql: "CREATE UNIQUE INDEX `Appointment_directKey_key` ON `Appointment` (`directKey`)" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/statements.js
-var EXPECTED_TABLES, SCHEMA_STATEMENTS;
-var init_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/statements.js"() {
-    "use strict";
-    EXPECTED_TABLES = [
-      "User",
-      "Vehicle",
-      "ServiceSchedule",
-      "Alert",
-      "Shop",
-      "Store",
-      "Product",
-      "ProductVehicle",
-      "Appointment",
-      "Service",
-      "Order",
-      "OrderLine",
-      "Session",
-      "Conversation",
-      "Message",
-      "Event",
-      "AuditLog",
-      "ToolCall",
-      "LlmUsage",
-      "PromptVersion",
-      "Feedback",
-      "DiagnosisOutcome",
-      "Subscription",
-      "Transaction",
-      "Rating"
-    ];
-    SCHEMA_STATEMENTS = [
-      {
-        "kind": "createTable",
-        "target": "User",
-        "sql": "CREATE TABLE IF NOT EXISTS `User` (\n    `id` VARCHAR(191) NOT NULL,\n    `email` VARCHAR(191) NULL,\n    `phone` VARCHAR(191) NOT NULL,\n    `passwordHash` VARCHAR(191) NOT NULL,\n    `role` ENUM('dueno', 'taller', 'almacen', 'admin') NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `locale` VARCHAR(191) NOT NULL DEFAULT 'es',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n    `deletedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `User_email_key`(`email`),\n    UNIQUE INDEX `User_phone_key`(`phone`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Vehicle",
-        "sql": "CREATE TABLE IF NOT EXISTS `Vehicle` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `make` VARCHAR(191) NOT NULL,\n    `model` VARCHAR(191) NOT NULL,\n    `year` INTEGER NOT NULL,\n    `currentKm` INTEGER NOT NULL,\n    `plan` JSON NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n    `deletedAt` DATETIME(3) NULL,\n\n    INDEX `Vehicle_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "ServiceSchedule",
-        "sql": "CREATE TABLE IF NOT EXISTS `ServiceSchedule` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `task` VARCHAR(191) NOT NULL,\n    `intervalKm` INTEGER NULL,\n    `dueDate` DATETIME(3) NULL,\n    `lastDoneAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `ServiceSchedule_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Alert",
-        "sql": "CREATE TABLE IF NOT EXISTS `Alert` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `label` VARCHAR(191) NOT NULL,\n    `dueKm` INTEGER NULL,\n    `dueAt` DATETIME(3) NULL,\n    `triggeredAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Alert_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Shop",
-        "sql": "CREATE TABLE IF NOT EXISTS `Shop` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `address` VARCHAR(191) NOT NULL,\n    `city` VARCHAR(191) NOT NULL,\n    `lat` DOUBLE NULL,\n    `lng` DOUBLE NULL,\n    `specialties` JSON NULL,\n    `verificationStatus` ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',\n    `ratingAvg` DOUBLE NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    UNIQUE INDEX `Shop_userId_key`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Store",
-        "sql": "CREATE TABLE IF NOT EXISTS `Store` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `address` VARCHAR(191) NOT NULL,\n    `city` VARCHAR(191) NOT NULL,\n    `lat` DOUBLE NULL,\n    `lng` DOUBLE NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    UNIQUE INDEX `Store_userId_key`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Product",
-        "sql": "CREATE TABLE IF NOT EXISTS `Product` (\n    `id` VARCHAR(191) NOT NULL,\n    `storeId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `price` DECIMAL(10, 2) NOT NULL,\n    `stock` INTEGER NULL DEFAULT 0,\n    `image` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    INDEX `Product_storeId_idx`(`storeId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "ProductVehicle",
-        "sql": "CREATE TABLE IF NOT EXISTS `ProductVehicle` (\n    `id` VARCHAR(191) NOT NULL,\n    `productId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n\n    UNIQUE INDEX `ProductVehicle_productId_vehicleId_key`(`productId`, `vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Appointment",
-        "sql": "CREATE TABLE IF NOT EXISTS `Appointment` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `scheduledAt` DATETIME(3) NOT NULL,\n    `status` ENUM('pending', 'confirmed', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',\n    `summary` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Appointment_shopId_scheduledAt_idx`(`shopId`, `scheduledAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Service",
-        "sql": "CREATE TABLE IF NOT EXISTS `Service` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `appointmentId` VARCHAR(191) NULL,\n    `description` TEXT NOT NULL,\n    `cost` DECIMAL(10, 2) NULL,\n    `photos` JSON NULL,\n    `status` VARCHAR(191) NOT NULL DEFAULT 'done',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Service_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Order",
-        "sql": "CREATE TABLE IF NOT EXISTS `Order` (\n    `id` VARCHAR(191) NOT NULL,\n    `orderType` ENUM('service', 'repuesto') NOT NULL,\n    `fromUserId` VARCHAR(191) NOT NULL,\n    `toShopId` VARCHAR(191) NULL,\n    `toStoreId` VARCHAR(191) NULL,\n    `status` ENUM('requested', 'accepted', 'fulfilled', 'cancelled') NOT NULL DEFAULT 'requested',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Order_fromUserId_idx`(`fromUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "OrderLine",
-        "sql": "CREATE TABLE IF NOT EXISTS `OrderLine` (\n    `id` VARCHAR(191) NOT NULL,\n    `orderId` VARCHAR(191) NOT NULL,\n    `productId` VARCHAR(191) NULL,\n    `itemName` VARCHAR(191) NOT NULL,\n    `qty` INTEGER NOT NULL DEFAULT 1,\n    `unitPrice` DECIMAL(10, 2) NULL,\n\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Session",
-        "sql": "CREATE TABLE IF NOT EXISTS `Session` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `role` ENUM('dueno', 'taller', 'almacen', 'admin') NOT NULL DEFAULT 'dueno',\n    `flow` VARCHAR(191) NULL,\n    `step` VARCHAR(191) NULL,\n    `data` JSON NULL,\n    `expiresAt` DATETIME(3) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Session_userId_role_idx`(`userId`, `role`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Conversation",
-        "sql": "CREATE TABLE IF NOT EXISTS `Conversation` (\n    `id` VARCHAR(191) NOT NULL,\n    `userAId` VARCHAR(191) NOT NULL,\n    `userBId` VARCHAR(191) NULL,\n    `agent` BOOLEAN NOT NULL DEFAULT false,\n    `summary` TEXT NULL,\n    `turnCount` INTEGER NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    INDEX `Conversation_userAId_updatedAt_idx`(`userAId`, `updatedAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Message",
-        "sql": "CREATE TABLE IF NOT EXISTS `Message` (\n    `id` VARCHAR(191) NOT NULL,\n    `conversationId` VARCHAR(191) NOT NULL,\n    `wamid` VARCHAR(191) NULL,\n    `from` VARCHAR(191) NOT NULL,\n    `direction` ENUM('incoming', 'outgoing') NOT NULL DEFAULT 'incoming',\n    `type` ENUM('text', 'audio', 'image', 'button', 'location', 'document', 'video', 'sticker', 'reaction', 'contacts', 'unknown') NOT NULL DEFAULT 'text',\n    `body` TEXT NULL,\n    `payload` JSON NULL,\n    `costUsd` DECIMAL(10, 6) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `Message_wamid_key`(`wamid`),\n    INDEX `Message_conversationId_createdAt_idx`(`conversationId`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Event",
-        "sql": "CREATE TABLE IF NOT EXISTS `Event` (\n    `id` VARCHAR(191) NOT NULL,\n    `type` VARCHAR(191) NOT NULL,\n    `actorUserId` VARCHAR(191) NULL,\n    `actorRole` ENUM('dueno', 'taller', 'almacen', 'admin') NULL,\n    `entityType` VARCHAR(191) NULL,\n    `entityId` VARCHAR(191) NULL,\n    `payload` JSON NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Event_type_createdAt_idx`(`type`, `createdAt`),\n    INDEX `Event_actorUserId_idx`(`actorUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "AuditLog",
-        "sql": "CREATE TABLE IF NOT EXISTS `AuditLog` (\n    `id` VARCHAR(191) NOT NULL,\n    `eventType` VARCHAR(191) NOT NULL,\n    `actorUserId` VARCHAR(191) NULL,\n    `actorRole` ENUM('dueno', 'taller', 'almacen', 'admin') NULL,\n    `entityType` VARCHAR(191) NULL,\n    `entityId` VARCHAR(191) NULL,\n    `before` JSON NULL,\n    `after` JSON NULL,\n    `reason` TEXT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `AuditLog_createdAt_idx`(`createdAt`),\n    INDEX `AuditLog_actorUserId_idx`(`actorUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "ToolCall",
-        "sql": "CREATE TABLE IF NOT EXISTS `ToolCall` (\n    `id` VARCHAR(191) NOT NULL,\n    `conversationId` VARCHAR(191) NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `tool` VARCHAR(191) NOT NULL,\n    `args` JSON NULL,\n    `resultStatus` VARCHAR(191) NOT NULL,\n    `durationMs` INTEGER NOT NULL DEFAULT 0,\n    `confirmedByUser` BOOLEAN NOT NULL DEFAULT false,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `ToolCall_conversationId_idx`(`conversationId`),\n    INDEX `ToolCall_tool_idx`(`tool`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "LlmUsage",
-        "sql": "CREATE TABLE IF NOT EXISTS `LlmUsage` (\n    `id` VARCHAR(191) NOT NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `function` VARCHAR(191) NOT NULL,\n    `provider` VARCHAR(191) NOT NULL,\n    `model` VARCHAR(191) NOT NULL,\n    `promptVersion` VARCHAR(191) NULL,\n    `inputTokens` INTEGER NOT NULL DEFAULT 0,\n    `outputTokens` INTEGER NOT NULL DEFAULT 0,\n    `cachedTokens` INTEGER NOT NULL DEFAULT 0,\n    `costUsd` DECIMAL(10, 6) NULL,\n    `latencyMs` INTEGER NULL,\n    `outcome` ENUM('ok', 'fallback', 'error') NOT NULL DEFAULT 'ok',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `LlmUsage_createdAt_idx`(`createdAt`),\n    INDEX `LlmUsage_agent_idx`(`agent`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "PromptVersion",
-        "sql": "CREATE TABLE IF NOT EXISTS `PromptVersion` (\n    `id` VARCHAR(191) NOT NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `version` VARCHAR(191) NOT NULL,\n    `textHash` VARCHAR(191) NULL,\n    `evalScore` DOUBLE NULL,\n    `publishedAt` DATETIME(3) NULL,\n    `active` BOOLEAN NOT NULL DEFAULT false,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `PromptVersion_textHash_key`(`textHash`),\n    UNIQUE INDEX `PromptVersion_agent_version_key`(`agent`, `version`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Feedback",
-        "sql": "CREATE TABLE IF NOT EXISTS `Feedback` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NULL,\n    `target` VARCHAR(191) NOT NULL,\n    `score` INTEGER NOT NULL,\n    `comment` TEXT NULL,\n    `sentiment` VARCHAR(191) NULL,\n    `reason` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Feedback_userId_idx`(`userId`),\n    INDEX `Feedback_score_idx`(`score`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "DiagnosisOutcome",
-        "sql": "CREATE TABLE IF NOT EXISTS `DiagnosisOutcome` (\n    `id` VARCHAR(191) NOT NULL,\n    `diagnosisId` VARCHAR(191) NOT NULL,\n    `workOrderId` VARCHAR(191) NULL,\n    `outcome` ENUM('confirmed', 'partial', 'incorrect') NOT NULL,\n    `realCause` TEXT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `DiagnosisOutcome_diagnosisId_idx`(`diagnosisId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Subscription",
-        "sql": "CREATE TABLE IF NOT EXISTS `Subscription` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `plan` VARCHAR(191) NOT NULL,\n    `startsAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `expiresAt` DATETIME(3) NOT NULL,\n    `active` BOOLEAN NOT NULL DEFAULT true,\n\n    INDEX `Subscription_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Transaction",
-        "sql": "CREATE TABLE IF NOT EXISTS `Transaction` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(191) NOT NULL,\n    `amount` DECIMAL(10, 2) NOT NULL,\n    `status` VARCHAR(191) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Transaction_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "createTable",
-        "target": "Rating",
-        "sql": "CREATE TABLE IF NOT EXISTS `Rating` (\n    `id` VARCHAR(191) NOT NULL,\n    `fromId` VARCHAR(191) NOT NULL,\n    `toId` VARCHAR(191) NOT NULL,\n    `score` INTEGER NOT NULL,\n    `comment` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        "kind": "update",
-        "target": "Service.description",
-        "sql": "UPDATE `Service` SET `description` = '' WHERE `description` IS NULL"
-      },
-      {
-        "kind": "modifyColumn",
-        "target": "Service.description",
-        "sql": "ALTER TABLE `Service` MODIFY `description` TEXT NOT NULL"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Conversation.summary",
-        "sql": "ALTER TABLE `Conversation` ADD COLUMN `summary` TEXT NULL"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Conversation.turnCount",
-        "sql": "ALTER TABLE `Conversation` ADD COLUMN `turnCount` INTEGER NOT NULL DEFAULT 0"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Conversation.updatedAt",
-        "sql": "ALTER TABLE `Conversation` ADD COLUMN `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Message.costUsd",
-        "sql": "ALTER TABLE `Message` ADD COLUMN `costUsd` DECIMAL(10, 6) NULL"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Message.direction",
-        "sql": "ALTER TABLE `Message` ADD COLUMN `direction` ENUM('incoming', 'outgoing') NOT NULL DEFAULT 'incoming'"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Message.payload",
-        "sql": "ALTER TABLE `Message` ADD COLUMN `payload` JSON NULL"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Message.type",
-        "sql": "ALTER TABLE `Message` ADD COLUMN `type` ENUM('text', 'audio', 'image', 'button', 'location', 'document', 'video', 'sticker', 'reaction', 'contacts', 'unknown') NOT NULL DEFAULT 'text'"
-      },
-      {
-        "kind": "addColumn",
-        "target": "Message.wamid",
-        "sql": "ALTER TABLE `Message` ADD COLUMN `wamid` VARCHAR(191) NULL"
-      },
-      {
-        "kind": "modifyColumn",
-        "target": "Message.body",
-        "sql": "ALTER TABLE `Message` MODIFY `body` TEXT NULL"
-      },
-      {
-        "kind": "createIndex",
-        "target": "Conversation.Conversation_userAId_updatedAt_idx",
-        "sql": "CREATE INDEX `Conversation_userAId_updatedAt_idx` ON `Conversation`(`userAId`, `updatedAt`)"
-      },
-      {
-        "kind": "createIndex",
-        "target": "Message.Message_wamid_key",
-        "sql": "CREATE UNIQUE INDEX `Message_wamid_key` ON `Message`(`wamid`)"
-      },
-      {
-        "kind": "createIndex",
-        "target": "Message.Message_conversationId_createdAt_idx",
-        "sql": "CREATE INDEX `Message_conversationId_createdAt_idx` ON `Message`(`conversationId`, `createdAt`)"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Vehicle.Vehicle_userId_fkey",
-        "sql": "ALTER TABLE `Vehicle` ADD CONSTRAINT `Vehicle_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "ServiceSchedule.ServiceSchedule_vehicleId_fkey",
-        "sql": "ALTER TABLE `ServiceSchedule` ADD CONSTRAINT `ServiceSchedule_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Alert.Alert_vehicleId_fkey",
-        "sql": "ALTER TABLE `Alert` ADD CONSTRAINT `Alert_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Shop.Shop_userId_fkey",
-        "sql": "ALTER TABLE `Shop` ADD CONSTRAINT `Shop_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Store.Store_userId_fkey",
-        "sql": "ALTER TABLE `Store` ADD CONSTRAINT `Store_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Product.Product_storeId_fkey",
-        "sql": "ALTER TABLE `Product` ADD CONSTRAINT `Product_storeId_fkey` FOREIGN KEY (`storeId`) REFERENCES `Store`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "ProductVehicle.ProductVehicle_productId_fkey",
-        "sql": "ALTER TABLE `ProductVehicle` ADD CONSTRAINT `ProductVehicle_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "ProductVehicle.ProductVehicle_vehicleId_fkey",
-        "sql": "ALTER TABLE `ProductVehicle` ADD CONSTRAINT `ProductVehicle_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Appointment.Appointment_vehicleId_fkey",
-        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Appointment.Appointment_shopId_fkey",
-        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Appointment.Appointment_ownerId_fkey",
-        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Service.Service_vehicleId_fkey",
-        "sql": "ALTER TABLE `Service` ADD CONSTRAINT `Service_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Service.Service_shopId_fkey",
-        "sql": "ALTER TABLE `Service` ADD CONSTRAINT `Service_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Order.Order_fromUserId_fkey",
-        "sql": "ALTER TABLE `Order` ADD CONSTRAINT `Order_fromUserId_fkey` FOREIGN KEY (`fromUserId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Order.Order_toStoreId_fkey",
-        "sql": "ALTER TABLE `Order` ADD CONSTRAINT `Order_toStoreId_fkey` FOREIGN KEY (`toStoreId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "OrderLine.OrderLine_orderId_fkey",
-        "sql": "ALTER TABLE `OrderLine` ADD CONSTRAINT `OrderLine_orderId_fkey` FOREIGN KEY (`orderId`) REFERENCES `Order`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "OrderLine.OrderLine_productId_fkey",
-        "sql": "ALTER TABLE `OrderLine` ADD CONSTRAINT `OrderLine_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Conversation.Conversation_userAId_fkey",
-        "sql": "ALTER TABLE `Conversation` ADD CONSTRAINT `Conversation_userAId_fkey` FOREIGN KEY (`userAId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Conversation.Conversation_userBId_fkey",
-        "sql": "ALTER TABLE `Conversation` ADD CONSTRAINT `Conversation_userBId_fkey` FOREIGN KEY (`userBId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Message.Message_conversationId_fkey",
-        "sql": "ALTER TABLE `Message` ADD CONSTRAINT `Message_conversationId_fkey` FOREIGN KEY (`conversationId`) REFERENCES `Conversation`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Subscription.Subscription_userId_fkey",
-        "sql": "ALTER TABLE `Subscription` ADD CONSTRAINT `Subscription_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        "kind": "addForeignKey",
-        "target": "Transaction.Transaction_userId_fkey",
-        "sql": "ALTER TABLE `Transaction` ADD CONSTRAINT `Transaction_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/agent-statements.js
-var AGENT_TABLES, AGENT_STATEMENTS;
-var init_agent_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/agent-statements.js"() {
-    "use strict";
-    AGENT_TABLES = ["AgentTurn", "AgentAction"];
-    AGENT_STATEMENTS = [
-      {
-        kind: "createTable",
-        target: "AgentTurn",
-        sql: "CREATE TABLE IF NOT EXISTS `AgentTurn` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `fingerprint` VARCHAR(64) NOT NULL, `response` JSON NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `AgentTurn_userId_createdAt_idx` (`userId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "AgentAction",
-        sql: "CREATE TABLE IF NOT EXISTS `AgentAction` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `turnId` VARCHAR(191) NOT NULL, `kind` VARCHAR(30) NOT NULL, `args` JSON NOT NULL, `result` JSON NULL, `expiresAt` DATETIME(3) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `AgentAction_userId_expiresAt_idx` (`userId`, `expiresAt`), INDEX `AgentAction_turnId_idx` (`turnId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/statements-extra.js
-function addColumn(table2, column2, definition) {
-  return { kind: "addColumn", target: `${table2}.${column2}`, sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${column2}\` ${definition}` };
-}
-var EXTRA_TABLES, APP_SETTING_TABLE_SQL, EXTRA_STATEMENTS;
-var init_statements_extra = __esm({
-  "packages/api/dist/infrastructure/schema-setup/statements-extra.js"() {
-    "use strict";
-    EXTRA_TABLES = [
-      "AdminTotp",
-      "AppSetting",
-      "WorkOrder",
-      "WorkOrderItem",
-      "QuoteRequest",
-      "Quote",
-      "Relationship",
-      "RelationshipParty",
-      "RelationshipMessage",
-      "Dispute",
-      "Sanction",
-      "DataRequest",
-      "Visit",
-      "ServiceRequest",
-      "ServiceOffer",
-      "InboundWebhook"
-    ];
-    APP_SETTING_TABLE_SQL = "CREATE TABLE IF NOT EXISTS `AppSetting` (\n    `name` VARCHAR(191) NOT NULL,\n    `value` TEXT NOT NULL,\n    `updatedBy` VARCHAR(191) NULL,\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`name`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    EXTRA_STATEMENTS = [
-      // Cola durable para mensajes de proveedor: wamid único evita doble procesamiento tras reintentos.
-      {
-        kind: "createTable",
-        target: "InboundWebhook",
-        sql: "CREATE TABLE IF NOT EXISTS `InboundWebhook` (\n    `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL,\n    `phone` VARCHAR(32) NOT NULL,\n    `payload` JSON NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'queued',\n    `attempts` INTEGER NOT NULL DEFAULT 0,\n    `nextAttemptAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `leaseToken` VARCHAR(36) NULL,\n    `lockedAt` DATETIME(3) NULL,\n    `completedAt` DATETIME(3) NULL,\n    `lastError` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `InboundWebhook_queue_idx`(`status`, `nextAttemptAt`),\n    PRIMARY KEY (`wamid`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      addColumn("InboundWebhook", "leaseToken", "VARCHAR(36) NULL"),
-      { kind: "modifyColumn", target: "InboundWebhook.wamid", sql: "ALTER TABLE `InboundWebhook` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" },
-      {
-        kind: "createTable",
-        target: "AdminTotp",
-        sql: "CREATE TABLE IF NOT EXISTS `AdminTotp` (\n    `userId` VARCHAR(191) NOT NULL,\n    `secret` VARCHAR(191) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`userId`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "addForeignKey",
-        target: "AdminTotp.AdminTotp_userId_fkey",
-        sql: "ALTER TABLE `AdminTotp` ADD CONSTRAINT `AdminTotp_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "createTable",
-        target: "AppSetting",
-        sql: APP_SETTING_TABLE_SQL
-      },
-      // Registro por perfil (docs/33 §2.3): datos básicos, consentimiento y datos del vehículo o negocio.
-      addColumn("User", "city", "VARCHAR(191) NULL"),
-      addColumn("User", "consentAt", "DATETIME(3) NULL"),
-      addColumn("User", "consentVersion", "VARCHAR(191) NULL"),
-      addColumn("User", "source", "VARCHAR(191) NULL"),
-      addColumn("User", "notes", "TEXT NULL"),
-      // Rol del equipo del panel; nulo en las cuentas creadas antes de los roles (administrador).
-      addColumn("User", "staffRole", "VARCHAR(20) NULL"),
-      // Baja por chat ("BAJA"): desde esta fecha solo sale por WhatsApp la respuesta a lo que la persona escribe.
-      addColumn("User", "whatsappOptOutAt", "DATETIME(3) NULL"),
-      addColumn("Vehicle", "vehicleClass", "VARCHAR(191) NULL"),
-      addColumn("Vehicle", "fuel", "VARCHAR(191) NULL"),
-      addColumn("Vehicle", "plate", "VARCHAR(191) NULL"),
-      addColumn("Vehicle", "usageProfile", "VARCHAR(191) NULL"),
-      addColumn("Vehicle", "remindersOptIn", "BOOLEAN NOT NULL DEFAULT false"),
-      addColumn("Shop", "ruc", "VARCHAR(191) NULL"),
-      addColumn("Shop", "zone", "VARCHAR(191) NULL"),
-      addColumn("Shop", "hours", "VARCHAR(191) NULL"),
-      addColumn("Shop", "contactName", "VARCHAR(191) NULL"),
-      addColumn("Shop", "email", "VARCHAR(191) NULL"),
-      addColumn("Store", "ruc", "VARCHAR(191) NULL"),
-      addColumn("Store", "zone", "VARCHAR(191) NULL"),
-      addColumn("Store", "hours", "VARCHAR(191) NULL"),
-      addColumn("Store", "contactName", "VARCHAR(191) NULL"),
-      addColumn("Store", "email", "VARCHAR(191) NULL"),
-      addColumn("Store", "categories", "TEXT NULL"),
-      addColumn("Store", "delivery", "BOOLEAN NOT NULL DEFAULT false"),
-      addColumn("Store", "verificationStatus", "ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending'"),
-      // Turnos agendados desde el panel (docs/34 D5 y T3).
-      addColumn("Appointment", "services", "JSON NULL"),
-      addColumn("Appointment", "notes", "TEXT NULL"),
-      addColumn("Appointment", "cancelReason", "VARCHAR(191) NULL"),
-      addColumn("Appointment", "updatedAt", "DATETIME(3) NULL"),
-      // Órdenes de trabajo del taller (docs/34 T4–T6).
-      {
-        kind: "createTable",
-        target: "WorkOrder",
-        sql: "CREATE TABLE IF NOT EXISTS `WorkOrder` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `appointmentId` VARCHAR(191) NULL,\n    `status` VARCHAR(40) NOT NULL DEFAULT 'recepcion',\n    `intakeKm` INTEGER NULL,\n    `intakeNotes` TEXT NULL,\n    `diagnosis` TEXT NULL,\n    `rejectionReason` VARCHAR(191) NULL,\n    `cancelReason` VARCHAR(191) NULL,\n    `exitKm` INTEGER NULL,\n    `warrantyDays` INTEGER NULL,\n    `nextService` VARCHAR(191) NULL,\n    `diagnosisOutcome` VARCHAR(20) NULL,\n    `outcomeNote` VARCHAR(191) NULL,\n    `total` DECIMAL(10, 2) NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `closedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `WorkOrder_number_key`(`number`),\n    INDEX `WorkOrder_shopId_status_idx`(`shopId`, `status`),\n    INDEX `WorkOrder_vehicleId_idx`(`vehicleId`),\n    INDEX `WorkOrder_appointmentId_idx`(`appointmentId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "WorkOrderItem",
-        sql: "CREATE TABLE IF NOT EXISTS `WorkOrderItem` (\n    `id` VARCHAR(191) NOT NULL,\n    `workOrderId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `description` VARCHAR(191) NOT NULL,\n    `brand` VARCHAR(191) NULL,\n    `partCode` VARCHAR(191) NULL,\n    `quantity` DECIMAL(10, 2) NOT NULL DEFAULT 1,\n    `unitPrice` DECIMAL(10, 2) NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `WorkOrderItem_workOrderId_idx`(`workOrderId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "addForeignKey",
-        target: "WorkOrder.WorkOrder_shopId_fkey",
-        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "WorkOrder.WorkOrder_ownerId_fkey",
-        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "WorkOrder.WorkOrder_vehicleId_fkey",
-        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "WorkOrderItem.WorkOrderItem_workOrderId_fkey",
-        sql: "ALTER TABLE `WorkOrderItem` ADD CONSTRAINT `WorkOrderItem_workOrderId_fkey` FOREIGN KEY (`workOrderId`) REFERENCES `WorkOrder`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
-      },
-      // Cotizaciones de repuestos y pedidos a almacenes (docs/34 D9, A4, A5 y T9).
-      {
-        kind: "createTable",
-        target: "QuoteRequest",
-        sql: "CREATE TABLE IF NOT EXISTS `QuoteRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `requesterId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NULL,\n    `workOrderId` VARCHAR(191) NULL,\n    `partName` VARCHAR(191) NOT NULL,\n    `partCode` VARCHAR(191) NULL,\n    `quantity` INTEGER NOT NULL DEFAULT 1,\n    `city` VARCHAR(191) NOT NULL,\n    `notes` TEXT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `closeReason` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `QuoteRequest_number_key`(`number`),\n    INDEX `QuoteRequest_requesterId_idx`(`requesterId`),\n    INDEX `QuoteRequest_status_createdAt_idx`(`status`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "Quote",
-        sql: "CREATE TABLE IF NOT EXISTS `Quote` (\n    `id` VARCHAR(191) NOT NULL,\n    `requestId` VARCHAR(191) NOT NULL,\n    `storeId` VARCHAR(191) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'invitado',\n    `unitPrice` DECIMAL(10, 2) NULL,\n    `brand` VARCHAR(191) NULL,\n    `availability` VARCHAR(191) NULL,\n    `warrantyDays` INTEGER NULL,\n    `deliveryTime` VARCHAR(191) NULL,\n    `validDays` INTEGER NULL,\n    `notes` VARCHAR(191) NULL,\n    `lossReason` VARCHAR(40) NULL,\n    `respondedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `Quote_requestId_storeId_key`(`requestId`, `storeId`),\n    INDEX `Quote_storeId_status_idx`(`storeId`, `status`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "addForeignKey",
-        target: "QuoteRequest.QuoteRequest_requesterId_fkey",
-        sql: "ALTER TABLE `QuoteRequest` ADD CONSTRAINT `QuoteRequest_requesterId_fkey` FOREIGN KEY (`requesterId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "Quote.Quote_requestId_fkey",
-        sql: "ALTER TABLE `Quote` ADD CONSTRAINT `Quote_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `QuoteRequest`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "Quote.Quote_storeId_fkey",
-        sql: "ALTER TABLE `Quote` ADD CONSTRAINT `Quote_storeId_fkey` FOREIGN KEY (`storeId`) REFERENCES `Store`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      // Relaciones moderadas entre dueños, talleres y almacenes (docs/35 §5). Una relación no se
-      // borra nunca: se cierra o se bloquea, y toda intervención queda en la auditoría.
-      {
-        kind: "createTable",
-        target: "Relationship",
-        sql: "CREATE TABLE IF NOT EXISTS `Relationship` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'activa',\n    `channel` VARCHAR(10) NOT NULL DEFAULT 'mediado',\n    `groupInviteUrl` VARCHAR(255) NULL,\n    `groupApprovedBy` VARCHAR(191) NULL,\n    `groupApprovedAt` DATETIME(3) NULL,\n    `originType` VARCHAR(20) NOT NULL DEFAULT 'manual',\n    `originId` VARCHAR(191) NULL,\n    `subject` VARCHAR(191) NULL,\n    `relayPaused` TINYINT(1) NOT NULL DEFAULT 0,\n    `lastMessageAt` DATETIME(3) NULL,\n    `waitingSince` DATETIME(3) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `closedAt` DATETIME(3) NULL,\n    `closeReason` VARCHAR(191) NULL,\n\n    UNIQUE INDEX `Relationship_number_key`(`number`),\n    UNIQUE INDEX `Relationship_origin_key`(`originType`, `originId`),\n    INDEX `Relationship_status_lastMessageAt_idx`(`status`, `lastMessageAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "RelationshipParty",
-        sql: "CREATE TABLE IF NOT EXISTS `RelationshipParty` (\n    `id` VARCHAR(191) NOT NULL,\n    `relationshipId` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `role` VARCHAR(20) NOT NULL,\n    `consentShareContact` TINYINT(1) NOT NULL DEFAULT 0,\n    `consentAt` DATETIME(3) NULL,\n    `mutedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `RelationshipParty_relationshipId_userId_key`(`relationshipId`, `userId`),\n    INDEX `RelationshipParty_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "RelationshipMessage",
-        sql: "CREATE TABLE IF NOT EXISTS `RelationshipMessage` (\n    `id` VARCHAR(191) NOT NULL,\n    `relationshipId` VARCHAR(191) NOT NULL,\n    `fromUserId` VARCHAR(191) NULL,\n    `toUserId` VARCHAR(191) NULL,\n    `body` TEXT NOT NULL,\n    `kind` VARCHAR(20) NOT NULL DEFAULT 'reenvio',\n    `relayedAt` DATETIME(3) NULL,\n    `flagged` TINYINT(1) NOT NULL DEFAULT 0,\n    `flagReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `RelationshipMessage_relationshipId_createdAt_idx`(`relationshipId`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "Dispute",
-        sql: "CREATE TABLE IF NOT EXISTS `Dispute` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `relationshipId` VARCHAR(191) NULL,\n    `openedBy` VARCHAR(191) NULL,\n    `againstUserId` VARCHAR(191) NULL,\n    `claimantUserId` VARCHAR(191) NULL,\n    `reason` TEXT NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `resolution` TEXT NULL,\n    `resolvedBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `resolvedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `Dispute_number_key`(`number`),\n    INDEX `Dispute_status_createdAt_idx`(`status`, `createdAt`),\n    INDEX `Dispute_relationshipId_idx`(`relationshipId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "Sanction",
-        sql: "CREATE TABLE IF NOT EXISTS `Sanction` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `level` VARCHAR(30) NOT NULL,\n    `reason` VARCHAR(500) NOT NULL,\n    `relationshipId` VARCHAR(191) NULL,\n    `disputeId` VARCHAR(191) NULL,\n    `startsAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `endsAt` DATETIME(3) NULL,\n    `liftedAt` DATETIME(3) NULL,\n    `liftedBy` VARCHAR(191) NULL,\n    `liftReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Sanction_userId_startsAt_idx`(`userId`, `startsAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      // Calificaciones del taller y del almacén (docs/46). La tabla Rating ya existe en el esquema
-      // generado: se amplía para saber de qué trabajo salió cada calificación y para poder ocultar
-      // una reseña con motivo, sin borrarla.
-      addColumn("Rating", "kind", "VARCHAR(20) NULL"),
-      addColumn("Rating", "workOrderId", "VARCHAR(191) NULL"),
-      addColumn("Rating", "quoteRequestId", "VARCHAR(191) NULL"),
-      addColumn("Rating", "hiddenAt", "DATETIME(3) NULL"),
-      addColumn("Rating", "hiddenBy", "VARCHAR(191) NULL"),
-      addColumn("Rating", "hiddenReason", "VARCHAR(191) NULL"),
-      {
-        kind: "createIndex",
-        target: "Rating.Rating_toId_createdAt_idx",
-        sql: "CREATE INDEX `Rating_toId_createdAt_idx` ON `Rating`(`toId`, `createdAt`)"
-      },
-      {
-        kind: "createIndex",
-        target: "Rating.Rating_workOrderId_idx",
-        sql: "CREATE INDEX `Rating_workOrderId_idx` ON `Rating`(`workOrderId`)"
-      },
-      addColumn("Shop", "ratingCount", "INTEGER NOT NULL DEFAULT 0"),
-      addColumn("Shop", "appointmentCapacity", "INTEGER NOT NULL DEFAULT 1"),
-      addColumn("Store", "ratingAvg", "DOUBLE NOT NULL DEFAULT 0"),
-      addColumn("Store", "ratingCount", "INTEGER NOT NULL DEFAULT 0"),
-      // Solicitudes de especialista (docs/45): el dueño describe lo que necesita y la solicitud llega
-      // a los talleres verificados que coinciden por especialidad y ciudad. Cada taller responde con
-      // precio y disponibilidad; el dueño elige uno.
-      {
-        kind: "createTable",
-        target: "ServiceRequest",
-        sql: "CREATE TABLE IF NOT EXISTS `ServiceRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NULL,\n    `category` VARCHAR(40) NOT NULL,\n    `description` TEXT NOT NULL,\n    `city` VARCHAR(191) NULL,\n    `zone` VARCHAR(120) NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `chosenOfferId` VARCHAR(191) NULL,\n    `closeReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `ServiceRequest_number_key`(`number`),\n    INDEX `ServiceRequest_status_createdAt_idx`(`status`, `createdAt`),\n    INDEX `ServiceRequest_ownerId_idx`(`ownerId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "createTable",
-        target: "ServiceOffer",
-        sql: "CREATE TABLE IF NOT EXISTS `ServiceOffer` (\n    `id` VARCHAR(191) NOT NULL,\n    `requestId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'invitado',\n    `priceUsd` DECIMAL(10, 2) NULL,\n    `durationMin` INTEGER NULL,\n    `availability` VARCHAR(191) NULL,\n    `warrantyDays` INTEGER NULL,\n    `notes` VARCHAR(191) NULL,\n    `respondedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `ServiceOffer_requestId_shopId_key`(`requestId`, `shopId`),\n    INDEX `ServiceOffer_shopId_status_idx`(`shopId`, `status`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "addForeignKey",
-        target: "ServiceRequest.ServiceRequest_ownerId_fkey",
-        sql: "ALTER TABLE `ServiceRequest` ADD CONSTRAINT `ServiceRequest_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "ServiceOffer.ServiceOffer_requestId_fkey",
-        sql: "ALTER TABLE `ServiceOffer` ADD CONSTRAINT `ServiceOffer_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `ServiceRequest`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "ServiceOffer.ServiceOffer_shopId_fkey",
-        sql: "ALTER TABLE `ServiceOffer` ADD CONSTRAINT `ServiceOffer_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      // Visitas a la página de inicio (docs/43): el código AMP-XXXXX es único, se liga al teléfono
-      // cuando la persona escribe y al usuario cuando se registra. Sin datos personales hasta que
-      // alguien escribe.
-      {
-        kind: "createTable",
-        target: "Visit",
-        sql: "CREATE TABLE IF NOT EXISTS `Visit` (\n    `code` VARCHAR(16) NOT NULL,\n    `ref` VARCHAR(32) NULL,\n    `profile` VARCHAR(20) NULL,\n    `phone` VARCHAR(20) NULL,\n    `userId` VARCHAR(191) NULL,\n    `claimedAt` DATETIME(3) NULL,\n    `linkedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Visit_createdAt_idx`(`createdAt`),\n    INDEX `Visit_phone_idx`(`phone`),\n    INDEX `Visit_userId_idx`(`userId`),\n    PRIMARY KEY (`code`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      // Suscripciones y verificación de pagos (docs/42). La tabla Subscription ya existe en el
-      // esquema generado: aquí solo se amplía con lo que necesita el cobro manual. El pago queda
-      // pendiente hasta que un administrador lo verifica.
-      addColumn("Subscription", "number", "INTEGER NULL"),
-      addColumn("Subscription", "status", "VARCHAR(20) NOT NULL DEFAULT 'activa'"),
-      addColumn("Subscription", "months", "INTEGER NULL"),
-      addColumn("Subscription", "amountUsd", "DECIMAL(10, 2) NULL"),
-      addColumn("Subscription", "method", "VARCHAR(20) NULL"),
-      addColumn("Subscription", "reference", "VARCHAR(191) NULL"),
-      addColumn("Subscription", "notes", "TEXT NULL"),
-      addColumn("Subscription", "verifiedBy", "VARCHAR(191) NULL"),
-      addColumn("Subscription", "verifiedAt", "DATETIME(3) NULL"),
-      addColumn("Subscription", "decisionReason", "VARCHAR(191) NULL"),
-      addColumn("Subscription", "createdBy", "VARCHAR(191) NULL"),
-      addColumn("Subscription", "createdAt", "DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)"),
-      addColumn("Subscription", "updatedAt", "DATETIME(3) NULL"),
-      {
-        // Un plan sin vencimiento (una cortesía, por ejemplo) necesita que la fecha admita nulo.
-        kind: "modifyColumn",
-        target: "Subscription.expiresAt",
-        sql: "ALTER TABLE `Subscription` MODIFY COLUMN `expiresAt` DATETIME(3) NULL"
-      },
-      {
-        kind: "createIndex",
-        target: "Subscription.Subscription_status_createdAt_idx",
-        sql: "CREATE INDEX `Subscription_status_createdAt_idx` ON `Subscription`(`status`, `createdAt`)"
-      },
-      // Solicitudes de la LOPDP (docs/35 A3): acceso, rectificación y eliminación.
-      {
-        kind: "createTable",
-        target: "DataRequest",
-        sql: "CREATE TABLE IF NOT EXISTS `DataRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'recibida',\n    `channel` VARCHAR(30) NULL,\n    `detail` TEXT NULL,\n    `resolution` TEXT NULL,\n    `dueAt` DATETIME(3) NOT NULL,\n    `anonymizedAt` DATETIME(3) NULL,\n    `exportedAt` DATETIME(3) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `resolvedBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `resolvedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `DataRequest_number_key`(`number`),\n    INDEX `DataRequest_status_dueAt_idx`(`status`, `dueAt`),\n    INDEX `DataRequest_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      },
-      {
-        kind: "addForeignKey",
-        target: "DataRequest.DataRequest_userId_fkey",
-        sql: "ALTER TABLE `DataRequest` ADD CONSTRAINT `DataRequest_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "RelationshipParty.RelationshipParty_relationshipId_fkey",
-        sql: "ALTER TABLE `RelationshipParty` ADD CONSTRAINT `RelationshipParty_relationshipId_fkey` FOREIGN KEY (`relationshipId`) REFERENCES `Relationship`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "RelationshipParty.RelationshipParty_userId_fkey",
-        sql: "ALTER TABLE `RelationshipParty` ADD CONSTRAINT `RelationshipParty_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "RelationshipMessage.RelationshipMessage_relationshipId_fkey",
-        sql: "ALTER TABLE `RelationshipMessage` ADD CONSTRAINT `RelationshipMessage_relationshipId_fkey` FOREIGN KEY (`relationshipId`) REFERENCES `Relationship`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
-      },
-      {
-        kind: "addForeignKey",
-        target: "Sanction.Sanction_userId_fkey",
-        sql: "ALTER TABLE `Sanction` ADD CONSTRAINT `Sanction_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
-      },
-      addColumn("Order", "quoteRequestId", "VARCHAR(191) NULL"),
-      addColumn("Order", "quoteId", "VARCHAR(191) NULL"),
-      addColumn("Order", "stage", "VARCHAR(20) NULL"),
-      addColumn("Order", "total", "DECIMAL(10, 2) NULL"),
-      addColumn("Order", "cancelReason", "VARCHAR(191) NULL"),
-      addColumn("Order", "updatedAt", "DATETIME(3) NULL")
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/vehicle-care-statements.js
-var VEHICLE_CARE_TABLES, VEHICLE_CARE_STATEMENTS;
-var init_vehicle_care_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/vehicle-care-statements.js"() {
-    "use strict";
-    VEHICLE_CARE_TABLES = ["VehicleServiceRecord", "VehicleSymptom", "ShopMember", "WorkOrderChange", "ImportedContact"];
-    VEHICLE_CARE_STATEMENTS = [
-      { kind: "createTable", target: "VehicleServiceRecord", sql: "CREATE TABLE IF NOT EXISTS `VehicleServiceRecord` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, serviceId VARCHAR(80) NOT NULL, km INTEGER NULL, doneAt DATETIME(3) NULL, source VARCHAR(20) NOT NULL, shopId VARCHAR(191) NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleServiceRecord_vehicle_idx(vehicleId, serviceId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "VehicleSymptom", sql: "CREATE TABLE IF NOT EXISTS `VehicleSymptom` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, `system` VARCHAR(40) NOT NULL, risk VARCHAR(30) NOT NULL, description VARCHAR(500) NOT NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), resolvedAt DATETIME(3) NULL, INDEX VehicleSymptom_vehicle_idx(vehicleId, resolvedAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Technicians and mechanics of a workshop; each acts from their own linked WhatsApp.
-      { kind: "createTable", target: "ShopMember", sql: "CREATE TABLE IF NOT EXISTS `ShopMember` (id VARCHAR(191) PRIMARY KEY, shopId VARCHAR(191) NOT NULL, userId VARCHAR(191) NULL, name VARCHAR(60) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', invitedBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX ShopMember_shop_idx(shopId, status), INDEX ShopMember_user_idx(userId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addForeignKey", target: "ShopMember.ShopMember_shopId_fkey", sql: "ALTER TABLE `ShopMember` ADD CONSTRAINT `ShopMember_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      // Changes to a work order that need the owner's word: extra work found during the job, and delivery.
-      { kind: "createTable", target: "WorkOrderChange", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderChange` (id VARCHAR(191) PRIMARY KEY, workOrderId VARCHAR(191) NOT NULL, kind VARCHAR(20) NOT NULL, description TEXT NOT NULL, payload JSON NOT NULL, total DECIMAL(10,2) NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'pending', createdBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, reason VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), decidedAt DATETIME(3) NULL, INDEX WorkOrderChange_order_idx(workOrderId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addForeignKey", target: "WorkOrderChange.WorkOrderChange_workOrderId_fkey", sql: "ALTER TABLE `WorkOrderChange` ADD CONSTRAINT `WorkOrderChange_workOrderId_fkey` FOREIGN KEY (`workOrderId`) REFERENCES `WorkOrder` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addColumn", target: "ShopMember.role", sql: "ALTER TABLE `ShopMember` ADD COLUMN `role` VARCHAR(20) NOT NULL DEFAULT 'tecnico'" },
-      // Contacts the owner chose from their WhatsApp history. They gave no consent to AutoMantPro:
-      // only the approved reactivation message may be sent, once, and nothing else until they write.
-      { kind: "createTable", target: "ImportedContact", sql: "CREATE TABLE IF NOT EXISTS `ImportedContact` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(32) NOT NULL UNIQUE, displayName VARCHAR(80) NULL, category VARCHAR(30) NOT NULL, reason VARCHAR(191) NULL, lastMessageAt VARCHAR(40) NULL, consent VARCHAR(30) NOT NULL DEFAULT 'sin_consentimiento', status VARCHAR(20) NOT NULL DEFAULT 'imported', importedBy VARCHAR(40) NOT NULL DEFAULT 'operador', contactedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // An invitation that a business received through an owner's link: it may offer while its registration is reviewed.
-      { kind: "addColumn", target: "LocalOffer.referred", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `referred` BOOLEAN NOT NULL DEFAULT FALSE" },
-      { kind: "addForeignKey", target: "VehicleServiceRecord.VehicleServiceRecord_vehicleId_fkey", sql: "ALTER TABLE `VehicleServiceRecord` ADD CONSTRAINT `VehicleServiceRecord_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "VehicleSymptom.VehicleSymptom_vehicleId_fkey", sql: "ALTER TABLE `VehicleSymptom` ADD CONSTRAINT `VehicleSymptom_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      // Rating breakdown (quality, service, timeliness, price, right part…) next to the overall score.
-      { kind: "addColumn", target: "Rating.details", sql: "ALTER TABLE `Rating` ADD COLUMN `details` JSON NULL" },
-      { kind: "addColumn", target: "Rating.localRequestId", sql: "ALTER TABLE `Rating` ADD COLUMN `localRequestId` VARCHAR(191) NULL" },
-      // Alerts: who created them and, for plan reminders, which service and milestone they refer to.
-      { kind: "addColumn", target: "Alert.source", sql: "ALTER TABLE `Alert` ADD COLUMN `source` VARCHAR(20) NOT NULL DEFAULT 'manual'" },
-      { kind: "addColumn", target: "Alert.serviceId", sql: "ALTER TABLE `Alert` ADD COLUMN `serviceId` VARCHAR(80) NULL" },
-      { kind: "addColumn", target: "Alert.createdBy", sql: "ALTER TABLE `Alert` ADD COLUMN `createdBy` VARCHAR(191) NULL" },
-      // The vehicle an owner with several chose last with "Usar vehículo N"; chat commands act on it.
-      { kind: "addColumn", target: "Vehicle.selectedAt", sql: "ALTER TABLE `Vehicle` ADD COLUMN `selectedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "Alert.shopId", sql: "ALTER TABLE `Alert` ADD COLUMN `shopId` VARCHAR(191) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/fleet-statements.js
-var T, FLEET_TABLES, FLEET_STATEMENTS;
-var init_fleet_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/fleet-statements.js"() {
-    "use strict";
-    T = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    FLEET_TABLES = ["VehicleCard", "VehicleShopBlock", "Fleet", "FleetMember", "FleetAssignment", "FleetShop", "VehicleExpense", "VehicleOdometerReading", "FleetPanelToken"];
-    FLEET_STATEMENTS = [
-      // Before it is claimed the file has no owner, no name and no phone: only what the workshop saw.
-      { kind: "createTable", target: "VehicleCard", sql: `CREATE TABLE IF NOT EXISTS \`VehicleCard\` (id VARCHAR(191) PRIMARY KEY, codeHash VARCHAR(64) NOT NULL UNIQUE, shopId VARCHAR(191) NOT NULL, createdBy VARCHAR(191) NOT NULL, plate VARCHAR(16) NULL, make VARCHAR(60) NOT NULL, model VARCHAR(60) NOT NULL, year INTEGER NOT NULL, currentKm INTEGER NOT NULL, vehicleClass VARCHAR(40) NOT NULL, fuel VARCHAR(20) NOT NULL, services JSON NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', expiresAt DATETIME(3) NOT NULL, claimedBy VARCHAR(191) NULL, vehicleId VARCHAR(191) NULL, claimedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleCard_shop_idx(shopId, status, createdAt), INDEX VehicleCard_claimed_idx(claimedBy), INDEX VehicleCard_expiry_idx(status, expiresAt)) ${T}` },
-      { kind: "createTable", target: "VehicleShopBlock", sql: `CREATE TABLE IF NOT EXISTS \`VehicleShopBlock\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, shopId VARCHAR(191) NOT NULL, createdBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX VehicleShopBlock_pair(vehicleId, shopId)) ${T}` },
-      { kind: "createTable", target: "Fleet", sql: `CREATE TABLE IF NOT EXISTS \`Fleet\` (id VARCHAR(191) PRIMARY KEY, name VARCHAR(120) NOT NULL, ruc VARCHAR(13) NOT NULL, city VARCHAR(120) NOT NULL, ownerUserId VARCHAR(191) NOT NULL UNIQUE, supervisorLimitUsd DECIMAL(10,2) NULL, autoApproveUsd DECIMAL(10,2) NULL, status VARCHAR(20) NOT NULL DEFAULT 'activa', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX Fleet_ruc_idx(ruc)) ${T}` },
-      { kind: "createTable", target: "FleetMember", sql: `CREATE TABLE IF NOT EXISTS \`FleetMember\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, userId VARCHAR(191) NULL, name VARCHAR(60) NOT NULL, role VARCHAR(20) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', inviteHash VARCHAR(64) NULL UNIQUE, invitedBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX FleetMember_fleet_idx(fleetId, status), INDEX FleetMember_user_idx(userId, status)) ${T}` },
-      { kind: "createTable", target: "FleetAssignment", sql: `CREATE TABLE IF NOT EXISTS \`FleetAssignment\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, memberId VARCHAR(191) NOT NULL, startsAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), endsAt DATETIME(3) NULL, createdBy VARCHAR(191) NOT NULL, INDEX FleetAssignment_vehicle_idx(vehicleId, endsAt), INDEX FleetAssignment_member_idx(memberId, endsAt)) ${T}` },
-      { kind: "createTable", target: "FleetShop", sql: `CREATE TABLE IF NOT EXISTS \`FleetShop\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, shopId VARCHAR(191) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'propuesto', createdBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), decidedAt DATETIME(3) NULL, UNIQUE INDEX FleetShop_pair(fleetId, shopId), INDEX FleetShop_shop_idx(shopId, status)) ${T}` },
-      { kind: "createTable", target: "VehicleExpense", sql: `CREATE TABLE IF NOT EXISTS \`VehicleExpense\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, fleetId VARCHAR(191) NULL, kind VARCHAR(20) NOT NULL, amountUsd DECIMAL(10,2) NOT NULL, description VARCHAR(191) NOT NULL, source VARCHAR(20) NOT NULL, refId VARCHAR(191) NULL, createdBy VARCHAR(191) NOT NULL, spentAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX VehicleExpense_ref(source, refId), INDEX VehicleExpense_fleet_idx(fleetId, spentAt), INDEX VehicleExpense_vehicle_idx(vehicleId, spentAt)) ${T}` },
-      { kind: "createTable", target: "VehicleOdometerReading", sql: `CREATE TABLE IF NOT EXISTS \`VehicleOdometerReading\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, km INTEGER NOT NULL, source VARCHAR(20) NOT NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleOdometerReading_vehicle_idx(vehicleId, createdAt)) ${T}` },
-      { kind: "createTable", target: "FleetPanelToken", sql: `CREATE TABLE IF NOT EXISTS \`FleetPanelToken\` (tokenHash VARCHAR(64) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, userId VARCHAR(191) NOT NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX FleetPanelToken_expiry_idx(expiresAt)) ${T}` },
-      { kind: "addColumn", target: "Vehicle.fleetId", sql: "ALTER TABLE `Vehicle` ADD COLUMN `fleetId` VARCHAR(191) NULL" },
-      { kind: "addColumn", target: "Vehicle.unitCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `unitCode` VARCHAR(20) NULL" },
-      { kind: "createIndex", target: "Vehicle.Vehicle_fleet_idx", sql: "CREATE INDEX `Vehicle_fleet_idx` ON `Vehicle`(`fleetId`)" },
-      { kind: "addForeignKey", target: "VehicleCard.VehicleCard_shopId_fkey", sql: "ALTER TABLE `VehicleCard` ADD CONSTRAINT `VehicleCard_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "FleetMember.FleetMember_fleetId_fkey", sql: "ALTER TABLE `FleetMember` ADD CONSTRAINT `FleetMember_fleetId_fkey` FOREIGN KEY (`fleetId`) REFERENCES `Fleet` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "FleetAssignment.FleetAssignment_vehicleId_fkey", sql: "ALTER TABLE `FleetAssignment` ADD CONSTRAINT `FleetAssignment_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "FleetShop.FleetShop_fleetId_fkey", sql: "ALTER TABLE `FleetShop` ADD CONSTRAINT `FleetShop_fleetId_fkey` FOREIGN KEY (`fleetId`) REFERENCES `Fleet` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
-      { kind: "addForeignKey", target: "VehicleExpense.VehicleExpense_vehicleId_fkey", sql: "ALTER TABLE `VehicleExpense` ADD CONSTRAINT `VehicleExpense_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/billing-statements.js
-var T2, addColumn2, BILLING_TABLES, BILLING_STATEMENTS;
-var init_billing_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/billing-statements.js"() {
-    "use strict";
-    T2 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    addColumn2 = (table2, column2, definition) => ({
-      kind: "addColumn",
-      target: `${table2}.${column2}`,
-      sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${column2}\` ${definition}`
-    });
-    BILLING_TABLES = ["PlanOffer", "PaymentAccount"];
-    BILLING_STATEMENTS = [
-      { kind: "createTable", target: "PlanOffer", sql: `CREATE TABLE IF NOT EXISTS \`PlanOffer\` (\`key\` VARCHAR(40) PRIMARY KEY, data JSON NOT NULL, updatedBy VARCHAR(191) NULL, updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ${T2}` },
-      { kind: "createTable", target: "PaymentAccount", sql: `CREATE TABLE IF NOT EXISTS \`PaymentAccount\` (id VARCHAR(191) PRIMARY KEY, bank VARCHAR(80) NOT NULL, accountType VARCHAR(20) NOT NULL, number VARCHAR(30) NOT NULL, holder VARCHAR(120) NOT NULL, holderId VARCHAR(13) NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ${T2}` },
-      addColumn2("Subscription", "period", "VARCHAR(10) NULL"),
-      addColumn2("Subscription", "units", "INTEGER NULL"),
-      addColumn2("Subscription", "subtotalUsd", "DECIMAL(10, 2) NULL"),
-      addColumn2("Subscription", "ivaUsd", "DECIMAL(10, 2) NULL"),
-      addColumn2("Subscription", "invoiceNumber", "VARCHAR(40) NULL"),
-      addColumn2("Subscription", "source", "VARCHAR(20) NULL"),
-      addColumn2("Subscription", "reportedAt", "DATETIME(3) NULL"),
-      addColumn2("Subscription", "renewalNoticeAt", "DATETIME(3) NULL"),
-      addColumn2("Subscription", "expiryNoticeAt", "DATETIME(3) NULL"),
-      // Premium que un taller activa a su cliente (29/11/2026).
-      addColumn2("Subscription", "grantedByShopId", "VARCHAR(191) NULL"),
-      { kind: "createIndex", target: "Subscription.Subscription_grantedByShopId_status_idx", sql: "CREATE INDEX `Subscription_grantedByShopId_status_idx` ON `Subscription`(`grantedByShopId`, `status`)" },
-      { kind: "createIndex", target: "Subscription.Subscription_number_idx", sql: "CREATE INDEX `Subscription_number_idx` ON `Subscription`(`number`)" },
-      { kind: "createIndex", target: "Subscription.Subscription_status_expiresAt_idx", sql: "CREATE INDEX `Subscription_status_expiresAt_idx` ON `Subscription`(`status`, `expiresAt`)" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/map-statements.js
-var MAP_TABLES, MAP_STATEMENTS;
-var init_map_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/map-statements.js"() {
-    "use strict";
-    MAP_TABLES = [];
-    MAP_STATEMENTS = [
-      { kind: "addColumn", target: "Shop.mapListed", sql: "ALTER TABLE `Shop` ADD COLUMN `mapListed` BOOLEAN NOT NULL DEFAULT FALSE" },
-      { kind: "addColumn", target: "Shop.mapConsentAt", sql: "ALTER TABLE `Shop` ADD COLUMN `mapConsentAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "Shop.mapPrecision", sql: "ALTER TABLE `Shop` ADD COLUMN `mapPrecision` VARCHAR(10) NOT NULL DEFAULT 'exacta'" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/web-login-statements.js
-var WEB_LOGIN_TABLES, WEB_LOGIN_STATEMENTS;
-var init_web_login_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/web-login-statements.js"() {
-    "use strict";
-    WEB_LOGIN_TABLES = ["WebLoginCode", "WebLoginLink"];
-    WEB_LOGIN_STATEMENTS = [
-      { kind: "createTable", target: "WebLoginCode", sql: "CREATE TABLE IF NOT EXISTS `WebLoginCode` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(15) NOT NULL, purpose ENUM('login','signup') NOT NULL, codeHash CHAR(64) NOT NULL, attempts INT NOT NULL DEFAULT 0, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX WebLoginCode_phone_created_idx(phone, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WebLoginLink", sql: "CREATE TABLE IF NOT EXISTS `WebLoginLink` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(15) NOT NULL, tokenHash CHAR(64) NOT NULL UNIQUE, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX WebLoginLink_phone_created_idx(phone, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/qr-link-statements.js
-var QR_LINK_TABLES, T3, QR_LINK_STATEMENTS;
-var init_qr_link_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/qr-link-statements.js"() {
-    "use strict";
-    QR_LINK_TABLES = ["QrLinkToken", "ShopVehicleLink"];
-    T3 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    QR_LINK_STATEMENTS = [
-      { kind: "createTable", target: "QrLinkToken", sql: `CREATE TABLE IF NOT EXISTS \`QrLinkToken\` (id VARCHAR(191) PRIMARY KEY, kind VARCHAR(10) NOT NULL, subjectId VARCHAR(191) NOT NULL, tokenHash CHAR(64) NOT NULL UNIQUE, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX QrLinkToken_subject_idx(kind, subjectId, createdAt)) ${T3}` },
-      { kind: "createTable", target: "ShopVehicleLink", sql: `CREATE TABLE IF NOT EXISTS \`ShopVehicleLink\` (id VARCHAR(191) PRIMARY KEY, shopId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'pending', origin VARCHAR(10) NOT NULL, requestedBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, decidedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX ShopVehicleLink_pair(shopId, vehicleId), INDEX ShopVehicleLink_vehicle_idx(vehicleId, status)) ${T3}` }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/plan-override-statements.js
-var PLAN_OVERRIDE_TABLES, PLAN_OVERRIDE_STATEMENTS;
-var init_plan_override_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/plan-override-statements.js"() {
-    "use strict";
-    PLAN_OVERRIDE_TABLES = ["VehiclePlanOverride", "VehiclePlanOverrideLog"];
-    PLAN_OVERRIDE_STATEMENTS = [
-      { kind: "createTable", target: "VehiclePlanOverride", sql: "CREATE TABLE IF NOT EXISTS `VehiclePlanOverride` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceId` VARCHAR(191) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `disabled` TINYINT(1) NOT NULL DEFAULT 0, `nota` VARCHAR(200) NULL, `actorUserId` VARCHAR(191) NOT NULL, `actorRole` ENUM('dueno','taller') NOT NULL, `shopId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX `VehiclePlanOverride_vehicleId_serviceId_key` (`vehicleId`,`serviceId`), INDEX `VehiclePlanOverride_actorUserId_idx` (`actorUserId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addColumn", target: "VehiclePlanOverride.customName", sql: "ALTER TABLE `VehiclePlanOverride` ADD COLUMN `customName` VARCHAR(100) NULL" },
-      { kind: "createTable", target: "VehiclePlanOverrideLog", sql: "CREATE TABLE IF NOT EXISTS `VehiclePlanOverrideLog` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceId` VARCHAR(191) NOT NULL, `before` JSON NULL, `after` JSON NOT NULL, `actorUserId` VARCHAR(191) NOT NULL, `actorRole` ENUM('dueno','taller') NOT NULL, `shopId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehiclePlanOverrideLog_vehicleId_serviceId_createdAt_idx` (`vehicleId`,`serviceId`,`createdAt`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/model-plan-statements.js
-var MODEL_PLAN_TABLES, MODEL_PLAN_STATEMENTS;
-var init_model_plan_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/model-plan-statements.js"() {
-    "use strict";
-    MODEL_PLAN_TABLES = ["VehicleModelPlan", "VehicleComponentSource"];
-    MODEL_PLAN_STATEMENTS = [
-      { kind: "createTable", target: "VehicleModelPlan", sql: "CREATE TABLE IF NOT EXISTS `VehicleModelPlan` (`id` VARCHAR(191) NOT NULL, `marca` VARCHAR(80) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `combustible` VARCHAR(20) NULL, `serviceId` VARCHAR(80) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `fuente` VARCHAR(1000) NOT NULL, `verificado` TINYINT(1) NOT NULL DEFAULT 0, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `VehicleModelPlan_marca_modelo_anio_idx` (`marca`, `modelo`, `anioDesde`, `anioHasta`)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "VehicleComponentSource", sql: "CREATE TABLE IF NOT EXISTS `VehicleComponentSource` (`id` VARCHAR(64) NOT NULL, `shopId` VARCHAR(64) NOT NULL DEFAULT '', `marca` VARCHAR(80) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `combustible` VARCHAR(20) NOT NULL DEFAULT '', `componentId` VARCHAR(60) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `fuente` VARCHAR(300) NOT NULL DEFAULT '', `sourceUrl` VARCHAR(300) NOT NULL DEFAULT '', `verifiedAt` VARCHAR(10) NOT NULL DEFAULT '', `referencial` TINYINT(1) NOT NULL DEFAULT 1, `extra` TEXT NULL, `updatedBy` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `VehicleComponentSource_marca_modelo_idx` (`marca`, `modelo`)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/model-plan-seed.json
-var model_plan_seed_default;
-var init_model_plan_seed = __esm({
-  "packages/api/dist/infrastructure/schema-setup/model-plan-seed.json"() {
-    model_plan_seed_default = [
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_filtro_aire",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_limpieza",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "escaner_diagnostico",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "llanta_rotacion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "llanta_alineacion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "susp_direccion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_pastillas",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf; limpieza o cambio de frenos; no incluye pastillas"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "elec_luces",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf; buj\xEDas de cobre; platino o iridio a 100.000 km"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_liquido",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_correa",
-        intervalKm: 1e5,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 1e5,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 1e5,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 1e5,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "KIA",
-        modelo: "GENERICO",
-        anioDesde: 2017,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "aceite_motor",
-        intervalKm: 5e3,
-        intervalMonths: null,
-        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 5e3,
-        intervalMonths: 3,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_filtro_aire",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_limpieza",
-        intervalKm: 2e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 4e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_liquido",
-        intervalKm: 4e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 4e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "SUZUKI",
-        modelo: "VITARA",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 5e4,
-        intervalMonths: null,
-        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 6e4,
-        intervalMonths: 36,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 6e4,
-        intervalMonths: null,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf (aceite CVT)"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_liquido",
-        intervalKm: null,
-        intervalMonths: 24,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 1e5,
-        intervalMonths: 96,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 4e4,
-        intervalMonths: null,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
-      },
-      {
-        marca: "MG",
-        modelo: "ZS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_correa",
-        intervalKm: 6e4,
-        intervalMonths: 36,
-        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf (correa de transmision auxiliar)"
-      },
-      {
-        marca: "CHANGAN",
-        modelo: "CS35 PLUS",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 6e4,
-        intervalMonths: 36,
-        fuente: "Changan Peru (mercado Peru, no Ecuador; documento del fabricante), Manual de usuario CS35-PLUS, seccion Mantenimiento periodico, Horario de mantenimiento normal (p.229): aceite de transmision manual/automatica/doble embrague segun equipamiento. Anios no indicados en el documento; el manual dice que la cartilla puede cambiar segun la localidad. URL https://www.changan.com.pe/media/ae5dv2nv/cs35-plus.pdf"
-      },
-      {
-        marca: "JAC",
-        modelo: "JS2 PRO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 5e3,
-        intervalMonths: 6,
-        fuente: "JAC Chile (mercado Chile, no Ecuador; documento del fabricante), JS2 PRO Manual de usuario, seccion Sistema de aire acondicionado > Filtro de aire del compartimiento de pasajeros (cerca de p.150): frase recomienda reemplazo cada 5000 km o cada medio ano, lo primero que ocurra. Anios no indicados. Otros intervalos remiten al Manual de garantia y mantenimiento (no hallado). URL https://www.jacautoschile.cl/content/uploads/2025/06/JS2-PRO-Manual-de-usuario.pdf"
-      },
-      {
-        marca: "Chevrolet",
-        modelo: "D-MAX 3.0 DURAMAX",
-        anioDesde: 2026,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "aceite_motor",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
-      },
-      {
-        marca: "Chevrolet",
-        modelo: "D-MAX 3.0 DURAMAX",
-        anioDesde: 2026,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 4e4,
-        intervalMonths: 24,
-        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
-      },
-      {
-        marca: "Chevrolet",
-        modelo: "D-MAX 3.0 DURAMAX",
-        anioDesde: 2026,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "ref_antifreeze",
-        intervalKm: 24e4,
-        intervalMonths: 72,
-        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 15e3,
-        intervalMonths: 12,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 16e4,
-        intervalMonths: 120,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 21e4,
-        intervalMonths: 120,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; primer cambio; luego cada 30.000 km o 24 meses"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 12e4,
-        intervalMonths: null,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 6e4,
-        intervalMonths: null,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 2e5,
-        intervalMonths: 120,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; primer cambio; luego cada 100.000 km o 5 a\xF1os"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "llanta_rotacion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_liquido",
-        intervalKm: 4e4,
-        intervalMonths: 24,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-28, mercado Chile, explicito ('Cambio de liquido de freno en 2 anios o 40.000 km'); modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad. URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_filtro_aire",
-        intervalKm: 2e4,
-        intervalMonths: 24,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro de aire' (marcas en 10.000, 30.000, 50.000...)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 2e4,
-        intervalMonths: 24,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro polen' (reemplazo en 20.000, 40.000...; inspeccion en 10.000, 30.000...)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_bujias",
-        intervalKm: 3e4,
-        intervalMonths: 36,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 3e4,
-        intervalMonths: 36,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; solo si aplica al modelo"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_correa",
-        intervalKm: 5e4,
-        intervalMonths: 60,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Sustituir correa de accesorios'"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 5e4,
-        intervalMonths: 60,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; excepto Tiggo 9 (fila propia)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO CAJA MT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 3e4,
-        intervalMonths: 36,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de aceite de transmision MT'"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "llanta_rotacion",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Realizar rotacion, balanceo y aprendizaje'"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_pastillas",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Aseo e inspeccion de sistema de frenos' (serviceId de inspeccion)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "susp_direccion",
-        intervalKm: 3e4,
-        intervalMonths: 36,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Verificar tren delantero' (serviceId de inspeccion)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "escaner_diagnostico",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Diagnosticar via escaner X431'"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "elec_luces",
-        intervalKm: 1e4,
-        intervalMonths: 12,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
-      },
-      {
-        marca: "Chery",
-        modelo: "TIGGO 9",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "ref_antifreeze",
-        intervalKm: 4e4,
-        intervalMonths: 48,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio liquido refrigerante (Tiggo 9)' (marcas en 40.000, 80.000...)"
-      },
-      {
-        marca: "Chery",
-        modelo: "TIGGO 2",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_distribucion",
-        intervalKm: 5e4,
-        intervalMonths: 60,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de correa de distribucion (Solo Tiggo 2)'"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO CAJA 7DCT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 6e4,
-        intervalMonths: 72,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de aceite de transmision 7DCT' (marcas en 60.000, 120.000, 180.000)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO CAJA 7DCT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_filtro_caja",
-        intervalKm: 6e4,
-        intervalMonths: 72,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro de transmision 7DCT' (solo si aplica al modelo)"
-      },
-      {
-        marca: "Chery",
-        modelo: "GENERICO TRANSFER Y DIFERENCIAL",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 5e4,
-        intervalMonths: 60,
-        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; filas 'Cambio de aceite Transfer' y 'Diferencial trasero' (solo si aplica al modelo; marcas en 50.000, 100.000, 150.000, 200.000)"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_filtro_aire",
-        intervalKm: 45e3,
-        intervalMonths: 36,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro del purificador de aire, 'Excepto Oriente Medio': I,I,R,I,I,R (R en 45.000 y 90.000 km: solo 2 marcas con separacion igual al primer valor)"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "iny_filtro_combustible",
-        intervalKm: 6e4,
-        intervalMonths: 48,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro de combustible: R en 60.000 y 120.000 km (solo 2 marcas; el manual lo considera pieza sin mantenimiento con revision periodica)"
-      },
-      {
-        marca: "Hyundai",
-        modelo: "GRAND I10",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 15e3,
-        intervalMonths: 12,
-        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro de aire del control climatico: R en cada columna"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 1e4,
-        intervalMonths: 6,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; aceite y filtro de aceite: R en las 16 columnas (excepto Georgia, Camboya, Gabon, Ghana, Camerun, Burundi, Mozambique, Mongolia, Tanzania y Paraguay, donde son 5.000 km o 6 meses)"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "freno_liquido",
-        intervalKm: 4e4,
-        intervalMonths: 24,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; liquido de frenos: R en 40.000, 80.000, 120.000 y 160.000 km (24, 48, 72, 96 meses); severas: cada ano"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "motor_filtro_aire",
-        intervalKm: 6e4,
-        intervalMonths: 36,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; filtro de aire: R en 60.000 y 120.000 km (entre medias C = limpiar; solo 2 marcas R)"
-      },
-      {
-        marca: "Mazda",
-        modelo: "GENERICO",
-        anioDesde: 2024,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "clima_filtro_cabina",
-        intervalKm: 2e4,
-        intervalMonths: 12,
-        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; filtro de aire de la cabina: R cada 20.000 km"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "AX7 MACH 1.5T 7DCT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "aceite_motor",
-        intervalKm: 5e3,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila sustitucion aceite y filtro motor"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "AX7 MACH 1.5T 7DCT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "prep_inspeccion",
-        intervalKm: 5e3,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila inspeccion 20 puntos de seguridad (serviceId de inspeccion)"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "AX7 MACH 1.5T 7DCT",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "gasolina",
-        serviceId: "escaner_diagnostico",
-        intervalKm: 5e3,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila diagnostico computarizado DFMDS"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "trans_aceite_caja",
-        intervalKm: 5e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila sustitucion de aceite de caja reductora"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "prep_inspeccion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila inspeccion 20 puntos de seguridad (serviceId de inspeccion)"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "escaner_diagnostico",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila diagnostico computarizado DFM"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "clima_recarga",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila mantenimiento del sistema A/C"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "llanta_rotacion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila alineacion, balanceo y rotacion de neumaticos"
-      },
-      {
-        marca: "Dongfeng",
-        modelo: "MAGE EV",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "llanta_alineacion",
-        intervalKm: 1e4,
-        intervalMonths: null,
-        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila alineacion, balanceo y rotacion de neumaticos"
-      },
-      {
-        marca: "Ford",
-        modelo: "Fiesta",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: null,
-        serviceId: "motor_distribucion",
-        intervalKm: 16e4,
-        intervalMonths: 60,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) ford/fiesta/base.json; sin manual citado"
-      },
-      {
-        marca: "Ford",
-        modelo: "Focus",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: null,
-        serviceId: "motor_distribucion",
-        intervalKm: 16e4,
-        intervalMonths: 60,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) ford/focus/base.json; sin manual citado"
-      },
-      {
-        marca: "Honda",
-        modelo: "Civic",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: null,
-        serviceId: "motor_bujias",
-        intervalKm: 1e5,
-        intervalMonths: null,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) honda/civic/base.json; sin manual citado"
-      },
-      {
-        marca: "Mazda",
-        modelo: "CX-5",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: null,
-        serviceId: "motor_bujias",
-        intervalKm: 12e4,
-        intervalMonths: null,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) mazda/cx-5/base.json; sin manual citado"
-      },
-      {
-        marca: "Mazda",
-        modelo: "Mazda3",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: null,
-        serviceId: "motor_bujias",
-        intervalKm: 12e4,
-        intervalMonths: null,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) mazda/mazda3/base.json; sin manual citado"
-      },
-      {
-        marca: "Toyota",
-        modelo: "Corolla",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "aceite_motor",
-        intervalKm: 15e3,
-        intervalMonths: 12,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
-      },
-      {
-        marca: "Toyota",
-        modelo: "Corolla",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "motor_bujias",
-        intervalKm: 12e4,
-        intervalMonths: null,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
-      },
-      {
-        marca: "Toyota",
-        modelo: "Corolla",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "bev",
-        serviceId: "ref_antifreeze",
-        intervalKm: 16e4,
-        intervalMonths: 96,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
-      },
-      {
-        marca: "Volkswagen",
-        modelo: "Golf",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "motor_distribucion",
-        intervalKm: 21e4,
-        intervalMonths: null,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) volkswagen/golf/mk7-1-6tdi.json; sin manual citado"
-      },
-      {
-        marca: "Volkswagen",
-        modelo: "Golf",
-        anioDesde: 2011,
-        anioHasta: 2026,
-        combustible: "diesel",
-        serviceId: "aceite_motor",
-        intervalKm: 15e3,
-        intervalMonths: 12,
-        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) volkswagen/golf/mk7-1-6tdi.json; sin manual citado"
-      }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/model-plan-seed.js
-import { createHash } from "node:crypto";
-var literal, idFor, values, MODEL_PLAN_SEED_COUNT, MODEL_PLAN_SEED;
-var init_model_plan_seed2 = __esm({
-  "packages/api/dist/infrastructure/schema-setup/model-plan-seed.js"() {
-    "use strict";
-    init_model_plan_seed();
-    literal = (value2) => value2 === null ? "NULL" : typeof value2 === "number" ? String(Math.trunc(value2)) : `'${value2.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
-    idFor = (r) => createHash("sha256").update([r.marca, r.modelo, r.anioDesde, r.anioHasta, r.combustible ?? "", r.serviceId].join("|").toLowerCase()).digest("hex").slice(0, 36);
-    values = model_plan_seed_default.map((r) => `(${[idFor(r), r.marca, r.modelo, r.anioDesde, r.anioHasta, r.combustible, r.serviceId, r.intervalKm, r.intervalMonths, r.fuente].map((v) => literal(v)).join(", ")}, 1)`).join(", ");
-    MODEL_PLAN_SEED_COUNT = model_plan_seed_default.length;
-    MODEL_PLAN_SEED = [
-      { kind: "update", target: "VehicleModelPlan.verificado", sql: `INSERT IGNORE INTO \`VehicleModelPlan\` (id, marca, modelo, anioDesde, anioHasta, combustible, serviceId, intervalKm, intervalMonths, fuente, verificado) VALUES ${values}` }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/work-order-records-statements.js
-var WORK_ORDER_RECORD_TABLES, WORK_ORDER_RECORD_STATEMENTS;
-var init_work_order_records_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/work-order-records-statements.js"() {
-    "use strict";
-    WORK_ORDER_RECORD_TABLES = ["VehicleIntake", "WorkOrderPayment", "WorkOrderPhoto", "WorkOrderPromise", "WorkOrderPartialApproval", "AccountRecovery", "WorkOrderWarranty"];
-    WORK_ORDER_RECORD_STATEMENTS = [
-      { kind: "createTable", target: "VehicleIntake", sql: "CREATE TABLE IF NOT EXISTS `VehicleIntake` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `receivedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `km` INT NOT NULL, `fuel` VARCHAR(10) NOT NULL, `requested` VARCHAR(500) NOT NULL, `damages` JSON NOT NULL, `inventory` JSON NOT NULL, `notes` VARCHAR(500) NULL, `receivedBy` VARCHAR(191) NOT NULL, `ownerAnswer` VARCHAR(20) NULL, `ownerAnsweredAt` DATETIME(3) NULL, `ownerNote` VARCHAR(300) NULL, PRIMARY KEY (`id`), UNIQUE KEY `VehicleIntake_workOrderId_key` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WorkOrderPayment", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPayment` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `method` VARCHAR(20) NOT NULL, `reference` VARCHAR(120) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'informado', `ownerNote` VARCHAR(300) NULL, `reportedBy` VARCHAR(191) NOT NULL, `answeredAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderPayment_workOrderId_idx` (`workOrderId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WorkOrderPhoto", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPhoto` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `kind` VARCHAR(20) NOT NULL, `mime` VARCHAR(20) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderPhoto_workOrderId_idx` (`workOrderId`, `kind`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WorkOrderPromise", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPromise` (`workOrderId` VARCHAR(191) NOT NULL, `promisedDate` DATE NOT NULL, `reason` VARCHAR(191) NULL, `changes` INT NOT NULL DEFAULT 0, `setBy` VARCHAR(191) NOT NULL, `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WorkOrderPartialApproval", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPartialApproval` (`workOrderId` VARCHAR(191) NOT NULL, `quotedTotal` DECIMAL(10,2) NOT NULL, `approvedTotal` DECIMAL(10,2) NOT NULL, `rejected` JSON NOT NULL, `decidedBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "AccountRecovery", sql: "CREATE TABLE IF NOT EXISTS `AccountRecovery` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `newPhone` VARCHAR(20) NOT NULL, `claimantName` VARCHAR(120) NOT NULL, `detail` VARCHAR(500) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'recibida', `resolutionNote` VARCHAR(300) NULL, `resolvedBy` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `AccountRecovery_status_idx` (`status`, `createdAt`), KEY `AccountRecovery_userId_idx` (`userId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "WorkOrderWarranty", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderWarranty` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'abierta', `reason` VARCHAR(300) NOT NULL, `shopNote` VARCHAR(300) NULL, `requestedBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `reentryOrderId` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderWarranty_workOrderId_idx` (`workOrderId`, `status`), KEY `WorkOrderWarranty_reentryOrderId_idx` (`reentryOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // D4: sector o barrio del dueño, para ordenar los talleres cercanos.
-      { kind: "addColumn", target: "User.zone", sql: "ALTER TABLE `User` ADD COLUMN `zone` VARCHAR(80) NULL" },
-      { kind: "addColumn", target: "User.sessionsValidFrom", sql: "ALTER TABLE `User` ADD COLUMN `sessionsValidFrom` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "User.qaProfiles", sql: "ALTER TABLE `User` ADD COLUMN `qaProfiles` TINYINT(1) NOT NULL DEFAULT 0" },
-      // D8B: valor del diagnóstico que el taller avisa al recibir el vehículo; solo se cobra si el dueño no aprueba el presupuesto.
-      { kind: "addColumn", target: "VehicleIntake.diagnosisFeeUsd", sql: "ALTER TABLE `VehicleIntake` ADD COLUMN `diagnosisFeeUsd` DECIMAL(10,2) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/work-order-claims-statements.js
-var WORK_ORDER_CLAIM_TABLES, WORK_ORDER_CLAIM_STATEMENTS;
-var init_work_order_claims_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/work-order-claims-statements.js"() {
-    "use strict";
-    WORK_ORDER_CLAIM_TABLES = ["WorkOrderClaim"];
-    WORK_ORDER_CLAIM_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderClaim", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderClaim` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `activeKey` VARCHAR(191) NULL, `source` VARCHAR(20) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'abierto', `ownerReason` VARCHAR(500) NOT NULL, `openedBy` VARCHAR(191) NOT NULL, `dueAt` DATETIME(3) NOT NULL, `shopResponse` VARCHAR(500) NULL, `shopRespondedBy` VARCHAR(191) NULL, `shopRespondedAt` DATETIME(3) NULL, `agreedAt` DATETIME(3) NULL, `escalatedAt` DATETIME(3) NULL, `escalatedBy` VARCHAR(191) NULL, `escalationReason` VARCHAR(500) NULL, `adminNote` VARCHAR(1000) NULL, `resolvedBy` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `WorkOrderClaim_activeKey_key` (`activeKey`), KEY `WorkOrderClaim_workOrderId_idx` (`workOrderId`, `createdAt`), KEY `WorkOrderClaim_status_idx` (`status`, `dueAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // F3: compensación que decide el administrador (ninguna, reembolso con su valor o repetir el trabajo sin costo).
-      { kind: "addColumn", target: "WorkOrderClaim.compensationKind", sql: "ALTER TABLE `WorkOrderClaim` ADD COLUMN `compensationKind` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "WorkOrderClaim.compensationUsd", sql: "ALTER TABLE `WorkOrderClaim` ADD COLUMN `compensationUsd` DECIMAL(10,2) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/inspection-statements.js
-var INSPECTION_TABLES, INSPECTION_STATEMENTS;
-var init_inspection_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/inspection-statements.js"() {
-    "use strict";
-    INSPECTION_TABLES = ["VehicleInspection", "VehicleInspectionItem"];
-    INSPECTION_STATEMENTS = [
-      { kind: "addColumn", target: "Vehicle.bodyStyle", sql: "ALTER TABLE `Vehicle` ADD COLUMN `bodyStyle` VARCHAR(30) NULL" },
-      // Ficha: transmisión manual o automática; el plan quita el embrague o el filtro de caja que no corresponde.
-      { kind: "addColumn", target: "Vehicle.transmission", sql: "ALTER TABLE `Vehicle` ADD COLUMN `transmission` VARCHAR(12) NULL" },
-      // Motor, cilindrada y tracción (02/12/2026): eligen la fila del manual que corresponde (columnas por motor y 4WD).
-      { kind: "addColumn", target: "Vehicle.engineCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `engineCode` VARCHAR(40) NULL" },
-      { kind: "addColumn", target: "Vehicle.displacementL", sql: "ALTER TABLE `Vehicle` ADD COLUMN `displacementL` DECIMAL(3,1) NULL" },
-      { kind: "addColumn", target: "Vehicle.drive", sql: "ALTER TABLE `Vehicle` ADD COLUMN `drive` VARCHAR(8) NULL" },
-      // Condiciones de uso severo que marca el dueño (02/12/2026): letras A–F del manual de taller, p. ej. «ACE».
-      { kind: "addColumn", target: "Vehicle.severeConditions", sql: "ALTER TABLE `Vehicle` ADD COLUMN `severeConditions` VARCHAR(12) NULL" },
-      { kind: "createTable", target: "VehicleInspection", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspection` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `appointmentId` VARCHAR(191) NULL, `actorUserId` VARCHAR(191) NOT NULL, `km` INT NULL, `note` VARCHAR(300) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehicleInspection_vehicleId_createdAt_idx` (`vehicleId`, `createdAt`), INDEX `VehicleInspection_shopId_idx` (`shopId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Formato único de recepción y entrega (T2/F1): la misma lista, ligada a la orden de trabajo.
-      { kind: "addColumn", target: "VehicleInspection.stage", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `stage` VARCHAR(10) NULL" },
-      { kind: "addColumn", target: "VehicleInspection.workOrderId", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `workOrderId` VARCHAR(191) NULL" },
-      { kind: "createTable", target: "VehicleInspectionItem", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspectionItem` (`inspectionId` VARCHAR(191) NOT NULL, `code` VARCHAR(8) NOT NULL, `status` ENUM('ok','observar','cambiar','no_aplica') NOT NULL, `measure` DECIMAL(8,2) NULL, `unit` VARCHAR(8) NULL, PRIMARY KEY (`inspectionId`, `code`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/part-order-statements.js
-var PART_ORDER_TABLES, PART_ORDER_STATEMENTS;
-var init_part_order_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/part-order-statements.js"() {
-    "use strict";
-    PART_ORDER_TABLES = ["PartOrderLink", "PartPayment", "PartReturn"];
-    PART_ORDER_STATEMENTS = [
-      // La solicitud de repuesto queda ligada a la orden con un dato real, no solo con el código en el texto.
-      { kind: "addColumn", target: "LocalRequest.workOrderId", sql: "ALTER TABLE `LocalRequest` ADD COLUMN `workOrderId` VARCHAR(191) NULL" },
-      { kind: "createIndex", target: "LocalRequest.LocalRequest_workOrderId_idx", sql: "CREATE INDEX `LocalRequest_workOrderId_idx` ON `LocalRequest` (`workOrderId`)" },
-      // Qué hizo la oferta elegida en la orden: un renglón del presupuesto o una novedad por aprobar. Una fila por solicitud: no se duplica.
-      { kind: "createTable", target: "PartOrderLink", sql: "CREATE TABLE IF NOT EXISTS `PartOrderLink` (`requestId` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `effect` VARCHAR(20) NOT NULL, `itemId` VARCHAR(191) NULL, `changeId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`requestId`), KEY `PartOrderLink_workOrderId_idx` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Cobro del repuesto: lo registra el almacén y lo confirma u observa quien compró. La plataforma no mueve dinero.
-      { kind: "createTable", target: "PartPayment", sql: "CREATE TABLE IF NOT EXISTS `PartPayment` (`id` VARCHAR(191) NOT NULL, `requestId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `method` VARCHAR(20) NOT NULL, `reference` VARCHAR(120) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'informado', `buyerNote` VARCHAR(300) NULL, `reportedBy` VARCHAR(191) NOT NULL, `answeredAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartPayment_requestId_idx` (`requestId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Devolución del repuesto: la pide quien compró después de recibirlo; el almacén la acepta o la rechaza.
-      { kind: "createTable", target: "PartReturn", sql: "CREATE TABLE IF NOT EXISTS `PartReturn` (`id` VARCHAR(191) NOT NULL, `requestId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'solicitada', `reason` VARCHAR(300) NOT NULL, `storeNote` VARCHAR(300) NULL, `requestedBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartReturn_requestId_idx` (`requestId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // R4: foto del comprobante que el almacén adjunta a su cobro (igual que en el cobro del taller).
-      { kind: "addColumn", target: "PartPayment.photoMime", sql: "ALTER TABLE `PartPayment` ADD COLUMN `photoMime` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "PartPayment.photoData", sql: "ALTER TABLE `PartPayment` ADD COLUMN `photoData` MEDIUMBLOB NULL" },
-      // R2: devolución sin respuesta del almacén en 48 horas, o rechazada y escalada por quien compró: decide el administrador.
-      { kind: "addColumn", target: "PartReturn.escalatedAt", sql: "ALTER TABLE `PartReturn` ADD COLUMN `escalatedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "PartReturn.escalationReason", sql: "ALTER TABLE `PartReturn` ADD COLUMN `escalationReason` VARCHAR(300) NULL" },
-      { kind: "addColumn", target: "PartReturn.adminNote", sql: "ALTER TABLE `PartReturn` ADD COLUMN `adminNote` VARCHAR(1000) NULL" },
-      { kind: "addColumn", target: "PartReturn.resolvedBy", sql: "ALTER TABLE `PartReturn` ADD COLUMN `resolvedBy` VARCHAR(191) NULL" },
-      { kind: "addColumn", target: "PartReturn.resolvedAt", sql: "ALTER TABLE `PartReturn` ADD COLUMN `resolvedAt` DATETIME(3) NULL" },
-      // R2: foto de la pieza que quien compró quiere devolver (la ven el almacén y el administrador).
-      { kind: "addColumn", target: "PartReturn.photoMime", sql: "ALTER TABLE `PartReturn` ADD COLUMN `photoMime` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "PartReturn.photoData", sql: "ALTER TABLE `PartReturn` ADD COLUMN `photoData` MEDIUMBLOB NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/catalog-tariff-statements.js
-var CATALOG_TARIFF_TABLES, CATALOG_TARIFF_STATEMENTS;
-var init_catalog_tariff_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/catalog-tariff-statements.js"() {
-    "use strict";
-    CATALOG_TARIFF_TABLES = ["ShopTariff", "ProductFitment"];
-    CATALOG_TARIFF_STATEMENTS = [
-      { kind: "addColumn", target: "Product.active", sql: "ALTER TABLE `Product` ADD COLUMN `active` TINYINT(1) NOT NULL DEFAULT 1" },
-      { kind: "createTable", target: "ProductFitment", sql: "CREATE TABLE IF NOT EXISTS `ProductFitment` (`id` VARCHAR(191) NOT NULL, `productId` VARCHAR(191) NOT NULL, `make` VARCHAR(60) NOT NULL, `model` VARCHAR(60) NULL, `yearFrom` INT NULL, `yearTo` INT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ProductFitment_productId_idx` (`productId`), KEY `ProductFitment_make_idx` (`make`, `model`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "ShopTariff", sql: "CREATE TABLE IF NOT EXISTS `ShopTariff` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `priceFromUsd` DECIMAL(10,2) NOT NULL, `durationMin` INT NULL, `active` TINYINT(1) NOT NULL DEFAULT 1, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopTariff_shopId_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addColumn", target: "Shop.weeklyHours", sql: "ALTER TABLE `Shop` ADD COLUMN `weeklyHours` JSON NULL" },
-      { kind: "addColumn", target: "Shop.offersPickup", sql: "ALTER TABLE `Shop` ADD COLUMN `offersPickup` TINYINT(1) NOT NULL DEFAULT 0" },
-      { kind: "addColumn", target: "Shop.showOwnerName", sql: "ALTER TABLE `Shop` ADD COLUMN `showOwnerName` TINYINT(1) NOT NULL DEFAULT 0" },
-      { kind: "addColumn", target: "Appointment.pickupNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `pickupNote` VARCHAR(160) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/part-component-statements.js
-var PART_COMPONENT_STATEMENTS;
-var init_part_component_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/part-component-statements.js"() {
-    "use strict";
-    PART_COMPONENT_STATEMENTS = [
-      { kind: "addColumn", target: "Product.componentId", sql: "ALTER TABLE `Product` ADD COLUMN `componentId` VARCHAR(60) NULL" },
-      { kind: "addColumn", target: "Product.partBrand", sql: "ALTER TABLE `Product` ADD COLUMN `partBrand` VARCHAR(60) NULL" },
-      { kind: "addColumn", target: "Product.partCode", sql: "ALTER TABLE `Product` ADD COLUMN `partCode` VARCHAR(60) NULL" },
-      { kind: "addColumn", target: "Product.oemCode", sql: "ALTER TABLE `Product` ADD COLUMN `oemCode` VARCHAR(60) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/part-proposal-statements.js
-var PART_PROPOSAL_TABLES, PART_PROPOSAL_STATEMENTS;
-var init_part_proposal_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/part-proposal-statements.js"() {
-    "use strict";
-    PART_PROPOSAL_TABLES = ["PartProposal"];
-    PART_PROPOSAL_STATEMENTS = [
-      { kind: "createTable", target: "PartProposal", sql: "CREATE TABLE IF NOT EXISTS `PartProposal` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `marca` VARCHAR(60) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `componentId` VARCHAR(60) NOT NULL, `nombre` VARCHAR(80) NOT NULL, `codigo` VARCHAR(40) NOT NULL, `cantidad` INT NOT NULL DEFAULT 1, `status` VARCHAR(12) NOT NULL DEFAULT 'pendiente', `createdBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartProposal_status_idx` (`status`, `createdAt`), KEY `PartProposal_marca_idx` (`marca`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/recontact-statements.js
-var RECONTACT_TABLES, column, RECONTACT_STATEMENTS;
-var init_recontact_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/recontact-statements.js"() {
-    "use strict";
-    RECONTACT_TABLES = ["ShopRecontact", "AppointmentWaitlist"];
-    column = (table2, name, definition) => ({ kind: "addColumn", target: `${table2}.${name}`, sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${name}\` ${definition}` });
-    RECONTACT_STATEMENTS = [
-      // Cada recordatorio que un taller envía a un cliente vencido: de aquí sale el máximo de uno cada 30 días por vehículo y taller.
-      { kind: "createTable", target: "ShopRecontact", sql: "CREATE TABLE IF NOT EXISTS `ShopRecontact` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `sentBy` VARCHAR(191) NOT NULL, `service` VARCHAR(120) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopRecontact_shop_vehicle_idx` (`shopId`, `vehicleId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // «Avísame si se libera»: no reserva nada; sale de la lista al avisar (notifiedAt).
-      { kind: "createTable", target: "AppointmentWaitlist", sql: "CREATE TABLE IF NOT EXISTS `AppointmentWaitlist` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `ownerUserId` VARCHAR(191) NOT NULL, `wantedDate` DATE NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `notifiedAt` DATETIME(3) NULL, PRIMARY KEY (`id`), KEY `AppointmentWaitlist_shop_date_idx` (`shopId`, `wantedDate`, `notifiedAt`), KEY `AppointmentWaitlist_owner_idx` (`ownerUserId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Fecha de vencimiento del SOAT que escribe el dueño; sin dato no hay aviso.
-      column("Vehicle", "soatExpiresAt", "DATE NULL"),
-      // Avisos por tipo: 1 = se envían (valor por defecto), 0 = el usuario los apagó.
-      column("User", "notifyMaintenance", "TINYINT(1) NOT NULL DEFAULT 1"),
-      column("User", "notifyDeadlines", "TINYINT(1) NOT NULL DEFAULT 1"),
-      column("User", "notifyOffers", "TINYINT(1) NOT NULL DEFAULT 1")
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/supply-statements.js
-var SUPPLY_TABLES, SUPPLY_STATEMENTS;
-var init_supply_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/supply-statements.js"() {
-    "use strict";
-    SUPPLY_TABLES = ["ShopSupply", "ShopSupplyMove"];
-    SUPPLY_STATEMENTS = [
-      // Existencias actuales por insumo. lowNotifiedAt marca que ya avisamos que bajó del mínimo; se limpia al reponer.
-      { kind: "createTable", target: "ShopSupply", sql: "CREATE TABLE IF NOT EXISTS `ShopSupply` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `unit` VARCHAR(30) NOT NULL, `stock` DECIMAL(12,2) NOT NULL DEFAULT 0, `minStock` DECIMAL(12,2) NOT NULL DEFAULT 0, `unitPriceUsd` DECIMAL(10,2) NULL, `lowNotifiedAt` DATETIME(3) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `ShopSupply_shop_name_key` (`shopId`, `name`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // Cada movimiento: entrada (+), consumo en una OT (−) o ajuste por conteo (±). Es el historial; no se borra.
-      { kind: "createTable", target: "ShopSupplyMove", sql: "CREATE TABLE IF NOT EXISTS `ShopSupplyMove` (`id` VARCHAR(191) NOT NULL, `supplyId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NULL, `kind` VARCHAR(20) NOT NULL, `qty` DECIMAL(12,2) NOT NULL, `note` VARCHAR(200) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopSupplyMove_supply_idx` (`supplyId`, `createdAt`), KEY `ShopSupplyMove_order_idx` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/walkin-statements.js
-var WALKIN_STATEMENTS;
-var init_walkin_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/walkin-statements.js"() {
-    "use strict";
-    WALKIN_STATEMENTS = [
-      { kind: "addColumn", target: "VehicleCard.intake", sql: "ALTER TABLE `VehicleCard` ADD COLUMN `intake` JSON NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/application/work-orders/workflow.js
-function parseAmount(input) {
-  if (typeof input !== "string")
-    return null;
-  let value2 = input.trim().replace(/[\s$]/g, "");
-  if (!value2)
-    return null;
-  if (value2.includes(",") && value2.includes("."))
-    value2 = value2.replace(/\./g, "").replace(",", ".");
-  else
-    value2 = value2.replace(",", ".");
-  if (!/^\d{1,7}(\.\d{1,2})?$/.test(value2))
-    return null;
-  return Number(value2);
-}
-function formatUsd2(value2) {
-  return new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(value2);
-}
-function itemsTotal(items) {
-  return Math.round(items.reduce((sum, item2) => sum + lineTotal(item2), 0) * 100) / 100;
-}
-function itemLines(items) {
-  return items.map((i) => {
-    const quantity = i.quantity !== 1 ? ` x${String(i.quantity).replace(".", ",")}` : "";
-    const brand = i.brand ? ` (${i.brand})` : "";
-    return `\u2022 ${i.kind === "mano_obra" ? "Mano de obra: " : i.kind === "insumo" ? "Insumo: " : ""}${i.description}${brand}${quantity} \u2014 ${formatUsd2(lineTotal(i))}`;
-  }).join("\n");
-}
-function quoteMessage(o, items) {
-  const diagnosis = o.diagnosis ? `
-\u{1F50E} Diagn\xF3stico: ${o.diagnosis}` : "";
-  return `\u{1F9FE} Presupuesto ${workOrderCode(o.number)} \u2014 ${o.shopName}
-\u{1F697} ${vehicleText(o)}${diagnosis}
-
-${itemLines(items)}
-
-Total: ${formatUsd2(itemsTotal(items))}
-
-Responde:
-1) \u2705 Apruebo
-2) \u274C No apruebo (cu\xE9ntame el motivo)
-
-El taller no har\xE1 ning\xFAn trabajo con costo sin tu aprobaci\xF3n.`;
-}
-function ownerWorkOrderMessage(o, items) {
-  const code6 = workOrderCode(o.number);
-  switch (o.status) {
-    case "presupuesto_enviado":
-      return quoteMessage(o, items);
-    case "aprobado":
-      return `\u2705 Registramos tu aprobaci\xF3n del presupuesto ${code6} por ${formatUsd2(o.total)}.
-El taller ${o.shopName} empieza el trabajo en tu ${o.vehicleLabel}.`;
-    case "rechazado":
-      return `Registramos que no apruebas el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.
-\xBFQuieres que el taller te proponga otra opci\xF3n?`;
-    case "en_ejecucion":
-      return `\u{1F527} Tu ${o.vehicleLabel} est\xE1 en trabajo en ${o.shopName} (${code6}). Te aviso apenas est\xE9 listo.`;
-    case "esperando_repuesto":
-      return `\u23F3 Estamos esperando un repuesto para tu ${o.vehicleLabel} (${code6}). Te aviso cuando el trabajo contin\xFAe.`;
-    case "cerrada": {
-      const lines = [
-        `\u{1F3C1} Trabajo terminado \u2014 ${code6}`,
-        `\u{1F527} ${o.shopName}`,
-        `\u{1F697} ${vehicleText(o)}${o.exitKm !== null ? ` \xB7 ${km(o.exitKm)}` : ""}`,
-        "",
-        itemLines(items),
-        "",
-        `Total: ${formatUsd2(o.total)}`
-      ];
-      if (o.warrantyDays)
-        lines.push(`\u{1F6E1}\uFE0F Garant\xEDa: ${o.warrantyDays} d\xEDas`);
-      if (o.nextService)
-        lines.push(`\u{1F4C5} Pr\xF3ximo servicio: ${o.nextService}`);
-      lines.push("", "\xBFC\xF3mo te fue? Califica el servicio del 1 al 5.");
-      return lines.join("\n");
-    }
-    case "cancelada":
-      return `La orden ${code6} en ${o.shopName} fue cancelada${o.cancelReason ? `: ${o.cancelReason}` : ""}.`;
-    default:
-      return `\u{1F4CB} Recibimos tu ${o.vehicleLabel} en ${o.shopName}${o.intakeKm !== null ? ` con ${km(o.intakeKm)}` : ""} (${code6}).
-Te enviaremos el presupuesto antes de hacer cualquier trabajo.`;
-  }
-}
-function shopWorkOrderMessage(o) {
-  const code6 = workOrderCode(o.number);
-  if (o.status === "aprobado")
-    return `\u2705 El cliente aprob\xF3 el presupuesto ${code6} por ${formatUsd2(o.total)}. Puedes iniciar el trabajo.`;
-  if (o.status === "rechazado")
-    return `\u274C El cliente no aprob\xF3 el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.`;
-  return null;
-}
-function historyDescription(o, items) {
-  const parts = [`${workOrderCode(o.number)}: ${items.map((i) => i.description).join(", ") || "sin \xEDtems"}`];
-  if (o.diagnosis)
-    parts.push(`Diagn\xF3stico: ${o.diagnosis}`);
-  if (o.warrantyDays)
-    parts.push(`Garant\xEDa ${o.warrantyDays} d\xEDas`);
-  if (o.nextService)
-    parts.push(`Pr\xF3ximo: ${o.nextService}`);
-  return parts.join(" \xB7 ").slice(0, 2e3);
-}
-var WORK_ORDER_LABELS, WORK_ORDER_TRANSITIONS, EDITABLE_STATUSES, OPEN_STATUSES, IN_SHOP_STATUSES, ITEM_KINDS, DIAGNOSIS_OUTCOMES, workOrderCode, lineTotal, km, vehicleText;
-var init_workflow = __esm({
-  "packages/api/dist/application/work-orders/workflow.js"() {
-    "use strict";
-    WORK_ORDER_LABELS = {
-      recepcion: "Recepci\xF3n",
-      presupuesto_enviado: "Presupuesto enviado",
-      aprobado: "Aprobado",
-      rechazado: "En negociaci\xF3n",
-      en_ejecucion: "En ejecuci\xF3n",
-      esperando_repuesto: "Esperando repuesto",
-      cerrada: "Cerrada",
-      cancelada: "Cancelada"
-    };
-    WORK_ORDER_TRANSITIONS = {
-      recepcion: ["presupuesto_enviado", "cancelada"],
-      presupuesto_enviado: ["aprobado", "rechazado", "cancelada"],
-      rechazado: ["presupuesto_enviado", "cancelada"],
-      aprobado: ["en_ejecucion", "cancelada"],
-      en_ejecucion: ["esperando_repuesto", "cerrada"],
-      esperando_repuesto: ["en_ejecucion", "cerrada"],
-      cerrada: [],
-      cancelada: []
-    };
-    EDITABLE_STATUSES = ["recepcion", "rechazado"];
-    OPEN_STATUSES = ["recepcion", "presupuesto_enviado", "aprobado", "rechazado", "en_ejecucion", "esperando_repuesto"];
-    IN_SHOP_STATUSES = ["aprobado", "en_ejecucion", "esperando_repuesto"];
-    ITEM_KINDS = [
-      ["repuesto", "Repuesto"],
-      ["mano_obra", "Mano de obra"]
-    ];
-    DIAGNOSIS_OUTCOMES = [
-      ["confirmado", "El diagn\xF3stico se confirm\xF3"],
-      ["parcial", "Se confirm\xF3 en parte"],
-      ["incorrecto", "La causa era otra"],
-      ["no_aplica", "No hubo diagn\xF3stico previo"]
-    ];
-    workOrderCode = (number2) => `OT-${String(number2).padStart(5, "0")}`;
-    lineTotal = (item2) => Math.round(item2.quantity * item2.unitPrice * 100) / 100;
-    km = (value2) => `${Number(value2).toLocaleString("es-EC")} km`;
-    vehicleText = (o) => `${o.vehicleLabel}${o.plate ? ` \xB7 ${o.plate}` : ""}`;
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/account-links.js
-function sectionFor(kind) {
-  return SECTION_BY_KIND[kind] ?? null;
-}
-function accountLink(section, base) {
-  return `${site(base)}/cuenta#${section}`;
-}
-function sectionForRole(kind, role) {
-  const info = INFO_SECTION_BY_PREFIX.find(([prefix]) => kind.startsWith(prefix))?.[1][role];
-  if (info)
-    return info;
-  const section = sectionFor(kind);
-  if (role === "dueno" && section === "citas")
-    return "book";
-  return section;
-}
-function withProfileLink(kind, message2, base, role) {
-  if (kind.startsWith("auth.") || kind === "ad.campaign")
-    return message2;
-  const registered = role === "dueno" || role === "taller" || role === "almacen";
-  const text20 = registered ? message2.replace(/(https:\/\/)?(www\.)?automantpro\.app\/planes\b/g, accountLink("mi-plan", base)) : message2;
-  const section = registered ? sectionForRole(kind, role) : sectionFor(kind);
-  if (!section || HAS_LINK.test(text20))
-    return text20;
-  if (ASKS_FOR_ACTION.test(text20))
-    return `${text20}
-O hazlo en tu perfil: ${accountLink(section, base)}`;
-  return registered ? `${text20}
-M\xEDralo en tu panel: ${accountLink(section, base)}` : text20;
-}
-var SECTION_BY_KIND, ASKS_FOR_ACTION, HAS_LINK, site, INFO_SECTION_BY_PREFIX;
-var init_account_links = __esm({
-  "packages/api/dist/infrastructure/messaging/account-links.js"() {
-    "use strict";
-    SECTION_BY_KIND = {
-      "care.finding": "novedades",
-      "care.budget": "ordenes",
-      "care.checkin": "ordenes",
-      "care.delivery": "ordenes",
-      "care.payment": "ordenes",
-      "care.order": "ordenes",
-      "care.promise": "ordenes",
-      "care.warranty": "ordenes",
-      "care.claim": "ordenes",
-      "care.repair": "ordenes",
-      "care.rating": "ordenes",
-      "order.progress": "ordenes",
-      "order.invoice": "ordenes",
-      "care.supply": "insumos",
-      "care.visit": "citas",
-      "care.waitlist": "citas",
-      "local.appointment": "citas",
-      "fleet.visit": "citas",
-      "local.invitation": "por-responder",
-      "local.request": "por-responder",
-      "local.offer": "solicitudes",
-      "local.decision": "repuestos",
-      "local.delivered": "repuestos",
-      "local.return": "repuestos",
-      "local.payment": "repuestos",
-      "local.part": "repuestos",
-      "local.cancelled": "repuestos",
-      "ad.decision": "publicidad",
-      "ad.payment": "publicidad",
-      "ad.invoice": "publicidad",
-      "ad.campaign": "promociones",
-      "fleet.agreement": "flota",
-      "fleet.member": "flota",
-      "fleet.assignment": "flota",
-      "fleet.symptom": "flota",
-      "fleet.expense": "flota"
-    };
-    ASKS_FOR_ACTION = /\bresponde\b|\bpara aceptar\b|\bconfirm[ao]\b|\baprobar\b|\brechaz[ao]\b|\bacepto\b/i;
-    HAS_LINK = /https?:\/\/|automantpro\.app\//i;
-    site = (base = process.env.PUBLIC_SITE_URL ?? "https://automantpro.app") => base.replace(/\/+$/, "");
-    INFO_SECTION_BY_PREFIX = [
-      ["care.appointment", { dueno: "book", taller: "citas" }],
-      ["care.claim", { dueno: "ordenes", taller: "ordenes" }],
-      ["care.service", { dueno: "ordenes", taller: "fichas" }],
-      ["care.report", { dueno: "ordenes", taller: "ordenes" }],
-      ["care.inspection", { dueno: "ordenes", taller: "fichas" }],
-      ["care.alert", { dueno: "book", taller: "fichas" }],
-      ["order.message", { dueno: "ordenes", taller: "ordenes" }],
-      ["chat.message", { dueno: "chats", taller: "chats", almacen: "chats" }],
-      ["care.reminder", { dueno: "book" }],
-      ["care.rtv", { dueno: "book" }],
-      ["care.soat", { dueno: "book" }],
-      ["care.technician", { taller: "equipo" }],
-      ["care.refund", { dueno: "ordenes", taller: "ordenes" }],
-      ["care.shop.capacity", { taller: "mi-plan" }],
-      ["course.", { dueno: "cursos", taller: "cursos", almacen: "cursos" }],
-      ["business.verification", { taller: "mi-plan", almacen: "mi-plan" }],
-      ["fleet.", { dueno: "flota" }]
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/order-ready.js
-async function readyStates(conn, orderIds) {
-  const out = /* @__PURE__ */ new Map();
-  if (!orderIds.length)
-    return out;
-  try {
-    for (const r of await rows(conn, "SELECT workOrderId, readyAt, qcAt FROM `WorkOrderReady` WHERE workOrderId IN (?) AND readyAt IS NOT NULL", [orderIds]))
-      out.set(String(r.workOrderId), { state: r.qcAt ? "revisada" : "lista", readyAt: r.readyAt, qcAt: r.qcAt });
-  } catch (err4) {
-    if (!isMissing(err4))
-      throw err4;
-  }
-  return out;
-}
-async function executeReadyCommand(conn, userId, shop, command, deps) {
-  try {
-    return { userId, message: await run(conn, userId, shop, command, deps) };
-  } catch (err4) {
-    if (isMissing(err4))
-      deps.fail("FEATURE_UPDATE_PENDING");
-    throw err4;
-  }
-}
-async function run(conn, userId, shop, command, deps) {
-  const order = await deps.openOrder(command.orderNumber);
-  const code6 = workOrderCode(command.orderNumber);
-  const [current] = await rows(conn, "SELECT readyAt, readyBy, qcAt FROM `WorkOrderReady` WHERE workOrderId = ? FOR UPDATE", [order.id]);
-  if (command.action === "orderReady") {
-    if (!["aprobado", "en_ejecucion"].includes(String(order.status)))
-      deps.fail(String(order.status) === "esperando_repuesto" ? "ORDER_WAITING_PARTS" : "ORDER_NOT_IN_PROGRESS");
-    if ((await rows(conn, "SELECT id FROM `WorkOrderChange` WHERE workOrderId = ? AND status = 'pending' LIMIT 1", [order.id])).length)
-      deps.fail("FINDING_PENDING");
-    if (current?.qcAt)
-      deps.fail("ORDER_ALREADY_READY");
-    if (order.status === "aprobado") {
-      await conn.query("UPDATE `WorkOrder` SET status = 'en_ejecucion', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [order.id]);
-      await deps.audit("care.order.stage", "WorkOrder", String(order.id), { from: "aprobado", to: "en_ejecucion", by: shop.actor, auto: true });
-    }
-    const qc = manages(shop);
-    await conn.query("INSERT INTO `WorkOrderReady` (workOrderId, shopId, readyAt, readyBy, note, qcAt, qcBy, qcNote, updatedAt) VALUES (?, ?, UTC_TIMESTAMP(3), ?, ?, IF(?, UTC_TIMESTAMP(3), NULL), IF(?, ?, NULL), NULL, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE readyAt = VALUES(readyAt), readyBy = VALUES(readyBy), note = VALUES(note), qcAt = VALUES(qcAt), qcBy = VALUES(qcBy), qcNote = NULL, updatedAt = VALUES(updatedAt)", [order.id, shop.id, userId, command.note, qc, qc, userId]);
-    await deps.audit("care.order.ready", "WorkOrder", String(order.id), { by: shop.actor, qc, note: command.note });
-    if (qc) {
-      await readyNotice(order, code6, deps);
-      return `Orden ${code6} lista y revisada. Avisamos al cliente que puede retirar su ${labelOf(order)}. Al entregarlo: Entrega ${code6} | km de salida | trabajos realizados | d\xEDas de garant\xEDa`;
-    }
-    await deps.notifyTeam(`ready:${String(order.id)}:${Date.now()}`, `\u{1F50E} ${shop.actor} marc\xF3 lista la orden ${code6} (${labelOf(order)})${command.note ? `: ${command.note}` : ""}. Revisa la calidad antes de avisar al cliente. Responde: Calidad ${code6} | ok \xB7 Calidad ${code6} | rehacer | motivo`);
-    return `Orden ${code6} marcada como lista. Avisamos al due\xF1o del taller para el control de calidad; \xE9l avisa al cliente.`;
-  }
-  if (!manages(shop))
-    deps.fail("FORBIDDEN");
-  if (!current?.readyAt)
-    deps.fail("ORDER_NOT_READY");
-  if (current.qcAt)
-    deps.fail("ORDER_ALREADY_READY");
-  if (command.ok) {
-    await conn.query("UPDATE `WorkOrderReady` SET qcAt = UTC_TIMESTAMP(3), qcBy = ?, updatedAt = UTC_TIMESTAMP(3) WHERE workOrderId = ?", [userId, order.id]);
-    await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: true });
-    await readyNotice(order, code6, deps);
-    if (current.readyBy && String(current.readyBy) !== userId)
-      await deps.notifyUser(String(current.readyBy), `qc:${String(order.id)}:${Date.now()}`, `\u2705 ${shop.actor} aprob\xF3 la calidad de la orden ${code6}. Avisamos al cliente.`);
-    return `Calidad de ${code6} aprobada. Avisamos al cliente que puede retirar su ${labelOf(order)}. Al entregarlo: Entrega ${code6} | km de salida | trabajos realizados | d\xEDas de garant\xEDa`;
-  }
-  if (!command.reason)
-    deps.fail("REASON_REQUIRED");
-  await conn.query("UPDATE `WorkOrderReady` SET readyAt = NULL, qcNote = ?, updatedAt = UTC_TIMESTAMP(3) WHERE workOrderId = ?", [command.reason, order.id]);
-  await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: false, reason: command.reason });
-  if (current.readyBy && String(current.readyBy) !== userId)
-    await deps.notifyUser(String(current.readyBy), `qc:${String(order.id)}:${Date.now()}`, `\u{1F501} ${shop.actor} devolvi\xF3 la orden ${code6} (${labelOf(order)}): ${command.reason}. Cuando la corrijas, m\xE1rcala de nuevo: Listo ${code6}`);
-  return `Orden ${code6} devuelta al trabajo: ${command.reason}. El cliente no fue avisado.`;
-}
-async function readyNotice(order, code6, deps) {
-  await deps.notifyOwner(String(order.ownerId), String(order.vehicleId), `ready-owner:${String(order.id)}`, `\u2705 Tu ${labelOf(order)} est\xE1 listo en ${String(order.shopName)} (${code6}). Al retirarlo, el taller te env\xEDa la entrega con los trabajos y el costo final para que la aceptes. M\xEDralo en tu perfil: ${accountLink("ordenes")}`);
-}
-async function ensureReadyForDelivery(conn, userId, shop, order, deps) {
-  let current;
-  try {
-    [current] = await rows(conn, "SELECT readyAt, qcAt FROM `WorkOrderReady` WHERE workOrderId = ? FOR UPDATE", [order.id]);
-  } catch (err4) {
-    if (isMissing(err4))
-      return;
-    throw err4;
-  }
-  if (current?.qcAt)
-    return;
-  if (!manages(shop))
-    deps.fail("ORDER_NOT_READY");
-  await conn.query("INSERT INTO `WorkOrderReady` (workOrderId, shopId, readyAt, readyBy, note, qcAt, qcBy, updatedAt) VALUES (?, ?, UTC_TIMESTAMP(3), ?, 'Al enviar la entrega', UTC_TIMESTAMP(3), ?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE readyAt = COALESCE(readyAt, VALUES(readyAt)), readyBy = COALESCE(readyBy, VALUES(readyBy)), qcAt = VALUES(qcAt), qcBy = VALUES(qcBy), updatedAt = VALUES(updatedAt)", [order.id, shop.id, userId, userId]);
-  await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: true, withDelivery: true });
-}
-var rows, MISSING, isMissing, READY_STATEMENTS, PICKUP_REMINDER_DAYS, manages, labelOf;
-var init_order_ready = __esm({
-  "packages/api/dist/infrastructure/messaging/order-ready.js"() {
-    "use strict";
-    init_workflow();
-    init_account_links();
-    rows = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    MISSING = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isMissing = (err4) => MISSING.includes(String(err4.code));
-    READY_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderReady", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderReady` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `readyAt` DATETIME(3) NULL, `readyBy` VARCHAR(191) NULL, `note` VARCHAR(300) NULL, `qcAt` DATETIME(3) NULL, `qcBy` VARCHAR(191) NULL, `qcNote` VARCHAR(300) NULL, `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`), KEY `WorkOrderReady_qc_idx` (`qcAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-    PICKUP_REMINDER_DAYS = [1, 3, 7];
-    manages = (shop) => shop.isOwner || shop.isAdmin;
-    labelOf = (o) => `${String(o.make)} ${String(o.model)} ${String(o.year)}`;
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/budget-review.js
-async function reviewStates(conn, orderIds) {
-  const out = /* @__PURE__ */ new Map();
-  if (!orderIds.length)
-    return out;
-  try {
-    for (const r of await rows2(conn, "SELECT workOrderId, status, preparedName, preparedAt, total, note FROM `WorkOrderBudgetReview` WHERE workOrderId IN (?) AND status IN ('pendiente', 'devuelto')", [orderIds])) {
-      out.set(String(r.workOrderId), { status: r.status === "devuelto" ? "devuelto" : "pendiente", by: String(r.preparedName), at: r.preparedAt, totalUsd: Number(r.total), note: r.note ? String(r.note) : null });
-    }
-  } catch (err4) {
-    if (!isReviewTableMissing(err4))
-      throw err4;
-  }
-  return out;
-}
-async function holdBudgetForReview(conn, orderId, shopId, userId, preparedName, total) {
-  try {
-    await conn.query("INSERT INTO `WorkOrderBudgetReview` (workOrderId, shopId, preparedBy, preparedName, preparedAt, total, status) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3), ?, 'pendiente') ON DUPLICATE KEY UPDATE preparedBy = VALUES(preparedBy), preparedName = VALUES(preparedName), preparedAt = VALUES(preparedAt), total = VALUES(total), status = 'pendiente', reviewedBy = NULL, reviewedAt = NULL, note = NULL", [orderId, shopId, userId, preparedName.slice(0, 160), total]);
-    return true;
-  } catch (err4) {
-    if (isReviewTableMissing(err4))
-      return false;
-    throw err4;
-  }
-}
-async function pendingReview(conn, orderId) {
-  try {
-    const [r] = await rows2(conn, "SELECT preparedBy, preparedName FROM `WorkOrderBudgetReview` WHERE workOrderId = ? AND status = 'pendiente' FOR UPDATE", [orderId]);
-    return r ? { preparedBy: String(r.preparedBy), preparedName: String(r.preparedName) } : null;
-  } catch (err4) {
-    if (isReviewTableMissing(err4))
-      return null;
-    throw err4;
-  }
-}
-async function closeBudgetReview(conn, orderId, reviewerId, status, note) {
-  try {
-    await conn.query("UPDATE `WorkOrderBudgetReview` SET status = ?, reviewedBy = ?, reviewedAt = UTC_TIMESTAMP(3), note = ? WHERE workOrderId = ? AND status = 'pendiente'", [status, reviewerId, note, orderId]);
-  } catch (err4) {
-    if (!isReviewTableMissing(err4))
-      throw err4;
-  }
-}
-var rows2, MISSING2, isReviewTableMissing, REVIEW_STATEMENTS, REVIEW_TABLES;
-var init_budget_review = __esm({
-  "packages/api/dist/infrastructure/messaging/budget-review.js"() {
-    "use strict";
-    rows2 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    MISSING2 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isReviewTableMissing = (err4) => MISSING2.includes(String(err4.code));
-    REVIEW_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderBudgetReview", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderBudgetReview` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `preparedBy` VARCHAR(191) NOT NULL, `preparedName` VARCHAR(160) NOT NULL, `preparedAt` DATETIME(3) NOT NULL, `total` DECIMAL(10,2) NOT NULL, `status` VARCHAR(12) NOT NULL, `reviewedBy` VARCHAR(191) NULL, `reviewedAt` DATETIME(3) NULL, `note` VARCHAR(300) NULL, PRIMARY KEY (`workOrderId`), KEY `WorkOrderBudgetReview_shop_idx` (`shopId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-    REVIEW_TABLES = ["WorkOrderBudgetReview"];
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/shop-cash.js
-import { randomUUID } from "node:crypto";
-async function cashSummary(conn, shopId, month, now = /* @__PURE__ */ new Date()) {
-  const today = ecDay(now);
-  const m = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : today.slice(0, 7);
-  const pay = await rows3(conn, "SELECT p.amount, p.method, p.status, DATE_FORMAT(DATE_SUB(COALESCE(p.answeredAt, p.createdAt), INTERVAL 5 HOUR), '%Y-%m-%d') AS day FROM `WorkOrderPayment` p JOIN `WorkOrder` w ON w.id = p.workOrderId WHERE w.shopId = ? AND p.status IN ('pagado', 'reembolso_confirmado') AND DATE_FORMAT(DATE_SUB(COALESCE(p.answeredAt, p.createdAt), INTERVAL 5 HOUR), '%Y-%m') = ?", [shopId, m]).catch((e9) => {
-    if (isMissing2(e9))
-      return [];
-    throw e9;
-  });
-  let expenses = [];
-  try {
-    expenses = await rows3(conn, "SELECT id, category, description, amount, DATE_FORMAT(spentOn, '%Y-%m-%d') AS spentOn, voidedAt, voidReason FROM `ShopExpense` WHERE shopId = ? AND DATE_FORMAT(spentOn, '%Y-%m') = ? ORDER BY spentOn DESC, createdAt DESC", [shopId, m]);
-  } catch (e9) {
-    if (!isMissing2(e9))
-      throw e9;
-  }
-  const totals = (dayFilter) => {
-    const income = pay.filter((p) => p.status === "pagado" && dayFilter(String(p.day))).reduce((s, p) => s + Number(p.amount), 0);
-    const refunds = pay.filter((p) => p.status === "reembolso_confirmado" && dayFilter(String(p.day))).reduce((s, p) => s + Number(p.amount), 0);
-    const spent = expenses.filter((x) => !x.voidedAt && dayFilter(String(x.spentOn))).reduce((s, x) => s + Number(x.amount), 0);
-    return { incomeUsd: round(income), refundsUsd: round(refunds), expensesUsd: round(spent), resultUsd: round(income - refunds - spent) };
-  };
-  const methods = /* @__PURE__ */ new Map();
-  for (const p of pay)
-    if (p.status === "pagado")
-      methods.set(String(p.method), (methods.get(String(p.method)) ?? 0) + Number(p.amount));
-  const cats = /* @__PURE__ */ new Map();
-  for (const x of expenses)
-    if (!x.voidedAt)
-      cats.set(String(x.category), (cats.get(String(x.category)) ?? 0) + Number(x.amount));
-  return {
-    month: m,
-    today,
-    day: totals((d) => d === today),
-    monthTotals: totals(() => true),
-    byMethod: [...methods].map(([method, v]) => ({ method, amountUsd: round(v) })).sort((a, b) => b.amountUsd - a.amountUsd),
-    byCategory: [...cats].map(([category, v]) => ({ category, amountUsd: round(v) })).sort((a, b) => b.amountUsd - a.amountUsd),
-    expenses: expenses.slice(0, 60).map((x) => ({ id: String(x.id), category: String(x.category), description: String(x.description), amountUsd: Number(x.amount), spentOn: String(x.spentOn), voided: !!x.voidedAt, voidReason: x.voidReason ? String(x.voidReason) : null }))
-  };
-}
-async function addExpense(conn, shopId, userId, input, now = /* @__PURE__ */ new Date()) {
-  if (!EXPENSE_CATEGORIES.includes(input.category))
-    throw err("INVALID_EXPENSE");
-  if (!(input.amountUsd > 0 && input.amountUsd <= 1e5) || !/^\d{4}-\d{2}-\d{2}$/.test(input.spentOn) || input.spentOn > ecDay(now))
-    throw err("INVALID_EXPENSE");
-  const id3 = randomUUID();
-  try {
-    await conn.query("INSERT INTO `ShopExpense` (id, shopId, category, description, amount, spentOn, createdBy) VALUES (?, ?, ?, ?, ?, ?, ?)", [id3, shopId, input.category, input.description.slice(0, 160), round(input.amountUsd), input.spentOn, userId]);
-  } catch (e9) {
-    if (isMissing2(e9))
-      throw err("FEATURE_UPDATE_PENDING");
-    throw e9;
-  }
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'shop.expense.added', ?, 'taller', 'ShopExpense', ?, ?, UTC_TIMESTAMP(3))", [randomUUID(), userId, id3, JSON.stringify({ shopId, category: input.category, amount: round(input.amountUsd), spentOn: input.spentOn })]);
-  return { id: id3, message: `Gasto de $${round(input.amountUsd).toFixed(2).replace(".", ",")} registrado en ${input.category}.` };
-}
-async function voidExpense(conn, shopId, userId, id3, reason) {
-  let found;
-  try {
-    [found] = await rows3(conn, "SELECT id FROM `ShopExpense` WHERE id = ? AND shopId = ? AND voidedAt IS NULL FOR UPDATE", [id3, shopId]);
-  } catch (e9) {
-    if (isMissing2(e9))
-      throw err("FEATURE_UPDATE_PENDING");
-    throw e9;
-  }
-  if (!found)
-    throw err("NOT_FOUND");
-  await conn.query("UPDATE `ShopExpense` SET voidedAt = UTC_TIMESTAMP(3), voidedBy = ?, voidReason = ? WHERE id = ?", [userId, reason, id3]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'shop.expense.voided', ?, 'taller', 'ShopExpense', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID(), userId, id3, reason]);
-  return { message: "Gasto anulado. Sigue en el registro con tu motivo, pero ya no suma en la caja." };
-}
-var rows3, err, MISSING3, isMissing2, round, CASH_STATEMENTS, CASH_TABLES, EXPENSE_CATEGORIES, ecDay;
-var init_shop_cash = __esm({
-  "packages/api/dist/infrastructure/messaging/shop-cash.js"() {
-    "use strict";
-    rows3 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    err = (code6) => Object.assign(new Error(code6), { code: code6 });
-    MISSING3 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isMissing2 = (e9) => MISSING3.includes(String(e9.code));
-    round = (n3) => Math.round(n3 * 100) / 100;
-    CASH_STATEMENTS = [
-      { kind: "createTable", target: "ShopExpense", sql: "CREATE TABLE IF NOT EXISTS `ShopExpense` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `category` VARCHAR(20) NOT NULL, `description` VARCHAR(160) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `spentOn` DATE NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `voidedAt` DATETIME(3) NULL, `voidedBy` VARCHAR(191) NULL, `voidReason` VARCHAR(190) NULL, PRIMARY KEY (`id`), KEY `ShopExpense_shop_day_idx` (`shopId`, `spentOn`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-    CASH_TABLES = ["ShopExpense"];
-    EXPENSE_CATEGORIES = ["compras", "insumos", "sueldos", "servicios", "otros"];
-    ecDay = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/work-order-report.js
-import { randomUUID as randomUUID2 } from "node:crypto";
-async function orderReports(conn, orderIds) {
-  const out = /* @__PURE__ */ new Map();
-  if (!orderIds.length)
-    return out;
-  try {
-    for (const r of await rows4(conn, "SELECT * FROM `WorkOrderReport` WHERE workOrderId IN (?)", [orderIds]))
-      out.set(String(r.workOrderId), toReport(r));
-  } catch (e9) {
-    if (!isMissing3(e9))
-      throw e9;
-  }
-  return out;
-}
-async function vehicleReports(conn, vehicleId) {
-  try {
-    return (await rows4(conn, "SELECT r.*, w.number, s.name AS shopName FROM `WorkOrderReport` r JOIN `WorkOrder` w ON w.id = r.workOrderId JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.createdAt DESC LIMIT 30", [vehicleId])).map((r) => ({ ...toReport(r), code: `OT-${String(r.number).padStart(5, "0")}`, shopName: String(r.shopName) }));
-  } catch (e9) {
-    if (isMissing3(e9))
-      return [];
-    throw e9;
-  }
-}
-async function saveReport(conn, shop, userId, orderNumber2, input) {
-  const [order] = await rows4(conn, "SELECT w.id, w.status, w.closedAt, w.ownerId, w.vehicleId, v.make, v.model, v.year FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.number = ? AND w.shopId = ? FOR UPDATE", [orderNumber2, shop.id]);
-  if (!order)
-    throw err2("NOT_FOUND");
-  const status = String(order.status);
-  const closedLong = status === "cerrada" && order.closedAt && Date.now() - new Date(iso(order.closedAt) ?? 0).getTime() > REPORT_EDIT_DAYS * 864e5;
-  if (!["en_ejecucion", "esperando_repuesto", "cerrada"].includes(status) || closedLong)
-    throw err2("REPORT_CLOSED");
-  const measurements = input.measurements.filter((m) => m.name.trim() && m.value.trim()).slice(0, 12).map((m) => ({ name: m.name.trim().slice(0, 60), value: m.value.trim().slice(0, 40) }));
-  let first = false;
-  try {
-    const [existing] = await rows4(conn, "SELECT workOrderId FROM `WorkOrderReport` WHERE workOrderId = ?", [order.id]);
-    first = !existing;
-    await conn.query("INSERT INTO `WorkOrderReport` (workOrderId, shopId, vehicleId, findings, measurements, done, pending, author, createdBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE findings = VALUES(findings), measurements = VALUES(measurements), done = VALUES(done), pending = VALUES(pending), author = VALUES(author), updatedAt = CURRENT_TIMESTAMP(3)", [order.id, shop.id, order.vehicleId, input.findings, JSON.stringify(measurements), input.done, input.pending, shop.actor.slice(0, 160), userId]);
-  } catch (e9) {
-    if (isMissing3(e9))
-      throw err2("FEATURE_UPDATE_PENDING");
-    throw e9;
-  }
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'taller', 'WorkOrder', ?, ?, UTC_TIMESTAMP(3))", [randomUUID2(), first ? "care.report.created" : "care.report.updated", userId, order.id, JSON.stringify({ measurements: measurements.length, pending: !!input.pending, by: shop.actor })]);
-  const code6 = `OT-${String(orderNumber2).padStart(5, "0")}`;
-  return { message: first ? `Informe t\xE9cnico de ${code6} guardado. El due\xF1o lo ve en su orden y en el historial del veh\xEDculo.` : `Informe t\xE9cnico de ${code6} actualizado.`, ownerId: String(order.ownerId), vehicleId: String(order.vehicleId), first, code: code6, label: `${String(order.make)} ${String(order.model)} ${String(order.year)}` };
-}
-var rows4, MISSING4, isMissing3, err2, REPORT_STATEMENTS, REPORT_TABLES, REPORT_EDIT_DAYS, iso, toReport;
-var init_work_order_report = __esm({
-  "packages/api/dist/infrastructure/messaging/work-order-report.js"() {
-    "use strict";
-    rows4 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    MISSING4 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isMissing3 = (e9) => MISSING4.includes(String(e9.code));
-    err2 = (code6) => Object.assign(new Error(code6), { code: code6 });
-    REPORT_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderReport", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderReport` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `findings` VARCHAR(1500) NOT NULL, `measurements` JSON NULL, `done` VARCHAR(1500) NOT NULL, `pending` VARCHAR(1000) NULL, `author` VARCHAR(160) NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`), KEY `WorkOrderReport_vehicle_idx` (`vehicleId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-    REPORT_TABLES = ["WorkOrderReport"];
-    REPORT_EDIT_DAYS = 15;
-    iso = (v) => v ? new Date(v instanceof Date ? v.getTime() : `${String(v).replace(" ", "T")}${String(v).endsWith("Z") ? "" : "Z"}`).toISOString() : null;
-    toReport = (r) => {
-      let list7 = r.measurements;
-      if (typeof list7 === "string") {
-        try {
-          list7 = JSON.parse(list7);
-        } catch {
-          list7 = [];
-        }
-      }
-      return { findings: String(r.findings), measurements: Array.isArray(list7) ? list7.filter((m) => m && typeof m.name === "string") : [], done: String(r.done), pending: r.pending ? String(r.pending) : null, author: String(r.author), at: iso(r.updatedAt) };
-    };
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/subscription-receipt.js
-var SUBSCRIPTION_RECEIPT_STATEMENTS, SUBSCRIPTION_RECEIPT_TABLES;
-var init_subscription_receipt = __esm({
-  "packages/api/dist/infrastructure/messaging/subscription-receipt.js"() {
-    "use strict";
-    SUBSCRIPTION_RECEIPT_STATEMENTS = [
-      { kind: "createTable", target: "SubscriptionReceipt", sql: "CREATE TABLE IF NOT EXISTS `SubscriptionReceipt` (`subscriptionId` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `mime` VARCHAR(40) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`subscriptionId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-    SUBSCRIPTION_RECEIPT_TABLES = ["SubscriptionReceipt"];
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/fleet-access.js
-import { randomUUID as randomUUID3 } from "node:crypto";
-async function fleetRoles(conn, userId) {
-  const list7 = await rows5(conn, "SELECT f.id AS fleetId, 'owner' AS role, NULL AS memberId, f.ownerUserId, f.name, f.supervisorLimitUsd FROM `Fleet` f WHERE f.ownerUserId = ? AND f.status = 'activa' UNION ALL SELECT f.id, m.role, m.id, f.ownerUserId, f.name, f.supervisorLimitUsd FROM `FleetMember` m JOIN `Fleet` f ON f.id = m.fleetId WHERE m.userId = ? AND m.status = 'active' AND f.status = 'activa'", [userId, userId]);
-  return list7.map((r) => ({ fleetId: String(r.fleetId), role: String(r.role), memberId: r.memberId ? String(r.memberId) : null, ownerUserId: String(r.ownerUserId), name: String(r.name), supervisorLimitUsd: r.supervisorLimitUsd === null || r.supervisorLimitUsd === void 0 ? null : Number(r.supervisorLimitUsd) }));
-}
-async function managedFleet(conn, userId, allowSupervisor = true) {
-  const roles = (await fleetRoles(conn, userId)).filter((r) => r.role === "owner" || r.role === "admin" || allowSupervisor && r.role === "supervisor");
-  const order = { owner: 0, admin: 1, supervisor: 2, conductor: 3 };
-  roles.sort((a, b) => order[a.role] - order[b.role]);
-  const chosen = roles[0];
-  if (!chosen)
-    return fail("FLEET_REQUIRED");
-  return chosen;
-}
-async function myVehicles(conn, userId, includeAssigned = true) {
-  const own2 = await rows5(conn, "SELECT v.*, NULL AS fleetName, 'owner' AS access FROM `Vehicle` v WHERE v.userId = ? AND v.deletedAt IS NULL AND v.fleetId IS NULL ORDER BY v.createdAt, v.id FOR UPDATE", [userId]);
-  if (!includeAssigned)
-    return own2;
-  const assigned = await rows5(conn, "SELECT v.*, f.name AS fleetName, 'driver' AS access FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Fleet` f ON f.id = a.fleetId WHERE m.userId = ? AND m.status = 'active' AND a.endsAt IS NULL AND v.deletedAt IS NULL AND f.status = 'activa' ORDER BY a.startsAt, v.id", [userId]);
-  return [...own2, ...assigned];
-}
-async function vehicleByPlate(conn, userId, plate2, use) {
-  const key2 = plateKey(plate2);
-  const own2 = await rows5(conn, `SELECT v.* FROM \`Vehicle\` v WHERE v.userId = ? AND v.fleetId IS NULL AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [userId, key2]);
-  if (own2[0])
-    return { ...own2[0], access: "owner" };
-  const roles = await fleetRoles(conn, userId);
-  const managed = roles.filter((r) => r.role !== "conductor").map((r) => r.fleetId);
-  if (managed.length) {
-    const [fleetVehicle] = await rows5(conn, `SELECT v.* FROM \`Vehicle\` v WHERE v.fleetId IN (?) AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [managed, key2]);
-    if (fleetVehicle)
-      return { ...fleetVehicle, access: "manager" };
-  }
-  const [assigned] = await rows5(conn, `SELECT v.* FROM \`FleetAssignment\` a JOIN \`FleetMember\` m ON m.id = a.memberId JOIN \`Vehicle\` v ON v.id = a.vehicleId WHERE m.userId = ? AND m.status = 'active' AND a.endsAt IS NULL AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [userId, key2]);
-  if (assigned) {
-    if (use === "manage")
-      fail("FORBIDDEN");
-    return { ...assigned, access: "driver" };
-  }
-  return fail("VEHICLE_NOT_FOUND");
-}
-async function decisionScope(conn, userId) {
-  const roles = (await fleetRoles(conn, userId)).filter((r) => r.role !== "conductor");
-  const limits = /* @__PURE__ */ new Map([[userId, null]]);
-  for (const r of roles) {
-    const current = limits.has(r.ownerUserId) ? limits.get(r.ownerUserId) : -1;
-    const value2 = r.role === "supervisor" ? r.supervisorLimitUsd ?? 0 : null;
-    if (current === null)
-      continue;
-    limits.set(r.ownerUserId, value2 === null ? null : Math.max(current, value2));
-  }
-  const fleetIds = roles.map((r) => r.fleetId);
-  return {
-    where: (alias) => `(${alias}.ownerId = ? OR ${alias}.vehicleId IN (SELECT id FROM \`Vehicle\` WHERE fleetId IN (?)))`,
-    args: [userId, fleetIds.length ? fleetIds : [""]],
-    limitFor: (ownerId) => limits.get(ownerId) ?? null
-  };
-}
-function checkLimit(scope, ownerId, amount) {
-  const limit = scope.limitFor(ownerId);
-  if (limit !== null && amount > limit)
-    fail("APPROVAL_LIMIT");
-}
-async function fleetManagers(conn, vehicleId) {
-  const list7 = await rows5(conn, "SELECT m.userId FROM `Vehicle` v JOIN `Fleet` f ON f.id = v.fleetId JOIN `FleetMember` m ON m.fleetId = f.id WHERE v.id = ? AND f.status = 'activa' AND m.status = 'active' AND m.role IN ('admin','supervisor') AND m.userId IS NOT NULL", [vehicleId]);
-  return [...new Set(list7.map((r) => String(r.userId)))];
-}
-async function vehicleDriver(conn, vehicleId) {
-  const [row2] = await rows5(conn, "SELECT m.userId FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId WHERE a.vehicleId = ? AND a.endsAt IS NULL AND m.status = 'active' AND m.userId IS NOT NULL LIMIT 1", [vehicleId]);
-  return row2 ? String(row2.userId) : null;
-}
-async function logOdometer(conn, vehicleId, km10, source, createdBy) {
-  await conn.query("INSERT INTO `VehicleOdometerReading` (id, vehicleId, km, source, createdBy) VALUES (?, ?, ?, ?, ?)", [randomUUID3(), vehicleId, km10, source.slice(0, 20), createdBy]);
-}
-var rows5, FleetAccessError, fail, PLATE_SQL, plateKey;
-var init_fleet_access = __esm({
-  "packages/api/dist/infrastructure/messaging/fleet-access.js"() {
-    "use strict";
-    rows5 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    FleetAccessError = class extends Error {
-      code;
-      constructor(code6) {
-        super(code6);
-        this.code = code6;
-      }
-    };
-    fail = (code6) => {
-      throw new FleetAccessError(code6);
-    };
-    PLATE_SQL = "REPLACE(REPLACE(UPPER(v.plate), '-', ''), ' ', '')";
-    plateKey = (plate2) => plate2.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/supply-store.js
-import { randomUUID as randomUUID4 } from "node:crypto";
-async function shopSupplies(conn, shopId) {
-  try {
-    return (await rows6(conn, "SELECT id, name, unit, stock, minStock, unitPriceUsd FROM `ShopSupply` WHERE shopId = ? ORDER BY (stock <= minStock) DESC, name LIMIT 100", [shopId])).map(item);
-  } catch (err4) {
-    if (isMissing4(err4))
-      return null;
-    throw err4;
-  }
-}
-async function executeSupplyCommand(conn, userId, shop, command, deps) {
-  try {
-    return { userId, message: await run2(conn, userId, shop, command, deps) };
-  } catch (err4) {
-    if (isMissing4(err4))
-      deps.fail("FEATURE_UPDATE_PENDING");
-    throw err4;
-  }
-}
-async function run2(conn, userId, shop, command, deps) {
-  const manager = shop.isOwner || shop.isAdmin;
-  if (command.action === "supplyList") {
-    const list7 = await shopSupplies(conn, shop.id) ?? deps.fail("FEATURE_UPDATE_PENDING");
-    if (!list7.length)
-      return `${shop.name} a\xFAn no tiene insumos. El due\xF1o o un administrador los agrega con: Insumo | nombre | unidad | existencias | m\xEDnimo`;
-    const low = list7.filter((s) => s.low).length;
-    return `Insumos de ${shop.name}${low ? ` (${low} en el m\xEDnimo o debajo)` : ""}:
-${list7.map(line).join("\n")}`;
-  }
-  if (command.action !== "supplyUse" && !manager)
-    deps.fail("FORBIDDEN");
-  if (command.action === "supplyAdd") {
-    const [exists] = await rows6(conn, "SELECT id FROM `ShopSupply` WHERE shopId = ? AND name = ? LIMIT 1", [shop.id, command.name]);
-    if (exists)
-      deps.fail("SUPPLY_EXISTS");
-    const id3 = randomUUID4();
-    await conn.query("INSERT INTO `ShopSupply` (id, shopId, name, unit, stock, minStock, unitPriceUsd, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [id3, shop.id, command.name, command.unit, command.stock, command.minStock, command.unitPriceUsd, userId]);
-    if (command.stock > 0)
-      await move(conn, id3, shop.id, null, "entrada", command.stock, "Existencias iniciales", userId);
-    await deps.audit("care.supply.created", "ShopSupply", id3, { name: command.name, unit: command.unit, stock: command.stock, minStock: command.minStock });
-    const ref5 = supplyRef(id3);
-    return `Insumo ${ref5} creado: ${command.name}, ${qtyText(command.stock)} ${command.unit} (m\xEDnimo ${qtyText(command.minStock)})${command.unitPriceUsd === null ? "" : `, ${formatUsd2(command.unitPriceUsd)} por ${command.unit}`}. Para usarlo en una orden: Usar insumo ${ref5} | OT-00012 | cantidad`;
-  }
-  const supply = await find(conn, shop.id, command.supplyRef, deps);
-  const ref4 = supplyRef(String(supply.id));
-  const before = num(supply.stock);
-  const min = num(supply.minStock);
-  const unit = String(supply.unit);
-  if (command.action === "supplyIn" || command.action === "supplyAdjust") {
-    const after2 = command.action === "supplyIn" ? num(before + command.qty) : num(command.stock);
-    const delta = num(after2 - before);
-    await conn.query("UPDATE `ShopSupply` SET stock = ?, lowNotifiedAt = IF(? > minStock, NULL, lowNotifiedAt), updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after2, after2, supply.id]);
-    const moveId2 = await move(conn, String(supply.id), shop.id, null, command.action === "supplyIn" ? "entrada" : "ajuste", delta, command.note, userId);
-    await deps.audit(command.action === "supplyIn" ? "care.supply.in" : "care.supply.adjusted", "ShopSupply", String(supply.id), { before, after: after2 });
-    if (after2 <= min)
-      await warnLow(conn, shop, supply, after2, moveId2, deps);
-    return command.action === "supplyIn" ? `Entrada de ${qtyText(command.qty)} ${unit} de ${String(supply.name)} (${ref4}). Ahora hay ${qtyText(after2)} ${unit}.` : `Existencias de ${String(supply.name)} (${ref4}) ajustadas de ${qtyText(before)} a ${qtyText(after2)} ${unit}.`;
-  }
-  const [order] = await rows6(conn, `SELECT id, number FROM \`WorkOrder\` WHERE shopId = ? AND number = ? AND status IN (${OPEN_STATUSES.map(() => "?").join(", ")}) LIMIT 1`, [shop.id, command.orderNumber, ...OPEN_STATUSES]);
-  if (!order)
-    deps.fail("SUPPLY_ORDER_NOT_FOUND");
-  const code6 = workOrderCode(Number(order.number));
-  if (command.qty > before)
-    deps.fail("SUPPLY_NOT_ENOUGH");
-  const after = num(before - command.qty);
-  await conn.query("UPDATE `ShopSupply` SET stock = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after, supply.id]);
-  const moveId = await move(conn, String(supply.id), shop.id, String(order.id), "consumo", -command.qty, null, userId);
-  await deps.audit("care.supply.used", "ShopSupply", String(supply.id), { workOrderId: String(order.id), qty: command.qty, before, after });
-  if (after <= min)
-    await warnLow(conn, shop, supply, after, moveId, deps);
-  return `Usaste ${qtyText(command.qty)} ${unit} de ${String(supply.name)} en ${code6}. Quedan ${qtyText(after)} ${unit}.${after <= min ? ` \u26A0\uFE0F Est\xE1 en el m\xEDnimo (${qtyText(min)}): conviene reponer.` : ""} Si se cobra al cliente, incl\xFAyelo en el presupuesto o en una novedad.`;
-}
-async function find(conn, shopId, code6, deps) {
-  const [supply] = await rows6(conn, "SELECT id, name, unit, stock, minStock, lowNotifiedAt FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1 FOR UPDATE", [shopId, prefixOf(code6)]);
-  return supply ?? deps.fail("SUPPLY_NOT_FOUND");
-}
-async function move(conn, supplyId, shopId, workOrderId, kind, qty, note, userId) {
-  const id3 = randomUUID4();
-  await conn.query("INSERT INTO `ShopSupplyMove` (id, supplyId, shopId, workOrderId, kind, qty, note, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, supplyId, shopId, workOrderId, kind, qty, note, userId]);
-  return id3;
-}
-async function warnLow(conn, shop, supply, after, moveId, deps) {
-  if (supply.lowNotifiedAt)
-    return;
-  await conn.query("UPDATE `ShopSupply` SET lowNotifiedAt = UTC_TIMESTAMP(3) WHERE id = ?", [supply.id]);
-  const ref4 = supplyRef(String(supply.id));
-  await deps.notifyTeam(`supply-low:${moveId}`, `\u26A0\uFE0F ${shop.name}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad`);
-}
-async function resolveSupplyLines(conn, shopId, lines, fail28) {
-  if (!lines.some((l) => l.kind === "insumo"))
-    return lines;
-  const out = [];
-  for (const l of lines) {
-    if (l.kind !== "insumo") {
-      out.push(l);
-      continue;
-    }
-    if (!/^I-[0-9A-F]{6}$/.test(l.description))
-      fail28("SUPPLY_NOT_FOUND");
-    let supply;
-    try {
-      [supply] = await rows6(conn, "SELECT id, name, unit, unitPriceUsd FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1", [shopId, prefixOf(l.description)]);
-    } catch (err4) {
-      if (isMissing4(err4))
-        fail28("FEATURE_UPDATE_PENDING");
-      throw err4;
-    }
-    if (!supply)
-      fail28("SUPPLY_NOT_FOUND");
-    const unitPrice = l.unitPrice > 0 ? l.unitPrice : supply.unitPriceUsd === null || supply.unitPriceUsd === void 0 ? fail28("SUPPLY_PRICE_REQUIRED") : num(supply.unitPriceUsd);
-    out.push({ ...l, description: `${String(supply.name)} (${String(supply.unit)})`.slice(0, 120), unitPrice, quality: supplyRef(String(supply.id)) });
-  }
-  return out;
-}
-async function consumeApprovedSupplies(conn, workOrderId, userId) {
-  try {
-    const items = await rows6(conn, "SELECT i.id, i.partCode, i.quantity, w.shopId, s.name AS shopName, s.userId AS shopUserId FROM `WorkOrderItem` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE i.workOrderId = ? AND i.kind = 'insumo' AND i.partCode IS NOT NULL", [workOrderId]);
-    let n3 = 0;
-    for (const item2 of items) {
-      const note = `presupuesto:${String(item2.id)}`;
-      if ((await rows6(conn, "SELECT id FROM `ShopSupplyMove` WHERE workOrderId = ? AND note = ? LIMIT 1", [workOrderId, note])).length)
-        continue;
-      const [supply] = await rows6(conn, "SELECT id, name, unit, stock, minStock, lowNotifiedAt FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1 FOR UPDATE", [item2.shopId, prefixOf(String(item2.partCode))]);
-      if (!supply)
-        continue;
-      const before = num(supply.stock);
-      const qty = num(Math.min(Number(item2.quantity), before));
-      const after = num(before - qty);
-      await conn.query("UPDATE `ShopSupply` SET stock = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after, supply.id]);
-      const moveId = await move(conn, String(supply.id), String(item2.shopId), workOrderId, "consumo", -qty, note, userId);
-      n3++;
-      if (after <= num(supply.minStock) && !supply.lowNotifiedAt) {
-        await conn.query("UPDATE `ShopSupply` SET lowNotifiedAt = UTC_TIMESTAMP(3) WHERE id = ?", [supply.id]);
-        const ref4 = supplyRef(String(supply.id));
-        const admins = await rows6(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND role = 'admin' AND userId IS NOT NULL", [item2.shopId]);
-        for (const recipient of /* @__PURE__ */ new Set([String(item2.shopUserId), ...admins.map((a) => String(a.userId))]))
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.supply', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID4(), `supply-low:${moveId}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u26A0\uFE0F ${String(item2.shopName)}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad` })]);
-      }
-    }
-    return n3;
-  } catch (err4) {
-    if (isMissing4(err4))
-      return 0;
-    throw err4;
-  }
-}
-var rows6, MISSING5, isMissing4, supplyRef, prefixOf, num, qtyText, item, line;
-var init_supply_store = __esm({
-  "packages/api/dist/infrastructure/messaging/supply-store.js"() {
-    "use strict";
-    init_workflow();
-    rows6 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    MISSING5 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isMissing4 = (err4) => MISSING5.includes(String(err4.code));
-    supplyRef = (id3) => `I-${id3.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
-    prefixOf = (code6) => `${code6.slice(2).toLowerCase()}%`;
-    num = (v) => Math.round(Number(v ?? 0) * 100) / 100;
-    qtyText = (n3) => String(num(n3)).replace(".", ",");
-    item = (r) => ({ ref: supplyRef(String(r.id)), name: String(r.name), unit: String(r.unit), stock: num(r.stock), minStock: num(r.minStock), unitPriceUsd: r.unitPriceUsd === null || r.unitPriceUsd === void 0 ? null : num(r.unitPriceUsd), low: num(r.stock) <= num(r.minStock) });
-    line = (s) => `${s.ref} \xB7 ${s.name}: ${qtyText(s.stock)} ${s.unit}${s.low ? ` \u26A0\uFE0F m\xEDnimo ${qtyText(s.minStock)}` : ""}`;
-  }
-});
-
-// packages/api/dist/infrastructure/messaging/in-person-approval.js
-import { randomUUID as randomUUID5 } from "node:crypto";
-async function notify(conn, recipient, dedup, kind, message2) {
-  await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID5(), dedup.slice(0, 191), recipient, kind, JSON.stringify({ message: message2 })]);
-}
-async function audit(conn, userId, role, event, orderId, after, reason) {
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, ?, ?, ?, 'WorkOrder', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID5(), event, userId, role, orderId, JSON.stringify(after), reason.slice(0, 191)]);
-}
-async function recordInPersonApproval(conn, userId, shop, number2, input, fail28) {
-  if (!shop.isOwner && !shop.isAdmin)
-    fail28("FORBIDDEN");
-  const [order] = await rows7(conn, "SELECT w.id, w.status, w.total, w.ownerId, w.vehicleId, v.make, v.model, v.year, v.fleetId FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.number = ? AND w.shopId = ? FOR UPDATE", [number2, shop.id]);
-  if (!order)
-    fail28("NOT_FOUND");
-  if (order.status !== "presupuesto_enviado")
-    fail28("BUDGET_NOT_PENDING");
-  if (order.fleetId)
-    fail28("IN_PERSON_FLEET");
-  const orderId = String(order.id);
-  const photoId = randomUUID5();
-  try {
-    await conn.query("INSERT INTO `WorkOrderInPersonApproval` (workOrderId, shopId, approverName, relation, photoId, total, recordedBy, recordedAt, objectionUntil) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? HOUR)) ON DUPLICATE KEY UPDATE approverName = VALUES(approverName), relation = VALUES(relation), photoId = VALUES(photoId), total = VALUES(total), recordedBy = VALUES(recordedBy), recordedAt = VALUES(recordedAt), objectionUntil = VALUES(objectionUntil), objectedAt = NULL, objectionReason = NULL", [orderId, shop.id, input.approverName, input.relation, photoId, order.total, userId, OBJECTION_HOURS]);
-  } catch (err4) {
-    if (isMissing5(err4))
-      fail28("FEATURE_UPDATE_PENDING");
-    throw err4;
-  }
-  await conn.query("INSERT INTO `WorkOrderPhoto` (id, workOrderId, kind, mime, data, createdBy) VALUES (?, ?, 'aprobacion', ?, ?, ?)", [photoId, orderId, input.photo.mime, input.photo.data, userId]);
-  await conn.query("UPDATE `WorkOrder` SET status = 'aprobado', rejectionReason = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [orderId]);
-  await consumeApprovedSupplies(conn, orderId, userId);
-  await audit(conn, userId, "taller", "workorder.budget.decided", orderId, { status: "aprobado", channel: "presencial", approverName: input.approverName, relation: input.relation, photoId, by: shop.actor }, "Presupuesto aprobado en persona en el mostrador");
-  const code6 = workOrderCode(number2);
-  const label5 = `${String(order.make)} ${String(order.model)} ${String(order.year)}`;
-  const who = input.relation === "titular" ? input.approverName : `${input.approverName}, a quien autorizaste`;
-  await notify(conn, String(order.ownerId), `inperson:${orderId}:${photoId}`, "care.budget", `\u{1F9FE} ${shop.name} registr\xF3 que ${who} aprob\xF3 en persona el presupuesto ${code6} de tu ${label5} por ${formatUsd2(Number(order.total))}, con la foto del papel firmado. Si no lo aprobaste, responde en las pr\xF3ximas ${OBJECTION_HOURS} horas: Objetar aprobaci\xF3n ${code6} | motivo`);
-  return { message: `Aprobaci\xF3n en persona de ${code6} registrada (${input.approverName}, ${input.relation}). Avisamos al due\xF1o del veh\xEDculo: puede objetarla en ${OBJECTION_HOURS} horas. Ya puedes iniciar el trabajo.` };
-}
-async function objectInPersonApproval(conn, userId, role, number2, reason, fail28) {
-  if (role !== "dueno")
-    fail28("FORBIDDEN");
-  const scope = await decisionScope(conn, userId);
-  const [order] = await rows7(conn, "SELECT w.id, w.status, w.shopId, s.userId AS shopUserId FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.number = ? AND " + scope.where("w") + " FOR UPDATE", [number2, ...scope.args]);
-  if (!order)
-    fail28("NOT_FOUND");
-  let approval;
-  try {
-    [approval] = await rows7(conn, "SELECT objectionUntil, objectedAt, (objectionUntil > UTC_TIMESTAMP(3)) AS open FROM `WorkOrderInPersonApproval` WHERE workOrderId = ? FOR UPDATE", [order.id]);
-  } catch (err4) {
-    if (isMissing5(err4))
-      fail28("NOT_FOUND");
-    throw err4;
-  }
-  if (!approval)
-    fail28("NOT_FOUND");
-  if (approval.objectedAt || Number(approval.open) !== 1 || !IN_PROGRESS.includes(String(order.status)))
-    fail28("OBJECTION_CLOSED");
-  const orderId = String(order.id);
-  await conn.query("UPDATE `WorkOrderInPersonApproval` SET objectedAt = UTC_TIMESTAMP(3), objectionReason = ? WHERE workOrderId = ?", [reason, orderId]);
-  await conn.query("UPDATE `WorkOrder` SET status = 'presupuesto_enviado', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [orderId]);
-  await audit(conn, userId, "dueno", "workorder.budget.objected", orderId, { from: String(order.status), to: "presupuesto_enviado", channel: "presencial" }, reason);
-  const code6 = workOrderCode(number2);
-  const admins = await rows7(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND role = 'admin' AND userId IS NOT NULL", [order.shopId]);
-  for (const recipient of /* @__PURE__ */ new Set([String(order.shopUserId), ...admins.map((a) => String(a.userId))]))
-    await notify(conn, recipient, `inperson-objected:${orderId}:${recipient}`, "care.budget", `\u26D4 El due\xF1o del veh\xEDculo objet\xF3 la aprobaci\xF3n en persona del presupuesto ${code6}: ${reason}. Det\xE9n el trabajo: la orden volvi\xF3 a esperar que \xE9l apruebe el presupuesto.`);
-  return { userId, message: `Registramos tu objeci\xF3n a la aprobaci\xF3n en persona de ${code6}. El taller debe detener el trabajo. Decide el presupuesto cuando quieras: Aprobar ${code6} \xB7 Rechazar ${code6} | motivo` };
-}
-async function inPersonStates(conn, orderIds) {
-  const out = /* @__PURE__ */ new Map();
-  if (!orderIds.length)
-    return out;
-  try {
-    for (const r of await rows7(conn, "SELECT workOrderId, approverName, relation, objectionUntil, objectedAt, (objectionUntil > UTC_TIMESTAMP(3)) AS open FROM `WorkOrderInPersonApproval` WHERE workOrderId IN (?)", [orderIds])) {
-      out.set(String(r.workOrderId), { approverName: String(r.approverName), relation: String(r.relation), until: r.objectionUntil, objected: !!r.objectedAt, canObject: !r.objectedAt && Number(r.open) === 1 });
-    }
-  } catch (err4) {
-    if (!isMissing5(err4))
-      throw err4;
-  }
-  return out;
-}
-var rows7, MISSING6, isMissing5, OBJECTION_HOURS, IN_PROGRESS, IN_PERSON_STATEMENTS;
-var init_in_person_approval = __esm({
-  "packages/api/dist/infrastructure/messaging/in-person-approval.js"() {
-    "use strict";
-    init_workflow();
-    init_fleet_access();
-    init_supply_store();
-    rows7 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    MISSING6 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    isMissing5 = (err4) => MISSING6.includes(String(err4.code));
-    OBJECTION_HOURS = 24;
-    IN_PROGRESS = ["aprobado", "en_ejecucion", "esperando_repuesto"];
-    IN_PERSON_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderInPersonApproval", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderInPersonApproval` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `approverName` VARCHAR(80) NOT NULL, `relation` VARCHAR(20) NOT NULL, `photoId` VARCHAR(191) NOT NULL, `total` DECIMAL(10,2) NOT NULL, `recordedBy` VARCHAR(191) NOT NULL, `recordedAt` DATETIME(3) NOT NULL, `objectionUntil` DATETIME(3) NOT NULL, `objectedAt` DATETIME(3) NULL, `objectionReason` VARCHAR(300) NULL, PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/courses-statements.js
-var T4, COURSES_TABLES, COURSES_STATEMENTS;
-var init_courses_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/courses-statements.js"() {
-    "use strict";
-    T4 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    COURSES_TABLES = ["ExpertProfile", "Course", "Lesson", "Question", "Option", "Enrollment", "LessonProgress", "Certificate", "InviteCode", "CourseChange", "ContentReport"];
-    COURSES_STATEMENTS = [
-      { kind: "createTable", target: "ExpertProfile", sql: `CREATE TABLE IF NOT EXISTS \`ExpertProfile\` (userId VARCHAR(191) PRIMARY KEY, especialidades JSON NOT NULL, verificationStatus ENUM('pendiente','verificado','rechazado') NOT NULL DEFAULT 'pendiente', motivo TEXT NULL, verifiedAt DATETIME(3) NULL, tipoDocumentoRevisado VARCHAR(80) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), CONSTRAINT ExpertProfile_user_fkey FOREIGN KEY (userId) REFERENCES \`User\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Course", sql: `CREATE TABLE IF NOT EXISTS \`Course\` (id VARCHAR(191) PRIMARY KEY, expertId VARCHAR(191) NOT NULL, slug VARCHAR(191) NOT NULL UNIQUE, code VARCHAR(24) NOT NULL UNIQUE, titulo VARCHAR(191) NOT NULL, especialidad VARCHAR(100) NOT NULL, nivel VARCHAR(40) NOT NULL, horas INTEGER NOT NULL, precioUsd DECIMAL(10,2) NULL, notaMinima DECIMAL(5,2) NOT NULL DEFAULT 70, estado ENUM('borrador','en_revision','publicado','oculto') NOT NULL DEFAULT 'borrador', inscripcionesAbiertas BOOLEAN NOT NULL DEFAULT TRUE, firstPublishedAt DATETIME(3) NULL, altoVoltajeGas BOOLEAN NOT NULL DEFAULT FALSE, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX Course_expert_idx(expertId), INDEX Course_catalog_idx(estado, especialidad, nivel), CONSTRAINT Course_expert_fkey FOREIGN KEY (expertId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Lesson", sql: `CREATE TABLE IF NOT EXISTS \`Lesson\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, orden INTEGER NOT NULL, titulo VARCHAR(191) NOT NULL, videoUrl VARCHAR(2048) NULL, pdfUrl VARCHAR(2048) NULL, texto VARCHAR(900) NULL, UNIQUE KEY Lesson_course_order_key(courseId, orden), INDEX Lesson_course_idx(courseId), CONSTRAINT Lesson_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Question", sql: `CREATE TABLE IF NOT EXISTS \`Question\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, enunciado TEXT NOT NULL, orden INTEGER NOT NULL, INDEX Question_course_idx(courseId), CONSTRAINT Question_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Option", sql: `CREATE TABLE IF NOT EXISTS \`Option\` (id VARCHAR(191) PRIMARY KEY, questionId VARCHAR(191) NOT NULL, letra VARCHAR(8) NOT NULL, texto TEXT NOT NULL, correcta BOOLEAN NOT NULL DEFAULT FALSE, UNIQUE KEY Option_question_letter_key(questionId, letra), INDEX Option_question_idx(questionId), CONSTRAINT Option_question_fkey FOREIGN KEY (questionId) REFERENCES \`Question\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Enrollment", sql: `CREATE TABLE IF NOT EXISTS \`Enrollment\` (id VARCHAR(191) PRIMARY KEY, code VARCHAR(24) NOT NULL UNIQUE, courseId VARCHAR(191) NOT NULL, userId VARCHAR(191) NOT NULL, estado ENUM('solicitada','pendiente','activa','rechazada','revocada') NOT NULL DEFAULT 'solicitada', comprobante VARCHAR(2048) NULL, beca BOOLEAN NOT NULL DEFAULT FALSE, compartirConTaller BOOLEAN NOT NULL DEFAULT FALSE, certificadoPublico BOOLEAN NOT NULL DEFAULT FALSE, consentVersion VARCHAR(40) NOT NULL, consentAt DATETIME(3) NOT NULL, respuestas JSON NULL, nota DECIMAL(5,2) NULL, aprobadoAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY Enrollment_course_user_key(courseId,userId), INDEX Enrollment_user_idx(userId, estado), INDEX Enrollment_course_idx(courseId, estado), CONSTRAINT Enrollment_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT Enrollment_user_fkey FOREIGN KEY (userId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "LessonProgress", sql: `CREATE TABLE IF NOT EXISTS \`LessonProgress\` (id VARCHAR(191) PRIMARY KEY, enrollmentId VARCHAR(191) NOT NULL, lessonId VARCHAR(191) NOT NULL, completadoAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY LessonProgress_enrollment_lesson_key(enrollmentId,lessonId), CONSTRAINT LessonProgress_enrollment_fkey FOREIGN KEY (enrollmentId) REFERENCES \`Enrollment\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT LessonProgress_lesson_fkey FOREIGN KEY (lessonId) REFERENCES \`Lesson\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "Certificate", sql: `CREATE TABLE IF NOT EXISTS \`Certificate\` (id VARCHAR(191) PRIMARY KEY, code VARCHAR(24) NOT NULL UNIQUE, enrollmentId VARCHAR(191) NOT NULL UNIQUE, publico BOOLEAN NOT NULL DEFAULT FALSE, emitidoAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), CONSTRAINT Certificate_enrollment_fkey FOREIGN KEY (enrollmentId) REFERENCES \`Enrollment\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "InviteCode", sql: `CREATE TABLE IF NOT EXISTS \`InviteCode\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, code VARCHAR(40) NOT NULL UNIQUE, cupo INTEGER NOT NULL, usados INTEGER NOT NULL DEFAULT 0, venceAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX InviteCode_course_idx(courseId), CONSTRAINT InviteCode_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "CourseChange", sql: `CREATE TABLE IF NOT EXISTS \`CourseChange\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, actorUserId VARCHAR(191) NOT NULL, campo VARCHAR(191) NOT NULL, antes TEXT NULL, despues TEXT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX CourseChange_course_idx(courseId,createdAt), CONSTRAINT CourseChange_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT CourseChange_actor_fkey FOREIGN KEY (actorUserId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
-      { kind: "createTable", target: "ContentReport", sql: `CREATE TABLE IF NOT EXISTS \`ContentReport\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, lessonId VARCHAR(191) NULL, reporterUserId VARCHAR(191) NULL, motivo TEXT NOT NULL, estado VARCHAR(24) NOT NULL DEFAULT 'pendiente', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX ContentReport_course_idx(courseId,estado), CONSTRAINT ContentReport_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT ContentReport_lesson_fkey FOREIGN KEY (lessonId) REFERENCES \`Lesson\`(id) ON DELETE SET NULL ON UPDATE CASCADE, CONSTRAINT ContentReport_reporter_fkey FOREIGN KEY (reporterUserId) REFERENCES \`User\`(id) ON DELETE SET NULL ON UPDATE CASCADE) ${T4}` },
-      { kind: "addColumn", target: "ExpertProfile.tokenHash", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenHash` CHAR(64) NULL" },
-      { kind: "addColumn", target: "ExpertProfile.tokenExpiresAt", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenExpiresAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "ExpertProfile.tokenUsedAt", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenUsedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "ExpertProfile.documento", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `documento` MEDIUMBLOB NULL" },
-      { kind: "addColumn", target: "ExpertProfile.documentoMime", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `documentoMime` VARCHAR(80) NULL" },
-      { kind: "addColumn", target: "Course.motivoRevision", sql: "ALTER TABLE `Course` ADD COLUMN `motivoRevision` TEXT NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/comprobante-statements.js
-var COMPROBANTE_TABLES, T5, COMPROBANTE_STATEMENTS;
-var init_comprobante_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/comprobante-statements.js"() {
-    "use strict";
-    COMPROBANTE_TABLES = ["WorkOrderAssignment", "VehicleTransfer", "VehicleRecordPhoto", "InboundMedia"];
-    T5 = "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    COMPROBANTE_STATEMENTS = [
-      { kind: "createTable", target: "WorkOrderAssignment", sql: `CREATE TABLE IF NOT EXISTS \`WorkOrderAssignment\` (\`workOrderId\` VARCHAR(191) NOT NULL, \`memberUserId\` VARCHAR(191) NOT NULL, \`assignedBy\` VARCHAR(191) NOT NULL, \`assignedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`workOrderId\`), KEY \`WorkOrderAssignment_member_idx\` (\`memberUserId\`, \`assignedAt\`)) ${T5}` },
-      { kind: "createTable", target: "VehicleTransfer", sql: `CREATE TABLE IF NOT EXISTS \`VehicleTransfer\` (\`id\` VARCHAR(191) NOT NULL, \`codeHash\` VARCHAR(64) NOT NULL, \`vehicleId\` VARCHAR(191) NOT NULL, \`fromUserId\` VARCHAR(191) NOT NULL, \`status\` VARCHAR(20) NOT NULL DEFAULT 'pending', \`expiresAt\` DATETIME(3) NOT NULL, \`toUserId\` VARCHAR(191) NULL, \`usedAt\` DATETIME(3) NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), UNIQUE KEY \`VehicleTransfer_codeHash_key\` (\`codeHash\`), KEY \`VehicleTransfer_vehicle_idx\` (\`vehicleId\`, \`status\`)) ${T5}` },
-      { kind: "createTable", target: "VehicleRecordPhoto", sql: `CREATE TABLE IF NOT EXISTS \`VehicleRecordPhoto\` (\`id\` VARCHAR(191) NOT NULL, \`vehicleId\` VARCHAR(191) NOT NULL, \`serviceId\` VARCHAR(80) NOT NULL, \`recordId\` VARCHAR(191) NULL, \`mime\` VARCHAR(20) NOT NULL, \`data\` MEDIUMBLOB NOT NULL, \`createdBy\` VARCHAR(191) NOT NULL, \`createdRole\` VARCHAR(20) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), KEY \`VehicleRecordPhoto_vehicle_idx\` (\`vehicleId\`, \`serviceId\`, \`createdAt\`)) ${T5}` },
-      { kind: "createTable", target: "InboundMedia", sql: `CREATE TABLE IF NOT EXISTS \`InboundMedia\` (\`wamid\` VARCHAR(191) NOT NULL, \`mime\` VARCHAR(20) NOT NULL, \`data\` MEDIUMBLOB NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`wamid\`), KEY \`InboundMedia_createdAt_idx\` (\`createdAt\`)) ${T5}` }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/founder-statements.js
-var FOUNDER_TABLES, FOUNDER_STATEMENTS;
-var init_founder_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/founder-statements.js"() {
-    "use strict";
-    FOUNDER_TABLES = ["FounderInvite"];
-    FOUNDER_STATEMENTS = [
-      { kind: "addColumn", target: "Shop.founder", sql: "ALTER TABLE `Shop` ADD COLUMN `founder` BOOLEAN NOT NULL DEFAULT false" },
-      { kind: "createTable", target: "FounderInvite", sql: "CREATE TABLE IF NOT EXISTS `FounderInvite` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NULL, `shopId` VARCHAR(191) NULL, `phone` VARCHAR(20) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'borrador', `tokenHash` CHAR(64) NULL, `profile` JSON NULL, `sends` INT NOT NULL DEFAULT 0, `sentAt` DATETIME(3) NULL, `answeredAt` DATETIME(3) NULL, `answeredVia` VARCHAR(20) NULL, `createdBy` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `FounderInvite_tokenHash_key` (`tokenHash`), KEY `FounderInvite_phone_idx` (`phone`, `status`), KEY `FounderInvite_status_idx` (`status`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/shop-cover-statements.js
-var SHOP_COVER_STATEMENTS, SHOP_PHOTO_TABLES;
-var init_shop_cover_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/shop-cover-statements.js"() {
-    "use strict";
-    SHOP_COVER_STATEMENTS = [
-      { kind: "addColumn", target: "Shop.coverMime", sql: "ALTER TABLE `Shop` ADD COLUMN `coverMime` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "Shop.coverPhoto", sql: "ALTER TABLE `Shop` ADD COLUMN `coverPhoto` MEDIUMBLOB NULL" },
-      { kind: "addColumn", target: "Shop.coverUpdatedAt", sql: "ALTER TABLE `Shop` ADD COLUMN `coverUpdatedAt` DATETIME(3) NULL" },
-      // Perfil completo del taller (23/11/2026): descripción, años de experiencia, logotipo y galería de fotos.
-      { kind: "addColumn", target: "Shop.description", sql: "ALTER TABLE `Shop` ADD COLUMN `description` TEXT NULL" },
-      { kind: "addColumn", target: "Shop.experienceYears", sql: "ALTER TABLE `Shop` ADD COLUMN `experienceYears` SMALLINT NULL" },
-      { kind: "createTable", target: "ShopPhoto", sql: "CREATE TABLE IF NOT EXISTS `ShopPhoto` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `kind` VARCHAR(10) NOT NULL, `mime` VARCHAR(20) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopPhoto_shop_idx` (`shopId`, `kind`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      // La descripción que el equipo cargó en la ficha del fundador pasa a su perfil si aún no tiene una.
-      { kind: "update", target: "Shop.description", sql: "UPDATE `Shop` s JOIN `FounderInvite` f ON f.shopId = s.id SET s.description = JSON_UNQUOTE(JSON_EXTRACT(f.profile, '$.descripcion')) WHERE s.description IS NULL AND JSON_TYPE(JSON_EXTRACT(f.profile, '$.descripcion')) = 'STRING'" }
-    ];
-    SHOP_PHOTO_TABLES = ["ShopPhoto"];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/plan-record-statements.js
-var PLAN_RECORD_STATEMENTS;
-var init_plan_record_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/plan-record-statements.js"() {
-    "use strict";
-    PLAN_RECORD_STATEMENTS = [
-      { kind: "addColumn", target: "VehicleServiceRecord.detail", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `detail` VARCHAR(500) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.parts", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `parts` JSON NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.costUsd", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `costUsd` DECIMAL(10,2) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.shopName", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `shopName` VARCHAR(120) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.technician", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `technician` VARCHAR(80) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.finding", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `finding` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.nextDueAt", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `nextDueAt` DATE NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.nextDueKm", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `nextDueKm` INTEGER NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.appointmentId", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `appointmentId` VARCHAR(191) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.updatedAt", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.updatedBy", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedBy` VARCHAR(191) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.operation", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `operation` VARCHAR(600) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.procedureRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `procedureRef` VARCHAR(200) NULL" },
-      // Como la guía del manual (01/12/2026): herramientas usadas, tiempo real y pares de apriete aplicados.
-      { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
-      // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
-      { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
-      // Con qué plan se hizo (P6, 02/12/2026): fuente, edición y fecha de verificación del manual.
-      { kind: "addColumn", target: "VehicleServiceRecord.planRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `planRef` VARCHAR(240) NULL" },
-      { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
-      { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
-      // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
-      { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
-      { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" },
-      // Notas de la cita (01/12/2026): lo que el dueño le aclara al taller y lo que el taller le anota al dueño.
-      { kind: "addColumn", target: "Appointment.ownerNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `ownerNote` VARCHAR(300) NULL" },
-      { kind: "addColumn", target: "Appointment.shopNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `shopNote` VARCHAR(300) NULL" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/shop-form-statements.js
-var SHOP_FORM_TABLES, SHOP_FORM_STATEMENTS;
-var init_shop_form_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/shop-form-statements.js"() {
-    "use strict";
-    SHOP_FORM_TABLES = ["ShopFormTemplate", "ShopFormEntry"];
-    SHOP_FORM_STATEMENTS = [
-      { kind: "createTable", target: "ShopFormTemplate", sql: "CREATE TABLE IF NOT EXISTS `ShopFormTemplate` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(60) NOT NULL, `purpose` VARCHAR(10) NOT NULL, `fields` JSON NOT NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopFormTemplate_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "ShopFormEntry", sql: "CREATE TABLE IF NOT EXISTS `ShopFormEntry` (`id` VARCHAR(191) NOT NULL, `templateId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceRecordId` VARCHAR(191) NULL, `templateName` VARCHAR(60) NOT NULL, `values` JSON NOT NULL, `note` VARCHAR(300) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopFormEntry_vehicle_idx` (`vehicleId`, `createdAt`), KEY `ShopFormEntry_template_idx` (`templateId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/directory-statements.js
-var DIRECTORY_TABLES, DIRECTORY_STATEMENTS;
-var init_directory_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/directory-statements.js"() {
-    "use strict";
-    DIRECTORY_TABLES = ["DirectoryShop"];
-    DIRECTORY_STATEMENTS = [
-      { kind: "createTable", target: "DirectoryShop", sql: "CREATE TABLE IF NOT EXISTS `DirectoryShop` (`id` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `city` VARCHAR(80) NOT NULL, `zone` VARCHAR(80) NULL, `services` JSON NOT NULL, `source` VARCHAR(120) NOT NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `DirectoryShop_place_key` (`name`, `city`), KEY `DirectoryShop_city_idx` (`city`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/vat-statements.js
-var VAT_STATEMENTS;
-var init_vat_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/vat-statements.js"() {
-    "use strict";
-    VAT_STATEMENTS = [
-      { kind: "addColumn", target: "Shop.chargesVat", sql: "ALTER TABLE `Shop` ADD COLUMN `chargesVat` BOOLEAN NOT NULL DEFAULT FALSE" },
-      { kind: "addColumn", target: "Store.chargesVat", sql: "ALTER TABLE `Store` ADD COLUMN `chargesVat` BOOLEAN NOT NULL DEFAULT FALSE" },
-      { kind: "addColumn", target: "WorkOrder.vatUsd", sql: "ALTER TABLE `WorkOrder` ADD COLUMN `vatUsd` DECIMAL(10,2) NOT NULL DEFAULT 0" },
-      { kind: "addColumn", target: "LocalOffer.vatUsd", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `vatUsd` DECIMAL(10,2) NOT NULL DEFAULT 0" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/operator-key-statements.js
-var OPERATOR_KEY_TABLES, OPERATOR_KEY_STATEMENTS;
-var init_operator_key_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/operator-key-statements.js"() {
-    "use strict";
-    OPERATOR_KEY_TABLES = ["OperatorKey"];
-    OPERATOR_KEY_STATEMENTS = [
-      {
-        kind: "createTable",
-        target: "OperatorKey",
-        sql: "CREATE TABLE IF NOT EXISTS `OperatorKey` (id VARCHAR(191) PRIMARY KEY, name VARCHAR(80) NOT NULL, keyHash CHAR(64) NOT NULL, scopes VARCHAR(191) NOT NULL, createdByUserId VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), lastUsedAt DATETIME(3) NULL, revokedAt DATETIME(3) NULL, revokedByUserId VARCHAR(191) NULL, UNIQUE KEY OperatorKey_keyHash_key (keyHash)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
-      }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/ad-statements.js
-var AD_TABLES, AD_STATEMENTS;
-var init_ad_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/ad-statements.js"() {
-    "use strict";
-    AD_TABLES = ["AdCampaign"];
-    AD_STATEMENTS = [
-      // Consentimiento aparte para recibir publicidad por WhatsApp (LOPDP): vacío por defecto; BAJA lo borra.
-      { kind: "addColumn", target: "User.adsOptInAt", sql: "ALTER TABLE `User` ADD COLUMN `adsOptInAt` DATETIME(3) NULL" },
-      { kind: "createTable", target: "AdCampaign", sql: "CREATE TABLE IF NOT EXISTS `AdCampaign` (`id` VARCHAR(191) NOT NULL, `ownerUserId` VARCHAR(191) NOT NULL, `businessKind` VARCHAR(10) NOT NULL, `businessId` VARCHAR(191) NOT NULL, `businessName` VARCHAR(191) NOT NULL, `title` VARCHAR(80) NOT NULL, `body` VARCHAR(280) NOT NULL, `linkUrl` VARCHAR(300) NULL, `imageMime` VARCHAR(20) NULL, `imageData` MEDIUMBLOB NULL, `formats` VARCHAR(60) NOT NULL, `city` VARCHAR(80) NOT NULL, `zone` VARCHAR(80) NULL, `startDate` DATE NOT NULL, `endDate` DATE NOT NULL, `days` INT NOT NULL, `subtotalUsd` DECIMAL(10,2) NOT NULL, `ivaUsd` DECIMAL(10,2) NOT NULL, `totalUsd` DECIMAL(10,2) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'borrador', `proofMime` VARCHAR(20) NULL, `proofData` MEDIUMBLOB NULL, `proofReference` VARCHAR(120) NULL, `submittedAt` DATETIME(3) NULL, `decidedAt` DATETIME(3) NULL, `decidedBy` VARCHAR(191) NULL, `rejectReason` VARCHAR(191) NULL, `paymentSentAt` DATETIME(3) NULL, `invoiceNumber` VARCHAR(40) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `AdCampaign_owner_idx` (`ownerUserId`, `createdAt`), KEY `AdCampaign_status_idx` (`status`, `startDate`, `endDate`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/shop-catalog-statements.js
-var SHOP_CATALOG_TABLES, SHOP_CATALOG_STATEMENTS;
-var init_shop_catalog_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/shop-catalog-statements.js"() {
-    "use strict";
-    SHOP_CATALOG_TABLES = ["ShopService", "ShopBranch"];
-    SHOP_CATALOG_STATEMENTS = [
-      { kind: "createTable", target: "ShopService", sql: "CREATE TABLE IF NOT EXISTS `ShopService` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(80) NOT NULL, `description` VARCHAR(200) NULL, `priceUsd` DECIMAL(10,2) NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopService_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "createTable", target: "ShopBranch", sql: "CREATE TABLE IF NOT EXISTS `ShopBranch` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(80) NOT NULL, `address` VARCHAR(200) NOT NULL, `phone` VARCHAR(20) NULL, `hours` VARCHAR(120) NULL, `mapUrl` VARCHAR(300) NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopBranch_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/notification-statements.js
-var NOTIFICATION_TABLES, NOTIFICATION_STATEMENTS;
-var init_notification_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/notification-statements.js"() {
-    "use strict";
-    NOTIFICATION_TABLES = ["WorkOrderMessage", "PushSubscription"];
-    NOTIFICATION_STATEMENTS = [
-      // inbox: los avisos anteriores quedan en 0 (cuentan como leídos); los nuevos nacen en 1.
-      { kind: "addColumn", target: "NotificationOutbox.inbox", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `inbox` TINYINT(1) NOT NULL DEFAULT 0" },
-      { kind: "modifyColumn", target: "NotificationOutbox.inbox", sql: "ALTER TABLE `NotificationOutbox` MODIFY COLUMN `inbox` TINYINT(1) NOT NULL DEFAULT 1" },
-      { kind: "addColumn", target: "NotificationOutbox.readAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `readAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "NotificationOutbox.pushedAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `pushedAt` DATETIME(3) NULL" },
-      { kind: "createIndex", target: "NotificationOutbox.NotificationOutbox_inbox_idx", sql: "CREATE INDEX `NotificationOutbox_inbox_idx` ON `NotificationOutbox` (`recipientUserId`, `inbox`, `readAt`)" },
-      { kind: "createTable", target: "WorkOrderMessage", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderMessage` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `authorId` VARCHAR(191) NOT NULL, `side` VARCHAR(10) NOT NULL, `body` VARCHAR(500) NOT NULL, `readAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderMessage_order_idx` (`workOrderId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
-      { kind: "addColumn", target: "Alert.pausedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `pausedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "Alert.pausedBy", sql: "ALTER TABLE `Alert` ADD COLUMN `pausedBy` VARCHAR(10) NULL" },
-      { kind: "addColumn", target: "Alert.deletedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `deletedAt` DATETIME(3) NULL" },
-      { kind: "addColumn", target: "Alert.updatedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `updatedAt` DATETIME(3) NULL" },
-      { kind: "createTable", target: "PushSubscription", sql: "CREATE TABLE IF NOT EXISTS `PushSubscription` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `endpointHash` CHAR(64) NOT NULL, `endpoint` VARCHAR(1000) NOT NULL, `p256dh` VARCHAR(200) NOT NULL, `auth` VARCHAR(100) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `PushSubscription_endpoint_key` (`endpointHash`), KEY `PushSubscription_user_idx` (`userId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
-    ];
-  }
-});
-
-// packages/api/dist/infrastructure/schema-setup/chat-statements.js
-var CHAT_TABLES, T6, CHAT_STATEMENTS;
-var init_chat_statements = __esm({
-  "packages/api/dist/infrastructure/schema-setup/chat-statements.js"() {
-    "use strict";
-    CHAT_TABLES = ["ChatMessage", "ChatRead", "ChatBlock", "ChatReport"];
-    T6 = "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
-    CHAT_STATEMENTS = [
-      { kind: "createTable", target: "ChatMessage", sql: `CREATE TABLE IF NOT EXISTS \`ChatMessage\` (\`id\` VARCHAR(191) NOT NULL, \`threadKey\` VARCHAR(100) NOT NULL, \`authorId\` VARCHAR(191) NOT NULL, \`body\` VARCHAR(500) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), KEY \`ChatMessage_thread_idx\` (\`threadKey\`, \`createdAt\`)) ${T6}` },
-      { kind: "createTable", target: "ChatRead", sql: `CREATE TABLE IF NOT EXISTS \`ChatRead\` (\`threadKey\` VARCHAR(100) NOT NULL, \`userId\` VARCHAR(191) NOT NULL, \`readAt\` DATETIME(3) NOT NULL, PRIMARY KEY (\`threadKey\`, \`userId\`)) ${T6}` },
-      { kind: "createTable", target: "ChatBlock", sql: `CREATE TABLE IF NOT EXISTS \`ChatBlock\` (\`threadKey\` VARCHAR(100) NOT NULL, \`userId\` VARCHAR(191) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`threadKey\`, \`userId\`)) ${T6}` },
-      { kind: "createTable", target: "ChatReport", sql: `CREATE TABLE IF NOT EXISTS \`ChatReport\` (\`id\` VARCHAR(191) NOT NULL, \`threadKey\` VARCHAR(100) NOT NULL, \`reporterId\` VARCHAR(191) NOT NULL, \`reason\` VARCHAR(300) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), \`resolvedAt\` DATETIME(3) NULL, \`resolvedBy\` VARCHAR(191) NULL, PRIMARY KEY (\`id\`), KEY \`ChatReport_open_idx\` (\`resolvedAt\`, \`createdAt\`)) ${T6}` }
-    ];
   }
 });
 
@@ -23292,9 +20028,9 @@ var require_pool_connection2 = __commonJS({
     "use strict";
     var Connection = require_connection3();
     var PoolConnection = class extends Connection {
-      constructor(pool, options) {
+      constructor(pool2, options) {
         super(options);
-        this._pool = pool;
+        this._pool = pool2;
         this._released = false;
         this.lastActiveTime = Date.now();
         this.once("end", () => {
@@ -23342,9 +20078,9 @@ var require_pool_connection2 = __commonJS({
         if (!this._pool || this._pool._closed) {
           return;
         }
-        const pool = this._pool;
+        const pool2 = this._pool;
         this._pool = null;
-        pool._removeConnection(this);
+        pool2._removeConnection(this);
       }
       promise(promiseImpl) {
         const PromisePoolConnection = require_pool_connection();
@@ -23690,11 +20426,11 @@ var require_pool2 = __commonJS({
     var inheritEvents = require_inherit_events();
     var BasePool = require_pool();
     var PromisePool = class _PromisePool extends EventEmitter {
-      constructor(pool, thePromise) {
+      constructor(pool2, thePromise) {
         super();
-        this.pool = pool;
+        this.pool = pool2;
         this.Promise = thePromise || Promise;
-        inheritEvents(pool, this, ["acquire", "connection", "enqueue", "release"]);
+        inheritEvents(pool2, this, ["acquire", "connection", "enqueue", "release"]);
       }
       getConnection() {
         const corePool = this.pool;
@@ -24423,6 +21159,3399 @@ var require_promise = __commonJS({
   }
 });
 
+// packages/api/dist/infrastructure/schema-setup/connection-pool.js
+function connectionPoolEnabled() {
+  return pool !== null;
+}
+async function enableConnectionPool(env = process.env) {
+  if (pool)
+    return;
+  const mysql = await Promise.resolve().then(() => __toESM(require_promise(), 1));
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(env.DB_POOL_LIMIT)) || POOL_DEFAULTS.connectionLimit));
+  const common = {
+    multipleStatements: false,
+    timezone: "Z",
+    connectTimeout: 1e4,
+    waitForConnections: true,
+    connectionLimit: limit,
+    maxIdle: limit,
+    idleTimeout: POOL_DEFAULTS.idleTimeoutMs,
+    queueLimit: 0,
+    enableKeepAlive: true
+  };
+  let created;
+  if (env.DATABASE_URL?.trim()) {
+    const uri = new URL(env.DATABASE_URL);
+    if (uri.searchParams.has("socket")) {
+      if (!uri.searchParams.has("socketPath"))
+        uri.searchParams.set("socketPath", uri.searchParams.get("socket"));
+      uri.searchParams.delete("socket");
+    }
+    created = mysql.createPool({ uri: uri.toString(), ...common });
+  } else {
+    created = mysql.createPool({
+      host: env.DB_HOST,
+      port: Number(env.DB_PORT) || 3306,
+      user: env.DB_USER,
+      password: env.DB_PASSWORD,
+      database: env.DB_NAME,
+      ...common
+    });
+  }
+  created.pool.on("connection", (conn) => {
+    conn.query("SET time_zone = '+00:00'");
+  });
+  setConnectionPoolForTests(created);
+}
+function setConnectionPoolForTests(next, timeoutMs = POOL_DEFAULTS.acquireTimeoutMs) {
+  pool = next;
+  acquireTimeoutMs = timeoutMs;
+}
+async function closeConnectionPool() {
+  const current = pool;
+  pool = null;
+  if (current)
+    await current.end().catch(() => void 0);
+}
+async function acquire(current) {
+  let timer;
+  let timedOut = false;
+  const pending = current.getConnection();
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      reject(Object.assign(new Error("No hay conexiones libres con la base de datos"), { code: "DB_POOL_TIMEOUT" }));
+    }, acquireTimeoutMs);
+    timer.unref?.();
+  });
+  pending.then((conn) => {
+    if (timedOut)
+      conn.release();
+  }, () => void 0);
+  try {
+    return await Promise.race([pending, timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function borrowConnection() {
+  const current = pool;
+  if (!current)
+    throw new Error("El pool de conexiones no est\xE1 activo");
+  const conn = await acquire(current);
+  let dirty = false;
+  let broken = false;
+  let returned = false;
+  return {
+    async query(sql, params2) {
+      if (returned)
+        throw new Error("La conexi\xF3n ya fue devuelta al pool");
+      if (SESSION_STATE.test(sql))
+        dirty = true;
+      try {
+        return await conn.query(sql, params2);
+      } catch (error) {
+        if (error.fatal)
+          broken = true;
+        throw error;
+      }
+    },
+    async end() {
+      if (returned)
+        return;
+      returned = true;
+      if (broken) {
+        conn.destroy();
+        return;
+      }
+      if (dirty) {
+        try {
+          await conn.query("ROLLBACK");
+          await conn.query("DO RELEASE_ALL_LOCKS()");
+        } catch {
+          conn.destroy();
+          return;
+        }
+      }
+      conn.release();
+    }
+  };
+}
+var SESSION_STATE, POOL_DEFAULTS, pool, acquireTimeoutMs;
+var init_connection_pool = __esm({
+  "packages/api/dist/infrastructure/schema-setup/connection-pool.js"() {
+    "use strict";
+    SESSION_STATE = /\b(START\s+TRANSACTION|BEGIN|GET_LOCK|LOCK\s+TABLES|SET\s+(SESSION|@))/i;
+    POOL_DEFAULTS = { connectionLimit: 10, acquireTimeoutMs: 1e4, idleTimeoutMs: 3e4 };
+    pool = null;
+    acquireTimeoutMs = POOL_DEFAULTS.acquireTimeoutMs;
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/local-agent-statements.js
+var LOCAL_AGENT_TABLES, LOCAL_AGENT_STATEMENTS;
+var init_local_agent_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/local-agent-statements.js"() {
+    "use strict";
+    LOCAL_AGENT_TABLES = ["LocalAgentReply", "WhatsAppIdentity", "WhatsAppLinkCode", "PilotIdempotencyReceipt", "LocalAgentTask", "AgentInstruction"];
+    LOCAL_AGENT_STATEMENTS = [
+      { kind: "createTable", target: "LocalAgentReply", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentReply` (wamid VARCHAR(191) COLLATE utf8mb4_bin PRIMARY KEY, userId VARCHAR(191) NOT NULL, leaseToken VARCHAR(36) NOT NULL, message TEXT NOT NULL, channel VARCHAR(20) NOT NULL, executedCommand BOOLEAN NOT NULL DEFAULT false, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX LocalAgentReply_user_idx(userId,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "LocalAgentTask", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentTask` (id VARCHAR(191) PRIMARY KEY, type ENUM('responder_consulta','clasificar_mensaje','enviar_aviso_whatsapp','correr_pruebas','tomar_capturas','revisar_diff','reporte_estado') NOT NULL, status ENUM('queued','processing','done','failed') NOT NULL DEFAULT 'queued', payload JSON NULL, result TEXT NULL, errorCode VARCHAR(64) NULL, idempotencyKey VARCHAR(191) NOT NULL UNIQUE, createdBy VARCHAR(191) NOT NULL, leaseToken VARCHAR(64) NULL, leaseUntil DATETIME(3) NULL, attempts INT NOT NULL DEFAULT 0, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), completedAt DATETIME(3) NULL, INDEX LocalAgentTask_status_created_idx(status,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "AgentInstruction", sql: "CREATE TABLE IF NOT EXISTS `AgentInstruction` (id VARCHAR(191) PRIMARY KEY, authorId VARCHAR(191) NOT NULL, kind VARCHAR(40) NOT NULL, risk ENUM('leer','bajo','riesgo') NOT NULL, text TEXT NOT NULL, status ENUM('propuesta','en_cola','procesando','hecha','fallida','rechazada') NOT NULL, result TEXT NULL, errorCode VARCHAR(64) NULL, decidedBy VARCHAR(191) NULL, decidedAt DATETIME(3) NULL, leaseToken VARCHAR(64) NULL, leaseUntil DATETIME(3) NULL, attempts INT NOT NULL DEFAULT 0, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), completedAt DATETIME(3) NULL, INDEX AgentInstruction_status_created_idx(status,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WhatsAppIdentity", sql: "CREATE TABLE IF NOT EXISTS `WhatsAppIdentity` (userId VARCHAR(191) PRIMARY KEY, phone VARCHAR(32) NOT NULL UNIQUE, confirmedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WhatsAppLinkCode", sql: "CREATE TABLE IF NOT EXISTS `WhatsAppLinkCode` (codeHash VARCHAR(64) PRIMARY KEY, userId VARCHAR(191) NOT NULL, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, INDEX WhatsAppLinkCode_user_idx(userId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "PilotIdempotencyReceipt", sql: "CREATE TABLE IF NOT EXISTS `PilotIdempotencyReceipt` (userId VARCHAR(191) NOT NULL, idempotencyKey VARCHAR(120) COLLATE utf8mb4_bin NOT NULL, requestHash CHAR(64) NOT NULL, response JSON NOT NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY(userId,idempotencyKey), INDEX PilotIdempotencyReceipt_expiry_idx(expiresAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Replies to contacts that do not have an account yet carry no userId.
+      { kind: "modifyColumn", target: "LocalAgentReply.userId", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `userId` VARCHAR(191) NULL" },
+      { kind: "modifyColumn", target: "LocalAgentReply.wamid", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/local-marketplace-statements.js
+var LOCAL_MARKETPLACE_TABLES, LOCAL_MARKETPLACE_STATEMENTS;
+var init_local_marketplace_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/local-marketplace-statements.js"() {
+    "use strict";
+    LOCAL_MARKETPLACE_TABLES = ["LocalRequest", "LocalOffer", "NotificationOutbox", "LocalCommandReceipt"];
+    LOCAL_MARKETPLACE_STATEMENTS = [
+      { kind: "createTable", target: "LocalRequest", sql: "CREATE TABLE IF NOT EXISTS `LocalRequest` (id VARCHAR(191) PRIMARY KEY, ownerId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, kind VARCHAR(20) NOT NULL, category VARCHAR(120) NOT NULL, description TEXT NOT NULL, city VARCHAR(120) NOT NULL, zone VARCHAR(120) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'open', chosenOfferId VARCHAR(191) NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX LocalRequest_owner_idx(ownerId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "LocalOffer", sql: "CREATE TABLE IF NOT EXISTS `LocalOffer` (id VARCHAR(191) PRIMARY KEY, requestId VARCHAR(191) NOT NULL, businessId VARCHAR(191) NOT NULL, businessUserId VARCHAR(191) NOT NULL, businessName VARCHAR(191) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', priceUsd DECIMAL(10,2) NULL, durationMin INTEGER NULL, proposedAt DATETIME(3) NULL, notes VARCHAR(300) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY LocalOffer_request_business_key(requestId, businessId), INDEX LocalOffer_business_idx(businessUserId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addColumn", target: "LocalOffer.brand", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `brand` VARCHAR(120) NULL" },
+      { kind: "addColumn", target: "LocalOffer.quality", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `quality` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "LocalOffer.warrantyDays", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `warrantyDays` INTEGER NULL" },
+      { kind: "addColumn", target: "LocalOffer.stockStatus", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `stockStatus` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "LocalOffer.deliveryDate", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `deliveryDate` DATE NULL" },
+      { kind: "addColumn", target: "LocalOffer.stockReason", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `stockReason` VARCHAR(300) NULL" },
+      { kind: "createTable", target: "LocalCommandReceipt", sql: "CREATE TABLE IF NOT EXISTS `LocalCommandReceipt` (id VARCHAR(191) PRIMARY KEY, userId VARCHAR(191) NOT NULL, fingerprint VARCHAR(64) NOT NULL, response JSON NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addColumn", target: "Appointment.localOfferId", sql: "ALTER TABLE `Appointment` ADD COLUMN `localOfferId` VARCHAR(191) NULL" },
+      { kind: "createIndex", target: "Appointment.Appointment_localOfferId_idx", sql: "CREATE INDEX `Appointment_localOfferId_idx` ON `Appointment` (`localOfferId`)" },
+      { kind: "update", target: "Appointment.localOfferId", sql: "UPDATE `Appointment` a JOIN `LocalCommandReceipt` r ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.appointmentId')) COLLATE utf8mb4_unicode_ci = a.id JOIN `LocalOffer` o ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.offerId')) COLLATE utf8mb4_unicode_ci = o.id JOIN `LocalRequest` lr ON JSON_UNQUOTE(JSON_EXTRACT(r.response, '$.requestId')) COLLATE utf8mb4_unicode_ci = lr.id AND o.requestId = lr.id AND lr.ownerId = r.userId SET a.localOfferId = o.id WHERE a.localOfferId IS NULL AND a.ownerId = r.userId AND a.shopId = o.businessId AND a.status IN ('pending','confirmed')" },
+      // Outbox records represent pending notifications; they never imply delivery.
+      { kind: "createTable", target: "NotificationOutbox", sql: "CREATE TABLE IF NOT EXISTS `NotificationOutbox` (id VARCHAR(191) PRIMARY KEY, dedupKey VARCHAR(191) NOT NULL UNIQUE, recipientUserId VARCHAR(191) NOT NULL, kind VARCHAR(40) NOT NULL, payload JSON NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX NotificationOutbox_status_idx(status, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Delivery state for the WhatsApp bridge or Cloud API; 'sent' means handed to WhatsApp, not read.
+      { kind: "addColumn", target: "NotificationOutbox.attempts", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `attempts` INT NOT NULL DEFAULT 0" },
+      { kind: "addColumn", target: "NotificationOutbox.leaseToken", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `leaseToken` VARCHAR(36) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.lockedAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `lockedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.nextAttemptAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `nextAttemptAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.sentAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `sentAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.deliveredVia", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `deliveredVia` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.lastError", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `lastError` VARCHAR(64) NULL" },
+      // Contacts that are not yet linked to an account can only receive the fixed welcome reply.
+      { kind: "addColumn", target: "NotificationOutbox.recipientPhone", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `recipientPhone` VARCHAR(32) NULL" },
+      { kind: "modifyColumn", target: "NotificationOutbox.recipientUserId", sql: "ALTER TABLE `NotificationOutbox` MODIFY COLUMN `recipientUserId` VARCHAR(191) NULL" },
+      { kind: "createIndex", target: "NotificationOutbox.NotificationOutbox_delivery_idx", sql: "CREATE INDEX `NotificationOutbox_delivery_idx` ON `NotificationOutbox` (status, nextAttemptAt, createdAt)" },
+      { kind: "addForeignKey", target: "LocalRequest.LocalRequest_ownerId_fkey", sql: "ALTER TABLE `LocalRequest` ADD CONSTRAINT `LocalRequest_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "LocalRequest.LocalRequest_vehicleId_fkey", sql: "ALTER TABLE `LocalRequest` ADD CONSTRAINT `LocalRequest_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "LocalOffer.LocalOffer_requestId_fkey", sql: "ALTER TABLE `LocalOffer` ADD CONSTRAINT `LocalOffer_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `LocalRequest` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "LocalOffer.LocalOffer_businessUserId_fkey", sql: "ALTER TABLE `LocalOffer` ADD CONSTRAINT `LocalOffer_businessUserId_fkey` FOREIGN KEY (`businessUserId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "NotificationOutbox.NotificationOutbox_recipientUserId_fkey", sql: "ALTER TABLE `NotificationOutbox` ADD CONSTRAINT `NotificationOutbox_recipientUserId_fkey` FOREIGN KEY (`recipientUserId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "LocalCommandReceipt.LocalCommandReceipt_userId_fkey", sql: "ALTER TABLE `LocalCommandReceipt` ADD CONSTRAINT `LocalCommandReceipt_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      // Cita pedida directo desde el perfil del taller: la llave (dueño, taller, vehículo y hora) evita duplicados y marca la cita como directa.
+      { kind: "addColumn", target: "Appointment.directKey", sql: "ALTER TABLE `Appointment` ADD COLUMN `directKey` VARCHAR(64) NULL" },
+      { kind: "createIndex", target: "Appointment.Appointment_directKey_key", sql: "CREATE UNIQUE INDEX `Appointment_directKey_key` ON `Appointment` (`directKey`)" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/statements.js
+var EXPECTED_TABLES, SCHEMA_STATEMENTS;
+var init_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/statements.js"() {
+    "use strict";
+    EXPECTED_TABLES = [
+      "User",
+      "Vehicle",
+      "ServiceSchedule",
+      "Alert",
+      "Shop",
+      "Store",
+      "Product",
+      "ProductVehicle",
+      "Appointment",
+      "Service",
+      "Order",
+      "OrderLine",
+      "Session",
+      "Conversation",
+      "Message",
+      "Event",
+      "AuditLog",
+      "ToolCall",
+      "LlmUsage",
+      "PromptVersion",
+      "Feedback",
+      "DiagnosisOutcome",
+      "Subscription",
+      "Transaction",
+      "Rating"
+    ];
+    SCHEMA_STATEMENTS = [
+      {
+        "kind": "createTable",
+        "target": "User",
+        "sql": "CREATE TABLE IF NOT EXISTS `User` (\n    `id` VARCHAR(191) NOT NULL,\n    `email` VARCHAR(191) NULL,\n    `phone` VARCHAR(191) NOT NULL,\n    `passwordHash` VARCHAR(191) NOT NULL,\n    `role` ENUM('dueno', 'taller', 'almacen', 'admin') NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `locale` VARCHAR(191) NOT NULL DEFAULT 'es',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n    `deletedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `User_email_key`(`email`),\n    UNIQUE INDEX `User_phone_key`(`phone`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Vehicle",
+        "sql": "CREATE TABLE IF NOT EXISTS `Vehicle` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `make` VARCHAR(191) NOT NULL,\n    `model` VARCHAR(191) NOT NULL,\n    `year` INTEGER NOT NULL,\n    `currentKm` INTEGER NOT NULL,\n    `plan` JSON NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n    `deletedAt` DATETIME(3) NULL,\n\n    INDEX `Vehicle_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "ServiceSchedule",
+        "sql": "CREATE TABLE IF NOT EXISTS `ServiceSchedule` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `task` VARCHAR(191) NOT NULL,\n    `intervalKm` INTEGER NULL,\n    `dueDate` DATETIME(3) NULL,\n    `lastDoneAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `ServiceSchedule_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Alert",
+        "sql": "CREATE TABLE IF NOT EXISTS `Alert` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `label` VARCHAR(191) NOT NULL,\n    `dueKm` INTEGER NULL,\n    `dueAt` DATETIME(3) NULL,\n    `triggeredAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Alert_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Shop",
+        "sql": "CREATE TABLE IF NOT EXISTS `Shop` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `address` VARCHAR(191) NOT NULL,\n    `city` VARCHAR(191) NOT NULL,\n    `lat` DOUBLE NULL,\n    `lng` DOUBLE NULL,\n    `specialties` JSON NULL,\n    `verificationStatus` ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending',\n    `ratingAvg` DOUBLE NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    UNIQUE INDEX `Shop_userId_key`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Store",
+        "sql": "CREATE TABLE IF NOT EXISTS `Store` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `address` VARCHAR(191) NOT NULL,\n    `city` VARCHAR(191) NOT NULL,\n    `lat` DOUBLE NULL,\n    `lng` DOUBLE NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    UNIQUE INDEX `Store_userId_key`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Product",
+        "sql": "CREATE TABLE IF NOT EXISTS `Product` (\n    `id` VARCHAR(191) NOT NULL,\n    `storeId` VARCHAR(191) NOT NULL,\n    `name` VARCHAR(191) NOT NULL,\n    `price` DECIMAL(10, 2) NOT NULL,\n    `stock` INTEGER NULL DEFAULT 0,\n    `image` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    INDEX `Product_storeId_idx`(`storeId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "ProductVehicle",
+        "sql": "CREATE TABLE IF NOT EXISTS `ProductVehicle` (\n    `id` VARCHAR(191) NOT NULL,\n    `productId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n\n    UNIQUE INDEX `ProductVehicle_productId_vehicleId_key`(`productId`, `vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Appointment",
+        "sql": "CREATE TABLE IF NOT EXISTS `Appointment` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `scheduledAt` DATETIME(3) NOT NULL,\n    `status` ENUM('pending', 'confirmed', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',\n    `summary` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Appointment_shopId_scheduledAt_idx`(`shopId`, `scheduledAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Service",
+        "sql": "CREATE TABLE IF NOT EXISTS `Service` (\n    `id` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `appointmentId` VARCHAR(191) NULL,\n    `description` TEXT NOT NULL,\n    `cost` DECIMAL(10, 2) NULL,\n    `photos` JSON NULL,\n    `status` VARCHAR(191) NOT NULL DEFAULT 'done',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Service_vehicleId_idx`(`vehicleId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Order",
+        "sql": "CREATE TABLE IF NOT EXISTS `Order` (\n    `id` VARCHAR(191) NOT NULL,\n    `orderType` ENUM('service', 'repuesto') NOT NULL,\n    `fromUserId` VARCHAR(191) NOT NULL,\n    `toShopId` VARCHAR(191) NULL,\n    `toStoreId` VARCHAR(191) NULL,\n    `status` ENUM('requested', 'accepted', 'fulfilled', 'cancelled') NOT NULL DEFAULT 'requested',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Order_fromUserId_idx`(`fromUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "OrderLine",
+        "sql": "CREATE TABLE IF NOT EXISTS `OrderLine` (\n    `id` VARCHAR(191) NOT NULL,\n    `orderId` VARCHAR(191) NOT NULL,\n    `productId` VARCHAR(191) NULL,\n    `itemName` VARCHAR(191) NOT NULL,\n    `qty` INTEGER NOT NULL DEFAULT 1,\n    `unitPrice` DECIMAL(10, 2) NULL,\n\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Session",
+        "sql": "CREATE TABLE IF NOT EXISTS `Session` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `role` ENUM('dueno', 'taller', 'almacen', 'admin') NOT NULL DEFAULT 'dueno',\n    `flow` VARCHAR(191) NULL,\n    `step` VARCHAR(191) NULL,\n    `data` JSON NULL,\n    `expiresAt` DATETIME(3) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Session_userId_role_idx`(`userId`, `role`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Conversation",
+        "sql": "CREATE TABLE IF NOT EXISTS `Conversation` (\n    `id` VARCHAR(191) NOT NULL,\n    `userAId` VARCHAR(191) NOT NULL,\n    `userBId` VARCHAR(191) NULL,\n    `agent` BOOLEAN NOT NULL DEFAULT false,\n    `summary` TEXT NULL,\n    `turnCount` INTEGER NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL,\n\n    INDEX `Conversation_userAId_updatedAt_idx`(`userAId`, `updatedAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Message",
+        "sql": "CREATE TABLE IF NOT EXISTS `Message` (\n    `id` VARCHAR(191) NOT NULL,\n    `conversationId` VARCHAR(191) NOT NULL,\n    `wamid` VARCHAR(191) NULL,\n    `from` VARCHAR(191) NOT NULL,\n    `direction` ENUM('incoming', 'outgoing') NOT NULL DEFAULT 'incoming',\n    `type` ENUM('text', 'audio', 'image', 'button', 'location', 'document', 'video', 'sticker', 'reaction', 'contacts', 'unknown') NOT NULL DEFAULT 'text',\n    `body` TEXT NULL,\n    `payload` JSON NULL,\n    `costUsd` DECIMAL(10, 6) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `Message_wamid_key`(`wamid`),\n    INDEX `Message_conversationId_createdAt_idx`(`conversationId`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Event",
+        "sql": "CREATE TABLE IF NOT EXISTS `Event` (\n    `id` VARCHAR(191) NOT NULL,\n    `type` VARCHAR(191) NOT NULL,\n    `actorUserId` VARCHAR(191) NULL,\n    `actorRole` ENUM('dueno', 'taller', 'almacen', 'admin') NULL,\n    `entityType` VARCHAR(191) NULL,\n    `entityId` VARCHAR(191) NULL,\n    `payload` JSON NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Event_type_createdAt_idx`(`type`, `createdAt`),\n    INDEX `Event_actorUserId_idx`(`actorUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "AuditLog",
+        "sql": "CREATE TABLE IF NOT EXISTS `AuditLog` (\n    `id` VARCHAR(191) NOT NULL,\n    `eventType` VARCHAR(191) NOT NULL,\n    `actorUserId` VARCHAR(191) NULL,\n    `actorRole` ENUM('dueno', 'taller', 'almacen', 'admin') NULL,\n    `entityType` VARCHAR(191) NULL,\n    `entityId` VARCHAR(191) NULL,\n    `before` JSON NULL,\n    `after` JSON NULL,\n    `reason` TEXT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `AuditLog_createdAt_idx`(`createdAt`),\n    INDEX `AuditLog_actorUserId_idx`(`actorUserId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "ToolCall",
+        "sql": "CREATE TABLE IF NOT EXISTS `ToolCall` (\n    `id` VARCHAR(191) NOT NULL,\n    `conversationId` VARCHAR(191) NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `tool` VARCHAR(191) NOT NULL,\n    `args` JSON NULL,\n    `resultStatus` VARCHAR(191) NOT NULL,\n    `durationMs` INTEGER NOT NULL DEFAULT 0,\n    `confirmedByUser` BOOLEAN NOT NULL DEFAULT false,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `ToolCall_conversationId_idx`(`conversationId`),\n    INDEX `ToolCall_tool_idx`(`tool`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "LlmUsage",
+        "sql": "CREATE TABLE IF NOT EXISTS `LlmUsage` (\n    `id` VARCHAR(191) NOT NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `function` VARCHAR(191) NOT NULL,\n    `provider` VARCHAR(191) NOT NULL,\n    `model` VARCHAR(191) NOT NULL,\n    `promptVersion` VARCHAR(191) NULL,\n    `inputTokens` INTEGER NOT NULL DEFAULT 0,\n    `outputTokens` INTEGER NOT NULL DEFAULT 0,\n    `cachedTokens` INTEGER NOT NULL DEFAULT 0,\n    `costUsd` DECIMAL(10, 6) NULL,\n    `latencyMs` INTEGER NULL,\n    `outcome` ENUM('ok', 'fallback', 'error') NOT NULL DEFAULT 'ok',\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `LlmUsage_createdAt_idx`(`createdAt`),\n    INDEX `LlmUsage_agent_idx`(`agent`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "PromptVersion",
+        "sql": "CREATE TABLE IF NOT EXISTS `PromptVersion` (\n    `id` VARCHAR(191) NOT NULL,\n    `agent` VARCHAR(191) NOT NULL,\n    `version` VARCHAR(191) NOT NULL,\n    `textHash` VARCHAR(191) NULL,\n    `evalScore` DOUBLE NULL,\n    `publishedAt` DATETIME(3) NULL,\n    `active` BOOLEAN NOT NULL DEFAULT false,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `PromptVersion_textHash_key`(`textHash`),\n    UNIQUE INDEX `PromptVersion_agent_version_key`(`agent`, `version`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Feedback",
+        "sql": "CREATE TABLE IF NOT EXISTS `Feedback` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NULL,\n    `target` VARCHAR(191) NOT NULL,\n    `score` INTEGER NOT NULL,\n    `comment` TEXT NULL,\n    `sentiment` VARCHAR(191) NULL,\n    `reason` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Feedback_userId_idx`(`userId`),\n    INDEX `Feedback_score_idx`(`score`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "DiagnosisOutcome",
+        "sql": "CREATE TABLE IF NOT EXISTS `DiagnosisOutcome` (\n    `id` VARCHAR(191) NOT NULL,\n    `diagnosisId` VARCHAR(191) NOT NULL,\n    `workOrderId` VARCHAR(191) NULL,\n    `outcome` ENUM('confirmed', 'partial', 'incorrect') NOT NULL,\n    `realCause` TEXT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `DiagnosisOutcome_diagnosisId_idx`(`diagnosisId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Subscription",
+        "sql": "CREATE TABLE IF NOT EXISTS `Subscription` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `plan` VARCHAR(191) NOT NULL,\n    `startsAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `expiresAt` DATETIME(3) NOT NULL,\n    `active` BOOLEAN NOT NULL DEFAULT true,\n\n    INDEX `Subscription_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Transaction",
+        "sql": "CREATE TABLE IF NOT EXISTS `Transaction` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(191) NOT NULL,\n    `amount` DECIMAL(10, 2) NOT NULL,\n    `status` VARCHAR(191) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Transaction_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "createTable",
+        "target": "Rating",
+        "sql": "CREATE TABLE IF NOT EXISTS `Rating` (\n    `id` VARCHAR(191) NOT NULL,\n    `fromId` VARCHAR(191) NOT NULL,\n    `toId` VARCHAR(191) NOT NULL,\n    `score` INTEGER NOT NULL,\n    `comment` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        "kind": "update",
+        "target": "Service.description",
+        "sql": "UPDATE `Service` SET `description` = '' WHERE `description` IS NULL"
+      },
+      {
+        "kind": "modifyColumn",
+        "target": "Service.description",
+        "sql": "ALTER TABLE `Service` MODIFY `description` TEXT NOT NULL"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Conversation.summary",
+        "sql": "ALTER TABLE `Conversation` ADD COLUMN `summary` TEXT NULL"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Conversation.turnCount",
+        "sql": "ALTER TABLE `Conversation` ADD COLUMN `turnCount` INTEGER NOT NULL DEFAULT 0"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Conversation.updatedAt",
+        "sql": "ALTER TABLE `Conversation` ADD COLUMN `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Message.costUsd",
+        "sql": "ALTER TABLE `Message` ADD COLUMN `costUsd` DECIMAL(10, 6) NULL"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Message.direction",
+        "sql": "ALTER TABLE `Message` ADD COLUMN `direction` ENUM('incoming', 'outgoing') NOT NULL DEFAULT 'incoming'"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Message.payload",
+        "sql": "ALTER TABLE `Message` ADD COLUMN `payload` JSON NULL"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Message.type",
+        "sql": "ALTER TABLE `Message` ADD COLUMN `type` ENUM('text', 'audio', 'image', 'button', 'location', 'document', 'video', 'sticker', 'reaction', 'contacts', 'unknown') NOT NULL DEFAULT 'text'"
+      },
+      {
+        "kind": "addColumn",
+        "target": "Message.wamid",
+        "sql": "ALTER TABLE `Message` ADD COLUMN `wamid` VARCHAR(191) NULL"
+      },
+      {
+        "kind": "modifyColumn",
+        "target": "Message.body",
+        "sql": "ALTER TABLE `Message` MODIFY `body` TEXT NULL"
+      },
+      {
+        "kind": "createIndex",
+        "target": "Conversation.Conversation_userAId_updatedAt_idx",
+        "sql": "CREATE INDEX `Conversation_userAId_updatedAt_idx` ON `Conversation`(`userAId`, `updatedAt`)"
+      },
+      {
+        "kind": "createIndex",
+        "target": "Message.Message_wamid_key",
+        "sql": "CREATE UNIQUE INDEX `Message_wamid_key` ON `Message`(`wamid`)"
+      },
+      {
+        "kind": "createIndex",
+        "target": "Message.Message_conversationId_createdAt_idx",
+        "sql": "CREATE INDEX `Message_conversationId_createdAt_idx` ON `Message`(`conversationId`, `createdAt`)"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Vehicle.Vehicle_userId_fkey",
+        "sql": "ALTER TABLE `Vehicle` ADD CONSTRAINT `Vehicle_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "ServiceSchedule.ServiceSchedule_vehicleId_fkey",
+        "sql": "ALTER TABLE `ServiceSchedule` ADD CONSTRAINT `ServiceSchedule_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Alert.Alert_vehicleId_fkey",
+        "sql": "ALTER TABLE `Alert` ADD CONSTRAINT `Alert_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Shop.Shop_userId_fkey",
+        "sql": "ALTER TABLE `Shop` ADD CONSTRAINT `Shop_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Store.Store_userId_fkey",
+        "sql": "ALTER TABLE `Store` ADD CONSTRAINT `Store_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Product.Product_storeId_fkey",
+        "sql": "ALTER TABLE `Product` ADD CONSTRAINT `Product_storeId_fkey` FOREIGN KEY (`storeId`) REFERENCES `Store`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "ProductVehicle.ProductVehicle_productId_fkey",
+        "sql": "ALTER TABLE `ProductVehicle` ADD CONSTRAINT `ProductVehicle_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "ProductVehicle.ProductVehicle_vehicleId_fkey",
+        "sql": "ALTER TABLE `ProductVehicle` ADD CONSTRAINT `ProductVehicle_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Appointment.Appointment_vehicleId_fkey",
+        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Appointment.Appointment_shopId_fkey",
+        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Appointment.Appointment_ownerId_fkey",
+        "sql": "ALTER TABLE `Appointment` ADD CONSTRAINT `Appointment_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Service.Service_vehicleId_fkey",
+        "sql": "ALTER TABLE `Service` ADD CONSTRAINT `Service_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Service.Service_shopId_fkey",
+        "sql": "ALTER TABLE `Service` ADD CONSTRAINT `Service_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Order.Order_fromUserId_fkey",
+        "sql": "ALTER TABLE `Order` ADD CONSTRAINT `Order_fromUserId_fkey` FOREIGN KEY (`fromUserId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Order.Order_toStoreId_fkey",
+        "sql": "ALTER TABLE `Order` ADD CONSTRAINT `Order_toStoreId_fkey` FOREIGN KEY (`toStoreId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "OrderLine.OrderLine_orderId_fkey",
+        "sql": "ALTER TABLE `OrderLine` ADD CONSTRAINT `OrderLine_orderId_fkey` FOREIGN KEY (`orderId`) REFERENCES `Order`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "OrderLine.OrderLine_productId_fkey",
+        "sql": "ALTER TABLE `OrderLine` ADD CONSTRAINT `OrderLine_productId_fkey` FOREIGN KEY (`productId`) REFERENCES `Product`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Conversation.Conversation_userAId_fkey",
+        "sql": "ALTER TABLE `Conversation` ADD CONSTRAINT `Conversation_userAId_fkey` FOREIGN KEY (`userAId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Conversation.Conversation_userBId_fkey",
+        "sql": "ALTER TABLE `Conversation` ADD CONSTRAINT `Conversation_userBId_fkey` FOREIGN KEY (`userBId`) REFERENCES `User`(`id`) ON DELETE SET NULL ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Message.Message_conversationId_fkey",
+        "sql": "ALTER TABLE `Message` ADD CONSTRAINT `Message_conversationId_fkey` FOREIGN KEY (`conversationId`) REFERENCES `Conversation`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Subscription.Subscription_userId_fkey",
+        "sql": "ALTER TABLE `Subscription` ADD CONSTRAINT `Subscription_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        "kind": "addForeignKey",
+        "target": "Transaction.Transaction_userId_fkey",
+        "sql": "ALTER TABLE `Transaction` ADD CONSTRAINT `Transaction_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/agent-statements.js
+var AGENT_TABLES, AGENT_STATEMENTS;
+var init_agent_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/agent-statements.js"() {
+    "use strict";
+    AGENT_TABLES = ["AgentTurn", "AgentAction"];
+    AGENT_STATEMENTS = [
+      {
+        kind: "createTable",
+        target: "AgentTurn",
+        sql: "CREATE TABLE IF NOT EXISTS `AgentTurn` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `fingerprint` VARCHAR(64) NOT NULL, `response` JSON NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `AgentTurn_userId_createdAt_idx` (`userId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "AgentAction",
+        sql: "CREATE TABLE IF NOT EXISTS `AgentAction` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `turnId` VARCHAR(191) NOT NULL, `kind` VARCHAR(30) NOT NULL, `args` JSON NOT NULL, `result` JSON NULL, `expiresAt` DATETIME(3) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `AgentAction_userId_expiresAt_idx` (`userId`, `expiresAt`), INDEX `AgentAction_turnId_idx` (`turnId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/statements-extra.js
+function addColumn(table2, column2, definition) {
+  return { kind: "addColumn", target: `${table2}.${column2}`, sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${column2}\` ${definition}` };
+}
+var EXTRA_TABLES, APP_SETTING_TABLE_SQL, EXTRA_STATEMENTS;
+var init_statements_extra = __esm({
+  "packages/api/dist/infrastructure/schema-setup/statements-extra.js"() {
+    "use strict";
+    EXTRA_TABLES = [
+      "AdminTotp",
+      "AppSetting",
+      "WorkOrder",
+      "WorkOrderItem",
+      "QuoteRequest",
+      "Quote",
+      "Relationship",
+      "RelationshipParty",
+      "RelationshipMessage",
+      "Dispute",
+      "Sanction",
+      "DataRequest",
+      "Visit",
+      "ServiceRequest",
+      "ServiceOffer",
+      "InboundWebhook"
+    ];
+    APP_SETTING_TABLE_SQL = "CREATE TABLE IF NOT EXISTS `AppSetting` (\n    `name` VARCHAR(191) NOT NULL,\n    `value` TEXT NOT NULL,\n    `updatedBy` VARCHAR(191) NULL,\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`name`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    EXTRA_STATEMENTS = [
+      // Cola durable para mensajes de proveedor: wamid único evita doble procesamiento tras reintentos.
+      {
+        kind: "createTable",
+        target: "InboundWebhook",
+        sql: "CREATE TABLE IF NOT EXISTS `InboundWebhook` (\n    `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL,\n    `phone` VARCHAR(32) NOT NULL,\n    `payload` JSON NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'queued',\n    `attempts` INTEGER NOT NULL DEFAULT 0,\n    `nextAttemptAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `leaseToken` VARCHAR(36) NULL,\n    `lockedAt` DATETIME(3) NULL,\n    `completedAt` DATETIME(3) NULL,\n    `lastError` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `InboundWebhook_queue_idx`(`status`, `nextAttemptAt`),\n    PRIMARY KEY (`wamid`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      addColumn("InboundWebhook", "leaseToken", "VARCHAR(36) NULL"),
+      { kind: "modifyColumn", target: "InboundWebhook.wamid", sql: "ALTER TABLE `InboundWebhook` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" },
+      {
+        kind: "createTable",
+        target: "AdminTotp",
+        sql: "CREATE TABLE IF NOT EXISTS `AdminTotp` (\n    `userId` VARCHAR(191) NOT NULL,\n    `secret` VARCHAR(191) NOT NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    PRIMARY KEY (`userId`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "addForeignKey",
+        target: "AdminTotp.AdminTotp_userId_fkey",
+        sql: "ALTER TABLE `AdminTotp` ADD CONSTRAINT `AdminTotp_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "createTable",
+        target: "AppSetting",
+        sql: APP_SETTING_TABLE_SQL
+      },
+      // Registro por perfil (docs/33 §2.3): datos básicos, consentimiento y datos del vehículo o negocio.
+      addColumn("User", "city", "VARCHAR(191) NULL"),
+      addColumn("User", "consentAt", "DATETIME(3) NULL"),
+      addColumn("User", "consentVersion", "VARCHAR(191) NULL"),
+      addColumn("User", "source", "VARCHAR(191) NULL"),
+      addColumn("User", "notes", "TEXT NULL"),
+      // Rol del equipo del panel; nulo en las cuentas creadas antes de los roles (administrador).
+      addColumn("User", "staffRole", "VARCHAR(20) NULL"),
+      // Baja por chat ("BAJA"): desde esta fecha solo sale por WhatsApp la respuesta a lo que la persona escribe.
+      addColumn("User", "whatsappOptOutAt", "DATETIME(3) NULL"),
+      addColumn("Vehicle", "vehicleClass", "VARCHAR(191) NULL"),
+      addColumn("Vehicle", "fuel", "VARCHAR(191) NULL"),
+      addColumn("Vehicle", "plate", "VARCHAR(191) NULL"),
+      addColumn("Vehicle", "usageProfile", "VARCHAR(191) NULL"),
+      addColumn("Vehicle", "remindersOptIn", "BOOLEAN NOT NULL DEFAULT false"),
+      addColumn("Shop", "ruc", "VARCHAR(191) NULL"),
+      addColumn("Shop", "zone", "VARCHAR(191) NULL"),
+      addColumn("Shop", "hours", "VARCHAR(191) NULL"),
+      addColumn("Shop", "contactName", "VARCHAR(191) NULL"),
+      addColumn("Shop", "email", "VARCHAR(191) NULL"),
+      addColumn("Store", "ruc", "VARCHAR(191) NULL"),
+      addColumn("Store", "zone", "VARCHAR(191) NULL"),
+      addColumn("Store", "hours", "VARCHAR(191) NULL"),
+      addColumn("Store", "contactName", "VARCHAR(191) NULL"),
+      addColumn("Store", "email", "VARCHAR(191) NULL"),
+      addColumn("Store", "categories", "TEXT NULL"),
+      addColumn("Store", "delivery", "BOOLEAN NOT NULL DEFAULT false"),
+      addColumn("Store", "verificationStatus", "ENUM('pending', 'verified', 'rejected') NOT NULL DEFAULT 'pending'"),
+      // Turnos agendados desde el panel (docs/34 D5 y T3).
+      addColumn("Appointment", "services", "JSON NULL"),
+      addColumn("Appointment", "notes", "TEXT NULL"),
+      addColumn("Appointment", "cancelReason", "VARCHAR(191) NULL"),
+      addColumn("Appointment", "updatedAt", "DATETIME(3) NULL"),
+      // Órdenes de trabajo del taller (docs/34 T4–T6).
+      {
+        kind: "createTable",
+        target: "WorkOrder",
+        sql: "CREATE TABLE IF NOT EXISTS `WorkOrder` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NOT NULL,\n    `appointmentId` VARCHAR(191) NULL,\n    `status` VARCHAR(40) NOT NULL DEFAULT 'recepcion',\n    `intakeKm` INTEGER NULL,\n    `intakeNotes` TEXT NULL,\n    `diagnosis` TEXT NULL,\n    `rejectionReason` VARCHAR(191) NULL,\n    `cancelReason` VARCHAR(191) NULL,\n    `exitKm` INTEGER NULL,\n    `warrantyDays` INTEGER NULL,\n    `nextService` VARCHAR(191) NULL,\n    `diagnosisOutcome` VARCHAR(20) NULL,\n    `outcomeNote` VARCHAR(191) NULL,\n    `total` DECIMAL(10, 2) NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `closedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `WorkOrder_number_key`(`number`),\n    INDEX `WorkOrder_shopId_status_idx`(`shopId`, `status`),\n    INDEX `WorkOrder_vehicleId_idx`(`vehicleId`),\n    INDEX `WorkOrder_appointmentId_idx`(`appointmentId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "WorkOrderItem",
+        sql: "CREATE TABLE IF NOT EXISTS `WorkOrderItem` (\n    `id` VARCHAR(191) NOT NULL,\n    `workOrderId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `description` VARCHAR(191) NOT NULL,\n    `brand` VARCHAR(191) NULL,\n    `partCode` VARCHAR(191) NULL,\n    `quantity` DECIMAL(10, 2) NOT NULL DEFAULT 1,\n    `unitPrice` DECIMAL(10, 2) NOT NULL DEFAULT 0,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `WorkOrderItem_workOrderId_idx`(`workOrderId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "addForeignKey",
+        target: "WorkOrder.WorkOrder_shopId_fkey",
+        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "WorkOrder.WorkOrder_ownerId_fkey",
+        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "WorkOrder.WorkOrder_vehicleId_fkey",
+        sql: "ALTER TABLE `WorkOrder` ADD CONSTRAINT `WorkOrder_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "WorkOrderItem.WorkOrderItem_workOrderId_fkey",
+        sql: "ALTER TABLE `WorkOrderItem` ADD CONSTRAINT `WorkOrderItem_workOrderId_fkey` FOREIGN KEY (`workOrderId`) REFERENCES `WorkOrder`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+      },
+      // Cotizaciones de repuestos y pedidos a almacenes (docs/34 D9, A4, A5 y T9).
+      {
+        kind: "createTable",
+        target: "QuoteRequest",
+        sql: "CREATE TABLE IF NOT EXISTS `QuoteRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `requesterId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NULL,\n    `workOrderId` VARCHAR(191) NULL,\n    `partName` VARCHAR(191) NOT NULL,\n    `partCode` VARCHAR(191) NULL,\n    `quantity` INTEGER NOT NULL DEFAULT 1,\n    `city` VARCHAR(191) NOT NULL,\n    `notes` TEXT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `closeReason` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `QuoteRequest_number_key`(`number`),\n    INDEX `QuoteRequest_requesterId_idx`(`requesterId`),\n    INDEX `QuoteRequest_status_createdAt_idx`(`status`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "Quote",
+        sql: "CREATE TABLE IF NOT EXISTS `Quote` (\n    `id` VARCHAR(191) NOT NULL,\n    `requestId` VARCHAR(191) NOT NULL,\n    `storeId` VARCHAR(191) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'invitado',\n    `unitPrice` DECIMAL(10, 2) NULL,\n    `brand` VARCHAR(191) NULL,\n    `availability` VARCHAR(191) NULL,\n    `warrantyDays` INTEGER NULL,\n    `deliveryTime` VARCHAR(191) NULL,\n    `validDays` INTEGER NULL,\n    `notes` VARCHAR(191) NULL,\n    `lossReason` VARCHAR(40) NULL,\n    `respondedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `Quote_requestId_storeId_key`(`requestId`, `storeId`),\n    INDEX `Quote_storeId_status_idx`(`storeId`, `status`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "addForeignKey",
+        target: "QuoteRequest.QuoteRequest_requesterId_fkey",
+        sql: "ALTER TABLE `QuoteRequest` ADD CONSTRAINT `QuoteRequest_requesterId_fkey` FOREIGN KEY (`requesterId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "Quote.Quote_requestId_fkey",
+        sql: "ALTER TABLE `Quote` ADD CONSTRAINT `Quote_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `QuoteRequest`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "Quote.Quote_storeId_fkey",
+        sql: "ALTER TABLE `Quote` ADD CONSTRAINT `Quote_storeId_fkey` FOREIGN KEY (`storeId`) REFERENCES `Store`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      // Relaciones moderadas entre dueños, talleres y almacenes (docs/35 §5). Una relación no se
+      // borra nunca: se cierra o se bloquea, y toda intervención queda en la auditoría.
+      {
+        kind: "createTable",
+        target: "Relationship",
+        sql: "CREATE TABLE IF NOT EXISTS `Relationship` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'activa',\n    `channel` VARCHAR(10) NOT NULL DEFAULT 'mediado',\n    `groupInviteUrl` VARCHAR(255) NULL,\n    `groupApprovedBy` VARCHAR(191) NULL,\n    `groupApprovedAt` DATETIME(3) NULL,\n    `originType` VARCHAR(20) NOT NULL DEFAULT 'manual',\n    `originId` VARCHAR(191) NULL,\n    `subject` VARCHAR(191) NULL,\n    `relayPaused` TINYINT(1) NOT NULL DEFAULT 0,\n    `lastMessageAt` DATETIME(3) NULL,\n    `waitingSince` DATETIME(3) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `closedAt` DATETIME(3) NULL,\n    `closeReason` VARCHAR(191) NULL,\n\n    UNIQUE INDEX `Relationship_number_key`(`number`),\n    UNIQUE INDEX `Relationship_origin_key`(`originType`, `originId`),\n    INDEX `Relationship_status_lastMessageAt_idx`(`status`, `lastMessageAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "RelationshipParty",
+        sql: "CREATE TABLE IF NOT EXISTS `RelationshipParty` (\n    `id` VARCHAR(191) NOT NULL,\n    `relationshipId` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `role` VARCHAR(20) NOT NULL,\n    `consentShareContact` TINYINT(1) NOT NULL DEFAULT 0,\n    `consentAt` DATETIME(3) NULL,\n    `mutedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `RelationshipParty_relationshipId_userId_key`(`relationshipId`, `userId`),\n    INDEX `RelationshipParty_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "RelationshipMessage",
+        sql: "CREATE TABLE IF NOT EXISTS `RelationshipMessage` (\n    `id` VARCHAR(191) NOT NULL,\n    `relationshipId` VARCHAR(191) NOT NULL,\n    `fromUserId` VARCHAR(191) NULL,\n    `toUserId` VARCHAR(191) NULL,\n    `body` TEXT NOT NULL,\n    `kind` VARCHAR(20) NOT NULL DEFAULT 'reenvio',\n    `relayedAt` DATETIME(3) NULL,\n    `flagged` TINYINT(1) NOT NULL DEFAULT 0,\n    `flagReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `RelationshipMessage_relationshipId_createdAt_idx`(`relationshipId`, `createdAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "Dispute",
+        sql: "CREATE TABLE IF NOT EXISTS `Dispute` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `relationshipId` VARCHAR(191) NULL,\n    `openedBy` VARCHAR(191) NULL,\n    `againstUserId` VARCHAR(191) NULL,\n    `claimantUserId` VARCHAR(191) NULL,\n    `reason` TEXT NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `resolution` TEXT NULL,\n    `resolvedBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `resolvedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `Dispute_number_key`(`number`),\n    INDEX `Dispute_status_createdAt_idx`(`status`, `createdAt`),\n    INDEX `Dispute_relationshipId_idx`(`relationshipId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "Sanction",
+        sql: "CREATE TABLE IF NOT EXISTS `Sanction` (\n    `id` VARCHAR(191) NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `level` VARCHAR(30) NOT NULL,\n    `reason` VARCHAR(500) NOT NULL,\n    `relationshipId` VARCHAR(191) NULL,\n    `disputeId` VARCHAR(191) NULL,\n    `startsAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `endsAt` DATETIME(3) NULL,\n    `liftedAt` DATETIME(3) NULL,\n    `liftedBy` VARCHAR(191) NULL,\n    `liftReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Sanction_userId_startsAt_idx`(`userId`, `startsAt`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      // Calificaciones del taller y del almacén (docs/46). La tabla Rating ya existe en el esquema
+      // generado: se amplía para saber de qué trabajo salió cada calificación y para poder ocultar
+      // una reseña con motivo, sin borrarla.
+      addColumn("Rating", "kind", "VARCHAR(20) NULL"),
+      addColumn("Rating", "workOrderId", "VARCHAR(191) NULL"),
+      addColumn("Rating", "quoteRequestId", "VARCHAR(191) NULL"),
+      addColumn("Rating", "hiddenAt", "DATETIME(3) NULL"),
+      addColumn("Rating", "hiddenBy", "VARCHAR(191) NULL"),
+      addColumn("Rating", "hiddenReason", "VARCHAR(191) NULL"),
+      {
+        kind: "createIndex",
+        target: "Rating.Rating_toId_createdAt_idx",
+        sql: "CREATE INDEX `Rating_toId_createdAt_idx` ON `Rating`(`toId`, `createdAt`)"
+      },
+      {
+        kind: "createIndex",
+        target: "Rating.Rating_workOrderId_idx",
+        sql: "CREATE INDEX `Rating_workOrderId_idx` ON `Rating`(`workOrderId`)"
+      },
+      addColumn("Shop", "ratingCount", "INTEGER NOT NULL DEFAULT 0"),
+      addColumn("Shop", "appointmentCapacity", "INTEGER NOT NULL DEFAULT 1"),
+      addColumn("Store", "ratingAvg", "DOUBLE NOT NULL DEFAULT 0"),
+      addColumn("Store", "ratingCount", "INTEGER NOT NULL DEFAULT 0"),
+      // Solicitudes de especialista (docs/45): el dueño describe lo que necesita y la solicitud llega
+      // a los talleres verificados que coinciden por especialidad y ciudad. Cada taller responde con
+      // precio y disponibilidad; el dueño elige uno.
+      {
+        kind: "createTable",
+        target: "ServiceRequest",
+        sql: "CREATE TABLE IF NOT EXISTS `ServiceRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `ownerId` VARCHAR(191) NOT NULL,\n    `vehicleId` VARCHAR(191) NULL,\n    `category` VARCHAR(40) NOT NULL,\n    `description` TEXT NOT NULL,\n    `city` VARCHAR(191) NULL,\n    `zone` VARCHAR(120) NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'abierta',\n    `chosenOfferId` VARCHAR(191) NULL,\n    `closeReason` VARCHAR(191) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `ServiceRequest_number_key`(`number`),\n    INDEX `ServiceRequest_status_createdAt_idx`(`status`, `createdAt`),\n    INDEX `ServiceRequest_ownerId_idx`(`ownerId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "createTable",
+        target: "ServiceOffer",
+        sql: "CREATE TABLE IF NOT EXISTS `ServiceOffer` (\n    `id` VARCHAR(191) NOT NULL,\n    `requestId` VARCHAR(191) NOT NULL,\n    `shopId` VARCHAR(191) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'invitado',\n    `priceUsd` DECIMAL(10, 2) NULL,\n    `durationMin` INTEGER NULL,\n    `availability` VARCHAR(191) NULL,\n    `warrantyDays` INTEGER NULL,\n    `notes` VARCHAR(191) NULL,\n    `respondedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    UNIQUE INDEX `ServiceOffer_requestId_shopId_key`(`requestId`, `shopId`),\n    INDEX `ServiceOffer_shopId_status_idx`(`shopId`, `status`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "addForeignKey",
+        target: "ServiceRequest.ServiceRequest_ownerId_fkey",
+        sql: "ALTER TABLE `ServiceRequest` ADD CONSTRAINT `ServiceRequest_ownerId_fkey` FOREIGN KEY (`ownerId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "ServiceOffer.ServiceOffer_requestId_fkey",
+        sql: "ALTER TABLE `ServiceOffer` ADD CONSTRAINT `ServiceOffer_requestId_fkey` FOREIGN KEY (`requestId`) REFERENCES `ServiceRequest`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "ServiceOffer.ServiceOffer_shopId_fkey",
+        sql: "ALTER TABLE `ServiceOffer` ADD CONSTRAINT `ServiceOffer_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      // Visitas a la página de inicio (docs/43): el código AMP-XXXXX es único, se liga al teléfono
+      // cuando la persona escribe y al usuario cuando se registra. Sin datos personales hasta que
+      // alguien escribe.
+      {
+        kind: "createTable",
+        target: "Visit",
+        sql: "CREATE TABLE IF NOT EXISTS `Visit` (\n    `code` VARCHAR(16) NOT NULL,\n    `ref` VARCHAR(32) NULL,\n    `profile` VARCHAR(20) NULL,\n    `phone` VARCHAR(20) NULL,\n    `userId` VARCHAR(191) NULL,\n    `claimedAt` DATETIME(3) NULL,\n    `linkedAt` DATETIME(3) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n\n    INDEX `Visit_createdAt_idx`(`createdAt`),\n    INDEX `Visit_phone_idx`(`phone`),\n    INDEX `Visit_userId_idx`(`userId`),\n    PRIMARY KEY (`code`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      // Suscripciones y verificación de pagos (docs/42). La tabla Subscription ya existe en el
+      // esquema generado: aquí solo se amplía con lo que necesita el cobro manual. El pago queda
+      // pendiente hasta que un administrador lo verifica.
+      addColumn("Subscription", "number", "INTEGER NULL"),
+      addColumn("Subscription", "status", "VARCHAR(20) NOT NULL DEFAULT 'activa'"),
+      addColumn("Subscription", "months", "INTEGER NULL"),
+      addColumn("Subscription", "amountUsd", "DECIMAL(10, 2) NULL"),
+      addColumn("Subscription", "method", "VARCHAR(20) NULL"),
+      addColumn("Subscription", "reference", "VARCHAR(191) NULL"),
+      addColumn("Subscription", "notes", "TEXT NULL"),
+      addColumn("Subscription", "verifiedBy", "VARCHAR(191) NULL"),
+      addColumn("Subscription", "verifiedAt", "DATETIME(3) NULL"),
+      addColumn("Subscription", "decisionReason", "VARCHAR(191) NULL"),
+      addColumn("Subscription", "createdBy", "VARCHAR(191) NULL"),
+      addColumn("Subscription", "createdAt", "DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)"),
+      addColumn("Subscription", "updatedAt", "DATETIME(3) NULL"),
+      {
+        // Un plan sin vencimiento (una cortesía, por ejemplo) necesita que la fecha admita nulo.
+        kind: "modifyColumn",
+        target: "Subscription.expiresAt",
+        sql: "ALTER TABLE `Subscription` MODIFY COLUMN `expiresAt` DATETIME(3) NULL"
+      },
+      {
+        kind: "createIndex",
+        target: "Subscription.Subscription_status_createdAt_idx",
+        sql: "CREATE INDEX `Subscription_status_createdAt_idx` ON `Subscription`(`status`, `createdAt`)"
+      },
+      // Solicitudes de la LOPDP (docs/35 A3): acceso, rectificación y eliminación.
+      {
+        kind: "createTable",
+        target: "DataRequest",
+        sql: "CREATE TABLE IF NOT EXISTS `DataRequest` (\n    `id` VARCHAR(191) NOT NULL,\n    `number` INTEGER NOT NULL,\n    `userId` VARCHAR(191) NOT NULL,\n    `kind` VARCHAR(20) NOT NULL,\n    `status` VARCHAR(20) NOT NULL DEFAULT 'recibida',\n    `channel` VARCHAR(30) NULL,\n    `detail` TEXT NULL,\n    `resolution` TEXT NULL,\n    `dueAt` DATETIME(3) NOT NULL,\n    `anonymizedAt` DATETIME(3) NULL,\n    `exportedAt` DATETIME(3) NULL,\n    `createdBy` VARCHAR(191) NULL,\n    `resolvedBy` VARCHAR(191) NULL,\n    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),\n    `resolvedAt` DATETIME(3) NULL,\n\n    UNIQUE INDEX `DataRequest_number_key`(`number`),\n    INDEX `DataRequest_status_dueAt_idx`(`status`, `dueAt`),\n    INDEX `DataRequest_userId_idx`(`userId`),\n    PRIMARY KEY (`id`)\n) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      },
+      {
+        kind: "addForeignKey",
+        target: "DataRequest.DataRequest_userId_fkey",
+        sql: "ALTER TABLE `DataRequest` ADD CONSTRAINT `DataRequest_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "RelationshipParty.RelationshipParty_relationshipId_fkey",
+        sql: "ALTER TABLE `RelationshipParty` ADD CONSTRAINT `RelationshipParty_relationshipId_fkey` FOREIGN KEY (`relationshipId`) REFERENCES `Relationship`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "RelationshipParty.RelationshipParty_userId_fkey",
+        sql: "ALTER TABLE `RelationshipParty` ADD CONSTRAINT `RelationshipParty_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "RelationshipMessage.RelationshipMessage_relationshipId_fkey",
+        sql: "ALTER TABLE `RelationshipMessage` ADD CONSTRAINT `RelationshipMessage_relationshipId_fkey` FOREIGN KEY (`relationshipId`) REFERENCES `Relationship`(`id`) ON DELETE CASCADE ON UPDATE CASCADE"
+      },
+      {
+        kind: "addForeignKey",
+        target: "Sanction.Sanction_userId_fkey",
+        sql: "ALTER TABLE `Sanction` ADD CONSTRAINT `Sanction_userId_fkey` FOREIGN KEY (`userId`) REFERENCES `User`(`id`) ON DELETE RESTRICT ON UPDATE CASCADE"
+      },
+      addColumn("Order", "quoteRequestId", "VARCHAR(191) NULL"),
+      addColumn("Order", "quoteId", "VARCHAR(191) NULL"),
+      addColumn("Order", "stage", "VARCHAR(20) NULL"),
+      addColumn("Order", "total", "DECIMAL(10, 2) NULL"),
+      addColumn("Order", "cancelReason", "VARCHAR(191) NULL"),
+      addColumn("Order", "updatedAt", "DATETIME(3) NULL")
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/vehicle-care-statements.js
+var VEHICLE_CARE_TABLES, VEHICLE_CARE_STATEMENTS;
+var init_vehicle_care_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/vehicle-care-statements.js"() {
+    "use strict";
+    VEHICLE_CARE_TABLES = ["VehicleServiceRecord", "VehicleSymptom", "ShopMember", "WorkOrderChange", "ImportedContact"];
+    VEHICLE_CARE_STATEMENTS = [
+      { kind: "createTable", target: "VehicleServiceRecord", sql: "CREATE TABLE IF NOT EXISTS `VehicleServiceRecord` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, serviceId VARCHAR(80) NOT NULL, km INTEGER NULL, doneAt DATETIME(3) NULL, source VARCHAR(20) NOT NULL, shopId VARCHAR(191) NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleServiceRecord_vehicle_idx(vehicleId, serviceId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "VehicleSymptom", sql: "CREATE TABLE IF NOT EXISTS `VehicleSymptom` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, `system` VARCHAR(40) NOT NULL, risk VARCHAR(30) NOT NULL, description VARCHAR(500) NOT NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), resolvedAt DATETIME(3) NULL, INDEX VehicleSymptom_vehicle_idx(vehicleId, resolvedAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Technicians and mechanics of a workshop; each acts from their own linked WhatsApp.
+      { kind: "createTable", target: "ShopMember", sql: "CREATE TABLE IF NOT EXISTS `ShopMember` (id VARCHAR(191) PRIMARY KEY, shopId VARCHAR(191) NOT NULL, userId VARCHAR(191) NULL, name VARCHAR(60) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', invitedBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX ShopMember_shop_idx(shopId, status), INDEX ShopMember_user_idx(userId)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addForeignKey", target: "ShopMember.ShopMember_shopId_fkey", sql: "ALTER TABLE `ShopMember` ADD CONSTRAINT `ShopMember_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      // Changes to a work order that need the owner's word: extra work found during the job, and delivery.
+      { kind: "createTable", target: "WorkOrderChange", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderChange` (id VARCHAR(191) PRIMARY KEY, workOrderId VARCHAR(191) NOT NULL, kind VARCHAR(20) NOT NULL, description TEXT NOT NULL, payload JSON NOT NULL, total DECIMAL(10,2) NOT NULL DEFAULT 0, status VARCHAR(20) NOT NULL DEFAULT 'pending', createdBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, reason VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), decidedAt DATETIME(3) NULL, INDEX WorkOrderChange_order_idx(workOrderId, status)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addForeignKey", target: "WorkOrderChange.WorkOrderChange_workOrderId_fkey", sql: "ALTER TABLE `WorkOrderChange` ADD CONSTRAINT `WorkOrderChange_workOrderId_fkey` FOREIGN KEY (`workOrderId`) REFERENCES `WorkOrder` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addColumn", target: "ShopMember.role", sql: "ALTER TABLE `ShopMember` ADD COLUMN `role` VARCHAR(20) NOT NULL DEFAULT 'tecnico'" },
+      // Contacts the owner chose from their WhatsApp history. They gave no consent to AutoMantPro:
+      // only the approved reactivation message may be sent, once, and nothing else until they write.
+      { kind: "createTable", target: "ImportedContact", sql: "CREATE TABLE IF NOT EXISTS `ImportedContact` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(32) NOT NULL UNIQUE, displayName VARCHAR(80) NULL, category VARCHAR(30) NOT NULL, reason VARCHAR(191) NULL, lastMessageAt VARCHAR(40) NULL, consent VARCHAR(30) NOT NULL DEFAULT 'sin_consentimiento', status VARCHAR(20) NOT NULL DEFAULT 'imported', importedBy VARCHAR(40) NOT NULL DEFAULT 'operador', contactedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // An invitation that a business received through an owner's link: it may offer while its registration is reviewed.
+      { kind: "addColumn", target: "LocalOffer.referred", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `referred` BOOLEAN NOT NULL DEFAULT FALSE" },
+      { kind: "addForeignKey", target: "VehicleServiceRecord.VehicleServiceRecord_vehicleId_fkey", sql: "ALTER TABLE `VehicleServiceRecord` ADD CONSTRAINT `VehicleServiceRecord_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "VehicleSymptom.VehicleSymptom_vehicleId_fkey", sql: "ALTER TABLE `VehicleSymptom` ADD CONSTRAINT `VehicleSymptom_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      // Rating breakdown (quality, service, timeliness, price, right part…) next to the overall score.
+      { kind: "addColumn", target: "Rating.details", sql: "ALTER TABLE `Rating` ADD COLUMN `details` JSON NULL" },
+      { kind: "addColumn", target: "Rating.localRequestId", sql: "ALTER TABLE `Rating` ADD COLUMN `localRequestId` VARCHAR(191) NULL" },
+      // Alerts: who created them and, for plan reminders, which service and milestone they refer to.
+      { kind: "addColumn", target: "Alert.source", sql: "ALTER TABLE `Alert` ADD COLUMN `source` VARCHAR(20) NOT NULL DEFAULT 'manual'" },
+      { kind: "addColumn", target: "Alert.serviceId", sql: "ALTER TABLE `Alert` ADD COLUMN `serviceId` VARCHAR(80) NULL" },
+      { kind: "addColumn", target: "Alert.createdBy", sql: "ALTER TABLE `Alert` ADD COLUMN `createdBy` VARCHAR(191) NULL" },
+      // The vehicle an owner with several chose last with "Usar vehículo N"; chat commands act on it.
+      { kind: "addColumn", target: "Vehicle.selectedAt", sql: "ALTER TABLE `Vehicle` ADD COLUMN `selectedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "Alert.shopId", sql: "ALTER TABLE `Alert` ADD COLUMN `shopId` VARCHAR(191) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/fleet-statements.js
+var T, FLEET_TABLES, FLEET_STATEMENTS;
+var init_fleet_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/fleet-statements.js"() {
+    "use strict";
+    T = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    FLEET_TABLES = ["VehicleCard", "VehicleShopBlock", "Fleet", "FleetMember", "FleetAssignment", "FleetShop", "VehicleExpense", "VehicleOdometerReading", "FleetPanelToken"];
+    FLEET_STATEMENTS = [
+      // Before it is claimed the file has no owner, no name and no phone: only what the workshop saw.
+      { kind: "createTable", target: "VehicleCard", sql: `CREATE TABLE IF NOT EXISTS \`VehicleCard\` (id VARCHAR(191) PRIMARY KEY, codeHash VARCHAR(64) NOT NULL UNIQUE, shopId VARCHAR(191) NOT NULL, createdBy VARCHAR(191) NOT NULL, plate VARCHAR(16) NULL, make VARCHAR(60) NOT NULL, model VARCHAR(60) NOT NULL, year INTEGER NOT NULL, currentKm INTEGER NOT NULL, vehicleClass VARCHAR(40) NOT NULL, fuel VARCHAR(20) NOT NULL, services JSON NULL, status VARCHAR(20) NOT NULL DEFAULT 'pending', expiresAt DATETIME(3) NOT NULL, claimedBy VARCHAR(191) NULL, vehicleId VARCHAR(191) NULL, claimedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleCard_shop_idx(shopId, status, createdAt), INDEX VehicleCard_claimed_idx(claimedBy), INDEX VehicleCard_expiry_idx(status, expiresAt)) ${T}` },
+      { kind: "createTable", target: "VehicleShopBlock", sql: `CREATE TABLE IF NOT EXISTS \`VehicleShopBlock\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, shopId VARCHAR(191) NOT NULL, createdBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX VehicleShopBlock_pair(vehicleId, shopId)) ${T}` },
+      { kind: "createTable", target: "Fleet", sql: `CREATE TABLE IF NOT EXISTS \`Fleet\` (id VARCHAR(191) PRIMARY KEY, name VARCHAR(120) NOT NULL, ruc VARCHAR(13) NOT NULL, city VARCHAR(120) NOT NULL, ownerUserId VARCHAR(191) NOT NULL UNIQUE, supervisorLimitUsd DECIMAL(10,2) NULL, autoApproveUsd DECIMAL(10,2) NULL, status VARCHAR(20) NOT NULL DEFAULT 'activa', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX Fleet_ruc_idx(ruc)) ${T}` },
+      { kind: "createTable", target: "FleetMember", sql: `CREATE TABLE IF NOT EXISTS \`FleetMember\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, userId VARCHAR(191) NULL, name VARCHAR(60) NOT NULL, role VARCHAR(20) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'invited', inviteHash VARCHAR(64) NULL UNIQUE, invitedBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX FleetMember_fleet_idx(fleetId, status), INDEX FleetMember_user_idx(userId, status)) ${T}` },
+      { kind: "createTable", target: "FleetAssignment", sql: `CREATE TABLE IF NOT EXISTS \`FleetAssignment\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, memberId VARCHAR(191) NOT NULL, startsAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), endsAt DATETIME(3) NULL, createdBy VARCHAR(191) NOT NULL, INDEX FleetAssignment_vehicle_idx(vehicleId, endsAt), INDEX FleetAssignment_member_idx(memberId, endsAt)) ${T}` },
+      { kind: "createTable", target: "FleetShop", sql: `CREATE TABLE IF NOT EXISTS \`FleetShop\` (id VARCHAR(191) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, shopId VARCHAR(191) NOT NULL, status VARCHAR(20) NOT NULL DEFAULT 'propuesto', createdBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), decidedAt DATETIME(3) NULL, UNIQUE INDEX FleetShop_pair(fleetId, shopId), INDEX FleetShop_shop_idx(shopId, status)) ${T}` },
+      { kind: "createTable", target: "VehicleExpense", sql: `CREATE TABLE IF NOT EXISTS \`VehicleExpense\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, fleetId VARCHAR(191) NULL, kind VARCHAR(20) NOT NULL, amountUsd DECIMAL(10,2) NOT NULL, description VARCHAR(191) NOT NULL, source VARCHAR(20) NOT NULL, refId VARCHAR(191) NULL, createdBy VARCHAR(191) NOT NULL, spentAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX VehicleExpense_ref(source, refId), INDEX VehicleExpense_fleet_idx(fleetId, spentAt), INDEX VehicleExpense_vehicle_idx(vehicleId, spentAt)) ${T}` },
+      { kind: "createTable", target: "VehicleOdometerReading", sql: `CREATE TABLE IF NOT EXISTS \`VehicleOdometerReading\` (id VARCHAR(191) PRIMARY KEY, vehicleId VARCHAR(191) NOT NULL, km INTEGER NOT NULL, source VARCHAR(20) NOT NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX VehicleOdometerReading_vehicle_idx(vehicleId, createdAt)) ${T}` },
+      { kind: "createTable", target: "FleetPanelToken", sql: `CREATE TABLE IF NOT EXISTS \`FleetPanelToken\` (tokenHash VARCHAR(64) PRIMARY KEY, fleetId VARCHAR(191) NOT NULL, userId VARCHAR(191) NOT NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX FleetPanelToken_expiry_idx(expiresAt)) ${T}` },
+      { kind: "addColumn", target: "Vehicle.fleetId", sql: "ALTER TABLE `Vehicle` ADD COLUMN `fleetId` VARCHAR(191) NULL" },
+      { kind: "addColumn", target: "Vehicle.unitCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `unitCode` VARCHAR(20) NULL" },
+      { kind: "createIndex", target: "Vehicle.Vehicle_fleet_idx", sql: "CREATE INDEX `Vehicle_fleet_idx` ON `Vehicle`(`fleetId`)" },
+      { kind: "addForeignKey", target: "VehicleCard.VehicleCard_shopId_fkey", sql: "ALTER TABLE `VehicleCard` ADD CONSTRAINT `VehicleCard_shopId_fkey` FOREIGN KEY (`shopId`) REFERENCES `Shop` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "FleetMember.FleetMember_fleetId_fkey", sql: "ALTER TABLE `FleetMember` ADD CONSTRAINT `FleetMember_fleetId_fkey` FOREIGN KEY (`fleetId`) REFERENCES `Fleet` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "FleetAssignment.FleetAssignment_vehicleId_fkey", sql: "ALTER TABLE `FleetAssignment` ADD CONSTRAINT `FleetAssignment_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "FleetShop.FleetShop_fleetId_fkey", sql: "ALTER TABLE `FleetShop` ADD CONSTRAINT `FleetShop_fleetId_fkey` FOREIGN KEY (`fleetId`) REFERENCES `Fleet` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" },
+      { kind: "addForeignKey", target: "VehicleExpense.VehicleExpense_vehicleId_fkey", sql: "ALTER TABLE `VehicleExpense` ADD CONSTRAINT `VehicleExpense_vehicleId_fkey` FOREIGN KEY (`vehicleId`) REFERENCES `Vehicle` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/billing-statements.js
+var T2, addColumn2, BILLING_TABLES, BILLING_STATEMENTS;
+var init_billing_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/billing-statements.js"() {
+    "use strict";
+    T2 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    addColumn2 = (table2, column2, definition) => ({
+      kind: "addColumn",
+      target: `${table2}.${column2}`,
+      sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${column2}\` ${definition}`
+    });
+    BILLING_TABLES = ["PlanOffer", "PaymentAccount"];
+    BILLING_STATEMENTS = [
+      { kind: "createTable", target: "PlanOffer", sql: `CREATE TABLE IF NOT EXISTS \`PlanOffer\` (\`key\` VARCHAR(40) PRIMARY KEY, data JSON NOT NULL, updatedBy VARCHAR(191) NULL, updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ${T2}` },
+      { kind: "createTable", target: "PaymentAccount", sql: `CREATE TABLE IF NOT EXISTS \`PaymentAccount\` (id VARCHAR(191) PRIMARY KEY, bank VARCHAR(80) NOT NULL, accountType VARCHAR(20) NOT NULL, number VARCHAR(30) NOT NULL, holder VARCHAR(120) NOT NULL, holderId VARCHAR(13) NOT NULL, active BOOLEAN NOT NULL DEFAULT TRUE, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)) ${T2}` },
+      addColumn2("Subscription", "period", "VARCHAR(10) NULL"),
+      addColumn2("Subscription", "units", "INTEGER NULL"),
+      addColumn2("Subscription", "subtotalUsd", "DECIMAL(10, 2) NULL"),
+      addColumn2("Subscription", "ivaUsd", "DECIMAL(10, 2) NULL"),
+      addColumn2("Subscription", "invoiceNumber", "VARCHAR(40) NULL"),
+      addColumn2("Subscription", "source", "VARCHAR(20) NULL"),
+      addColumn2("Subscription", "reportedAt", "DATETIME(3) NULL"),
+      addColumn2("Subscription", "renewalNoticeAt", "DATETIME(3) NULL"),
+      addColumn2("Subscription", "expiryNoticeAt", "DATETIME(3) NULL"),
+      // Premium que un taller activa a su cliente (29/11/2026).
+      addColumn2("Subscription", "grantedByShopId", "VARCHAR(191) NULL"),
+      { kind: "createIndex", target: "Subscription.Subscription_grantedByShopId_status_idx", sql: "CREATE INDEX `Subscription_grantedByShopId_status_idx` ON `Subscription`(`grantedByShopId`, `status`)" },
+      { kind: "createIndex", target: "Subscription.Subscription_number_idx", sql: "CREATE INDEX `Subscription_number_idx` ON `Subscription`(`number`)" },
+      { kind: "createIndex", target: "Subscription.Subscription_status_expiresAt_idx", sql: "CREATE INDEX `Subscription_status_expiresAt_idx` ON `Subscription`(`status`, `expiresAt`)" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/map-statements.js
+var MAP_TABLES, MAP_STATEMENTS;
+var init_map_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/map-statements.js"() {
+    "use strict";
+    MAP_TABLES = [];
+    MAP_STATEMENTS = [
+      { kind: "addColumn", target: "Shop.mapListed", sql: "ALTER TABLE `Shop` ADD COLUMN `mapListed` BOOLEAN NOT NULL DEFAULT FALSE" },
+      { kind: "addColumn", target: "Shop.mapConsentAt", sql: "ALTER TABLE `Shop` ADD COLUMN `mapConsentAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "Shop.mapPrecision", sql: "ALTER TABLE `Shop` ADD COLUMN `mapPrecision` VARCHAR(10) NOT NULL DEFAULT 'exacta'" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/web-login-statements.js
+var WEB_LOGIN_TABLES, WEB_LOGIN_STATEMENTS;
+var init_web_login_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/web-login-statements.js"() {
+    "use strict";
+    WEB_LOGIN_TABLES = ["WebLoginCode", "WebLoginLink"];
+    WEB_LOGIN_STATEMENTS = [
+      { kind: "createTable", target: "WebLoginCode", sql: "CREATE TABLE IF NOT EXISTS `WebLoginCode` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(15) NOT NULL, purpose ENUM('login','signup') NOT NULL, codeHash CHAR(64) NOT NULL, attempts INT NOT NULL DEFAULT 0, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX WebLoginCode_phone_created_idx(phone, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WebLoginLink", sql: "CREATE TABLE IF NOT EXISTS `WebLoginLink` (id VARCHAR(191) PRIMARY KEY, phone VARCHAR(15) NOT NULL, tokenHash CHAR(64) NOT NULL UNIQUE, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdBy VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX WebLoginLink_phone_created_idx(phone, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/qr-link-statements.js
+var QR_LINK_TABLES, T3, QR_LINK_STATEMENTS;
+var init_qr_link_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/qr-link-statements.js"() {
+    "use strict";
+    QR_LINK_TABLES = ["QrLinkToken", "ShopVehicleLink"];
+    T3 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    QR_LINK_STATEMENTS = [
+      { kind: "createTable", target: "QrLinkToken", sql: `CREATE TABLE IF NOT EXISTS \`QrLinkToken\` (id VARCHAR(191) PRIMARY KEY, kind VARCHAR(10) NOT NULL, subjectId VARCHAR(191) NOT NULL, tokenHash CHAR(64) NOT NULL UNIQUE, expiresAt DATETIME(3) NOT NULL, usedAt DATETIME(3) NULL, createdBy VARCHAR(191) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX QrLinkToken_subject_idx(kind, subjectId, createdAt)) ${T3}` },
+      { kind: "createTable", target: "ShopVehicleLink", sql: `CREATE TABLE IF NOT EXISTS \`ShopVehicleLink\` (id VARCHAR(191) PRIMARY KEY, shopId VARCHAR(191) NOT NULL, vehicleId VARCHAR(191) NOT NULL, status VARCHAR(10) NOT NULL DEFAULT 'pending', origin VARCHAR(10) NOT NULL, requestedBy VARCHAR(191) NOT NULL, decidedBy VARCHAR(191) NULL, decidedAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX ShopVehicleLink_pair(shopId, vehicleId), INDEX ShopVehicleLink_vehicle_idx(vehicleId, status)) ${T3}` }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/plan-override-statements.js
+var PLAN_OVERRIDE_TABLES, PLAN_OVERRIDE_STATEMENTS;
+var init_plan_override_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/plan-override-statements.js"() {
+    "use strict";
+    PLAN_OVERRIDE_TABLES = ["VehiclePlanOverride", "VehiclePlanOverrideLog"];
+    PLAN_OVERRIDE_STATEMENTS = [
+      { kind: "createTable", target: "VehiclePlanOverride", sql: "CREATE TABLE IF NOT EXISTS `VehiclePlanOverride` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceId` VARCHAR(191) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `disabled` TINYINT(1) NOT NULL DEFAULT 0, `nota` VARCHAR(200) NULL, `actorUserId` VARCHAR(191) NOT NULL, `actorRole` ENUM('dueno','taller') NOT NULL, `shopId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE INDEX `VehiclePlanOverride_vehicleId_serviceId_key` (`vehicleId`,`serviceId`), INDEX `VehiclePlanOverride_actorUserId_idx` (`actorUserId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addColumn", target: "VehiclePlanOverride.customName", sql: "ALTER TABLE `VehiclePlanOverride` ADD COLUMN `customName` VARCHAR(100) NULL" },
+      { kind: "createTable", target: "VehiclePlanOverrideLog", sql: "CREATE TABLE IF NOT EXISTS `VehiclePlanOverrideLog` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceId` VARCHAR(191) NOT NULL, `before` JSON NULL, `after` JSON NOT NULL, `actorUserId` VARCHAR(191) NOT NULL, `actorRole` ENUM('dueno','taller') NOT NULL, `shopId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehiclePlanOverrideLog_vehicleId_serviceId_createdAt_idx` (`vehicleId`,`serviceId`,`createdAt`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/model-plan-statements.js
+var MODEL_PLAN_TABLES, MODEL_PLAN_STATEMENTS;
+var init_model_plan_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/model-plan-statements.js"() {
+    "use strict";
+    MODEL_PLAN_TABLES = ["VehicleModelPlan", "VehicleComponentSource"];
+    MODEL_PLAN_STATEMENTS = [
+      { kind: "createTable", target: "VehicleModelPlan", sql: "CREATE TABLE IF NOT EXISTS `VehicleModelPlan` (`id` VARCHAR(191) NOT NULL, `marca` VARCHAR(80) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `combustible` VARCHAR(20) NULL, `serviceId` VARCHAR(80) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `fuente` VARCHAR(1000) NOT NULL, `verificado` TINYINT(1) NOT NULL DEFAULT 0, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `VehicleModelPlan_marca_modelo_anio_idx` (`marca`, `modelo`, `anioDesde`, `anioHasta`)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "VehicleComponentSource", sql: "CREATE TABLE IF NOT EXISTS `VehicleComponentSource` (`id` VARCHAR(64) NOT NULL, `shopId` VARCHAR(64) NOT NULL DEFAULT '', `marca` VARCHAR(80) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `combustible` VARCHAR(20) NOT NULL DEFAULT '', `componentId` VARCHAR(60) NOT NULL, `intervalKm` INT NULL, `intervalMonths` INT NULL, `fuente` VARCHAR(300) NOT NULL DEFAULT '', `sourceUrl` VARCHAR(300) NOT NULL DEFAULT '', `verifiedAt` VARCHAR(10) NOT NULL DEFAULT '', `referencial` TINYINT(1) NOT NULL DEFAULT 1, `extra` TEXT NULL, `updatedBy` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), INDEX `VehicleComponentSource_marca_modelo_idx` (`marca`, `modelo`)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/model-plan-seed.json
+var model_plan_seed_default;
+var init_model_plan_seed = __esm({
+  "packages/api/dist/infrastructure/schema-setup/model-plan-seed.json"() {
+    model_plan_seed_default = [
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_filtro_aire",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_limpieza",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "escaner_diagnostico",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "llanta_rotacion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "llanta_alineacion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "susp_direccion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_pastillas",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf; limpieza o cambio de frenos; no incluye pastillas"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "elec_luces",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf; buj\xEDas de cobre; platino o iridio a 100.000 km"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_liquido",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_correa",
+        intervalKm: 1e5,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 1e5,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 1e5,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 1e5,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "KIA",
+        modelo: "GENERICO",
+        anioDesde: 2017,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "aceite_motor",
+        intervalKm: 5e3,
+        intervalMonths: null,
+        fuente: "Kia Ecuador, Manual de garantia y mantenimiento 2026, p.22 (todos los modelos no electricos; gasolina desde nov-2017) https://www.kia.com/content/dam/kwcms/ec/es/files/manual/Manual_de_garant\xEDa_y_mantenimiento_2026.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 5e3,
+        intervalMonths: 3,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_filtro_aire",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_limpieza",
+        intervalKm: 2e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 4e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_liquido",
+        intervalKm: 4e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 4e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "SUZUKI",
+        modelo: "VITARA",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 5e4,
+        intervalMonths: null,
+        fuente: "Suzuki Ecuador, Plan de mantenimiento New Vitara 1.6 TM 4x2 (PDF 2023, Ecuador; intervalos deducidos de la tabla por km) https://suzukiecuador.com/wp-content/uploads/2023/07/SU_PLAN-DE-MANTENIMIENTO_NEW-VITARA-1.6-TM-4x2-1.pdf"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 6e4,
+        intervalMonths: 36,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 6e4,
+        intervalMonths: null,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf (aceite CVT)"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_liquido",
+        intervalKm: null,
+        intervalMonths: 24,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 1e5,
+        intervalMonths: 96,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 4e4,
+        intervalMonths: null,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf"
+      },
+      {
+        marca: "MG",
+        modelo: "ZS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_correa",
+        intervalKm: 6e4,
+        intervalMonths: 36,
+        fuente: "MG Chile (mercado Chile, no Ecuador; documento del fabricante), Manual de garantia MG ZS, seccion Mantenimientos > Elementos de mantenimiento especial (p.15). Anios no indicados en el documento. URL https://mgmotor.cl/warrantys/cl/Manual_Garantia_ZS.pdf (correa de transmision auxiliar)"
+      },
+      {
+        marca: "CHANGAN",
+        modelo: "CS35 PLUS",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 6e4,
+        intervalMonths: 36,
+        fuente: "Changan Peru (mercado Peru, no Ecuador; documento del fabricante), Manual de usuario CS35-PLUS, seccion Mantenimiento periodico, Horario de mantenimiento normal (p.229): aceite de transmision manual/automatica/doble embrague segun equipamiento. Anios no indicados en el documento; el manual dice que la cartilla puede cambiar segun la localidad. URL https://www.changan.com.pe/media/ae5dv2nv/cs35-plus.pdf"
+      },
+      {
+        marca: "JAC",
+        modelo: "JS2 PRO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 5e3,
+        intervalMonths: 6,
+        fuente: "JAC Chile (mercado Chile, no Ecuador; documento del fabricante), JS2 PRO Manual de usuario, seccion Sistema de aire acondicionado > Filtro de aire del compartimiento de pasajeros (cerca de p.150): frase recomienda reemplazo cada 5000 km o cada medio ano, lo primero que ocurra. Anios no indicados. Otros intervalos remiten al Manual de garantia y mantenimiento (no hallado). URL https://www.jacautoschile.cl/content/uploads/2025/06/JS2-PRO-Manual-de-usuario.pdf"
+      },
+      {
+        marca: "Chevrolet",
+        modelo: "D-MAX 3.0 DURAMAX",
+        anioDesde: 2026,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "aceite_motor",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
+      },
+      {
+        marca: "Chevrolet",
+        modelo: "D-MAX 3.0 DURAMAX",
+        anioDesde: 2026,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 4e4,
+        intervalMonths: 24,
+        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
+      },
+      {
+        marca: "Chevrolet",
+        modelo: "D-MAX 3.0 DURAMAX",
+        anioDesde: 2026,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "ref_antifreeze",
+        intervalKm: 24e4,
+        intervalMonths: 72,
+        fuente: "Chevrolet Ecuador, Manual del propietario D-Max 2026 (suplemento motor diesel Duramax 3.0L), Servicio y mantenimiento pp.43-44, mercado Ecuador, explicito; anios segun titulo del manual; se omite refrigerante/correa de bomba sin serviceId. URL https://www.chevrolet.com.ec/content/dam/chevrolet/south-america/ecuador/espanol/index/manuales/camionetas/d-max/manual-propietario-dmax-2026.pdf"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 15e3,
+        intervalMonths: 12,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 16e4,
+        intervalMonths: 120,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 21e4,
+        intervalMonths: 120,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13 a 7-16 (calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), explicito; anios no indicados; en el calendario Mexico el aceite es 10000 km o 6 meses. URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; primer cambio; luego cada 30.000 km o 24 meses"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 12e4,
+        intervalMonths: null,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 6e4,
+        intervalMonths: null,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 2e5,
+        intervalMonths: 120,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; primer cambio; luego cada 100.000 km o 5 a\xF1os"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "llanta_rotacion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento pp.6-5 a 6-13, tabla segun pais (guia mal extraida: Ecuador y Peru figuran con tabla 1 o 4; el valor es igual en ambas salvo filtro de combustible, tabla 4 SKYACTIV-G), explicito; mercado Peru (documento generico Mazda, no por modelo). URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_liquido",
+        intervalKm: 4e4,
+        intervalMonths: 24,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-28, mercado Chile, explicito ('Cambio de liquido de freno en 2 anios o 40.000 km'); modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad. URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_filtro_aire",
+        intervalKm: 2e4,
+        intervalMonths: 24,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro de aire' (marcas en 10.000, 30.000, 50.000...)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 2e4,
+        intervalMonths: 24,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro polen' (reemplazo en 20.000, 40.000...; inspeccion en 10.000, 30.000...)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_bujias",
+        intervalKm: 3e4,
+        intervalMonths: 36,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 3e4,
+        intervalMonths: 36,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; solo si aplica al modelo"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_correa",
+        intervalKm: 5e4,
+        intervalMonths: 60,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Sustituir correa de accesorios'"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 5e4,
+        intervalMonths: 60,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; excepto Tiggo 9 (fila propia)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO CAJA MT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 3e4,
+        intervalMonths: 36,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de aceite de transmision MT'"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "llanta_rotacion",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Realizar rotacion, balanceo y aprendizaje'"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_pastillas",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Aseo e inspeccion de sistema de frenos' (serviceId de inspeccion)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "susp_direccion",
+        intervalKm: 3e4,
+        intervalMonths: 36,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Verificar tren delantero' (serviceId de inspeccion)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "escaner_diagnostico",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Diagnosticar via escaner X431'"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "elec_luces",
+        intervalKm: 1e4,
+        intervalMonths: 12,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf"
+      },
+      {
+        marca: "Chery",
+        modelo: "TIGGO 9",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "ref_antifreeze",
+        intervalKm: 4e4,
+        intervalMonths: 48,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio liquido refrigerante (Tiggo 9)' (marcas en 40.000, 80.000...)"
+      },
+      {
+        marca: "Chery",
+        modelo: "TIGGO 2",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_distribucion",
+        intervalKm: 5e4,
+        intervalMonths: 60,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de correa de distribucion (Solo Tiggo 2)'"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO CAJA 7DCT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 6e4,
+        intervalMonths: 72,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de aceite de transmision 7DCT' (marcas en 60.000, 120.000, 180.000)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO CAJA 7DCT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_filtro_caja",
+        intervalKm: 6e4,
+        intervalMonths: 72,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; fila 'Cambio de filtro de transmision 7DCT' (solo si aplica al modelo)"
+      },
+      {
+        marca: "Chery",
+        modelo: "GENERICO TRANSFER Y DIFERENCIAL",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 5e4,
+        intervalMonths: 60,
+        fuente: "Chery Chile, Manual de Garantia SUV (jun-2026), Plan de Mantencion pp.26-27 (tabla por kilometraje), mercado Chile; modelos SUV Tiggo 2/7 Pro/8 Pro/9; anios no indicados; combustible no indicado; severas: reducir periodos a la mitad; lectura por imagen, derivado de tabla por kilometraje (marcas regulares). URL https://chery.cl/wp-content/uploads/2026/06/Manual-Garantia-SUV.pdf; filas 'Cambio de aceite Transfer' y 'Diferencial trasero' (solo si aplica al modelo; marcas en 50.000, 100.000, 150.000, 200.000)"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_filtro_aire",
+        intervalKm: 45e3,
+        intervalMonths: 36,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro del purificador de aire, 'Excepto Oriente Medio': I,I,R,I,I,R (R en 45.000 y 90.000 km: solo 2 marcas con separacion igual al primer valor)"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "iny_filtro_combustible",
+        intervalKm: 6e4,
+        intervalMonths: 48,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro de combustible: R en 60.000 y 120.000 km (solo 2 marcas; el manual lo considera pieza sin mantenimiento con revision periodica)"
+      },
+      {
+        marca: "Hyundai",
+        modelo: "GRAND I10",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 15e3,
+        intervalMonths: 12,
+        fuente: "Hyundai Motor India / Hyundai Ecuador (kerner.hyundai.com.ec), Manual del propietario Grand i10 (edicion 2019), Mantenimiento pp.7-13, 7-14 y 7-16 (PDF 273, 274, 276; calendario normal EXCEPTO MEXICO; Ecuador no figura entre las excepciones), mercado Ecuador (manual alojado por Hyundai Ecuador); anios no indicados; lectura por imagen, derivado de tabla por kilometraje (marcas R en columnas de 15.000 km). URL https://kerner.hyundai.com.ec/documentos/manuales/manual-propietario-grand10.pdf; filtro de aire del control climatico: R en cada columna"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 1e4,
+        intervalMonths: 6,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; aceite y filtro de aceite: R en las 16 columnas (excepto Georgia, Camboya, Gabon, Ghana, Camerun, Burundi, Mozambique, Mongolia, Tanzania y Paraguay, donde son 5.000 km o 6 meses)"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "freno_liquido",
+        intervalKm: 4e4,
+        intervalMonths: 24,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; liquido de frenos: R en 40.000, 80.000, 120.000 y 160.000 km (24, 48, 72, 96 meses); severas: cada ano"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "motor_filtro_aire",
+        intervalKm: 6e4,
+        intervalMonths: 36,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; filtro de aire: R en 60.000 y 120.000 km (entre medias C = limpiar; solo 2 marcas R)"
+      },
+      {
+        marca: "Mazda",
+        modelo: "GENERICO",
+        anioDesde: 2024,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "clima_filtro_cabina",
+        intervalKm: 2e4,
+        intervalMonths: 12,
+        fuente: "Mazda (Peru), Manual del propietario modelo 2024 en adelante, cap.6 Programa de mantenimiento, Tabla 4 (guia p.6-5 PDF 523: ECUADOR y PERU = tabla 4) pp.6-11 a 6-13 (PDF 529-531), mercado Ecuador/Peru (documento generico Mazda, no por modelo); SKYACTIV-G; lectura por imagen, derivado de tabla por kilometraje. URL https://www.pdn.mazda.pe/media/1mtlp1zg/modelo-2024-en-adelante.pdf; filtro de aire de la cabina: R cada 20.000 km"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "AX7 MACH 1.5T 7DCT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "aceite_motor",
+        intervalKm: 5e3,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila sustitucion aceite y filtro motor"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "AX7 MACH 1.5T 7DCT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "prep_inspeccion",
+        intervalKm: 5e3,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila inspeccion 20 puntos de seguridad (serviceId de inspeccion)"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "AX7 MACH 1.5T 7DCT",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "gasolina",
+        serviceId: "escaner_diagnostico",
+        intervalKm: 5e3,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), AX7 MACH 1.5T 7DCT tabla de operaciones (precios desde julio 2025), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen: el punto aparece en visitas EXPRESS (5.000, 15.000, 25.000) y PREVENTIVO (10.000, 20.000), derivado de tabla por kilometraje; el pie dice que las actividades no se hacen necesariamente en todas las visitas. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-AX7-MACH.pdf; fila diagnostico computarizado DFMDS"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "trans_aceite_caja",
+        intervalKm: 5e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila sustitucion de aceite de caja reductora"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "prep_inspeccion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila inspeccion 20 puntos de seguridad (serviceId de inspeccion)"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "escaner_diagnostico",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila diagnostico computarizado DFM"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "clima_recarga",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila mantenimiento del sistema A/C"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "llanta_rotacion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila alineacion, balanceo y rotacion de neumaticos"
+      },
+      {
+        marca: "Dongfeng",
+        modelo: "MAGE EV",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "llanta_alineacion",
+        intervalKm: 1e4,
+        intervalMonths: null,
+        fuente: "Dongfeng Ecuador (MARESA), MAGE EV tabla de operaciones por miles de km (precios desde enero 2026), PDF p.2, mercado Ecuador; anios no indicados (2011-2026); lectura por imagen, derivado de tabla por kilometraje (marcas cada 10.000 km, o cada 50.000 km en aceite de caja reductora: 50.000 y 100.000); el pie dice que las actividades no se hacen necesariamente en todos los mantenimientos. URL https://dongfeng.ec/wp-content/uploads/2026/05/MARESA-DONGFENG-MAGE-EV-MNT-19012026.pdf; fila alineacion, balanceo y rotacion de neumaticos"
+      },
+      {
+        marca: "Ford",
+        modelo: "Fiesta",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: null,
+        serviceId: "motor_distribucion",
+        intervalKm: 16e4,
+        intervalMonths: 60,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) ford/fiesta/base.json; sin manual citado"
+      },
+      {
+        marca: "Ford",
+        modelo: "Focus",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: null,
+        serviceId: "motor_distribucion",
+        intervalKm: 16e4,
+        intervalMonths: 60,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) ford/focus/base.json; sin manual citado"
+      },
+      {
+        marca: "Honda",
+        modelo: "Civic",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: null,
+        serviceId: "motor_bujias",
+        intervalKm: 1e5,
+        intervalMonths: null,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) honda/civic/base.json; sin manual citado"
+      },
+      {
+        marca: "Mazda",
+        modelo: "CX-5",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: null,
+        serviceId: "motor_bujias",
+        intervalKm: 12e4,
+        intervalMonths: null,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) mazda/cx-5/base.json; sin manual citado"
+      },
+      {
+        marca: "Mazda",
+        modelo: "Mazda3",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: null,
+        serviceId: "motor_bujias",
+        intervalKm: 12e4,
+        intervalMonths: null,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) mazda/mazda3/base.json; sin manual citado"
+      },
+      {
+        marca: "Toyota",
+        modelo: "Corolla",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "aceite_motor",
+        intervalKm: 15e3,
+        intervalMonths: 12,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
+      },
+      {
+        marca: "Toyota",
+        modelo: "Corolla",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "motor_bujias",
+        intervalKm: 12e4,
+        intervalMonths: null,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
+      },
+      {
+        marca: "Toyota",
+        modelo: "Corolla",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "bev",
+        serviceId: "ref_antifreeze",
+        intervalKm: 16e4,
+        intervalMonths: 96,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) toyota/corolla/e210-1-8-hybrid.json; sin manual citado"
+      },
+      {
+        marca: "Volkswagen",
+        modelo: "Golf",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "motor_distribucion",
+        intervalKm: 21e4,
+        intervalMonths: null,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) volkswagen/golf/mk7-1-6tdi.json; sin manual citado"
+      },
+      {
+        marca: "Volkswagen",
+        modelo: "Golf",
+        anioDesde: 2011,
+        anioHasta: 2026,
+        combustible: "diesel",
+        serviceId: "aceite_motor",
+        intervalKm: 15e3,
+        intervalMonths: 12,
+        fuente: "karter (abrahdev, AGPL-3.0, 0a9c9ec) volkswagen/golf/mk7-1-6tdi.json; sin manual citado"
+      }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/model-plan-seed.js
+import { createHash } from "node:crypto";
+var literal, idFor, values, MODEL_PLAN_SEED_COUNT, MODEL_PLAN_SEED;
+var init_model_plan_seed2 = __esm({
+  "packages/api/dist/infrastructure/schema-setup/model-plan-seed.js"() {
+    "use strict";
+    init_model_plan_seed();
+    literal = (value2) => value2 === null ? "NULL" : typeof value2 === "number" ? String(Math.trunc(value2)) : `'${value2.replace(/\\/g, "\\\\").replace(/'/g, "''")}'`;
+    idFor = (r) => createHash("sha256").update([r.marca, r.modelo, r.anioDesde, r.anioHasta, r.combustible ?? "", r.serviceId].join("|").toLowerCase()).digest("hex").slice(0, 36);
+    values = model_plan_seed_default.map((r) => `(${[idFor(r), r.marca, r.modelo, r.anioDesde, r.anioHasta, r.combustible, r.serviceId, r.intervalKm, r.intervalMonths, r.fuente].map((v) => literal(v)).join(", ")}, 1)`).join(", ");
+    MODEL_PLAN_SEED_COUNT = model_plan_seed_default.length;
+    MODEL_PLAN_SEED = [
+      { kind: "update", target: "VehicleModelPlan.verificado", sql: `INSERT IGNORE INTO \`VehicleModelPlan\` (id, marca, modelo, anioDesde, anioHasta, combustible, serviceId, intervalKm, intervalMonths, fuente, verificado) VALUES ${values}` }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/work-order-records-statements.js
+var WORK_ORDER_RECORD_TABLES, WORK_ORDER_RECORD_STATEMENTS;
+var init_work_order_records_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/work-order-records-statements.js"() {
+    "use strict";
+    WORK_ORDER_RECORD_TABLES = ["VehicleIntake", "WorkOrderPayment", "WorkOrderPhoto", "WorkOrderPromise", "WorkOrderPartialApproval", "AccountRecovery", "WorkOrderWarranty"];
+    WORK_ORDER_RECORD_STATEMENTS = [
+      { kind: "createTable", target: "VehicleIntake", sql: "CREATE TABLE IF NOT EXISTS `VehicleIntake` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `receivedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `km` INT NOT NULL, `fuel` VARCHAR(10) NOT NULL, `requested` VARCHAR(500) NOT NULL, `damages` JSON NOT NULL, `inventory` JSON NOT NULL, `notes` VARCHAR(500) NULL, `receivedBy` VARCHAR(191) NOT NULL, `ownerAnswer` VARCHAR(20) NULL, `ownerAnsweredAt` DATETIME(3) NULL, `ownerNote` VARCHAR(300) NULL, PRIMARY KEY (`id`), UNIQUE KEY `VehicleIntake_workOrderId_key` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WorkOrderPayment", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPayment` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `method` VARCHAR(20) NOT NULL, `reference` VARCHAR(120) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'informado', `ownerNote` VARCHAR(300) NULL, `reportedBy` VARCHAR(191) NOT NULL, `answeredAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderPayment_workOrderId_idx` (`workOrderId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WorkOrderPhoto", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPhoto` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `kind` VARCHAR(20) NOT NULL, `mime` VARCHAR(20) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderPhoto_workOrderId_idx` (`workOrderId`, `kind`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WorkOrderPromise", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPromise` (`workOrderId` VARCHAR(191) NOT NULL, `promisedDate` DATE NOT NULL, `reason` VARCHAR(191) NULL, `changes` INT NOT NULL DEFAULT 0, `setBy` VARCHAR(191) NOT NULL, `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WorkOrderPartialApproval", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderPartialApproval` (`workOrderId` VARCHAR(191) NOT NULL, `quotedTotal` DECIMAL(10,2) NOT NULL, `approvedTotal` DECIMAL(10,2) NOT NULL, `rejected` JSON NOT NULL, `decidedBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "AccountRecovery", sql: "CREATE TABLE IF NOT EXISTS `AccountRecovery` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `newPhone` VARCHAR(20) NOT NULL, `claimantName` VARCHAR(120) NOT NULL, `detail` VARCHAR(500) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'recibida', `resolutionNote` VARCHAR(300) NULL, `resolvedBy` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `AccountRecovery_status_idx` (`status`, `createdAt`), KEY `AccountRecovery_userId_idx` (`userId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "WorkOrderWarranty", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderWarranty` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'abierta', `reason` VARCHAR(300) NOT NULL, `shopNote` VARCHAR(300) NULL, `requestedBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `reentryOrderId` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderWarranty_workOrderId_idx` (`workOrderId`, `status`), KEY `WorkOrderWarranty_reentryOrderId_idx` (`reentryOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // D4: sector o barrio del dueño, para ordenar los talleres cercanos.
+      { kind: "addColumn", target: "User.zone", sql: "ALTER TABLE `User` ADD COLUMN `zone` VARCHAR(80) NULL" },
+      { kind: "addColumn", target: "User.sessionsValidFrom", sql: "ALTER TABLE `User` ADD COLUMN `sessionsValidFrom` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "User.qaProfiles", sql: "ALTER TABLE `User` ADD COLUMN `qaProfiles` TINYINT(1) NOT NULL DEFAULT 0" },
+      // D8B: valor del diagnóstico que el taller avisa al recibir el vehículo; solo se cobra si el dueño no aprueba el presupuesto.
+      { kind: "addColumn", target: "VehicleIntake.diagnosisFeeUsd", sql: "ALTER TABLE `VehicleIntake` ADD COLUMN `diagnosisFeeUsd` DECIMAL(10,2) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/work-order-claims-statements.js
+var WORK_ORDER_CLAIM_TABLES, WORK_ORDER_CLAIM_STATEMENTS;
+var init_work_order_claims_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/work-order-claims-statements.js"() {
+    "use strict";
+    WORK_ORDER_CLAIM_TABLES = ["WorkOrderClaim"];
+    WORK_ORDER_CLAIM_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderClaim", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderClaim` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `activeKey` VARCHAR(191) NULL, `source` VARCHAR(20) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'abierto', `ownerReason` VARCHAR(500) NOT NULL, `openedBy` VARCHAR(191) NOT NULL, `dueAt` DATETIME(3) NOT NULL, `shopResponse` VARCHAR(500) NULL, `shopRespondedBy` VARCHAR(191) NULL, `shopRespondedAt` DATETIME(3) NULL, `agreedAt` DATETIME(3) NULL, `escalatedAt` DATETIME(3) NULL, `escalatedBy` VARCHAR(191) NULL, `escalationReason` VARCHAR(500) NULL, `adminNote` VARCHAR(1000) NULL, `resolvedBy` VARCHAR(191) NULL, `resolvedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `WorkOrderClaim_activeKey_key` (`activeKey`), KEY `WorkOrderClaim_workOrderId_idx` (`workOrderId`, `createdAt`), KEY `WorkOrderClaim_status_idx` (`status`, `dueAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // F3: compensación que decide el administrador (ninguna, reembolso con su valor o repetir el trabajo sin costo).
+      { kind: "addColumn", target: "WorkOrderClaim.compensationKind", sql: "ALTER TABLE `WorkOrderClaim` ADD COLUMN `compensationKind` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "WorkOrderClaim.compensationUsd", sql: "ALTER TABLE `WorkOrderClaim` ADD COLUMN `compensationUsd` DECIMAL(10,2) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/inspection-statements.js
+var INSPECTION_TABLES, INSPECTION_STATEMENTS;
+var init_inspection_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/inspection-statements.js"() {
+    "use strict";
+    INSPECTION_TABLES = ["VehicleInspection", "VehicleInspectionItem"];
+    INSPECTION_STATEMENTS = [
+      { kind: "addColumn", target: "Vehicle.bodyStyle", sql: "ALTER TABLE `Vehicle` ADD COLUMN `bodyStyle` VARCHAR(30) NULL" },
+      // Ficha: transmisión manual o automática; el plan quita el embrague o el filtro de caja que no corresponde.
+      { kind: "addColumn", target: "Vehicle.transmission", sql: "ALTER TABLE `Vehicle` ADD COLUMN `transmission` VARCHAR(12) NULL" },
+      // Motor, cilindrada y tracción (02/12/2026): eligen la fila del manual que corresponde (columnas por motor y 4WD).
+      { kind: "addColumn", target: "Vehicle.engineCode", sql: "ALTER TABLE `Vehicle` ADD COLUMN `engineCode` VARCHAR(40) NULL" },
+      { kind: "addColumn", target: "Vehicle.displacementL", sql: "ALTER TABLE `Vehicle` ADD COLUMN `displacementL` DECIMAL(3,1) NULL" },
+      { kind: "addColumn", target: "Vehicle.drive", sql: "ALTER TABLE `Vehicle` ADD COLUMN `drive` VARCHAR(8) NULL" },
+      // Condiciones de uso severo que marca el dueño (02/12/2026): letras A–F del manual de taller, p. ej. «ACE».
+      { kind: "addColumn", target: "Vehicle.severeConditions", sql: "ALTER TABLE `Vehicle` ADD COLUMN `severeConditions` VARCHAR(12) NULL" },
+      { kind: "createTable", target: "VehicleInspection", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspection` (`id` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `appointmentId` VARCHAR(191) NULL, `actorUserId` VARCHAR(191) NOT NULL, `km` INT NULL, `note` VARCHAR(300) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX `VehicleInspection_vehicleId_createdAt_idx` (`vehicleId`, `createdAt`), INDEX `VehicleInspection_shopId_idx` (`shopId`), PRIMARY KEY (`id`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Formato único de recepción y entrega (T2/F1): la misma lista, ligada a la orden de trabajo.
+      { kind: "addColumn", target: "VehicleInspection.stage", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `stage` VARCHAR(10) NULL" },
+      { kind: "addColumn", target: "VehicleInspection.workOrderId", sql: "ALTER TABLE `VehicleInspection` ADD COLUMN `workOrderId` VARCHAR(191) NULL" },
+      { kind: "createTable", target: "VehicleInspectionItem", sql: "CREATE TABLE IF NOT EXISTS `VehicleInspectionItem` (`inspectionId` VARCHAR(191) NOT NULL, `code` VARCHAR(8) NOT NULL, `status` ENUM('ok','observar','cambiar','no_aplica') NOT NULL, `measure` DECIMAL(8,2) NULL, `unit` VARCHAR(8) NULL, PRIMARY KEY (`inspectionId`, `code`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/part-order-statements.js
+var PART_ORDER_TABLES, PART_ORDER_STATEMENTS;
+var init_part_order_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/part-order-statements.js"() {
+    "use strict";
+    PART_ORDER_TABLES = ["PartOrderLink", "PartPayment", "PartReturn"];
+    PART_ORDER_STATEMENTS = [
+      // La solicitud de repuesto queda ligada a la orden con un dato real, no solo con el código en el texto.
+      { kind: "addColumn", target: "LocalRequest.workOrderId", sql: "ALTER TABLE `LocalRequest` ADD COLUMN `workOrderId` VARCHAR(191) NULL" },
+      { kind: "createIndex", target: "LocalRequest.LocalRequest_workOrderId_idx", sql: "CREATE INDEX `LocalRequest_workOrderId_idx` ON `LocalRequest` (`workOrderId`)" },
+      // Qué hizo la oferta elegida en la orden: un renglón del presupuesto o una novedad por aprobar. Una fila por solicitud: no se duplica.
+      { kind: "createTable", target: "PartOrderLink", sql: "CREATE TABLE IF NOT EXISTS `PartOrderLink` (`requestId` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `effect` VARCHAR(20) NOT NULL, `itemId` VARCHAR(191) NULL, `changeId` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`requestId`), KEY `PartOrderLink_workOrderId_idx` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Cobro del repuesto: lo registra el almacén y lo confirma u observa quien compró. La plataforma no mueve dinero.
+      { kind: "createTable", target: "PartPayment", sql: "CREATE TABLE IF NOT EXISTS `PartPayment` (`id` VARCHAR(191) NOT NULL, `requestId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `method` VARCHAR(20) NOT NULL, `reference` VARCHAR(120) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'informado', `buyerNote` VARCHAR(300) NULL, `reportedBy` VARCHAR(191) NOT NULL, `answeredAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartPayment_requestId_idx` (`requestId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Devolución del repuesto: la pide quien compró después de recibirlo; el almacén la acepta o la rechaza.
+      { kind: "createTable", target: "PartReturn", sql: "CREATE TABLE IF NOT EXISTS `PartReturn` (`id` VARCHAR(191) NOT NULL, `requestId` VARCHAR(191) NOT NULL, `offerId` VARCHAR(191) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'solicitada', `reason` VARCHAR(300) NOT NULL, `storeNote` VARCHAR(300) NULL, `requestedBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartReturn_requestId_idx` (`requestId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // R4: foto del comprobante que el almacén adjunta a su cobro (igual que en el cobro del taller).
+      { kind: "addColumn", target: "PartPayment.photoMime", sql: "ALTER TABLE `PartPayment` ADD COLUMN `photoMime` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "PartPayment.photoData", sql: "ALTER TABLE `PartPayment` ADD COLUMN `photoData` MEDIUMBLOB NULL" },
+      // R2: devolución sin respuesta del almacén en 48 horas, o rechazada y escalada por quien compró: decide el administrador.
+      { kind: "addColumn", target: "PartReturn.escalatedAt", sql: "ALTER TABLE `PartReturn` ADD COLUMN `escalatedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "PartReturn.escalationReason", sql: "ALTER TABLE `PartReturn` ADD COLUMN `escalationReason` VARCHAR(300) NULL" },
+      { kind: "addColumn", target: "PartReturn.adminNote", sql: "ALTER TABLE `PartReturn` ADD COLUMN `adminNote` VARCHAR(1000) NULL" },
+      { kind: "addColumn", target: "PartReturn.resolvedBy", sql: "ALTER TABLE `PartReturn` ADD COLUMN `resolvedBy` VARCHAR(191) NULL" },
+      { kind: "addColumn", target: "PartReturn.resolvedAt", sql: "ALTER TABLE `PartReturn` ADD COLUMN `resolvedAt` DATETIME(3) NULL" },
+      // R2: foto de la pieza que quien compró quiere devolver (la ven el almacén y el administrador).
+      { kind: "addColumn", target: "PartReturn.photoMime", sql: "ALTER TABLE `PartReturn` ADD COLUMN `photoMime` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "PartReturn.photoData", sql: "ALTER TABLE `PartReturn` ADD COLUMN `photoData` MEDIUMBLOB NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/catalog-tariff-statements.js
+var CATALOG_TARIFF_TABLES, CATALOG_TARIFF_STATEMENTS;
+var init_catalog_tariff_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/catalog-tariff-statements.js"() {
+    "use strict";
+    CATALOG_TARIFF_TABLES = ["ShopTariff", "ProductFitment"];
+    CATALOG_TARIFF_STATEMENTS = [
+      { kind: "addColumn", target: "Product.active", sql: "ALTER TABLE `Product` ADD COLUMN `active` TINYINT(1) NOT NULL DEFAULT 1" },
+      { kind: "createTable", target: "ProductFitment", sql: "CREATE TABLE IF NOT EXISTS `ProductFitment` (`id` VARCHAR(191) NOT NULL, `productId` VARCHAR(191) NOT NULL, `make` VARCHAR(60) NOT NULL, `model` VARCHAR(60) NULL, `yearFrom` INT NULL, `yearTo` INT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ProductFitment_productId_idx` (`productId`), KEY `ProductFitment_make_idx` (`make`, `model`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "ShopTariff", sql: "CREATE TABLE IF NOT EXISTS `ShopTariff` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `priceFromUsd` DECIMAL(10,2) NOT NULL, `durationMin` INT NULL, `active` TINYINT(1) NOT NULL DEFAULT 1, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopTariff_shopId_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addColumn", target: "Shop.weeklyHours", sql: "ALTER TABLE `Shop` ADD COLUMN `weeklyHours` JSON NULL" },
+      { kind: "addColumn", target: "Shop.offersPickup", sql: "ALTER TABLE `Shop` ADD COLUMN `offersPickup` TINYINT(1) NOT NULL DEFAULT 0" },
+      { kind: "addColumn", target: "Shop.showOwnerName", sql: "ALTER TABLE `Shop` ADD COLUMN `showOwnerName` TINYINT(1) NOT NULL DEFAULT 0" },
+      { kind: "addColumn", target: "Appointment.pickupNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `pickupNote` VARCHAR(160) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/part-component-statements.js
+var PART_COMPONENT_STATEMENTS;
+var init_part_component_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/part-component-statements.js"() {
+    "use strict";
+    PART_COMPONENT_STATEMENTS = [
+      { kind: "addColumn", target: "Product.componentId", sql: "ALTER TABLE `Product` ADD COLUMN `componentId` VARCHAR(60) NULL" },
+      { kind: "addColumn", target: "Product.partBrand", sql: "ALTER TABLE `Product` ADD COLUMN `partBrand` VARCHAR(60) NULL" },
+      { kind: "addColumn", target: "Product.partCode", sql: "ALTER TABLE `Product` ADD COLUMN `partCode` VARCHAR(60) NULL" },
+      { kind: "addColumn", target: "Product.oemCode", sql: "ALTER TABLE `Product` ADD COLUMN `oemCode` VARCHAR(60) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/part-proposal-statements.js
+var PART_PROPOSAL_TABLES, PART_PROPOSAL_STATEMENTS;
+var init_part_proposal_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/part-proposal-statements.js"() {
+    "use strict";
+    PART_PROPOSAL_TABLES = ["PartProposal"];
+    PART_PROPOSAL_STATEMENTS = [
+      { kind: "createTable", target: "PartProposal", sql: "CREATE TABLE IF NOT EXISTS `PartProposal` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `marca` VARCHAR(60) NOT NULL, `modelo` VARCHAR(80) NOT NULL, `anioDesde` INT NOT NULL, `anioHasta` INT NOT NULL, `componentId` VARCHAR(60) NOT NULL, `nombre` VARCHAR(80) NOT NULL, `codigo` VARCHAR(40) NOT NULL, `cantidad` INT NOT NULL DEFAULT 1, `status` VARCHAR(12) NOT NULL DEFAULT 'pendiente', `createdBy` VARCHAR(191) NOT NULL, `decidedBy` VARCHAR(191) NULL, `decidedAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `PartProposal_status_idx` (`status`, `createdAt`), KEY `PartProposal_marca_idx` (`marca`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/recontact-statements.js
+var RECONTACT_TABLES, column, RECONTACT_STATEMENTS;
+var init_recontact_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/recontact-statements.js"() {
+    "use strict";
+    RECONTACT_TABLES = ["ShopRecontact", "AppointmentWaitlist"];
+    column = (table2, name, definition) => ({ kind: "addColumn", target: `${table2}.${name}`, sql: `ALTER TABLE \`${table2}\` ADD COLUMN \`${name}\` ${definition}` });
+    RECONTACT_STATEMENTS = [
+      // Cada recordatorio que un taller envía a un cliente vencido: de aquí sale el máximo de uno cada 30 días por vehículo y taller.
+      { kind: "createTable", target: "ShopRecontact", sql: "CREATE TABLE IF NOT EXISTS `ShopRecontact` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `sentBy` VARCHAR(191) NOT NULL, `service` VARCHAR(120) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopRecontact_shop_vehicle_idx` (`shopId`, `vehicleId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // «Avísame si se libera»: no reserva nada; sale de la lista al avisar (notifiedAt).
+      { kind: "createTable", target: "AppointmentWaitlist", sql: "CREATE TABLE IF NOT EXISTS `AppointmentWaitlist` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `ownerUserId` VARCHAR(191) NOT NULL, `wantedDate` DATE NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `notifiedAt` DATETIME(3) NULL, PRIMARY KEY (`id`), KEY `AppointmentWaitlist_shop_date_idx` (`shopId`, `wantedDate`, `notifiedAt`), KEY `AppointmentWaitlist_owner_idx` (`ownerUserId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Fecha de vencimiento del SOAT que escribe el dueño; sin dato no hay aviso.
+      column("Vehicle", "soatExpiresAt", "DATE NULL"),
+      // Avisos por tipo: 1 = se envían (valor por defecto), 0 = el usuario los apagó.
+      column("User", "notifyMaintenance", "TINYINT(1) NOT NULL DEFAULT 1"),
+      column("User", "notifyDeadlines", "TINYINT(1) NOT NULL DEFAULT 1"),
+      column("User", "notifyOffers", "TINYINT(1) NOT NULL DEFAULT 1")
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/supply-statements.js
+var SUPPLY_TABLES, SUPPLY_STATEMENTS;
+var init_supply_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/supply-statements.js"() {
+    "use strict";
+    SUPPLY_TABLES = ["ShopSupply", "ShopSupplyMove"];
+    SUPPLY_STATEMENTS = [
+      // Existencias actuales por insumo. lowNotifiedAt marca que ya avisamos que bajó del mínimo; se limpia al reponer.
+      { kind: "createTable", target: "ShopSupply", sql: "CREATE TABLE IF NOT EXISTS `ShopSupply` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `unit` VARCHAR(30) NOT NULL, `stock` DECIMAL(12,2) NOT NULL DEFAULT 0, `minStock` DECIMAL(12,2) NOT NULL DEFAULT 0, `unitPriceUsd` DECIMAL(10,2) NULL, `lowNotifiedAt` DATETIME(3) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `ShopSupply_shop_name_key` (`shopId`, `name`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // Cada movimiento: entrada (+), consumo en una OT (−) o ajuste por conteo (±). Es el historial; no se borra.
+      { kind: "createTable", target: "ShopSupplyMove", sql: "CREATE TABLE IF NOT EXISTS `ShopSupplyMove` (`id` VARCHAR(191) NOT NULL, `supplyId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NULL, `kind` VARCHAR(20) NOT NULL, `qty` DECIMAL(12,2) NOT NULL, `note` VARCHAR(200) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopSupplyMove_supply_idx` (`supplyId`, `createdAt`), KEY `ShopSupplyMove_order_idx` (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/walkin-statements.js
+var WALKIN_STATEMENTS;
+var init_walkin_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/walkin-statements.js"() {
+    "use strict";
+    WALKIN_STATEMENTS = [
+      { kind: "addColumn", target: "VehicleCard.intake", sql: "ALTER TABLE `VehicleCard` ADD COLUMN `intake` JSON NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/application/work-orders/workflow.js
+function parseAmount(input) {
+  if (typeof input !== "string")
+    return null;
+  let value2 = input.trim().replace(/[\s$]/g, "");
+  if (!value2)
+    return null;
+  if (value2.includes(",") && value2.includes("."))
+    value2 = value2.replace(/\./g, "").replace(",", ".");
+  else
+    value2 = value2.replace(",", ".");
+  if (!/^\d{1,7}(\.\d{1,2})?$/.test(value2))
+    return null;
+  return Number(value2);
+}
+function formatUsd2(value2) {
+  return new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(value2);
+}
+function itemsTotal(items) {
+  return Math.round(items.reduce((sum, item2) => sum + lineTotal(item2), 0) * 100) / 100;
+}
+function itemLines(items) {
+  return items.map((i) => {
+    const quantity = i.quantity !== 1 ? ` x${String(i.quantity).replace(".", ",")}` : "";
+    const brand = i.brand ? ` (${i.brand})` : "";
+    return `\u2022 ${i.kind === "mano_obra" ? "Mano de obra: " : i.kind === "insumo" ? "Insumo: " : ""}${i.description}${brand}${quantity} \u2014 ${formatUsd2(lineTotal(i))}`;
+  }).join("\n");
+}
+function quoteMessage(o, items) {
+  const diagnosis = o.diagnosis ? `
+\u{1F50E} Diagn\xF3stico: ${o.diagnosis}` : "";
+  return `\u{1F9FE} Presupuesto ${workOrderCode(o.number)} \u2014 ${o.shopName}
+\u{1F697} ${vehicleText(o)}${diagnosis}
+
+${itemLines(items)}
+
+Total: ${formatUsd2(itemsTotal(items))}
+
+Responde:
+1) \u2705 Apruebo
+2) \u274C No apruebo (cu\xE9ntame el motivo)
+
+El taller no har\xE1 ning\xFAn trabajo con costo sin tu aprobaci\xF3n.`;
+}
+function ownerWorkOrderMessage(o, items) {
+  const code6 = workOrderCode(o.number);
+  switch (o.status) {
+    case "presupuesto_enviado":
+      return quoteMessage(o, items);
+    case "aprobado":
+      return `\u2705 Registramos tu aprobaci\xF3n del presupuesto ${code6} por ${formatUsd2(o.total)}.
+El taller ${o.shopName} empieza el trabajo en tu ${o.vehicleLabel}.`;
+    case "rechazado":
+      return `Registramos que no apruebas el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.
+\xBFQuieres que el taller te proponga otra opci\xF3n?`;
+    case "en_ejecucion":
+      return `\u{1F527} Tu ${o.vehicleLabel} est\xE1 en trabajo en ${o.shopName} (${code6}). Te aviso apenas est\xE9 listo.`;
+    case "esperando_repuesto":
+      return `\u23F3 Estamos esperando un repuesto para tu ${o.vehicleLabel} (${code6}). Te aviso cuando el trabajo contin\xFAe.`;
+    case "cerrada": {
+      const lines = [
+        `\u{1F3C1} Trabajo terminado \u2014 ${code6}`,
+        `\u{1F527} ${o.shopName}`,
+        `\u{1F697} ${vehicleText(o)}${o.exitKm !== null ? ` \xB7 ${km(o.exitKm)}` : ""}`,
+        "",
+        itemLines(items),
+        "",
+        `Total: ${formatUsd2(o.total)}`
+      ];
+      if (o.warrantyDays)
+        lines.push(`\u{1F6E1}\uFE0F Garant\xEDa: ${o.warrantyDays} d\xEDas`);
+      if (o.nextService)
+        lines.push(`\u{1F4C5} Pr\xF3ximo servicio: ${o.nextService}`);
+      lines.push("", "\xBFC\xF3mo te fue? Califica el servicio del 1 al 5.");
+      return lines.join("\n");
+    }
+    case "cancelada":
+      return `La orden ${code6} en ${o.shopName} fue cancelada${o.cancelReason ? `: ${o.cancelReason}` : ""}.`;
+    default:
+      return `\u{1F4CB} Recibimos tu ${o.vehicleLabel} en ${o.shopName}${o.intakeKm !== null ? ` con ${km(o.intakeKm)}` : ""} (${code6}).
+Te enviaremos el presupuesto antes de hacer cualquier trabajo.`;
+  }
+}
+function shopWorkOrderMessage(o) {
+  const code6 = workOrderCode(o.number);
+  if (o.status === "aprobado")
+    return `\u2705 El cliente aprob\xF3 el presupuesto ${code6} por ${formatUsd2(o.total)}. Puedes iniciar el trabajo.`;
+  if (o.status === "rechazado")
+    return `\u274C El cliente no aprob\xF3 el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.`;
+  return null;
+}
+function historyDescription(o, items) {
+  const parts = [`${workOrderCode(o.number)}: ${items.map((i) => i.description).join(", ") || "sin \xEDtems"}`];
+  if (o.diagnosis)
+    parts.push(`Diagn\xF3stico: ${o.diagnosis}`);
+  if (o.warrantyDays)
+    parts.push(`Garant\xEDa ${o.warrantyDays} d\xEDas`);
+  if (o.nextService)
+    parts.push(`Pr\xF3ximo: ${o.nextService}`);
+  return parts.join(" \xB7 ").slice(0, 2e3);
+}
+var WORK_ORDER_LABELS, WORK_ORDER_TRANSITIONS, EDITABLE_STATUSES, OPEN_STATUSES, IN_SHOP_STATUSES, ITEM_KINDS, DIAGNOSIS_OUTCOMES, workOrderCode, lineTotal, km, vehicleText;
+var init_workflow = __esm({
+  "packages/api/dist/application/work-orders/workflow.js"() {
+    "use strict";
+    WORK_ORDER_LABELS = {
+      recepcion: "Recepci\xF3n",
+      presupuesto_enviado: "Presupuesto enviado",
+      aprobado: "Aprobado",
+      rechazado: "En negociaci\xF3n",
+      en_ejecucion: "En ejecuci\xF3n",
+      esperando_repuesto: "Esperando repuesto",
+      cerrada: "Cerrada",
+      cancelada: "Cancelada"
+    };
+    WORK_ORDER_TRANSITIONS = {
+      recepcion: ["presupuesto_enviado", "cancelada"],
+      presupuesto_enviado: ["aprobado", "rechazado", "cancelada"],
+      rechazado: ["presupuesto_enviado", "cancelada"],
+      aprobado: ["en_ejecucion", "cancelada"],
+      en_ejecucion: ["esperando_repuesto", "cerrada"],
+      esperando_repuesto: ["en_ejecucion", "cerrada"],
+      cerrada: [],
+      cancelada: []
+    };
+    EDITABLE_STATUSES = ["recepcion", "rechazado"];
+    OPEN_STATUSES = ["recepcion", "presupuesto_enviado", "aprobado", "rechazado", "en_ejecucion", "esperando_repuesto"];
+    IN_SHOP_STATUSES = ["aprobado", "en_ejecucion", "esperando_repuesto"];
+    ITEM_KINDS = [
+      ["repuesto", "Repuesto"],
+      ["mano_obra", "Mano de obra"]
+    ];
+    DIAGNOSIS_OUTCOMES = [
+      ["confirmado", "El diagn\xF3stico se confirm\xF3"],
+      ["parcial", "Se confirm\xF3 en parte"],
+      ["incorrecto", "La causa era otra"],
+      ["no_aplica", "No hubo diagn\xF3stico previo"]
+    ];
+    workOrderCode = (number2) => `OT-${String(number2).padStart(5, "0")}`;
+    lineTotal = (item2) => Math.round(item2.quantity * item2.unitPrice * 100) / 100;
+    km = (value2) => `${Number(value2).toLocaleString("es-EC")} km`;
+    vehicleText = (o) => `${o.vehicleLabel}${o.plate ? ` \xB7 ${o.plate}` : ""}`;
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/account-links.js
+function sectionFor(kind) {
+  return SECTION_BY_KIND[kind] ?? null;
+}
+function accountLink(section, base) {
+  return `${site(base)}/cuenta#${section}`;
+}
+function sectionForRole(kind, role) {
+  const info = INFO_SECTION_BY_PREFIX.find(([prefix]) => kind.startsWith(prefix))?.[1][role];
+  if (info)
+    return info;
+  const section = sectionFor(kind);
+  if (role === "dueno" && section === "citas")
+    return "book";
+  return section;
+}
+function withProfileLink(kind, message2, base, role) {
+  if (kind.startsWith("auth.") || kind === "ad.campaign")
+    return message2;
+  const registered = role === "dueno" || role === "taller" || role === "almacen";
+  const text20 = registered ? message2.replace(/(https:\/\/)?(www\.)?automantpro\.app\/planes\b/g, accountLink("mi-plan", base)) : message2;
+  const section = registered ? sectionForRole(kind, role) : sectionFor(kind);
+  if (!section || HAS_LINK.test(text20))
+    return text20;
+  if (ASKS_FOR_ACTION.test(text20))
+    return `${text20}
+O hazlo en tu perfil: ${accountLink(section, base)}`;
+  return registered ? `${text20}
+M\xEDralo en tu panel: ${accountLink(section, base)}` : text20;
+}
+var SECTION_BY_KIND, ASKS_FOR_ACTION, HAS_LINK, site, INFO_SECTION_BY_PREFIX;
+var init_account_links = __esm({
+  "packages/api/dist/infrastructure/messaging/account-links.js"() {
+    "use strict";
+    SECTION_BY_KIND = {
+      "care.finding": "novedades",
+      "care.budget": "ordenes",
+      "care.checkin": "ordenes",
+      "care.delivery": "ordenes",
+      "care.payment": "ordenes",
+      "care.order": "ordenes",
+      "care.promise": "ordenes",
+      "care.warranty": "ordenes",
+      "care.claim": "ordenes",
+      "care.repair": "ordenes",
+      "care.rating": "ordenes",
+      "order.progress": "ordenes",
+      "order.invoice": "ordenes",
+      "care.supply": "insumos",
+      "care.visit": "citas",
+      "care.waitlist": "citas",
+      "local.appointment": "citas",
+      "fleet.visit": "citas",
+      "local.invitation": "por-responder",
+      "local.request": "por-responder",
+      "local.offer": "solicitudes",
+      "local.decision": "repuestos",
+      "local.delivered": "repuestos",
+      "local.return": "repuestos",
+      "local.payment": "repuestos",
+      "local.part": "repuestos",
+      "local.cancelled": "repuestos",
+      "ad.decision": "publicidad",
+      "ad.payment": "publicidad",
+      "ad.invoice": "publicidad",
+      "ad.campaign": "promociones",
+      "fleet.agreement": "flota",
+      "fleet.member": "flota",
+      "fleet.assignment": "flota",
+      "fleet.symptom": "flota",
+      "fleet.expense": "flota"
+    };
+    ASKS_FOR_ACTION = /\bresponde\b|\bpara aceptar\b|\bconfirm[ao]\b|\baprobar\b|\brechaz[ao]\b|\bacepto\b/i;
+    HAS_LINK = /https?:\/\/|automantpro\.app\//i;
+    site = (base = process.env.PUBLIC_SITE_URL ?? "https://automantpro.app") => base.replace(/\/+$/, "");
+    INFO_SECTION_BY_PREFIX = [
+      ["care.appointment", { dueno: "book", taller: "citas" }],
+      ["care.claim", { dueno: "ordenes", taller: "ordenes" }],
+      ["care.service", { dueno: "ordenes", taller: "fichas" }],
+      ["care.report", { dueno: "ordenes", taller: "ordenes" }],
+      ["care.inspection", { dueno: "ordenes", taller: "fichas" }],
+      ["care.alert", { dueno: "book", taller: "fichas" }],
+      ["order.message", { dueno: "ordenes", taller: "ordenes" }],
+      ["chat.message", { dueno: "chats", taller: "chats", almacen: "chats" }],
+      ["care.reminder", { dueno: "book" }],
+      ["care.rtv", { dueno: "book" }],
+      ["care.soat", { dueno: "book" }],
+      ["care.technician", { taller: "equipo" }],
+      ["care.refund", { dueno: "ordenes", taller: "ordenes" }],
+      ["care.shop.capacity", { taller: "mi-plan" }],
+      ["course.", { dueno: "cursos", taller: "cursos", almacen: "cursos" }],
+      ["business.verification", { taller: "mi-plan", almacen: "mi-plan" }],
+      ["fleet.", { dueno: "flota" }]
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/order-ready.js
+async function readyStates(conn, orderIds) {
+  const out = /* @__PURE__ */ new Map();
+  if (!orderIds.length)
+    return out;
+  try {
+    for (const r of await rows(conn, "SELECT workOrderId, readyAt, qcAt FROM `WorkOrderReady` WHERE workOrderId IN (?) AND readyAt IS NOT NULL", [orderIds]))
+      out.set(String(r.workOrderId), { state: r.qcAt ? "revisada" : "lista", readyAt: r.readyAt, qcAt: r.qcAt });
+  } catch (err4) {
+    if (!isMissing(err4))
+      throw err4;
+  }
+  return out;
+}
+async function executeReadyCommand(conn, userId, shop, command, deps) {
+  try {
+    return { userId, message: await run(conn, userId, shop, command, deps) };
+  } catch (err4) {
+    if (isMissing(err4))
+      deps.fail("FEATURE_UPDATE_PENDING");
+    throw err4;
+  }
+}
+async function run(conn, userId, shop, command, deps) {
+  const order = await deps.openOrder(command.orderNumber);
+  const code6 = workOrderCode(command.orderNumber);
+  const [current] = await rows(conn, "SELECT readyAt, readyBy, qcAt FROM `WorkOrderReady` WHERE workOrderId = ? FOR UPDATE", [order.id]);
+  if (command.action === "orderReady") {
+    if (!["aprobado", "en_ejecucion"].includes(String(order.status)))
+      deps.fail(String(order.status) === "esperando_repuesto" ? "ORDER_WAITING_PARTS" : "ORDER_NOT_IN_PROGRESS");
+    if ((await rows(conn, "SELECT id FROM `WorkOrderChange` WHERE workOrderId = ? AND status = 'pending' LIMIT 1", [order.id])).length)
+      deps.fail("FINDING_PENDING");
+    if (current?.qcAt)
+      deps.fail("ORDER_ALREADY_READY");
+    if (order.status === "aprobado") {
+      await conn.query("UPDATE `WorkOrder` SET status = 'en_ejecucion', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [order.id]);
+      await deps.audit("care.order.stage", "WorkOrder", String(order.id), { from: "aprobado", to: "en_ejecucion", by: shop.actor, auto: true });
+    }
+    const qc = manages(shop);
+    await conn.query("INSERT INTO `WorkOrderReady` (workOrderId, shopId, readyAt, readyBy, note, qcAt, qcBy, qcNote, updatedAt) VALUES (?, ?, UTC_TIMESTAMP(3), ?, ?, IF(?, UTC_TIMESTAMP(3), NULL), IF(?, ?, NULL), NULL, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE readyAt = VALUES(readyAt), readyBy = VALUES(readyBy), note = VALUES(note), qcAt = VALUES(qcAt), qcBy = VALUES(qcBy), qcNote = NULL, updatedAt = VALUES(updatedAt)", [order.id, shop.id, userId, command.note, qc, qc, userId]);
+    await deps.audit("care.order.ready", "WorkOrder", String(order.id), { by: shop.actor, qc, note: command.note });
+    if (qc) {
+      await readyNotice(order, code6, deps);
+      return `Orden ${code6} lista y revisada. Avisamos al cliente que puede retirar su ${labelOf(order)}. Al entregarlo: Entrega ${code6} | km de salida | trabajos realizados | d\xEDas de garant\xEDa`;
+    }
+    await deps.notifyTeam(`ready:${String(order.id)}:${Date.now()}`, `\u{1F50E} ${shop.actor} marc\xF3 lista la orden ${code6} (${labelOf(order)})${command.note ? `: ${command.note}` : ""}. Revisa la calidad antes de avisar al cliente. Responde: Calidad ${code6} | ok \xB7 Calidad ${code6} | rehacer | motivo`);
+    return `Orden ${code6} marcada como lista. Avisamos al due\xF1o del taller para el control de calidad; \xE9l avisa al cliente.`;
+  }
+  if (!manages(shop))
+    deps.fail("FORBIDDEN");
+  if (!current?.readyAt)
+    deps.fail("ORDER_NOT_READY");
+  if (current.qcAt)
+    deps.fail("ORDER_ALREADY_READY");
+  if (command.ok) {
+    await conn.query("UPDATE `WorkOrderReady` SET qcAt = UTC_TIMESTAMP(3), qcBy = ?, updatedAt = UTC_TIMESTAMP(3) WHERE workOrderId = ?", [userId, order.id]);
+    await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: true });
+    await readyNotice(order, code6, deps);
+    if (current.readyBy && String(current.readyBy) !== userId)
+      await deps.notifyUser(String(current.readyBy), `qc:${String(order.id)}:${Date.now()}`, `\u2705 ${shop.actor} aprob\xF3 la calidad de la orden ${code6}. Avisamos al cliente.`);
+    return `Calidad de ${code6} aprobada. Avisamos al cliente que puede retirar su ${labelOf(order)}. Al entregarlo: Entrega ${code6} | km de salida | trabajos realizados | d\xEDas de garant\xEDa`;
+  }
+  if (!command.reason)
+    deps.fail("REASON_REQUIRED");
+  await conn.query("UPDATE `WorkOrderReady` SET readyAt = NULL, qcNote = ?, updatedAt = UTC_TIMESTAMP(3) WHERE workOrderId = ?", [command.reason, order.id]);
+  await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: false, reason: command.reason });
+  if (current.readyBy && String(current.readyBy) !== userId)
+    await deps.notifyUser(String(current.readyBy), `qc:${String(order.id)}:${Date.now()}`, `\u{1F501} ${shop.actor} devolvi\xF3 la orden ${code6} (${labelOf(order)}): ${command.reason}. Cuando la corrijas, m\xE1rcala de nuevo: Listo ${code6}`);
+  return `Orden ${code6} devuelta al trabajo: ${command.reason}. El cliente no fue avisado.`;
+}
+async function readyNotice(order, code6, deps) {
+  await deps.notifyOwner(String(order.ownerId), String(order.vehicleId), `ready-owner:${String(order.id)}`, `\u2705 Tu ${labelOf(order)} est\xE1 listo en ${String(order.shopName)} (${code6}). Al retirarlo, el taller te env\xEDa la entrega con los trabajos y el costo final para que la aceptes. M\xEDralo en tu perfil: ${accountLink("ordenes")}`);
+}
+async function ensureReadyForDelivery(conn, userId, shop, order, deps) {
+  let current;
+  try {
+    [current] = await rows(conn, "SELECT readyAt, qcAt FROM `WorkOrderReady` WHERE workOrderId = ? FOR UPDATE", [order.id]);
+  } catch (err4) {
+    if (isMissing(err4))
+      return;
+    throw err4;
+  }
+  if (current?.qcAt)
+    return;
+  if (!manages(shop))
+    deps.fail("ORDER_NOT_READY");
+  await conn.query("INSERT INTO `WorkOrderReady` (workOrderId, shopId, readyAt, readyBy, note, qcAt, qcBy, updatedAt) VALUES (?, ?, UTC_TIMESTAMP(3), ?, 'Al enviar la entrega', UTC_TIMESTAMP(3), ?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE readyAt = COALESCE(readyAt, VALUES(readyAt)), readyBy = COALESCE(readyBy, VALUES(readyBy)), qcAt = VALUES(qcAt), qcBy = VALUES(qcBy), updatedAt = VALUES(updatedAt)", [order.id, shop.id, userId, userId]);
+  await deps.audit("care.order.qc", "WorkOrder", String(order.id), { by: shop.actor, ok: true, withDelivery: true });
+}
+var rows, MISSING, isMissing, READY_STATEMENTS, PICKUP_REMINDER_DAYS, manages, labelOf;
+var init_order_ready = __esm({
+  "packages/api/dist/infrastructure/messaging/order-ready.js"() {
+    "use strict";
+    init_workflow();
+    init_account_links();
+    rows = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    MISSING = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isMissing = (err4) => MISSING.includes(String(err4.code));
+    READY_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderReady", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderReady` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `readyAt` DATETIME(3) NULL, `readyBy` VARCHAR(191) NULL, `note` VARCHAR(300) NULL, `qcAt` DATETIME(3) NULL, `qcBy` VARCHAR(191) NULL, `qcNote` VARCHAR(300) NULL, `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`), KEY `WorkOrderReady_qc_idx` (`qcAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+    PICKUP_REMINDER_DAYS = [1, 3, 7];
+    manages = (shop) => shop.isOwner || shop.isAdmin;
+    labelOf = (o) => `${String(o.make)} ${String(o.model)} ${String(o.year)}`;
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/budget-review.js
+async function reviewStates(conn, orderIds) {
+  const out = /* @__PURE__ */ new Map();
+  if (!orderIds.length)
+    return out;
+  try {
+    for (const r of await rows2(conn, "SELECT workOrderId, status, preparedName, preparedAt, total, note FROM `WorkOrderBudgetReview` WHERE workOrderId IN (?) AND status IN ('pendiente', 'devuelto')", [orderIds])) {
+      out.set(String(r.workOrderId), { status: r.status === "devuelto" ? "devuelto" : "pendiente", by: String(r.preparedName), at: r.preparedAt, totalUsd: Number(r.total), note: r.note ? String(r.note) : null });
+    }
+  } catch (err4) {
+    if (!isReviewTableMissing(err4))
+      throw err4;
+  }
+  return out;
+}
+async function holdBudgetForReview(conn, orderId, shopId, userId, preparedName, total) {
+  try {
+    await conn.query("INSERT INTO `WorkOrderBudgetReview` (workOrderId, shopId, preparedBy, preparedName, preparedAt, total, status) VALUES (?, ?, ?, ?, UTC_TIMESTAMP(3), ?, 'pendiente') ON DUPLICATE KEY UPDATE preparedBy = VALUES(preparedBy), preparedName = VALUES(preparedName), preparedAt = VALUES(preparedAt), total = VALUES(total), status = 'pendiente', reviewedBy = NULL, reviewedAt = NULL, note = NULL", [orderId, shopId, userId, preparedName.slice(0, 160), total]);
+    return true;
+  } catch (err4) {
+    if (isReviewTableMissing(err4))
+      return false;
+    throw err4;
+  }
+}
+async function pendingReview(conn, orderId) {
+  try {
+    const [r] = await rows2(conn, "SELECT preparedBy, preparedName FROM `WorkOrderBudgetReview` WHERE workOrderId = ? AND status = 'pendiente' FOR UPDATE", [orderId]);
+    return r ? { preparedBy: String(r.preparedBy), preparedName: String(r.preparedName) } : null;
+  } catch (err4) {
+    if (isReviewTableMissing(err4))
+      return null;
+    throw err4;
+  }
+}
+async function closeBudgetReview(conn, orderId, reviewerId, status, note) {
+  try {
+    await conn.query("UPDATE `WorkOrderBudgetReview` SET status = ?, reviewedBy = ?, reviewedAt = UTC_TIMESTAMP(3), note = ? WHERE workOrderId = ? AND status = 'pendiente'", [status, reviewerId, note, orderId]);
+  } catch (err4) {
+    if (!isReviewTableMissing(err4))
+      throw err4;
+  }
+}
+var rows2, MISSING2, isReviewTableMissing, REVIEW_STATEMENTS, REVIEW_TABLES;
+var init_budget_review = __esm({
+  "packages/api/dist/infrastructure/messaging/budget-review.js"() {
+    "use strict";
+    rows2 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    MISSING2 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isReviewTableMissing = (err4) => MISSING2.includes(String(err4.code));
+    REVIEW_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderBudgetReview", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderBudgetReview` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `preparedBy` VARCHAR(191) NOT NULL, `preparedName` VARCHAR(160) NOT NULL, `preparedAt` DATETIME(3) NOT NULL, `total` DECIMAL(10,2) NOT NULL, `status` VARCHAR(12) NOT NULL, `reviewedBy` VARCHAR(191) NULL, `reviewedAt` DATETIME(3) NULL, `note` VARCHAR(300) NULL, PRIMARY KEY (`workOrderId`), KEY `WorkOrderBudgetReview_shop_idx` (`shopId`, `status`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+    REVIEW_TABLES = ["WorkOrderBudgetReview"];
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/shop-cash.js
+import { randomUUID } from "node:crypto";
+async function cashSummary(conn, shopId, month, now = /* @__PURE__ */ new Date()) {
+  const today = ecDay(now);
+  const m = month && /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? month : today.slice(0, 7);
+  const pay = await rows3(conn, "SELECT p.amount, p.method, p.status, DATE_FORMAT(DATE_SUB(COALESCE(p.answeredAt, p.createdAt), INTERVAL 5 HOUR), '%Y-%m-%d') AS day FROM `WorkOrderPayment` p JOIN `WorkOrder` w ON w.id = p.workOrderId WHERE w.shopId = ? AND p.status IN ('pagado', 'reembolso_confirmado') AND DATE_FORMAT(DATE_SUB(COALESCE(p.answeredAt, p.createdAt), INTERVAL 5 HOUR), '%Y-%m') = ?", [shopId, m]).catch((e9) => {
+    if (isMissing2(e9))
+      return [];
+    throw e9;
+  });
+  let expenses = [];
+  try {
+    expenses = await rows3(conn, "SELECT id, category, description, amount, DATE_FORMAT(spentOn, '%Y-%m-%d') AS spentOn, voidedAt, voidReason FROM `ShopExpense` WHERE shopId = ? AND DATE_FORMAT(spentOn, '%Y-%m') = ? ORDER BY spentOn DESC, createdAt DESC", [shopId, m]);
+  } catch (e9) {
+    if (!isMissing2(e9))
+      throw e9;
+  }
+  const totals = (dayFilter) => {
+    const income = pay.filter((p) => p.status === "pagado" && dayFilter(String(p.day))).reduce((s, p) => s + Number(p.amount), 0);
+    const refunds = pay.filter((p) => p.status === "reembolso_confirmado" && dayFilter(String(p.day))).reduce((s, p) => s + Number(p.amount), 0);
+    const spent = expenses.filter((x) => !x.voidedAt && dayFilter(String(x.spentOn))).reduce((s, x) => s + Number(x.amount), 0);
+    return { incomeUsd: round(income), refundsUsd: round(refunds), expensesUsd: round(spent), resultUsd: round(income - refunds - spent) };
+  };
+  const methods = /* @__PURE__ */ new Map();
+  for (const p of pay)
+    if (p.status === "pagado")
+      methods.set(String(p.method), (methods.get(String(p.method)) ?? 0) + Number(p.amount));
+  const cats = /* @__PURE__ */ new Map();
+  for (const x of expenses)
+    if (!x.voidedAt)
+      cats.set(String(x.category), (cats.get(String(x.category)) ?? 0) + Number(x.amount));
+  return {
+    month: m,
+    today,
+    day: totals((d) => d === today),
+    monthTotals: totals(() => true),
+    byMethod: [...methods].map(([method, v]) => ({ method, amountUsd: round(v) })).sort((a, b) => b.amountUsd - a.amountUsd),
+    byCategory: [...cats].map(([category, v]) => ({ category, amountUsd: round(v) })).sort((a, b) => b.amountUsd - a.amountUsd),
+    expenses: expenses.slice(0, 60).map((x) => ({ id: String(x.id), category: String(x.category), description: String(x.description), amountUsd: Number(x.amount), spentOn: String(x.spentOn), voided: !!x.voidedAt, voidReason: x.voidReason ? String(x.voidReason) : null }))
+  };
+}
+async function addExpense(conn, shopId, userId, input, now = /* @__PURE__ */ new Date()) {
+  if (!EXPENSE_CATEGORIES.includes(input.category))
+    throw err("INVALID_EXPENSE");
+  if (!(input.amountUsd > 0 && input.amountUsd <= 1e5) || !/^\d{4}-\d{2}-\d{2}$/.test(input.spentOn) || input.spentOn > ecDay(now))
+    throw err("INVALID_EXPENSE");
+  const id3 = randomUUID();
+  try {
+    await conn.query("INSERT INTO `ShopExpense` (id, shopId, category, description, amount, spentOn, createdBy) VALUES (?, ?, ?, ?, ?, ?, ?)", [id3, shopId, input.category, input.description.slice(0, 160), round(input.amountUsd), input.spentOn, userId]);
+  } catch (e9) {
+    if (isMissing2(e9))
+      throw err("FEATURE_UPDATE_PENDING");
+    throw e9;
+  }
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'shop.expense.added', ?, 'taller', 'ShopExpense', ?, ?, UTC_TIMESTAMP(3))", [randomUUID(), userId, id3, JSON.stringify({ shopId, category: input.category, amount: round(input.amountUsd), spentOn: input.spentOn })]);
+  return { id: id3, message: `Gasto de $${round(input.amountUsd).toFixed(2).replace(".", ",")} registrado en ${input.category}.` };
+}
+async function voidExpense(conn, shopId, userId, id3, reason) {
+  let found;
+  try {
+    [found] = await rows3(conn, "SELECT id FROM `ShopExpense` WHERE id = ? AND shopId = ? AND voidedAt IS NULL FOR UPDATE", [id3, shopId]);
+  } catch (e9) {
+    if (isMissing2(e9))
+      throw err("FEATURE_UPDATE_PENDING");
+    throw e9;
+  }
+  if (!found)
+    throw err("NOT_FOUND");
+  await conn.query("UPDATE `ShopExpense` SET voidedAt = UTC_TIMESTAMP(3), voidedBy = ?, voidReason = ? WHERE id = ?", [userId, reason, id3]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'shop.expense.voided', ?, 'taller', 'ShopExpense', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID(), userId, id3, reason]);
+  return { message: "Gasto anulado. Sigue en el registro con tu motivo, pero ya no suma en la caja." };
+}
+var rows3, err, MISSING3, isMissing2, round, CASH_STATEMENTS, CASH_TABLES, EXPENSE_CATEGORIES, ecDay;
+var init_shop_cash = __esm({
+  "packages/api/dist/infrastructure/messaging/shop-cash.js"() {
+    "use strict";
+    rows3 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    err = (code6) => Object.assign(new Error(code6), { code: code6 });
+    MISSING3 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isMissing2 = (e9) => MISSING3.includes(String(e9.code));
+    round = (n3) => Math.round(n3 * 100) / 100;
+    CASH_STATEMENTS = [
+      { kind: "createTable", target: "ShopExpense", sql: "CREATE TABLE IF NOT EXISTS `ShopExpense` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `category` VARCHAR(20) NOT NULL, `description` VARCHAR(160) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `spentOn` DATE NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `voidedAt` DATETIME(3) NULL, `voidedBy` VARCHAR(191) NULL, `voidReason` VARCHAR(190) NULL, PRIMARY KEY (`id`), KEY `ShopExpense_shop_day_idx` (`shopId`, `spentOn`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+    CASH_TABLES = ["ShopExpense"];
+    EXPENSE_CATEGORIES = ["compras", "insumos", "sueldos", "servicios", "otros"];
+    ecDay = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/work-order-report.js
+import { randomUUID as randomUUID2 } from "node:crypto";
+async function orderReports(conn, orderIds) {
+  const out = /* @__PURE__ */ new Map();
+  if (!orderIds.length)
+    return out;
+  try {
+    for (const r of await rows4(conn, "SELECT * FROM `WorkOrderReport` WHERE workOrderId IN (?)", [orderIds]))
+      out.set(String(r.workOrderId), toReport(r));
+  } catch (e9) {
+    if (!isMissing3(e9))
+      throw e9;
+  }
+  return out;
+}
+async function vehicleReports(conn, vehicleId) {
+  try {
+    return (await rows4(conn, "SELECT r.*, w.number, s.name AS shopName FROM `WorkOrderReport` r JOIN `WorkOrder` w ON w.id = r.workOrderId JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.createdAt DESC LIMIT 30", [vehicleId])).map((r) => ({ ...toReport(r), code: `OT-${String(r.number).padStart(5, "0")}`, shopName: String(r.shopName) }));
+  } catch (e9) {
+    if (isMissing3(e9))
+      return [];
+    throw e9;
+  }
+}
+async function saveReport(conn, shop, userId, orderNumber2, input) {
+  const [order] = await rows4(conn, "SELECT w.id, w.status, w.closedAt, w.ownerId, w.vehicleId, v.make, v.model, v.year FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.number = ? AND w.shopId = ? FOR UPDATE", [orderNumber2, shop.id]);
+  if (!order)
+    throw err2("NOT_FOUND");
+  const status = String(order.status);
+  const closedLong = status === "cerrada" && order.closedAt && Date.now() - new Date(iso(order.closedAt) ?? 0).getTime() > REPORT_EDIT_DAYS * 864e5;
+  if (!["en_ejecucion", "esperando_repuesto", "cerrada"].includes(status) || closedLong)
+    throw err2("REPORT_CLOSED");
+  const measurements = input.measurements.filter((m) => m.name.trim() && m.value.trim()).slice(0, 12).map((m) => ({ name: m.name.trim().slice(0, 60), value: m.value.trim().slice(0, 40) }));
+  let first = false;
+  try {
+    const [existing] = await rows4(conn, "SELECT workOrderId FROM `WorkOrderReport` WHERE workOrderId = ?", [order.id]);
+    first = !existing;
+    await conn.query("INSERT INTO `WorkOrderReport` (workOrderId, shopId, vehicleId, findings, measurements, done, pending, author, createdBy) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE findings = VALUES(findings), measurements = VALUES(measurements), done = VALUES(done), pending = VALUES(pending), author = VALUES(author), updatedAt = CURRENT_TIMESTAMP(3)", [order.id, shop.id, order.vehicleId, input.findings, JSON.stringify(measurements), input.done, input.pending, shop.actor.slice(0, 160), userId]);
+  } catch (e9) {
+    if (isMissing3(e9))
+      throw err2("FEATURE_UPDATE_PENDING");
+    throw e9;
+  }
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, ?, 'taller', 'WorkOrder', ?, ?, UTC_TIMESTAMP(3))", [randomUUID2(), first ? "care.report.created" : "care.report.updated", userId, order.id, JSON.stringify({ measurements: measurements.length, pending: !!input.pending, by: shop.actor })]);
+  const code6 = `OT-${String(orderNumber2).padStart(5, "0")}`;
+  return { message: first ? `Informe t\xE9cnico de ${code6} guardado. El due\xF1o lo ve en su orden y en el historial del veh\xEDculo.` : `Informe t\xE9cnico de ${code6} actualizado.`, ownerId: String(order.ownerId), vehicleId: String(order.vehicleId), first, code: code6, label: `${String(order.make)} ${String(order.model)} ${String(order.year)}` };
+}
+var rows4, MISSING4, isMissing3, err2, REPORT_STATEMENTS, REPORT_TABLES, REPORT_EDIT_DAYS, iso, toReport;
+var init_work_order_report = __esm({
+  "packages/api/dist/infrastructure/messaging/work-order-report.js"() {
+    "use strict";
+    rows4 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    MISSING4 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isMissing3 = (e9) => MISSING4.includes(String(e9.code));
+    err2 = (code6) => Object.assign(new Error(code6), { code: code6 });
+    REPORT_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderReport", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderReport` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `findings` VARCHAR(1500) NOT NULL, `measurements` JSON NULL, `done` VARCHAR(1500) NOT NULL, `pending` VARCHAR(1000) NULL, `author` VARCHAR(160) NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`workOrderId`), KEY `WorkOrderReport_vehicle_idx` (`vehicleId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+    REPORT_TABLES = ["WorkOrderReport"];
+    REPORT_EDIT_DAYS = 15;
+    iso = (v) => v ? new Date(v instanceof Date ? v.getTime() : `${String(v).replace(" ", "T")}${String(v).endsWith("Z") ? "" : "Z"}`).toISOString() : null;
+    toReport = (r) => {
+      let list7 = r.measurements;
+      if (typeof list7 === "string") {
+        try {
+          list7 = JSON.parse(list7);
+        } catch {
+          list7 = [];
+        }
+      }
+      return { findings: String(r.findings), measurements: Array.isArray(list7) ? list7.filter((m) => m && typeof m.name === "string") : [], done: String(r.done), pending: r.pending ? String(r.pending) : null, author: String(r.author), at: iso(r.updatedAt) };
+    };
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/subscription-receipt.js
+var SUBSCRIPTION_RECEIPT_STATEMENTS, SUBSCRIPTION_RECEIPT_TABLES;
+var init_subscription_receipt = __esm({
+  "packages/api/dist/infrastructure/messaging/subscription-receipt.js"() {
+    "use strict";
+    SUBSCRIPTION_RECEIPT_STATEMENTS = [
+      { kind: "createTable", target: "SubscriptionReceipt", sql: "CREATE TABLE IF NOT EXISTS `SubscriptionReceipt` (`subscriptionId` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `mime` VARCHAR(40) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`subscriptionId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+    SUBSCRIPTION_RECEIPT_TABLES = ["SubscriptionReceipt"];
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/fleet-access.js
+import { randomUUID as randomUUID3 } from "node:crypto";
+async function fleetRoles(conn, userId) {
+  const list7 = await rows5(conn, "SELECT f.id AS fleetId, 'owner' AS role, NULL AS memberId, f.ownerUserId, f.name, f.supervisorLimitUsd FROM `Fleet` f WHERE f.ownerUserId = ? AND f.status = 'activa' UNION ALL SELECT f.id, m.role, m.id, f.ownerUserId, f.name, f.supervisorLimitUsd FROM `FleetMember` m JOIN `Fleet` f ON f.id = m.fleetId WHERE m.userId = ? AND m.status = 'active' AND f.status = 'activa'", [userId, userId]);
+  return list7.map((r) => ({ fleetId: String(r.fleetId), role: String(r.role), memberId: r.memberId ? String(r.memberId) : null, ownerUserId: String(r.ownerUserId), name: String(r.name), supervisorLimitUsd: r.supervisorLimitUsd === null || r.supervisorLimitUsd === void 0 ? null : Number(r.supervisorLimitUsd) }));
+}
+async function managedFleet(conn, userId, allowSupervisor = true) {
+  const roles = (await fleetRoles(conn, userId)).filter((r) => r.role === "owner" || r.role === "admin" || allowSupervisor && r.role === "supervisor");
+  const order = { owner: 0, admin: 1, supervisor: 2, conductor: 3 };
+  roles.sort((a, b) => order[a.role] - order[b.role]);
+  const chosen = roles[0];
+  if (!chosen)
+    return fail("FLEET_REQUIRED");
+  return chosen;
+}
+async function myVehicles(conn, userId, includeAssigned = true) {
+  const own2 = await rows5(conn, "SELECT v.*, NULL AS fleetName, 'owner' AS access FROM `Vehicle` v WHERE v.userId = ? AND v.deletedAt IS NULL AND v.fleetId IS NULL ORDER BY v.createdAt, v.id FOR UPDATE", [userId]);
+  if (!includeAssigned)
+    return own2;
+  const assigned = await rows5(conn, "SELECT v.*, f.name AS fleetName, 'driver' AS access FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Fleet` f ON f.id = a.fleetId WHERE m.userId = ? AND m.status = 'active' AND a.endsAt IS NULL AND v.deletedAt IS NULL AND f.status = 'activa' ORDER BY a.startsAt, v.id", [userId]);
+  return [...own2, ...assigned];
+}
+async function vehicleByPlate(conn, userId, plate2, use) {
+  const key2 = plateKey(plate2);
+  const own2 = await rows5(conn, `SELECT v.* FROM \`Vehicle\` v WHERE v.userId = ? AND v.fleetId IS NULL AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [userId, key2]);
+  if (own2[0])
+    return { ...own2[0], access: "owner" };
+  const roles = await fleetRoles(conn, userId);
+  const managed = roles.filter((r) => r.role !== "conductor").map((r) => r.fleetId);
+  if (managed.length) {
+    const [fleetVehicle] = await rows5(conn, `SELECT v.* FROM \`Vehicle\` v WHERE v.fleetId IN (?) AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [managed, key2]);
+    if (fleetVehicle)
+      return { ...fleetVehicle, access: "manager" };
+  }
+  const [assigned] = await rows5(conn, `SELECT v.* FROM \`FleetAssignment\` a JOIN \`FleetMember\` m ON m.id = a.memberId JOIN \`Vehicle\` v ON v.id = a.vehicleId WHERE m.userId = ? AND m.status = 'active' AND a.endsAt IS NULL AND v.deletedAt IS NULL AND ${PLATE_SQL} = ? LIMIT 1 FOR UPDATE`, [userId, key2]);
+  if (assigned) {
+    if (use === "manage")
+      fail("FORBIDDEN");
+    return { ...assigned, access: "driver" };
+  }
+  return fail("VEHICLE_NOT_FOUND");
+}
+async function decisionScope(conn, userId) {
+  const roles = (await fleetRoles(conn, userId)).filter((r) => r.role !== "conductor");
+  const limits = /* @__PURE__ */ new Map([[userId, null]]);
+  for (const r of roles) {
+    const current = limits.has(r.ownerUserId) ? limits.get(r.ownerUserId) : -1;
+    const value2 = r.role === "supervisor" ? r.supervisorLimitUsd ?? 0 : null;
+    if (current === null)
+      continue;
+    limits.set(r.ownerUserId, value2 === null ? null : Math.max(current, value2));
+  }
+  const fleetIds = roles.map((r) => r.fleetId);
+  return {
+    where: (alias) => `(${alias}.ownerId = ? OR ${alias}.vehicleId IN (SELECT id FROM \`Vehicle\` WHERE fleetId IN (?)))`,
+    args: [userId, fleetIds.length ? fleetIds : [""]],
+    limitFor: (ownerId) => limits.get(ownerId) ?? null
+  };
+}
+function checkLimit(scope, ownerId, amount) {
+  const limit = scope.limitFor(ownerId);
+  if (limit !== null && amount > limit)
+    fail("APPROVAL_LIMIT");
+}
+async function fleetManagers(conn, vehicleId) {
+  const list7 = await rows5(conn, "SELECT m.userId FROM `Vehicle` v JOIN `Fleet` f ON f.id = v.fleetId JOIN `FleetMember` m ON m.fleetId = f.id WHERE v.id = ? AND f.status = 'activa' AND m.status = 'active' AND m.role IN ('admin','supervisor') AND m.userId IS NOT NULL", [vehicleId]);
+  return [...new Set(list7.map((r) => String(r.userId)))];
+}
+async function vehicleDriver(conn, vehicleId) {
+  const [row2] = await rows5(conn, "SELECT m.userId FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId WHERE a.vehicleId = ? AND a.endsAt IS NULL AND m.status = 'active' AND m.userId IS NOT NULL LIMIT 1", [vehicleId]);
+  return row2 ? String(row2.userId) : null;
+}
+async function logOdometer(conn, vehicleId, km10, source, createdBy) {
+  await conn.query("INSERT INTO `VehicleOdometerReading` (id, vehicleId, km, source, createdBy) VALUES (?, ?, ?, ?, ?)", [randomUUID3(), vehicleId, km10, source.slice(0, 20), createdBy]);
+}
+var rows5, FleetAccessError, fail, PLATE_SQL, plateKey;
+var init_fleet_access = __esm({
+  "packages/api/dist/infrastructure/messaging/fleet-access.js"() {
+    "use strict";
+    rows5 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    FleetAccessError = class extends Error {
+      code;
+      constructor(code6) {
+        super(code6);
+        this.code = code6;
+      }
+    };
+    fail = (code6) => {
+      throw new FleetAccessError(code6);
+    };
+    PLATE_SQL = "REPLACE(REPLACE(UPPER(v.plate), '-', ''), ' ', '')";
+    plateKey = (plate2) => plate2.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/supply-store.js
+import { randomUUID as randomUUID4 } from "node:crypto";
+async function shopSupplies(conn, shopId) {
+  try {
+    return (await rows6(conn, "SELECT id, name, unit, stock, minStock, unitPriceUsd FROM `ShopSupply` WHERE shopId = ? ORDER BY (stock <= minStock) DESC, name LIMIT 100", [shopId])).map(item);
+  } catch (err4) {
+    if (isMissing4(err4))
+      return null;
+    throw err4;
+  }
+}
+async function executeSupplyCommand(conn, userId, shop, command, deps) {
+  try {
+    return { userId, message: await run2(conn, userId, shop, command, deps) };
+  } catch (err4) {
+    if (isMissing4(err4))
+      deps.fail("FEATURE_UPDATE_PENDING");
+    throw err4;
+  }
+}
+async function run2(conn, userId, shop, command, deps) {
+  const manager = shop.isOwner || shop.isAdmin;
+  if (command.action === "supplyList") {
+    const list7 = await shopSupplies(conn, shop.id) ?? deps.fail("FEATURE_UPDATE_PENDING");
+    if (!list7.length)
+      return `${shop.name} a\xFAn no tiene insumos. El due\xF1o o un administrador los agrega con: Insumo | nombre | unidad | existencias | m\xEDnimo`;
+    const low = list7.filter((s) => s.low).length;
+    return `Insumos de ${shop.name}${low ? ` (${low} en el m\xEDnimo o debajo)` : ""}:
+${list7.map(line).join("\n")}`;
+  }
+  if (command.action !== "supplyUse" && !manager)
+    deps.fail("FORBIDDEN");
+  if (command.action === "supplyAdd") {
+    const [exists] = await rows6(conn, "SELECT id FROM `ShopSupply` WHERE shopId = ? AND name = ? LIMIT 1", [shop.id, command.name]);
+    if (exists)
+      deps.fail("SUPPLY_EXISTS");
+    const id3 = randomUUID4();
+    await conn.query("INSERT INTO `ShopSupply` (id, shopId, name, unit, stock, minStock, unitPriceUsd, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [id3, shop.id, command.name, command.unit, command.stock, command.minStock, command.unitPriceUsd, userId]);
+    if (command.stock > 0)
+      await move(conn, id3, shop.id, null, "entrada", command.stock, "Existencias iniciales", userId);
+    await deps.audit("care.supply.created", "ShopSupply", id3, { name: command.name, unit: command.unit, stock: command.stock, minStock: command.minStock });
+    const ref5 = supplyRef(id3);
+    return `Insumo ${ref5} creado: ${command.name}, ${qtyText(command.stock)} ${command.unit} (m\xEDnimo ${qtyText(command.minStock)})${command.unitPriceUsd === null ? "" : `, ${formatUsd2(command.unitPriceUsd)} por ${command.unit}`}. Para usarlo en una orden: Usar insumo ${ref5} | OT-00012 | cantidad`;
+  }
+  const supply = await find(conn, shop.id, command.supplyRef, deps);
+  const ref4 = supplyRef(String(supply.id));
+  const before = num(supply.stock);
+  const min = num(supply.minStock);
+  const unit = String(supply.unit);
+  if (command.action === "supplyIn" || command.action === "supplyAdjust") {
+    const after2 = command.action === "supplyIn" ? num(before + command.qty) : num(command.stock);
+    const delta = num(after2 - before);
+    await conn.query("UPDATE `ShopSupply` SET stock = ?, lowNotifiedAt = IF(? > minStock, NULL, lowNotifiedAt), updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after2, after2, supply.id]);
+    const moveId2 = await move(conn, String(supply.id), shop.id, null, command.action === "supplyIn" ? "entrada" : "ajuste", delta, command.note, userId);
+    await deps.audit(command.action === "supplyIn" ? "care.supply.in" : "care.supply.adjusted", "ShopSupply", String(supply.id), { before, after: after2 });
+    if (after2 <= min)
+      await warnLow(conn, shop, supply, after2, moveId2, deps);
+    return command.action === "supplyIn" ? `Entrada de ${qtyText(command.qty)} ${unit} de ${String(supply.name)} (${ref4}). Ahora hay ${qtyText(after2)} ${unit}.` : `Existencias de ${String(supply.name)} (${ref4}) ajustadas de ${qtyText(before)} a ${qtyText(after2)} ${unit}.`;
+  }
+  const [order] = await rows6(conn, `SELECT id, number FROM \`WorkOrder\` WHERE shopId = ? AND number = ? AND status IN (${OPEN_STATUSES.map(() => "?").join(", ")}) LIMIT 1`, [shop.id, command.orderNumber, ...OPEN_STATUSES]);
+  if (!order)
+    deps.fail("SUPPLY_ORDER_NOT_FOUND");
+  const code6 = workOrderCode(Number(order.number));
+  if (command.qty > before)
+    deps.fail("SUPPLY_NOT_ENOUGH");
+  const after = num(before - command.qty);
+  await conn.query("UPDATE `ShopSupply` SET stock = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after, supply.id]);
+  const moveId = await move(conn, String(supply.id), shop.id, String(order.id), "consumo", -command.qty, null, userId);
+  await deps.audit("care.supply.used", "ShopSupply", String(supply.id), { workOrderId: String(order.id), qty: command.qty, before, after });
+  if (after <= min)
+    await warnLow(conn, shop, supply, after, moveId, deps);
+  return `Usaste ${qtyText(command.qty)} ${unit} de ${String(supply.name)} en ${code6}. Quedan ${qtyText(after)} ${unit}.${after <= min ? ` \u26A0\uFE0F Est\xE1 en el m\xEDnimo (${qtyText(min)}): conviene reponer.` : ""} Si se cobra al cliente, incl\xFAyelo en el presupuesto o en una novedad.`;
+}
+async function find(conn, shopId, code6, deps) {
+  const [supply] = await rows6(conn, "SELECT id, name, unit, stock, minStock, lowNotifiedAt FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1 FOR UPDATE", [shopId, prefixOf(code6)]);
+  return supply ?? deps.fail("SUPPLY_NOT_FOUND");
+}
+async function move(conn, supplyId, shopId, workOrderId, kind, qty, note, userId) {
+  const id3 = randomUUID4();
+  await conn.query("INSERT INTO `ShopSupplyMove` (id, supplyId, shopId, workOrderId, kind, qty, note, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, supplyId, shopId, workOrderId, kind, qty, note, userId]);
+  return id3;
+}
+async function warnLow(conn, shop, supply, after, moveId, deps) {
+  if (supply.lowNotifiedAt)
+    return;
+  await conn.query("UPDATE `ShopSupply` SET lowNotifiedAt = UTC_TIMESTAMP(3) WHERE id = ?", [supply.id]);
+  const ref4 = supplyRef(String(supply.id));
+  await deps.notifyTeam(`supply-low:${moveId}`, `\u26A0\uFE0F ${shop.name}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad`);
+}
+async function resolveSupplyLines(conn, shopId, lines, fail28) {
+  if (!lines.some((l) => l.kind === "insumo"))
+    return lines;
+  const out = [];
+  for (const l of lines) {
+    if (l.kind !== "insumo") {
+      out.push(l);
+      continue;
+    }
+    if (!/^I-[0-9A-F]{6}$/.test(l.description))
+      fail28("SUPPLY_NOT_FOUND");
+    let supply;
+    try {
+      [supply] = await rows6(conn, "SELECT id, name, unit, unitPriceUsd FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1", [shopId, prefixOf(l.description)]);
+    } catch (err4) {
+      if (isMissing4(err4))
+        fail28("FEATURE_UPDATE_PENDING");
+      throw err4;
+    }
+    if (!supply)
+      fail28("SUPPLY_NOT_FOUND");
+    const unitPrice = l.unitPrice > 0 ? l.unitPrice : supply.unitPriceUsd === null || supply.unitPriceUsd === void 0 ? fail28("SUPPLY_PRICE_REQUIRED") : num(supply.unitPriceUsd);
+    out.push({ ...l, description: `${String(supply.name)} (${String(supply.unit)})`.slice(0, 120), unitPrice, quality: supplyRef(String(supply.id)) });
+  }
+  return out;
+}
+async function consumeApprovedSupplies(conn, workOrderId, userId) {
+  try {
+    const items = await rows6(conn, "SELECT i.id, i.partCode, i.quantity, w.shopId, s.name AS shopName, s.userId AS shopUserId FROM `WorkOrderItem` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE i.workOrderId = ? AND i.kind = 'insumo' AND i.partCode IS NOT NULL", [workOrderId]);
+    let n3 = 0;
+    for (const item2 of items) {
+      const note = `presupuesto:${String(item2.id)}`;
+      if ((await rows6(conn, "SELECT id FROM `ShopSupplyMove` WHERE workOrderId = ? AND note = ? LIMIT 1", [workOrderId, note])).length)
+        continue;
+      const [supply] = await rows6(conn, "SELECT id, name, unit, stock, minStock, lowNotifiedAt FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1 FOR UPDATE", [item2.shopId, prefixOf(String(item2.partCode))]);
+      if (!supply)
+        continue;
+      const before = num(supply.stock);
+      const qty = num(Math.min(Number(item2.quantity), before));
+      const after = num(before - qty);
+      await conn.query("UPDATE `ShopSupply` SET stock = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after, supply.id]);
+      const moveId = await move(conn, String(supply.id), String(item2.shopId), workOrderId, "consumo", -qty, note, userId);
+      n3++;
+      if (after <= num(supply.minStock) && !supply.lowNotifiedAt) {
+        await conn.query("UPDATE `ShopSupply` SET lowNotifiedAt = UTC_TIMESTAMP(3) WHERE id = ?", [supply.id]);
+        const ref4 = supplyRef(String(supply.id));
+        const admins = await rows6(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND role = 'admin' AND userId IS NOT NULL", [item2.shopId]);
+        for (const recipient of /* @__PURE__ */ new Set([String(item2.shopUserId), ...admins.map((a) => String(a.userId))]))
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.supply', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID4(), `supply-low:${moveId}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u26A0\uFE0F ${String(item2.shopName)}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad` })]);
+      }
+    }
+    return n3;
+  } catch (err4) {
+    if (isMissing4(err4))
+      return 0;
+    throw err4;
+  }
+}
+var rows6, MISSING5, isMissing4, supplyRef, prefixOf, num, qtyText, item, line;
+var init_supply_store = __esm({
+  "packages/api/dist/infrastructure/messaging/supply-store.js"() {
+    "use strict";
+    init_workflow();
+    rows6 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    MISSING5 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isMissing4 = (err4) => MISSING5.includes(String(err4.code));
+    supplyRef = (id3) => `I-${id3.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+    prefixOf = (code6) => `${code6.slice(2).toLowerCase()}%`;
+    num = (v) => Math.round(Number(v ?? 0) * 100) / 100;
+    qtyText = (n3) => String(num(n3)).replace(".", ",");
+    item = (r) => ({ ref: supplyRef(String(r.id)), name: String(r.name), unit: String(r.unit), stock: num(r.stock), minStock: num(r.minStock), unitPriceUsd: r.unitPriceUsd === null || r.unitPriceUsd === void 0 ? null : num(r.unitPriceUsd), low: num(r.stock) <= num(r.minStock) });
+    line = (s) => `${s.ref} \xB7 ${s.name}: ${qtyText(s.stock)} ${s.unit}${s.low ? ` \u26A0\uFE0F m\xEDnimo ${qtyText(s.minStock)}` : ""}`;
+  }
+});
+
+// packages/api/dist/infrastructure/messaging/in-person-approval.js
+import { randomUUID as randomUUID5 } from "node:crypto";
+async function notify(conn, recipient, dedup, kind, message2) {
+  await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID5(), dedup.slice(0, 191), recipient, kind, JSON.stringify({ message: message2 })]);
+}
+async function audit(conn, userId, role, event, orderId, after, reason) {
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, ?, ?, ?, 'WorkOrder', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID5(), event, userId, role, orderId, JSON.stringify(after), reason.slice(0, 191)]);
+}
+async function recordInPersonApproval(conn, userId, shop, number2, input, fail28) {
+  if (!shop.isOwner && !shop.isAdmin)
+    fail28("FORBIDDEN");
+  const [order] = await rows7(conn, "SELECT w.id, w.status, w.total, w.ownerId, w.vehicleId, v.make, v.model, v.year, v.fleetId FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.number = ? AND w.shopId = ? FOR UPDATE", [number2, shop.id]);
+  if (!order)
+    fail28("NOT_FOUND");
+  if (order.status !== "presupuesto_enviado")
+    fail28("BUDGET_NOT_PENDING");
+  if (order.fleetId)
+    fail28("IN_PERSON_FLEET");
+  const orderId = String(order.id);
+  const photoId = randomUUID5();
+  try {
+    await conn.query("INSERT INTO `WorkOrderInPersonApproval` (workOrderId, shopId, approverName, relation, photoId, total, recordedBy, recordedAt, objectionUntil) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? HOUR)) ON DUPLICATE KEY UPDATE approverName = VALUES(approverName), relation = VALUES(relation), photoId = VALUES(photoId), total = VALUES(total), recordedBy = VALUES(recordedBy), recordedAt = VALUES(recordedAt), objectionUntil = VALUES(objectionUntil), objectedAt = NULL, objectionReason = NULL", [orderId, shop.id, input.approverName, input.relation, photoId, order.total, userId, OBJECTION_HOURS]);
+  } catch (err4) {
+    if (isMissing5(err4))
+      fail28("FEATURE_UPDATE_PENDING");
+    throw err4;
+  }
+  await conn.query("INSERT INTO `WorkOrderPhoto` (id, workOrderId, kind, mime, data, createdBy) VALUES (?, ?, 'aprobacion', ?, ?, ?)", [photoId, orderId, input.photo.mime, input.photo.data, userId]);
+  await conn.query("UPDATE `WorkOrder` SET status = 'aprobado', rejectionReason = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [orderId]);
+  await consumeApprovedSupplies(conn, orderId, userId);
+  await audit(conn, userId, "taller", "workorder.budget.decided", orderId, { status: "aprobado", channel: "presencial", approverName: input.approverName, relation: input.relation, photoId, by: shop.actor }, "Presupuesto aprobado en persona en el mostrador");
+  const code6 = workOrderCode(number2);
+  const label5 = `${String(order.make)} ${String(order.model)} ${String(order.year)}`;
+  const who = input.relation === "titular" ? input.approverName : `${input.approverName}, a quien autorizaste`;
+  await notify(conn, String(order.ownerId), `inperson:${orderId}:${photoId}`, "care.budget", `\u{1F9FE} ${shop.name} registr\xF3 que ${who} aprob\xF3 en persona el presupuesto ${code6} de tu ${label5} por ${formatUsd2(Number(order.total))}, con la foto del papel firmado. Si no lo aprobaste, responde en las pr\xF3ximas ${OBJECTION_HOURS} horas: Objetar aprobaci\xF3n ${code6} | motivo`);
+  return { message: `Aprobaci\xF3n en persona de ${code6} registrada (${input.approverName}, ${input.relation}). Avisamos al due\xF1o del veh\xEDculo: puede objetarla en ${OBJECTION_HOURS} horas. Ya puedes iniciar el trabajo.` };
+}
+async function objectInPersonApproval(conn, userId, role, number2, reason, fail28) {
+  if (role !== "dueno")
+    fail28("FORBIDDEN");
+  const scope = await decisionScope(conn, userId);
+  const [order] = await rows7(conn, "SELECT w.id, w.status, w.shopId, s.userId AS shopUserId FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.number = ? AND " + scope.where("w") + " FOR UPDATE", [number2, ...scope.args]);
+  if (!order)
+    fail28("NOT_FOUND");
+  let approval;
+  try {
+    [approval] = await rows7(conn, "SELECT objectionUntil, objectedAt, (objectionUntil > UTC_TIMESTAMP(3)) AS open FROM `WorkOrderInPersonApproval` WHERE workOrderId = ? FOR UPDATE", [order.id]);
+  } catch (err4) {
+    if (isMissing5(err4))
+      fail28("NOT_FOUND");
+    throw err4;
+  }
+  if (!approval)
+    fail28("NOT_FOUND");
+  if (approval.objectedAt || Number(approval.open) !== 1 || !IN_PROGRESS.includes(String(order.status)))
+    fail28("OBJECTION_CLOSED");
+  const orderId = String(order.id);
+  await conn.query("UPDATE `WorkOrderInPersonApproval` SET objectedAt = UTC_TIMESTAMP(3), objectionReason = ? WHERE workOrderId = ?", [reason, orderId]);
+  await conn.query("UPDATE `WorkOrder` SET status = 'presupuesto_enviado', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [orderId]);
+  await audit(conn, userId, "dueno", "workorder.budget.objected", orderId, { from: String(order.status), to: "presupuesto_enviado", channel: "presencial" }, reason);
+  const code6 = workOrderCode(number2);
+  const admins = await rows7(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND role = 'admin' AND userId IS NOT NULL", [order.shopId]);
+  for (const recipient of /* @__PURE__ */ new Set([String(order.shopUserId), ...admins.map((a) => String(a.userId))]))
+    await notify(conn, recipient, `inperson-objected:${orderId}:${recipient}`, "care.budget", `\u26D4 El due\xF1o del veh\xEDculo objet\xF3 la aprobaci\xF3n en persona del presupuesto ${code6}: ${reason}. Det\xE9n el trabajo: la orden volvi\xF3 a esperar que \xE9l apruebe el presupuesto.`);
+  return { userId, message: `Registramos tu objeci\xF3n a la aprobaci\xF3n en persona de ${code6}. El taller debe detener el trabajo. Decide el presupuesto cuando quieras: Aprobar ${code6} \xB7 Rechazar ${code6} | motivo` };
+}
+async function inPersonStates(conn, orderIds) {
+  const out = /* @__PURE__ */ new Map();
+  if (!orderIds.length)
+    return out;
+  try {
+    for (const r of await rows7(conn, "SELECT workOrderId, approverName, relation, objectionUntil, objectedAt, (objectionUntil > UTC_TIMESTAMP(3)) AS open FROM `WorkOrderInPersonApproval` WHERE workOrderId IN (?)", [orderIds])) {
+      out.set(String(r.workOrderId), { approverName: String(r.approverName), relation: String(r.relation), until: r.objectionUntil, objected: !!r.objectedAt, canObject: !r.objectedAt && Number(r.open) === 1 });
+    }
+  } catch (err4) {
+    if (!isMissing5(err4))
+      throw err4;
+  }
+  return out;
+}
+var rows7, MISSING6, isMissing5, OBJECTION_HOURS, IN_PROGRESS, IN_PERSON_STATEMENTS;
+var init_in_person_approval = __esm({
+  "packages/api/dist/infrastructure/messaging/in-person-approval.js"() {
+    "use strict";
+    init_workflow();
+    init_fleet_access();
+    init_supply_store();
+    rows7 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    MISSING6 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
+    isMissing5 = (err4) => MISSING6.includes(String(err4.code));
+    OBJECTION_HOURS = 24;
+    IN_PROGRESS = ["aprobado", "en_ejecucion", "esperando_repuesto"];
+    IN_PERSON_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderInPersonApproval", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderInPersonApproval` (`workOrderId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `approverName` VARCHAR(80) NOT NULL, `relation` VARCHAR(20) NOT NULL, `photoId` VARCHAR(191) NOT NULL, `total` DECIMAL(10,2) NOT NULL, `recordedBy` VARCHAR(191) NOT NULL, `recordedAt` DATETIME(3) NOT NULL, `objectionUntil` DATETIME(3) NOT NULL, `objectedAt` DATETIME(3) NULL, `objectionReason` VARCHAR(300) NULL, PRIMARY KEY (`workOrderId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/courses-statements.js
+var T4, COURSES_TABLES, COURSES_STATEMENTS;
+var init_courses_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/courses-statements.js"() {
+    "use strict";
+    T4 = "CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    COURSES_TABLES = ["ExpertProfile", "Course", "Lesson", "Question", "Option", "Enrollment", "LessonProgress", "Certificate", "InviteCode", "CourseChange", "ContentReport"];
+    COURSES_STATEMENTS = [
+      { kind: "createTable", target: "ExpertProfile", sql: `CREATE TABLE IF NOT EXISTS \`ExpertProfile\` (userId VARCHAR(191) PRIMARY KEY, especialidades JSON NOT NULL, verificationStatus ENUM('pendiente','verificado','rechazado') NOT NULL DEFAULT 'pendiente', motivo TEXT NULL, verifiedAt DATETIME(3) NULL, tipoDocumentoRevisado VARCHAR(80) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), CONSTRAINT ExpertProfile_user_fkey FOREIGN KEY (userId) REFERENCES \`User\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Course", sql: `CREATE TABLE IF NOT EXISTS \`Course\` (id VARCHAR(191) PRIMARY KEY, expertId VARCHAR(191) NOT NULL, slug VARCHAR(191) NOT NULL UNIQUE, code VARCHAR(24) NOT NULL UNIQUE, titulo VARCHAR(191) NOT NULL, especialidad VARCHAR(100) NOT NULL, nivel VARCHAR(40) NOT NULL, horas INTEGER NOT NULL, precioUsd DECIMAL(10,2) NULL, notaMinima DECIMAL(5,2) NOT NULL DEFAULT 70, estado ENUM('borrador','en_revision','publicado','oculto') NOT NULL DEFAULT 'borrador', inscripcionesAbiertas BOOLEAN NOT NULL DEFAULT TRUE, firstPublishedAt DATETIME(3) NULL, altoVoltajeGas BOOLEAN NOT NULL DEFAULT FALSE, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX Course_expert_idx(expertId), INDEX Course_catalog_idx(estado, especialidad, nivel), CONSTRAINT Course_expert_fkey FOREIGN KEY (expertId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Lesson", sql: `CREATE TABLE IF NOT EXISTS \`Lesson\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, orden INTEGER NOT NULL, titulo VARCHAR(191) NOT NULL, videoUrl VARCHAR(2048) NULL, pdfUrl VARCHAR(2048) NULL, texto VARCHAR(900) NULL, UNIQUE KEY Lesson_course_order_key(courseId, orden), INDEX Lesson_course_idx(courseId), CONSTRAINT Lesson_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Question", sql: `CREATE TABLE IF NOT EXISTS \`Question\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, enunciado TEXT NOT NULL, orden INTEGER NOT NULL, INDEX Question_course_idx(courseId), CONSTRAINT Question_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Option", sql: `CREATE TABLE IF NOT EXISTS \`Option\` (id VARCHAR(191) PRIMARY KEY, questionId VARCHAR(191) NOT NULL, letra VARCHAR(8) NOT NULL, texto TEXT NOT NULL, correcta BOOLEAN NOT NULL DEFAULT FALSE, UNIQUE KEY Option_question_letter_key(questionId, letra), INDEX Option_question_idx(questionId), CONSTRAINT Option_question_fkey FOREIGN KEY (questionId) REFERENCES \`Question\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Enrollment", sql: `CREATE TABLE IF NOT EXISTS \`Enrollment\` (id VARCHAR(191) PRIMARY KEY, code VARCHAR(24) NOT NULL UNIQUE, courseId VARCHAR(191) NOT NULL, userId VARCHAR(191) NOT NULL, estado ENUM('solicitada','pendiente','activa','rechazada','revocada') NOT NULL DEFAULT 'solicitada', comprobante VARCHAR(2048) NULL, beca BOOLEAN NOT NULL DEFAULT FALSE, compartirConTaller BOOLEAN NOT NULL DEFAULT FALSE, certificadoPublico BOOLEAN NOT NULL DEFAULT FALSE, consentVersion VARCHAR(40) NOT NULL, consentAt DATETIME(3) NOT NULL, respuestas JSON NULL, nota DECIMAL(5,2) NULL, aprobadoAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY Enrollment_course_user_key(courseId,userId), INDEX Enrollment_user_idx(userId, estado), INDEX Enrollment_course_idx(courseId, estado), CONSTRAINT Enrollment_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE RESTRICT ON UPDATE CASCADE, CONSTRAINT Enrollment_user_fkey FOREIGN KEY (userId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "LessonProgress", sql: `CREATE TABLE IF NOT EXISTS \`LessonProgress\` (id VARCHAR(191) PRIMARY KEY, enrollmentId VARCHAR(191) NOT NULL, lessonId VARCHAR(191) NOT NULL, completadoAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), UNIQUE KEY LessonProgress_enrollment_lesson_key(enrollmentId,lessonId), CONSTRAINT LessonProgress_enrollment_fkey FOREIGN KEY (enrollmentId) REFERENCES \`Enrollment\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT LessonProgress_lesson_fkey FOREIGN KEY (lessonId) REFERENCES \`Lesson\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "Certificate", sql: `CREATE TABLE IF NOT EXISTS \`Certificate\` (id VARCHAR(191) PRIMARY KEY, code VARCHAR(24) NOT NULL UNIQUE, enrollmentId VARCHAR(191) NOT NULL UNIQUE, publico BOOLEAN NOT NULL DEFAULT FALSE, emitidoAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), CONSTRAINT Certificate_enrollment_fkey FOREIGN KEY (enrollmentId) REFERENCES \`Enrollment\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "InviteCode", sql: `CREATE TABLE IF NOT EXISTS \`InviteCode\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, code VARCHAR(40) NOT NULL UNIQUE, cupo INTEGER NOT NULL, usados INTEGER NOT NULL DEFAULT 0, venceAt DATETIME(3) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX InviteCode_course_idx(courseId), CONSTRAINT InviteCode_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "CourseChange", sql: `CREATE TABLE IF NOT EXISTS \`CourseChange\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, actorUserId VARCHAR(191) NOT NULL, campo VARCHAR(191) NOT NULL, antes TEXT NULL, despues TEXT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX CourseChange_course_idx(courseId,createdAt), CONSTRAINT CourseChange_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT CourseChange_actor_fkey FOREIGN KEY (actorUserId) REFERENCES \`User\`(id) ON DELETE RESTRICT ON UPDATE CASCADE) ${T4}` },
+      { kind: "createTable", target: "ContentReport", sql: `CREATE TABLE IF NOT EXISTS \`ContentReport\` (id VARCHAR(191) PRIMARY KEY, courseId VARCHAR(191) NOT NULL, lessonId VARCHAR(191) NULL, reporterUserId VARCHAR(191) NULL, motivo TEXT NOT NULL, estado VARCHAR(24) NOT NULL DEFAULT 'pendiente', createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX ContentReport_course_idx(courseId,estado), CONSTRAINT ContentReport_course_fkey FOREIGN KEY (courseId) REFERENCES \`Course\`(id) ON DELETE CASCADE ON UPDATE CASCADE, CONSTRAINT ContentReport_lesson_fkey FOREIGN KEY (lessonId) REFERENCES \`Lesson\`(id) ON DELETE SET NULL ON UPDATE CASCADE, CONSTRAINT ContentReport_reporter_fkey FOREIGN KEY (reporterUserId) REFERENCES \`User\`(id) ON DELETE SET NULL ON UPDATE CASCADE) ${T4}` },
+      { kind: "addColumn", target: "ExpertProfile.tokenHash", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenHash` CHAR(64) NULL" },
+      { kind: "addColumn", target: "ExpertProfile.tokenExpiresAt", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenExpiresAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "ExpertProfile.tokenUsedAt", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `tokenUsedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "ExpertProfile.documento", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `documento` MEDIUMBLOB NULL" },
+      { kind: "addColumn", target: "ExpertProfile.documentoMime", sql: "ALTER TABLE `ExpertProfile` ADD COLUMN `documentoMime` VARCHAR(80) NULL" },
+      { kind: "addColumn", target: "Course.motivoRevision", sql: "ALTER TABLE `Course` ADD COLUMN `motivoRevision` TEXT NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/comprobante-statements.js
+var COMPROBANTE_TABLES, T5, COMPROBANTE_STATEMENTS;
+var init_comprobante_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/comprobante-statements.js"() {
+    "use strict";
+    COMPROBANTE_TABLES = ["WorkOrderAssignment", "VehicleTransfer", "VehicleRecordPhoto", "InboundMedia"];
+    T5 = "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    COMPROBANTE_STATEMENTS = [
+      { kind: "createTable", target: "WorkOrderAssignment", sql: `CREATE TABLE IF NOT EXISTS \`WorkOrderAssignment\` (\`workOrderId\` VARCHAR(191) NOT NULL, \`memberUserId\` VARCHAR(191) NOT NULL, \`assignedBy\` VARCHAR(191) NOT NULL, \`assignedAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`workOrderId\`), KEY \`WorkOrderAssignment_member_idx\` (\`memberUserId\`, \`assignedAt\`)) ${T5}` },
+      { kind: "createTable", target: "VehicleTransfer", sql: `CREATE TABLE IF NOT EXISTS \`VehicleTransfer\` (\`id\` VARCHAR(191) NOT NULL, \`codeHash\` VARCHAR(64) NOT NULL, \`vehicleId\` VARCHAR(191) NOT NULL, \`fromUserId\` VARCHAR(191) NOT NULL, \`status\` VARCHAR(20) NOT NULL DEFAULT 'pending', \`expiresAt\` DATETIME(3) NOT NULL, \`toUserId\` VARCHAR(191) NULL, \`usedAt\` DATETIME(3) NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), UNIQUE KEY \`VehicleTransfer_codeHash_key\` (\`codeHash\`), KEY \`VehicleTransfer_vehicle_idx\` (\`vehicleId\`, \`status\`)) ${T5}` },
+      { kind: "createTable", target: "VehicleRecordPhoto", sql: `CREATE TABLE IF NOT EXISTS \`VehicleRecordPhoto\` (\`id\` VARCHAR(191) NOT NULL, \`vehicleId\` VARCHAR(191) NOT NULL, \`serviceId\` VARCHAR(80) NOT NULL, \`recordId\` VARCHAR(191) NULL, \`mime\` VARCHAR(20) NOT NULL, \`data\` MEDIUMBLOB NOT NULL, \`createdBy\` VARCHAR(191) NOT NULL, \`createdRole\` VARCHAR(20) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), KEY \`VehicleRecordPhoto_vehicle_idx\` (\`vehicleId\`, \`serviceId\`, \`createdAt\`)) ${T5}` },
+      { kind: "createTable", target: "InboundMedia", sql: `CREATE TABLE IF NOT EXISTS \`InboundMedia\` (\`wamid\` VARCHAR(191) NOT NULL, \`mime\` VARCHAR(20) NOT NULL, \`data\` MEDIUMBLOB NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`wamid\`), KEY \`InboundMedia_createdAt_idx\` (\`createdAt\`)) ${T5}` }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/founder-statements.js
+var FOUNDER_TABLES, FOUNDER_STATEMENTS;
+var init_founder_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/founder-statements.js"() {
+    "use strict";
+    FOUNDER_TABLES = ["FounderInvite"];
+    FOUNDER_STATEMENTS = [
+      { kind: "addColumn", target: "Shop.founder", sql: "ALTER TABLE `Shop` ADD COLUMN `founder` BOOLEAN NOT NULL DEFAULT false" },
+      { kind: "createTable", target: "FounderInvite", sql: "CREATE TABLE IF NOT EXISTS `FounderInvite` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NULL, `shopId` VARCHAR(191) NULL, `phone` VARCHAR(20) NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'borrador', `tokenHash` CHAR(64) NULL, `profile` JSON NULL, `sends` INT NOT NULL DEFAULT 0, `sentAt` DATETIME(3) NULL, `answeredAt` DATETIME(3) NULL, `answeredVia` VARCHAR(20) NULL, `createdBy` VARCHAR(191) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `FounderInvite_tokenHash_key` (`tokenHash`), KEY `FounderInvite_phone_idx` (`phone`, `status`), KEY `FounderInvite_status_idx` (`status`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/shop-cover-statements.js
+var SHOP_COVER_STATEMENTS, SHOP_PHOTO_TABLES;
+var init_shop_cover_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/shop-cover-statements.js"() {
+    "use strict";
+    SHOP_COVER_STATEMENTS = [
+      { kind: "addColumn", target: "Shop.coverMime", sql: "ALTER TABLE `Shop` ADD COLUMN `coverMime` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "Shop.coverPhoto", sql: "ALTER TABLE `Shop` ADD COLUMN `coverPhoto` MEDIUMBLOB NULL" },
+      { kind: "addColumn", target: "Shop.coverUpdatedAt", sql: "ALTER TABLE `Shop` ADD COLUMN `coverUpdatedAt` DATETIME(3) NULL" },
+      // Perfil completo del taller (23/11/2026): descripción, años de experiencia, logotipo y galería de fotos.
+      { kind: "addColumn", target: "Shop.description", sql: "ALTER TABLE `Shop` ADD COLUMN `description` TEXT NULL" },
+      { kind: "addColumn", target: "Shop.experienceYears", sql: "ALTER TABLE `Shop` ADD COLUMN `experienceYears` SMALLINT NULL" },
+      { kind: "createTable", target: "ShopPhoto", sql: "CREATE TABLE IF NOT EXISTS `ShopPhoto` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `kind` VARCHAR(10) NOT NULL, `mime` VARCHAR(20) NOT NULL, `data` MEDIUMBLOB NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopPhoto_shop_idx` (`shopId`, `kind`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      // La descripción que el equipo cargó en la ficha del fundador pasa a su perfil si aún no tiene una.
+      { kind: "update", target: "Shop.description", sql: "UPDATE `Shop` s JOIN `FounderInvite` f ON f.shopId = s.id SET s.description = JSON_UNQUOTE(JSON_EXTRACT(f.profile, '$.descripcion')) WHERE s.description IS NULL AND JSON_TYPE(JSON_EXTRACT(f.profile, '$.descripcion')) = 'STRING'" }
+    ];
+    SHOP_PHOTO_TABLES = ["ShopPhoto"];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/plan-record-statements.js
+var PLAN_RECORD_STATEMENTS;
+var init_plan_record_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/plan-record-statements.js"() {
+    "use strict";
+    PLAN_RECORD_STATEMENTS = [
+      { kind: "addColumn", target: "VehicleServiceRecord.detail", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `detail` VARCHAR(500) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.parts", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `parts` JSON NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.costUsd", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `costUsd` DECIMAL(10,2) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.shopName", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `shopName` VARCHAR(120) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.technician", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `technician` VARCHAR(80) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.finding", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `finding` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.nextDueAt", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `nextDueAt` DATE NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.nextDueKm", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `nextDueKm` INTEGER NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.appointmentId", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `appointmentId` VARCHAR(191) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.updatedAt", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.updatedBy", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedBy` VARCHAR(191) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.operation", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `operation` VARCHAR(600) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.procedureRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `procedureRef` VARCHAR(200) NULL" },
+      // Como la guía del manual (01/12/2026): herramientas usadas, tiempo real y pares de apriete aplicados.
+      { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
+      // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
+      { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
+      // Con qué plan se hizo (P6, 02/12/2026): fuente, edición y fecha de verificación del manual.
+      { kind: "addColumn", target: "VehicleServiceRecord.planRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `planRef` VARCHAR(240) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
+      { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
+      // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
+      { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
+      { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" },
+      // Notas de la cita (01/12/2026): lo que el dueño le aclara al taller y lo que el taller le anota al dueño.
+      { kind: "addColumn", target: "Appointment.ownerNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `ownerNote` VARCHAR(300) NULL" },
+      { kind: "addColumn", target: "Appointment.shopNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `shopNote` VARCHAR(300) NULL" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/shop-form-statements.js
+var SHOP_FORM_TABLES, SHOP_FORM_STATEMENTS;
+var init_shop_form_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/shop-form-statements.js"() {
+    "use strict";
+    SHOP_FORM_TABLES = ["ShopFormTemplate", "ShopFormEntry"];
+    SHOP_FORM_STATEMENTS = [
+      { kind: "createTable", target: "ShopFormTemplate", sql: "CREATE TABLE IF NOT EXISTS `ShopFormTemplate` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(60) NOT NULL, `purpose` VARCHAR(10) NOT NULL, `fields` JSON NOT NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopFormTemplate_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "ShopFormEntry", sql: "CREATE TABLE IF NOT EXISTS `ShopFormEntry` (`id` VARCHAR(191) NOT NULL, `templateId` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `vehicleId` VARCHAR(191) NOT NULL, `serviceRecordId` VARCHAR(191) NULL, `templateName` VARCHAR(60) NOT NULL, `values` JSON NOT NULL, `note` VARCHAR(300) NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopFormEntry_vehicle_idx` (`vehicleId`, `createdAt`), KEY `ShopFormEntry_template_idx` (`templateId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/directory-statements.js
+var DIRECTORY_TABLES, DIRECTORY_STATEMENTS;
+var init_directory_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/directory-statements.js"() {
+    "use strict";
+    DIRECTORY_TABLES = ["DirectoryShop"];
+    DIRECTORY_STATEMENTS = [
+      { kind: "createTable", target: "DirectoryShop", sql: "CREATE TABLE IF NOT EXISTS `DirectoryShop` (`id` VARCHAR(191) NOT NULL, `name` VARCHAR(120) NOT NULL, `city` VARCHAR(80) NOT NULL, `zone` VARCHAR(80) NULL, `services` JSON NOT NULL, `source` VARCHAR(120) NOT NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `DirectoryShop_place_key` (`name`, `city`), KEY `DirectoryShop_city_idx` (`city`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/vat-statements.js
+var VAT_STATEMENTS;
+var init_vat_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/vat-statements.js"() {
+    "use strict";
+    VAT_STATEMENTS = [
+      { kind: "addColumn", target: "Shop.chargesVat", sql: "ALTER TABLE `Shop` ADD COLUMN `chargesVat` BOOLEAN NOT NULL DEFAULT FALSE" },
+      { kind: "addColumn", target: "Store.chargesVat", sql: "ALTER TABLE `Store` ADD COLUMN `chargesVat` BOOLEAN NOT NULL DEFAULT FALSE" },
+      { kind: "addColumn", target: "WorkOrder.vatUsd", sql: "ALTER TABLE `WorkOrder` ADD COLUMN `vatUsd` DECIMAL(10,2) NOT NULL DEFAULT 0" },
+      { kind: "addColumn", target: "LocalOffer.vatUsd", sql: "ALTER TABLE `LocalOffer` ADD COLUMN `vatUsd` DECIMAL(10,2) NOT NULL DEFAULT 0" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/operator-key-statements.js
+var OPERATOR_KEY_TABLES, OPERATOR_KEY_STATEMENTS;
+var init_operator_key_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/operator-key-statements.js"() {
+    "use strict";
+    OPERATOR_KEY_TABLES = ["OperatorKey"];
+    OPERATOR_KEY_STATEMENTS = [
+      {
+        kind: "createTable",
+        target: "OperatorKey",
+        sql: "CREATE TABLE IF NOT EXISTS `OperatorKey` (id VARCHAR(191) PRIMARY KEY, name VARCHAR(80) NOT NULL, keyHash CHAR(64) NOT NULL, scopes VARCHAR(191) NOT NULL, createdByUserId VARCHAR(191) NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), lastUsedAt DATETIME(3) NULL, revokedAt DATETIME(3) NULL, revokedByUserId VARCHAR(191) NULL, UNIQUE KEY OperatorKey_keyHash_key (keyHash)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+      }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/ad-statements.js
+var AD_TABLES, AD_STATEMENTS;
+var init_ad_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/ad-statements.js"() {
+    "use strict";
+    AD_TABLES = ["AdCampaign"];
+    AD_STATEMENTS = [
+      // Consentimiento aparte para recibir publicidad por WhatsApp (LOPDP): vacío por defecto; BAJA lo borra.
+      { kind: "addColumn", target: "User.adsOptInAt", sql: "ALTER TABLE `User` ADD COLUMN `adsOptInAt` DATETIME(3) NULL" },
+      { kind: "createTable", target: "AdCampaign", sql: "CREATE TABLE IF NOT EXISTS `AdCampaign` (`id` VARCHAR(191) NOT NULL, `ownerUserId` VARCHAR(191) NOT NULL, `businessKind` VARCHAR(10) NOT NULL, `businessId` VARCHAR(191) NOT NULL, `businessName` VARCHAR(191) NOT NULL, `title` VARCHAR(80) NOT NULL, `body` VARCHAR(280) NOT NULL, `linkUrl` VARCHAR(300) NULL, `imageMime` VARCHAR(20) NULL, `imageData` MEDIUMBLOB NULL, `formats` VARCHAR(60) NOT NULL, `city` VARCHAR(80) NOT NULL, `zone` VARCHAR(80) NULL, `startDate` DATE NOT NULL, `endDate` DATE NOT NULL, `days` INT NOT NULL, `subtotalUsd` DECIMAL(10,2) NOT NULL, `ivaUsd` DECIMAL(10,2) NOT NULL, `totalUsd` DECIMAL(10,2) NOT NULL, `status` VARCHAR(20) NOT NULL DEFAULT 'borrador', `proofMime` VARCHAR(20) NULL, `proofData` MEDIUMBLOB NULL, `proofReference` VARCHAR(120) NULL, `submittedAt` DATETIME(3) NULL, `decidedAt` DATETIME(3) NULL, `decidedBy` VARCHAR(191) NULL, `rejectReason` VARCHAR(191) NULL, `paymentSentAt` DATETIME(3) NULL, `invoiceNumber` VARCHAR(40) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `AdCampaign_owner_idx` (`ownerUserId`, `createdAt`), KEY `AdCampaign_status_idx` (`status`, `startDate`, `endDate`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/shop-catalog-statements.js
+var SHOP_CATALOG_TABLES, SHOP_CATALOG_STATEMENTS;
+var init_shop_catalog_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/shop-catalog-statements.js"() {
+    "use strict";
+    SHOP_CATALOG_TABLES = ["ShopService", "ShopBranch"];
+    SHOP_CATALOG_STATEMENTS = [
+      { kind: "createTable", target: "ShopService", sql: "CREATE TABLE IF NOT EXISTS `ShopService` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(80) NOT NULL, `description` VARCHAR(200) NULL, `priceUsd` DECIMAL(10,2) NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopService_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "createTable", target: "ShopBranch", sql: "CREATE TABLE IF NOT EXISTS `ShopBranch` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `name` VARCHAR(80) NOT NULL, `address` VARCHAR(200) NOT NULL, `phone` VARCHAR(20) NULL, `hours` VARCHAR(120) NULL, `mapUrl` VARCHAR(300) NULL, `active` BOOLEAN NOT NULL DEFAULT true, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `ShopBranch_shop_idx` (`shopId`, `active`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/notification-statements.js
+var NOTIFICATION_TABLES, NOTIFICATION_STATEMENTS;
+var init_notification_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/notification-statements.js"() {
+    "use strict";
+    NOTIFICATION_TABLES = ["WorkOrderMessage", "PushSubscription"];
+    NOTIFICATION_STATEMENTS = [
+      // inbox: los avisos anteriores quedan en 0 (cuentan como leídos); los nuevos nacen en 1.
+      { kind: "addColumn", target: "NotificationOutbox.inbox", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `inbox` TINYINT(1) NOT NULL DEFAULT 0" },
+      { kind: "modifyColumn", target: "NotificationOutbox.inbox", sql: "ALTER TABLE `NotificationOutbox` MODIFY COLUMN `inbox` TINYINT(1) NOT NULL DEFAULT 1" },
+      { kind: "addColumn", target: "NotificationOutbox.readAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `readAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "NotificationOutbox.pushedAt", sql: "ALTER TABLE `NotificationOutbox` ADD COLUMN `pushedAt` DATETIME(3) NULL" },
+      { kind: "createIndex", target: "NotificationOutbox.NotificationOutbox_inbox_idx", sql: "CREATE INDEX `NotificationOutbox_inbox_idx` ON `NotificationOutbox` (`recipientUserId`, `inbox`, `readAt`)" },
+      { kind: "createTable", target: "WorkOrderMessage", sql: "CREATE TABLE IF NOT EXISTS `WorkOrderMessage` (`id` VARCHAR(191) NOT NULL, `workOrderId` VARCHAR(191) NOT NULL, `authorId` VARCHAR(191) NOT NULL, `side` VARCHAR(10) NOT NULL, `body` VARCHAR(500) NOT NULL, `readAt` DATETIME(3) NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), KEY `WorkOrderMessage_order_idx` (`workOrderId`, `createdAt`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
+      { kind: "addColumn", target: "Alert.pausedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `pausedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "Alert.pausedBy", sql: "ALTER TABLE `Alert` ADD COLUMN `pausedBy` VARCHAR(10) NULL" },
+      { kind: "addColumn", target: "Alert.deletedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `deletedAt` DATETIME(3) NULL" },
+      { kind: "addColumn", target: "Alert.updatedAt", sql: "ALTER TABLE `Alert` ADD COLUMN `updatedAt` DATETIME(3) NULL" },
+      { kind: "createTable", target: "PushSubscription", sql: "CREATE TABLE IF NOT EXISTS `PushSubscription` (`id` VARCHAR(191) NOT NULL, `userId` VARCHAR(191) NOT NULL, `endpointHash` CHAR(64) NOT NULL, `endpoint` VARCHAR(1000) NOT NULL, `p256dh` VARCHAR(200) NOT NULL, `auth` VARCHAR(100) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (`id`), UNIQUE KEY `PushSubscription_endpoint_key` (`endpointHash`), KEY `PushSubscription_user_idx` (`userId`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
+    ];
+  }
+});
+
+// packages/api/dist/infrastructure/schema-setup/chat-statements.js
+var CHAT_TABLES, T6, CHAT_STATEMENTS;
+var init_chat_statements = __esm({
+  "packages/api/dist/infrastructure/schema-setup/chat-statements.js"() {
+    "use strict";
+    CHAT_TABLES = ["ChatMessage", "ChatRead", "ChatBlock", "ChatReport"];
+    T6 = "DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci";
+    CHAT_STATEMENTS = [
+      { kind: "createTable", target: "ChatMessage", sql: `CREATE TABLE IF NOT EXISTS \`ChatMessage\` (\`id\` VARCHAR(191) NOT NULL, \`threadKey\` VARCHAR(100) NOT NULL, \`authorId\` VARCHAR(191) NOT NULL, \`body\` VARCHAR(500) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`id\`), KEY \`ChatMessage_thread_idx\` (\`threadKey\`, \`createdAt\`)) ${T6}` },
+      { kind: "createTable", target: "ChatRead", sql: `CREATE TABLE IF NOT EXISTS \`ChatRead\` (\`threadKey\` VARCHAR(100) NOT NULL, \`userId\` VARCHAR(191) NOT NULL, \`readAt\` DATETIME(3) NOT NULL, PRIMARY KEY (\`threadKey\`, \`userId\`)) ${T6}` },
+      { kind: "createTable", target: "ChatBlock", sql: `CREATE TABLE IF NOT EXISTS \`ChatBlock\` (\`threadKey\` VARCHAR(100) NOT NULL, \`userId\` VARCHAR(191) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY (\`threadKey\`, \`userId\`)) ${T6}` },
+      { kind: "createTable", target: "ChatReport", sql: `CREATE TABLE IF NOT EXISTS \`ChatReport\` (\`id\` VARCHAR(191) NOT NULL, \`threadKey\` VARCHAR(100) NOT NULL, \`reporterId\` VARCHAR(191) NOT NULL, \`reason\` VARCHAR(300) NOT NULL, \`createdAt\` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), \`resolvedAt\` DATETIME(3) NULL, \`resolvedBy\` VARCHAR(191) NULL, PRIMARY KEY (\`id\`), KEY \`ChatReport_open_idx\` (\`resolvedAt\`, \`createdAt\`)) ${T6}` }
+    ];
+  }
+});
+
 // packages/api/dist/infrastructure/schema-setup/apply.js
 var apply_exports = {};
 __export(apply_exports, {
@@ -24440,6 +24569,8 @@ function missingDbEnv(env = process.env) {
   return DB_ENV.filter((name) => !env[name]?.trim());
 }
 async function openConnection(env = process.env) {
+  if (env === process.env && connectionPoolEnabled())
+    return borrowConnection();
   const mysql = await Promise.resolve().then(() => __toESM(require_promise(), 1));
   let conn;
   if (env.DATABASE_URL?.trim()) {
@@ -24569,6 +24700,7 @@ var ALL_STATEMENTS, EXPECTED_TABLES2, DB_ENV, tableExists, columnExists, indexEx
 var init_apply = __esm({
   "packages/api/dist/infrastructure/schema-setup/apply.js"() {
     "use strict";
+    init_connection_pool();
     init_local_agent_statements();
     init_local_marketplace_statements();
     init_statements();
@@ -147704,6 +147836,23 @@ var init_admin = __esm({
   }
 });
 
+// packages/api/dist/middleware/error-handler.js
+function installErrorHandler(app2, production = process.env.NODE_ENV === "production") {
+  app2.setErrorHandler((error, request, reply) => {
+    const statusCode = typeof error.statusCode === "number" && error.statusCode >= 400 ? error.statusCode : 500;
+    if (statusCode < 500)
+      return reply.send(error);
+    request.log.error({ err: error }, "Unhandled error");
+    return reply.code(statusCode).send({
+      data: null,
+      error: {
+        code: "INTERNAL_ERROR",
+        message: production ? "Internal server error" : error.message || "Unknown error"
+      }
+    });
+  });
+}
+
 // packages/api/dist/middleware/body-guard.js
 var MAX_ARRAY_ITEMS = 1e3;
 var MAX_DEPTH = 32;
@@ -163352,6 +163501,7 @@ var PLAN_STYLES = `
 // packages/api/dist/server.js
 init_catalog_store();
 init_apply();
+init_connection_pool();
 init_settings_store();
 init_whatsapp_number();
 init_platform();
@@ -165600,9 +165750,14 @@ var app = (0, import_fastify.default)({
     level: process.env.NODE_ENV === "production" ? "info" : "debug"
   }
 });
+if (missingDbEnv().length === 0 && process.env.DB_POOL !== "off") {
+  await enableConnectionPool();
+  app.addHook("onClose", async () => closeConnectionPool());
+}
 installSecurity(app, process.env.NODE_ENV === "production" ? {} : { rules: scaledRules(Number(process.env.RATE_LIMIT_SCALE)) });
 installPaletas(app);
 installBodyGuard(app);
+installErrorHandler(app);
 app.addHook("onSend", sessionMenuOnSend);
 registrarFuentes(app);
 await app.register(import_cors.default, {
@@ -165807,28 +165962,6 @@ app.setNotFoundHandler((request, reply) => {
     return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
   const nonce2 = randomBytes33(16).toString("base64");
   return reply.code(404).type("text/html; charset=utf-8").header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).send(noEncontradaHtml(nonce2));
-});
-app.setErrorHandler((error, request, reply) => {
-  const statusCode = error.statusCode ?? 500;
-  const code6 = error.code;
-  const message2 = error.message ?? "Unknown error";
-  app.log.error({ err: error, path: request.url }, "Unhandled error");
-  if (statusCode >= 500) {
-    return reply.code(statusCode).send({
-      data: null,
-      error: {
-        code: "INTERNAL_ERROR",
-        message: process.env.NODE_ENV === "production" ? "Internal server error" : message2
-      }
-    });
-  }
-  return reply.code(statusCode).send({
-    data: null,
-    error: {
-      code: code6 ?? "ERROR",
-      message: message2
-    }
-  });
 });
 try {
   await app.listen({ port: PORT, host: HOST });
