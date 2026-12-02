@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5362ee4569b4f63b1566b2155cc12bdaa663ad4c'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e61d92869bf4f77a22e474c6a5e0edbba68034f0'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -24528,7 +24528,8 @@ async function applySchemaNow(conn, statements = ALL_STATEMENTS) {
         status: "failed",
         error: { code: e9.code ?? "UNKNOWN", message: e9.sqlMessage ?? e9.message ?? "Error desconocido" }
       });
-      break;
+      if (!INDEPENDENT_KINDS.has(statement.kind))
+        break;
     }
   }
   const afterTables = (await listTables(conn)).length;
@@ -24542,7 +24543,7 @@ async function applySchemaNow(conn, statements = ALL_STATEMENTS) {
     results
   };
 }
-var ALL_STATEMENTS, EXPECTED_TABLES2, DB_ENV, tableExists, columnExists, indexExists, foreignKeyExists, ALREADY_APPLIED, queue;
+var ALL_STATEMENTS, EXPECTED_TABLES2, DB_ENV, tableExists, columnExists, indexExists, foreignKeyExists, INDEPENDENT_KINDS, ALREADY_APPLIED, queue;
 var init_apply = __esm({
   "packages/api/dist/infrastructure/schema-setup/apply.js"() {
     "use strict";
@@ -24596,6 +24597,7 @@ var init_apply = __esm({
     columnExists = (conn, table2, column2) => count2(conn, "SELECT COUNT(*) AS n FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = ? AND column_name = ?", [table2, column2]);
     indexExists = (conn, table2, index) => count2(conn, "SELECT COUNT(*) AS n FROM information_schema.statistics WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?", [table2, index]);
     foreignKeyExists = (conn, table2, constraint) => count2(conn, "SELECT COUNT(*) AS n FROM information_schema.table_constraints WHERE table_schema = DATABASE() AND table_name = ? AND constraint_name = ? AND constraint_type = 'FOREIGN KEY'", [table2, constraint]);
+    INDEPENDENT_KINDS = /* @__PURE__ */ new Set(["addColumn", "modifyColumn", "update", "createIndex"]);
     ALREADY_APPLIED = /* @__PURE__ */ new Set(["ER_DUP_FIELDNAME", "ER_DUP_KEYNAME", "ER_TABLE_EXISTS_ERROR", "ER_FK_DUP_NAME", "ER_MULTIPLE_PRI_KEY"]);
     queue = Promise.resolve();
   }
@@ -141866,8 +141868,9 @@ function registerSettingsRoutes(app2, deps) {
     let flash;
     try {
       const report = await withConn((conn) => applySchema(conn));
-      const failed = report.results.find((r) => r.status === "failed");
-      flash = failed ? { kind: "error", text: `No se pudo aplicar ${failed.target}: ${failed.error?.message ?? "error desconocido"}` } : { kind: "ok", text: `Base de datos actualizada: ${report.after.tables} tablas.` };
+      const fails = report.results.filter((r) => r.status === "failed");
+      const failed = fails[0];
+      flash = failed ? { kind: "error", text: `No se pudo aplicar ${fails.length} cambio(s) (se aplicaron ${report.applied}): ` + fails.slice(0, 5).map((f) => `${f.target} [${f.error?.code ?? "?"}] ${f.error?.message ?? "error desconocido"}`).join(" \xB7 ") } : { kind: "ok", text: `Base de datos actualizada: ${report.after.tables} tablas.` };
       if (!failed)
         await deps.audit("admin.settings.schema", ctx.session.userId, `Esquema aplicado: ${report.applied} cambios`);
     } catch (err4) {

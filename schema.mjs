@@ -23468,6 +23468,7 @@ async function serverInfo(conn2) {
     mysqlVersion: row?.version ? String(row.version) : null
   };
 }
+var INDEPENDENT_KINDS = /* @__PURE__ */ new Set(["addColumn", "modifyColumn", "update", "createIndex"]);
 var ALREADY_APPLIED = /* @__PURE__ */ new Set(["ER_DUP_FIELDNAME", "ER_DUP_KEYNAME", "ER_TABLE_EXISTS_ERROR", "ER_FK_DUP_NAME", "ER_MULTIPLE_PRI_KEY"]);
 var queue = Promise.resolve();
 function applySchema(conn2, statements = ALL_STATEMENTS) {
@@ -23499,7 +23500,7 @@ async function applySchemaNow(conn2, statements = ALL_STATEMENTS) {
         status: "failed",
         error: { code: e.code ?? "UNKNOWN", message: e.sqlMessage ?? e.message ?? "Error desconocido" }
       });
-      break;
+      if (!INDEPENDENT_KINDS.has(statement.kind)) break;
     }
   }
   const afterTables = (await listTables(conn2)).length;
