@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4389db97715c4c954100289f47de75e9fdd55133'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cd4bf0692315775bfa08ecbbf20e551f4b85d7ea'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -148025,13 +148025,13 @@ async function authenticate(request, reply) {
     request.userId = decoded.sub;
     request.userRole = decoded.role;
   } catch {
-    reply.code(401).send({ data: null, error: { code: "UNAUTHORIZED", message: "Invalid or missing token" } });
+    return reply.code(401).send({ data: null, error: { code: "UNAUTHORIZED", message: "Invalid or missing token" } });
   }
 }
 function requireRole(...roles) {
   return async function roleGuard(request, reply) {
     if (!roles.includes(request.userRole)) {
-      reply.code(403).send({
+      return reply.code(403).send({
         data: null,
         error: { code: "FORBIDDEN", message: `Requires role: ${roles.join(" | ")}` }
       });
