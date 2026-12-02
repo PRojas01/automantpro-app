@@ -23299,10 +23299,17 @@ var PLAN_RECORD_STATEMENTS = [
   { kind: "addColumn", target: "VehicleServiceRecord.updatedBy", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedBy` VARCHAR(191) NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.operation", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `operation` VARCHAR(600) NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.procedureRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `procedureRef` VARCHAR(200) NULL" },
+  // Como la guía del manual (01/12/2026): herramientas usadas, tiempo real y pares de apriete aplicados.
+  { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
+  { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
+  { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
   { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
   // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
   { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
-  { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" }
+  { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" },
+  // Notas de la cita (01/12/2026): lo que el dueño le aclara al taller y lo que el taller le anota al dueño.
+  { kind: "addColumn", target: "Appointment.ownerNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `ownerNote` VARCHAR(300) NULL" },
+  { kind: "addColumn", target: "Appointment.shopNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `shopNote` VARCHAR(300) NULL" }
 ];
 
 // packages/api/src/infrastructure/schema-setup/shop-form-statements.ts

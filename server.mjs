@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='36d0ababddf6eb1b76bda0242780000acb80a090'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5362ee4569b4f63b1566b2155cc12bdaa663ad4c'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -50,8 +50,8 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 // packages/api/dist/application/plans/catalog.js
 function withPremiumQuota(offer) {
   const quota = offer.limits.premiumClients ?? offer.limits.workOrdersPerMonth;
-  const text19 = quota ? `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos: hasta ${quota} mientras tu plan est\xE9 vigente` : `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos mientras tu plan est\xE9 vigente`;
-  return { ...offer, features: offer.features.map((f) => f.startsWith(PREMIUM_CLIENTS_FEATURE) ? text19 : f) };
+  const text20 = quota ? `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos: hasta ${quota} mientras tu plan est\xE9 vigente` : `${PREMIUM_CLIENTS_FEATURE} due\xF1os de autos mientras tu plan est\xE9 vigente`;
+  return { ...offer, features: offer.features.map((f) => f.startsWith(PREMIUM_CLIENTS_FEATURE) ? text20 : f) };
 }
 function formatUsd(value2) {
   return `USD ${value2.toFixed(2).replace(".", ",")}`;
@@ -102,8 +102,8 @@ function offersFor(profile, catalog, includeHidden = false) {
 function findOfferByKey(key2, catalog) {
   return catalog.find((o) => o.key === key2) ?? null;
 }
-function findOfferByName(text19, catalog, profile) {
-  const wanted = fold(text19).replace(/^plan /, "");
+function findOfferByName(text20, catalog, profile) {
+  const wanted = fold(text20).replace(/^plan /, "");
   if (!wanted)
     return null;
   const paid = catalog.filter((o) => !isFreeOffer(o) && o.visible);
@@ -2588,15 +2588,15 @@ function withProfileLink(kind, message2, base, role) {
   if (kind.startsWith("auth.") || kind === "ad.campaign")
     return message2;
   const registered = role === "dueno" || role === "taller" || role === "almacen";
-  const text19 = registered ? message2.replace(/(https:\/\/)?(www\.)?automantpro\.app\/planes\b/g, accountLink("mi-plan", base)) : message2;
+  const text20 = registered ? message2.replace(/(https:\/\/)?(www\.)?automantpro\.app\/planes\b/g, accountLink("mi-plan", base)) : message2;
   const section = registered ? sectionForRole(kind, role) : sectionFor(kind);
-  if (!section || HAS_LINK.test(text19))
-    return text19;
-  if (ASKS_FOR_ACTION.test(text19))
-    return `${text19}
+  if (!section || HAS_LINK.test(text20))
+    return text20;
+  if (ASKS_FOR_ACTION.test(text20))
+    return `${text20}
 O hazlo en tu perfil: ${accountLink(section, base)}`;
-  return registered ? `${text19}
-M\xEDralo en tu panel: ${accountLink(section, base)}` : text19;
+  return registered ? `${text20}
+M\xEDralo en tu panel: ${accountLink(section, base)}` : text20;
 }
 var SECTION_BY_KIND, ASKS_FOR_ACTION, HAS_LINK, site, INFO_SECTION_BY_PREFIX;
 var init_account_links = __esm({
@@ -3190,7 +3190,7 @@ async function warnLow(conn, shop, supply, after, moveId, deps) {
   const ref4 = supplyRef(String(supply.id));
   await deps.notifyTeam(`supply-low:${moveId}`, `\u26A0\uFE0F ${shop.name}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad`);
 }
-async function resolveSupplyLines(conn, shopId, lines, fail27) {
+async function resolveSupplyLines(conn, shopId, lines, fail28) {
   if (!lines.some((l) => l.kind === "insumo"))
     return lines;
   const out = [];
@@ -3200,18 +3200,18 @@ async function resolveSupplyLines(conn, shopId, lines, fail27) {
       continue;
     }
     if (!/^I-[0-9A-F]{6}$/.test(l.description))
-      fail27("SUPPLY_NOT_FOUND");
+      fail28("SUPPLY_NOT_FOUND");
     let supply;
     try {
       [supply] = await rows6(conn, "SELECT id, name, unit, unitPriceUsd FROM `ShopSupply` WHERE shopId = ? AND REPLACE(id, '-', '') LIKE ? LIMIT 1", [shopId, prefixOf(l.description)]);
     } catch (err4) {
       if (isMissing4(err4))
-        fail27("FEATURE_UPDATE_PENDING");
+        fail28("FEATURE_UPDATE_PENDING");
       throw err4;
     }
     if (!supply)
-      fail27("SUPPLY_NOT_FOUND");
-    const unitPrice = l.unitPrice > 0 ? l.unitPrice : supply.unitPriceUsd === null || supply.unitPriceUsd === void 0 ? fail27("SUPPLY_PRICE_REQUIRED") : num(supply.unitPriceUsd);
+      fail28("SUPPLY_NOT_FOUND");
+    const unitPrice = l.unitPrice > 0 ? l.unitPrice : supply.unitPriceUsd === null || supply.unitPriceUsd === void 0 ? fail28("SUPPLY_PRICE_REQUIRED") : num(supply.unitPriceUsd);
     out.push({ ...l, description: `${String(supply.name)} (${String(supply.unit)})`.slice(0, 120), unitPrice, quality: supplyRef(String(supply.id)) });
   }
   return out;
@@ -3273,23 +3273,23 @@ async function notify(conn, recipient, dedup, kind, message2) {
 async function audit(conn, userId, role, event, orderId, after, reason) {
   await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, ?, ?, ?, 'WorkOrder', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID5(), event, userId, role, orderId, JSON.stringify(after), reason.slice(0, 191)]);
 }
-async function recordInPersonApproval(conn, userId, shop, number2, input, fail27) {
+async function recordInPersonApproval(conn, userId, shop, number2, input, fail28) {
   if (!shop.isOwner && !shop.isAdmin)
-    fail27("FORBIDDEN");
+    fail28("FORBIDDEN");
   const [order] = await rows7(conn, "SELECT w.id, w.status, w.total, w.ownerId, w.vehicleId, v.make, v.model, v.year, v.fleetId FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.number = ? AND w.shopId = ? FOR UPDATE", [number2, shop.id]);
   if (!order)
-    fail27("NOT_FOUND");
+    fail28("NOT_FOUND");
   if (order.status !== "presupuesto_enviado")
-    fail27("BUDGET_NOT_PENDING");
+    fail28("BUDGET_NOT_PENDING");
   if (order.fleetId)
-    fail27("IN_PERSON_FLEET");
+    fail28("IN_PERSON_FLEET");
   const orderId = String(order.id);
   const photoId = randomUUID5();
   try {
     await conn.query("INSERT INTO `WorkOrderInPersonApproval` (workOrderId, shopId, approverName, relation, photoId, total, recordedBy, recordedAt, objectionUntil) VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(3), DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? HOUR)) ON DUPLICATE KEY UPDATE approverName = VALUES(approverName), relation = VALUES(relation), photoId = VALUES(photoId), total = VALUES(total), recordedBy = VALUES(recordedBy), recordedAt = VALUES(recordedAt), objectionUntil = VALUES(objectionUntil), objectedAt = NULL, objectionReason = NULL", [orderId, shop.id, input.approverName, input.relation, photoId, order.total, userId, OBJECTION_HOURS]);
   } catch (err4) {
     if (isMissing5(err4))
-      fail27("FEATURE_UPDATE_PENDING");
+      fail28("FEATURE_UPDATE_PENDING");
     throw err4;
   }
   await conn.query("INSERT INTO `WorkOrderPhoto` (id, workOrderId, kind, mime, data, createdBy) VALUES (?, ?, 'aprobacion', ?, ?, ?)", [photoId, orderId, input.photo.mime, input.photo.data, userId]);
@@ -3302,25 +3302,25 @@ async function recordInPersonApproval(conn, userId, shop, number2, input, fail27
   await notify(conn, String(order.ownerId), `inperson:${orderId}:${photoId}`, "care.budget", `\u{1F9FE} ${shop.name} registr\xF3 que ${who} aprob\xF3 en persona el presupuesto ${code6} de tu ${label5} por ${formatUsd2(Number(order.total))}, con la foto del papel firmado. Si no lo aprobaste, responde en las pr\xF3ximas ${OBJECTION_HOURS} horas: Objetar aprobaci\xF3n ${code6} | motivo`);
   return { message: `Aprobaci\xF3n en persona de ${code6} registrada (${input.approverName}, ${input.relation}). Avisamos al due\xF1o del veh\xEDculo: puede objetarla en ${OBJECTION_HOURS} horas. Ya puedes iniciar el trabajo.` };
 }
-async function objectInPersonApproval(conn, userId, role, number2, reason, fail27) {
+async function objectInPersonApproval(conn, userId, role, number2, reason, fail28) {
   if (role !== "dueno")
-    fail27("FORBIDDEN");
+    fail28("FORBIDDEN");
   const scope = await decisionScope(conn, userId);
   const [order] = await rows7(conn, "SELECT w.id, w.status, w.shopId, s.userId AS shopUserId FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.number = ? AND " + scope.where("w") + " FOR UPDATE", [number2, ...scope.args]);
   if (!order)
-    fail27("NOT_FOUND");
+    fail28("NOT_FOUND");
   let approval;
   try {
     [approval] = await rows7(conn, "SELECT objectionUntil, objectedAt, (objectionUntil > UTC_TIMESTAMP(3)) AS open FROM `WorkOrderInPersonApproval` WHERE workOrderId = ? FOR UPDATE", [order.id]);
   } catch (err4) {
     if (isMissing5(err4))
-      fail27("NOT_FOUND");
+      fail28("NOT_FOUND");
     throw err4;
   }
   if (!approval)
-    fail27("NOT_FOUND");
+    fail28("NOT_FOUND");
   if (approval.objectedAt || Number(approval.open) !== 1 || !IN_PROGRESS.includes(String(order.status)))
-    fail27("OBJECTION_CLOSED");
+    fail28("OBJECTION_CLOSED");
   const orderId = String(order.id);
   await conn.query("UPDATE `WorkOrderInPersonApproval` SET objectedAt = UTC_TIMESTAMP(3), objectionReason = ? WHERE workOrderId = ?", [reason, orderId]);
   await conn.query("UPDATE `WorkOrder` SET status = 'presupuesto_enviado', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [orderId]);
@@ -3460,10 +3460,17 @@ var init_plan_record_statements = __esm({
       { kind: "addColumn", target: "VehicleServiceRecord.updatedBy", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `updatedBy` VARCHAR(191) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.operation", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `operation` VARCHAR(600) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.procedureRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `procedureRef` VARCHAR(200) NULL" },
+      // Como la guía del manual (01/12/2026): herramientas usadas, tiempo real y pares de apriete aplicados.
+      { kind: "addColumn", target: "VehicleServiceRecord.tools", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `tools` VARCHAR(300) NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.timeMin", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `timeMin` INT NULL" },
+      { kind: "addColumn", target: "VehicleServiceRecord.torque", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `torque` VARCHAR(300) NULL" },
       { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
       // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
       { kind: "addColumn", target: "Appointment.shareSheet", sql: "ALTER TABLE `Appointment` ADD COLUMN `shareSheet` TINYINT(1) NULL" },
-      { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" }
+      { kind: "addColumn", target: "Appointment.sharePlan", sql: "ALTER TABLE `Appointment` ADD COLUMN `sharePlan` TINYINT(1) NULL" },
+      // Notas de la cita (01/12/2026): lo que el dueño le aclara al taller y lo que el taller le anota al dueño.
+      { kind: "addColumn", target: "Appointment.ownerNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `ownerNote` VARCHAR(300) NULL" },
+      { kind: "addColumn", target: "Appointment.shopNote", sql: "ALTER TABLE `Appointment` ADD COLUMN `shopNote` VARCHAR(300) NULL" }
     ];
   }
 });
@@ -13801,12 +13808,12 @@ var require_helpers = __commonJS({
       const REQUIRE_TERMINATOR = "";
       highlightFn = __require(`cardinal${REQUIRE_TERMINATOR}`).highlight;
     } catch {
-      highlightFn = (text19) => {
+      highlightFn = (text20) => {
         if (!cardinalRecommended) {
           console.log("For nicer debug output consider install cardinal@^2.0.0");
           cardinalRecommended = true;
         }
-        return text19;
+        return text20;
       };
     }
     function printDebugWithCode(msg, code6) {
@@ -20264,21 +20271,21 @@ var require_query2 = __commonJS({
           this.queryTimeout = null;
         }
         if (this.onResult) {
-          let rows75, fields;
+          let rows76, fields;
           if (this._resultIndex === 0) {
-            rows75 = this._rows[0];
+            rows76 = this._rows[0];
             fields = this._fields[0];
           } else {
-            rows75 = this._rows;
+            rows76 = this._rows;
             fields = this._fields;
           }
           if (fields) {
             process2.nextTick(() => {
-              this.onResult(null, rows75, fields);
+              this.onResult(null, rows76, fields);
             });
           } else {
             process2.nextTick(() => {
-              this.onResult(null, rows75);
+              this.onResult(null, rows76);
             });
           }
         }
@@ -22835,9 +22842,9 @@ var require_connection = __commonJS({
           Packets.BinaryRow.toPacket(column2, this.serverConfig.encoding)
         );
       }
-      writeTextResult(rows75, columns, binary = false) {
+      writeTextResult(rows76, columns, binary = false) {
         this.writeColumns(columns);
-        rows75.forEach((row2) => {
+        rows76.forEach((row2) => {
           const arrayRow = new Array(columns.length);
           columns.forEach((column2) => {
             arrayRow.push(row2[column2.name]);
@@ -22947,12 +22954,12 @@ var require_make_done_cb = __commonJS({
     "use strict";
     var { applyCapturedStack } = require_capture_local_err();
     function makeDoneCb(resolve3, reject, stackHolder) {
-      return function(err4, rows75, fields) {
+      return function(err4, rows76, fields) {
         if (err4) {
           applyCapturedStack(err4, stackHolder);
           reject(err4);
         } else {
-          resolve3([rows75, fields]);
+          resolve3([rows76, fields]);
         }
       };
     }
@@ -23560,9 +23567,9 @@ var require_pool = __commonJS({
             let queryError = null;
             const origOnResult = cmdQuery.onResult;
             if (origOnResult) {
-              cmdQuery.onResult = function(err5, rows75, fields) {
+              cmdQuery.onResult = function(err5, rows76, fields) {
                 queryError = err5 || null;
-                origOnResult(err5, rows75, fields);
+                origOnResult(err5, rows76, fields);
               };
             } else {
               cmdQuery.once("error", (err5) => {
@@ -23597,11 +23604,11 @@ var require_pool = __commonJS({
             return cb(err4);
           }
           try {
-            conn.execute(sql, values2, (err5, rows75, fields) => {
+            conn.execute(sql, values2, (err5, rows76, fields) => {
               if (isReadOnlyError(err5)) {
                 conn.destroy();
               }
-              cb(err5, rows75, fields);
+              cb(err5, rows76, fields);
             }).once("end", () => {
               conn.release();
             });
@@ -24442,8 +24449,8 @@ async function openConnection(env = process.env) {
   }
 }
 function firstRow(result) {
-  const rows75 = result[0];
-  return Array.isArray(rows75) ? rows75[0] : void 0;
+  const rows76 = result[0];
+  return Array.isArray(rows76) ? rows76[0] : void 0;
 }
 async function count2(conn, sql, params2) {
   const row2 = firstRow(await conn.query(sql, params2));
@@ -24472,8 +24479,8 @@ async function shouldApply(conn, statement) {
   }
 }
 async function listTables(conn) {
-  const [rows75] = await conn.query("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()");
-  return Array.isArray(rows75) ? rows75.map((r) => String(r.name)) : [];
+  const [rows76] = await conn.query("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()");
+  return Array.isArray(rows76) ? rows76.map((r) => String(r.name)) : [];
 }
 async function serverInfo(conn) {
   const row2 = firstRow(await conn.query("SELECT DATABASE() AS db, VERSION() AS version"));
@@ -26237,16 +26244,16 @@ function modelRank(planModel, vehicleModel) {
   }
   return best;
 }
-function matchingComponentRows(rows75, v) {
+function matchingComponentRows(rows76, v) {
   const make = fold2(v.make), model = fold2(v.model), fuel2 = fold2(v.fuel), year3 = Number(v.year);
   if (!make || !model || !Number.isFinite(year3))
     return [];
-  return rows75.filter((r) => !componentSourceError(r) && fold2(r.marca) === make && modelRank(r.modelo, model) >= 0 && year3 >= r.anioDesde && year3 <= r.anioHasta && (!r.combustible || fold2(r.combustible) === fuel2)).sort((a, b) => modelRank(a.modelo, model) - modelRank(b.modelo, model));
+  return rows76.filter((r) => !componentSourceError(r) && fold2(r.marca) === make && modelRank(r.modelo, model) >= 0 && year3 >= r.anioDesde && year3 <= r.anioHasta && (!r.combustible || fold2(r.combustible) === fuel2)).sort((a, b) => modelRank(a.modelo, model) - modelRank(b.modelo, model));
 }
-function matching(rows75, v) {
+function matching(rows76, v) {
   const out = /* @__PURE__ */ new Map();
   const rank = /* @__PURE__ */ new Map();
-  for (const r of matchingComponentRows(rows75, v)) {
+  for (const r of matchingComponentRows(rows76, v)) {
     const id3 = r.componentId.split("~")[0], score2 = modelRank(r.modelo, v.model);
     if (score2 > (rank.get(id3) ?? -1)) {
       out.set(id3, r);
@@ -26255,10 +26262,10 @@ function matching(rows75, v) {
   }
   return out;
 }
-function buildComponentPlan(vehicle, level, rows75, generic = {}) {
+function buildComponentPlan(vehicle, level, rows76, generic = {}) {
   if (!includesLevel(level, "intermedio"))
     return null;
-  const sourced = matching(rows75, vehicle);
+  const sourced = matching(rows76, vehicle);
   const electrified = Boolean(vehicle.electric) || ["hev", "phev", "bev"].includes(fold2(vehicle.fuel));
   let fromSource = 0, referential = 0;
   const systems = COMPONENT_SYSTEMS.map((sys) => ({
@@ -26408,16 +26415,16 @@ function neutralizeCell(value2) {
   return /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
 }
 function parseCsv(input) {
-  const text19 = input.replace(/^﻿/, "");
-  const first = text19.split(/\r?\n/, 1)[0] ?? "";
+  const text20 = input.replace(/^﻿/, "");
+  const first = text20.split(/\r?\n/, 1)[0] ?? "";
   const delimiter = (first.match(/;/g)?.length ?? 0) > (first.match(/,/g)?.length ?? 0) ? ";" : ",";
-  const rows75 = [];
+  const rows76 = [];
   let row2 = [], cell3 = "", quoted2 = false;
-  for (let i = 0; i < text19.length; i++) {
-    const c = text19[i];
+  for (let i = 0; i < text20.length; i++) {
+    const c = text20[i];
     if (quoted2) {
       if (c === '"') {
-        if (text19[i + 1] === '"') {
+        if (text20[i + 1] === '"') {
           cell3 += '"';
           i++;
         } else
@@ -26430,20 +26437,20 @@ function parseCsv(input) {
       row2.push(cell3);
       cell3 = "";
     } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text19[i + 1] === "\n")
+      if (c === "\r" && text20[i + 1] === "\n")
         i++;
       row2.push(cell3);
       cell3 = "";
       if (row2.some((x) => x.trim() !== ""))
-        rows75.push(row2);
+        rows76.push(row2);
       row2 = [];
     } else
       cell3 += c;
   }
   row2.push(cell3);
   if (row2.some((x) => x.trim() !== ""))
-    rows75.push(row2);
-  return rows75;
+    rows76.push(row2);
+  return rows76;
 }
 function importKey(r) {
   return [fold3(r.marca), fold3(r.modelo), r.anioDesde, r.anioHasta, fold3(r.combustible ?? ""), r.componentId].join("|");
@@ -26549,7 +26556,7 @@ var init_component_import = __esm({
   "packages/api/dist/domain/maintenance/component-import.js"() {
     "use strict";
     init_system_components();
-    IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 24, maxCell: 300, maxLongCell: 1500, maxKm: 2e6, maxMonths: 600 };
+    IMPORT_LIMITS = { maxBytes: 2e5, maxRows: 2e3, maxExtraFields: 40, maxCell: 300, maxLongCell: 1500, maxKm: 2e6, maxMonths: 600 };
     fold3 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     key = (s) => fold3(s).replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
     ALIASES = {
@@ -26589,8 +26596,8 @@ var init_component_import = __esm({
 // packages/api/dist/infrastructure/plans/component-source-store.js
 async function verifiedComponentRows(conn, make, shopId = "") {
   try {
-    const [rows75] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE referencial = 0 AND LOWER(marca) = LOWER(?) AND (shopId = '' OR shopId = ?)", [make, shopId]);
-    return rows75.map(toImportedRow);
+    const [rows76] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE referencial = 0 AND LOWER(marca) = LOWER(?) AND (shopId = '' OR shopId = ?)", [make, shopId]);
+    return rows76.map(toImportedRow);
   } catch (err4) {
     if (err4.code === "ER_NO_SUCH_TABLE")
       return [];
@@ -26634,8 +26641,8 @@ var init_component_source_store = __esm({
       async list(shopId = "") {
         const conn = await this.connect();
         try {
-          const [rows75] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE shopId = ? ORDER BY marca, modelo, anioDesde, componentId LIMIT 5000", [shopId]);
-          return rows75.map(toImportedRow);
+          const [rows76] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE shopId = ? ORDER BY marca, modelo, anioDesde, componentId LIMIT 5000", [shopId]);
+          return rows76.map(toImportedRow);
         } catch (err4) {
           if (err4.code === "ER_NO_SUCH_TABLE")
             return [];
@@ -26644,14 +26651,14 @@ var init_component_source_store = __esm({
           await conn.end().catch(() => void 0);
         }
       }
-      async save(rows75, actor, shopId = "") {
-        if (!rows75.length)
+      async save(rows76, actor, shopId = "") {
+        if (!rows76.length)
           return 0;
         const conn = await this.connect();
         try {
           await conn.query("START TRANSACTION");
           try {
-            for (const r of rows75) {
+            for (const r of rows76) {
               const id3 = importId(r, shopId);
               const [before] = await conn.query("SELECT * FROM `VehicleComponentSource` WHERE id = ?", [id3]);
               const prevRow = before[0];
@@ -26664,7 +26671,7 @@ var init_component_source_store = __esm({
             await conn.query("ROLLBACK").catch(() => void 0);
             throw err4;
           }
-          return rows75.length;
+          return rows76.length;
         } finally {
           await conn.end().catch(() => void 0);
         }
@@ -28370,14 +28377,15 @@ var init_component_sources2 = __esm({
 function parseGuideParts(value2) {
   const out = [];
   for (const piece of String(value2 ?? "").split(/[;\n]/)) {
-    const [name = "", code6 = "", qty = "", spec = "", unit = "", alt = "", kind = "", page3 = ""] = piece.split("|").map((x) => x.trim());
+    const [name = "", code6 = "", qty = "", spec = "", unit = "", alt = "", kind = "", page3 = "", tol = "", required = "", kit = ""] = piece.split("|").map((x) => x.trim());
     if (!clean(name, 80))
       continue;
     const u = clean(unit, 8);
     const n3 = Number((qty || "1").replace(",", "."));
     const valid = n3 > 0 && n3 < 1e3 && (Number.isInteger(n3) ? u !== "" || n3 < 100 : u !== "");
-    const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12) }).filter(([, v]) => v));
-    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra });
+    const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12), tol: clean(tol, 20), kit: clean(kit, 60) }).filter(([, v]) => v));
+    const obligatorio = /^(s[ií]|1|true|obligatorio)$/i.test(required);
+    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra, ...obligatorio ? { required: true } : {} });
     if (out.length === GUIDE_LIMITS.repuestos)
       break;
   }
@@ -28391,36 +28399,59 @@ function severeIntervals(extra) {
   const km10 = whole(extra.severo_km), months2 = whole(extra.severo_meses);
   return { ...km10 !== null ? { severeKm: km10 } : {}, ...months2 !== null ? { severeMonths: months2 } : {} };
 }
+function limitNumber(extra) {
+  const num8 = (v) => {
+    const n3 = Number(String(v ?? "").trim().replace(",", "."));
+    return Number.isFinite(n3) && n3 > 0 ? n3 : null;
+  };
+  const value2 = num8(extra.limite);
+  const unit = clean(extra.unidad_limite, 8).toLowerCase();
+  if (value2 === null || !unit)
+    return "";
+  const warn = num8(extra.limite_aviso);
+  return { value: value2, unit, kind: /^(max|máx)/i.test(clean(extra.limite_tipo, 12)) ? "maximo" : "minimo", ...warn !== null ? { warn } : {} };
+}
+function limitText(extra) {
+  const parametro = clean(extra.parametro, 60), nominal = clean(extra.valor_nominal, 20), limite = clean(extra.limite, 20), unidad = clean(extra.unidad_limite, 8);
+  if (!limite)
+    return "";
+  return `${parametro ? `${parametro}: ` : ""}${nominal ? `nominal ${nominal}${unidad ? ` ${unidad}` : ""}, ` : ""}l\xEDmite ${limite}${unidad ? ` ${unidad}` : ""}`.slice(0, GUIDE_LIMITS.limite);
+}
 function planGuide(extra) {
   const guide = { accion: clean(extra.accion, 80), operacion: clean(extra.operacion, GUIDE_LIMITS.operacion), refProcedimiento: clean(extra.ref_procedimiento, GUIDE_LIMITS.refProcedimiento), repuestos: parseGuideParts(extra.repuestos) };
-  const optional4 = { especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion), torque: clean(extra.torque, GUIDE_LIMITS.torque), revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)), herramientas: clean(extra.herramientas, GUIDE_LIMITS.herramientas), tiempoMin: whole(extra.tiempo_min) ?? 0 };
+  const optional4 = { especificacion: clean(extra.especificacion, GUIDE_LIMITS.especificacion), torque: clean(extra.torque, GUIDE_LIMITS.torque), revisar: every(whole(extra.inspeccion_km), whole(extra.inspeccion_meses)), primerCambio: every(whole(extra.primer_km), whole(extra.primer_meses)).replace(/^Cada /, ""), criticidad: CRITICIDADES.find((c) => c === clean(extra.criticidad, 12).toLowerCase()) ?? "", condicion: clean(extra.condicion, GUIDE_LIMITS.condicion), limite: limitText(extra), limiteNum: limitNumber(extra), verificacion: clean(extra.verificacion, GUIDE_LIMITS.verificacion), advertencias: clean(extra.advertencias, GUIDE_LIMITS.advertencias), variante: [extra.motor, extra.transmision, extra.traccion, extra.carroceria].map((v) => clean(v, 40)).filter(Boolean).join(" \xB7 ").slice(0, GUIDE_LIMITS.variante), edicion: clean(extra.edicion_manual, GUIDE_LIMITS.edicion), herramientas: clean(extra.herramientas, GUIDE_LIMITS.herramientas), tiempoMin: whole(extra.tiempo_min) ?? 0, codigoProcedimiento: clean(extra.codigo_procedimiento, GUIDE_LIMITS.codigoProcedimiento), gama: clean(extra.gama, GUIDE_LIMITS.gama) };
   const found = Object.fromEntries(Object.entries(optional4).filter(([, v]) => v));
   return guide.operacion || guide.refProcedimiento || guide.repuestos.length || Object.keys(found).length ? { ...guide, ...found } : null;
 }
 function guideLine(guide) {
-  return [guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.refProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
+  return [guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento ? `${guide.codigoProcedimiento} \xB7 ` : ""}${guide.refProcedimiento}` : guide.codigoProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
 }
-var GUIDE_LIMITS, clean, whole, withoutTorque, guidePartsText;
+var GUIDE_LIMITS, CRITICIDADES, clean, whole, withoutTorque, withoutReliability, guidePartsText;
 var init_plan_guide = __esm({
   "packages/api/dist/domain/maintenance/plan-guide.js"() {
     "use strict";
-    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300 };
+    GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300, codigoProcedimiento: 80, gama: 80, variante: 120, edicion: 40, condicion: 200, limite: 160, verificacion: 300, advertencias: 300 };
+    CRITICIDADES = ["seguridad", "legal", "motor", "confort"];
     clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
     whole = (v) => {
       const n3 = Number(String(v ?? "").trim());
       return Number.isInteger(n3) && n3 > 0 ? n3 : null;
     };
     withoutTorque = ({ torque: _torque, ...guide }) => guide;
+    withoutReliability = ({ primerCambio: _a, criticidad: _b, condicion: _c, limite: _d, verificacion: _e, advertencias: _f, limiteNum: _g, ...guide }) => ({
+      ...guide,
+      repuestos: guide.repuestos.map(({ required: _r, kit: _k, ...part }) => part)
+    });
     guidePartsText = (parts) => parts.map((p) => [p.unit ? `${p.qty} ${p.unit}` : p.qty > 1 ? `${p.qty} \xD7` : "", p.name, p.spec ? `(${p.spec})` : "", p.code ?? ""].filter(Boolean).join(" ")).join("; ");
   }
 });
 
 // packages/api/dist/domain/maintenance/maker-plan.js
 import { createHash as createHash3 } from "node:crypto";
-function makerItems(vehicle, rows75) {
+function makerItems(vehicle, rows76) {
   const out = [];
   const used = /* @__PURE__ */ new Set();
-  const rows_ = matchingComponentRows(rows75, vehicle);
+  const rows_ = matchingComponentRows(rows76, vehicle);
   const top = Math.max(-1, ...rows_.map((r) => modelRank(r.modelo, vehicle.model)));
   for (const row2 of rows_.filter((r) => modelRank(r.modelo, vehicle.model) === top)) {
     const x = row2.extra ?? {};
@@ -28969,8 +29000,8 @@ var init_inbound_webhook_store = __esm({
         return this.run(async (conn) => {
           const changed2 = affected(await conn.query("UPDATE `InboundWebhook` SET status = IF(attempts >= ?, 'dead', 'queued'), nextAttemptAt = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? SECOND), lastError = ?, leaseToken = NULL, lockedAt = NULL, updatedAt = UTC_TIMESTAMP(3) WHERE wamid = ? AND status = 'processing' AND leaseToken = ? AND lockedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ? SECOND)", [MAX_ATTEMPTS, delaySeconds, safeCode, wamid, leaseToken, LEASE_SECONDS])) === 1;
           if (changed2) {
-            const [rows75] = await conn.query("SELECT status FROM `InboundWebhook` WHERE wamid = ?", [wamid]);
-            if (rows75[0]?.status === "dead")
+            const [rows76] = await conn.query("SELECT status FROM `InboundWebhook` WHERE wamid = ?", [wamid]);
+            if (rows76[0]?.status === "dead")
               void new MysqlAdminAlerts().notify("inbound_dead", 1);
           }
           return changed2;
@@ -35963,8 +35994,8 @@ function usageUnitOf(classId) {
 function dailyUsageOf(classId) {
   return vehicleClasses.classes.find((c) => c.id === classId)?.dailyUsage ?? null;
 }
-function resolveClassId(text19) {
-  const key2 = foldClass(text19);
+function resolveClassId(text20) {
+  const key2 = foldClass(text20);
   if (classIds.includes(key2))
     return key2;
   return vehicleClasses.classes.find((c) => c.subtypes.some((s) => foldClass(s) === key2))?.id ?? null;
@@ -38036,8 +38067,8 @@ ${lines.join("\n")}${hint}` : `Todav\xEDa no hay ofertas para ${code6}.` };
 });
 
 // packages/api/dist/application/local-marketplace/part-money-chat.js
-function parsePartMoney(text19) {
-  const parts = text19.trim().replace(/\s+/g, " ").split("|").map((s) => s.trim());
+function parsePartMoney(text20) {
+  const parts = text20.trim().replace(/\s+/g, " ").split("|").map((s) => s.trim());
   const words = fold6(parts[0] ?? "").split(" ");
   const code6 = (value2) => value2 && REF.test(value2) ? value2.toUpperCase() : void 0;
   const last = words[words.length - 1];
@@ -38078,8 +38109,8 @@ var init_part_money_chat = __esm({
 });
 
 // packages/api/dist/application/local-marketplace/chat.js
-function parseLocalChat(text19) {
-  const parts = text19.split("|").map((s) => s.trim());
+function parseLocalChat(text20) {
+  const parts = text20.split("|").map((s) => s.trim());
   const verb = parts[0]?.toLowerCase();
   let command;
   if ((verb === "buscar servicio" || verb === "buscar repuesto") && parts.length === 6)
@@ -38094,14 +38125,14 @@ function parseLocalChat(text19) {
   else if (verb === "confirmar cita" && parts.length === 3)
     command = { action: "confirm", requestId: parts[1], appointmentId: parts[2] };
   if (command === void 0)
-    command = parseShort(text19);
+    command = parseShort(text20);
   const result = localCommandSchema.safeParse(command);
   if (!result.success)
     throw new LocalMarketplaceError("INVALID_CHAT_COMMAND");
   return result.data;
 }
-function parseShort(text19) {
-  const normalized2 = text19.trim().replace(/\s+/g, " ");
+function parseShort(text20) {
+  const normalized2 = text20.trim().replace(/\s+/g, " ");
   const money8 = parsePartMoney(normalized2);
   if (money8 !== void 0)
     return money8;
@@ -38193,11 +38224,11 @@ function categoryOfService(serviceId) {
 function categoryName(id3) {
   return CATEGORIES.find((c) => c.id === id3)?.name ?? id3;
 }
-function fold7(text19) {
-  return text19.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+function fold7(text20) {
+  return text20.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
 }
-function placeLabel(text19) {
-  const clean6 = text19.replace(/\s+/g, " ").trim();
+function placeLabel(text20) {
+  const clean6 = text20.replace(/\s+/g, " ").trim();
   if (!clean6)
     return "";
   return clean6.toLowerCase().split(" ").map((w, i) => i > 0 && ["de", "del", "la", "las", "los", "el", "y", "a"].includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
@@ -38224,8 +38255,8 @@ function categoriesOf(services) {
 function insideEcuador(lat, lng) {
   return Number.isFinite(lat) && Number.isFinite(lng) && lat >= ECUADOR.minLat && lat <= ECUADOR.maxLat && lng >= ECUADOR.minLng && lng <= ECUADOR.maxLng;
 }
-function parsePoint(text19) {
-  const numbers = String(text19).match(/-?\d+(?:[.,]\d+)?/g) ?? [];
+function parsePoint(text20) {
+  const numbers = String(text20).match(/-?\d+(?:[.,]\d+)?/g) ?? [];
   if (numbers.length !== 2)
     return null;
   const [lat, lng] = numbers.map((s) => Math.round(Number(s.replace(",", ".")) * 1e6) / 1e6);
@@ -38706,7 +38737,7 @@ var init_commands = __esm({
     ref62 = (prefix) => external_exports.string().regex(new RegExp(`^${prefix}-[0-9A-F]{6}$`));
     plate = external_exports.string().regex(/^[A-Z]{2,3}-\d{3,4}[A-Z]?$/);
     vehicleClass = external_exports.string().refine((v) => classIds.includes(v));
-    classOf = (text19) => resolveClassId(text19 ?? "") ?? fold8(text19 ?? "").replace(/\s+/g, "_");
+    classOf = (text20) => resolveClassId(text20 ?? "") ?? fold8(text20 ?? "").replace(/\s+/g, "_");
     fuel = external_exports.string().refine((v) => fuelIds.includes(v));
     year = external_exports.number().int().min(1970).max((/* @__PURE__ */ new Date()).getFullYear() + 1);
     odometer = external_exports.number().int().min(0).max(2e6);
@@ -39360,7 +39391,7 @@ var require_bcrypt = __commonJS({
           }
         };
         utfx2.decodeUTF8 = function(src, dst) {
-          var a, b, c, d, fail27 = function(b2) {
+          var a, b, c, d, fail28 = function(b2) {
             b2 = b2.slice(0, b2.indexOf(null));
             var err4 = Error(b2.toString());
             err4.name = "TruncatedError";
@@ -39371,11 +39402,11 @@ var require_bcrypt = __commonJS({
             if ((a & 128) === 0)
               dst(a);
             else if ((a & 224) === 192)
-              (b = src()) === null && fail27([a, b]), dst((a & 31) << 6 | b & 63);
+              (b = src()) === null && fail28([a, b]), dst((a & 31) << 6 | b & 63);
             else if ((a & 240) === 224)
-              ((b = src()) === null || (c = src()) === null) && fail27([a, b, c]), dst((a & 15) << 12 | (b & 63) << 6 | c & 63);
+              ((b = src()) === null || (c = src()) === null) && fail28([a, b, c]), dst((a & 15) << 12 | (b & 63) << 6 | c & 63);
             else if ((a & 248) === 240)
-              ((b = src()) === null || (c = src()) === null || (d = src()) === null) && fail27([a, b, c, d]), dst((a & 7) << 18 | (b & 63) << 12 | (c & 63) << 6 | d & 63);
+              ((b = src()) === null || (c = src()) === null || (d = src()) === null) && fail28([a, b, c, d]), dst((a & 7) << 18 | (b & 63) << 12 | (c & 63) << 6 | d & 63);
             else throw RangeError("Illegal starting byte: " + a);
           }
         };
@@ -40993,7 +41024,7 @@ var init_vehicle_specs2 = __esm({
 });
 
 // packages/api/dist/domain/maintenance/model-plan.js
-function matchModelPlanRows(rows75, vehicle) {
+function matchModelPlanRows(rows76, vehicle) {
   const year3 = Number(vehicle.year);
   if (!Number.isFinite(year3))
     return [];
@@ -41004,7 +41035,7 @@ function matchModelPlanRows(rows75, vehicle) {
   if (!make || !model)
     return [];
   const out = [];
-  for (const raw of rows75) {
+  for (const raw of rows76) {
     const r = raw;
     if (!truthy(r.verificado))
       continue;
@@ -41028,9 +41059,9 @@ function matchModelPlanRows(rows75, vehicle) {
   }
   return out;
 }
-function modelPlanIntervals(rows75, vehicle) {
+function modelPlanIntervals(rows76, vehicle) {
   const intervals = {};
-  const matched = matchModelPlanRows(rows75, vehicle);
+  const matched = matchModelPlanRows(rows76, vehicle);
   const rank = (r) => fold10(r.modelo) === GENERIC ? -1 : Math.max(0, familyRank(r.modelo, vehicle.model));
   for (const row2 of [...matched].sort((a, b) => rank(a) - rank(b))) {
     intervals[row2.serviceId] = { km: row2.intervalKm, months: row2.intervalMonths };
@@ -41162,9 +41193,9 @@ function planTextFor(vehicle, level) {
     return null;
   const label5 = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const corrective = Array.isArray(vehicle.corrective) ? vehicle.corrective : [];
-  const text19 = formatPlanWhatsApp({ label: label5, plan: plan2, maxLength: 3300, source: sourceLine(vehicle, plan2), corrective })[0] ?? null;
+  const text20 = formatPlanWhatsApp({ label: label5, plan: plan2, maxLength: 3300, source: sourceLine(vehicle, plan2), corrective })[0] ?? null;
   const note = levelNote(vehicle, level);
-  return withNotes(text19, criticalLine(plan2.items), note);
+  return withNotes(text20, criticalLine(plan2.items), note);
 }
 function planSummaryFor(vehicle, level) {
   const plan2 = atLevel(planFor(vehicle), level);
@@ -41172,9 +41203,9 @@ function planSummaryFor(vehicle, level) {
     return null;
   const label5 = [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" ");
   const corrective = Array.isArray(vehicle.corrective) ? vehicle.corrective : [];
-  const text19 = formatPlanSummary({ label: label5, plan: plan2, source: sourceLine(vehicle, plan2), corrective });
+  const text20 = formatPlanSummary({ label: label5, plan: plan2, source: sourceLine(vehicle, plan2), corrective });
   const note = levelNote(vehicle, level);
-  return withNotes(text19, criticalLine(plan2.items), note);
+  return withNotes(text20, criticalLine(plan2.items), note);
 }
 function planBriefFor(vehicle, level) {
   const items = planItemsFor(vehicle, level);
@@ -41203,7 +41234,7 @@ var init_plan_text = __esm({
     init_ecuador_vehicle_catalog2();
     USAGE = ["urbano", "carretera", "severo"];
     COMPONENT_ONLY = new Set(serviceTaxonomy.categories.flatMap((c) => c.subservices).filter((s) => String(s.costNote ?? "").includes("componente del plan")).map((s) => s.id));
-    withNotes = (text19, ...notes) => text19 ? [text19, ...notes.filter(Boolean)].join(String.fromCharCode(10, 10)) : text19;
+    withNotes = (text20, ...notes) => text20 ? [text20, ...notes.filter(Boolean)].join(String.fromCharCode(10, 10)) : text20;
     makerOf = (vehicle) => Array.isArray(vehicle.makerItems) ? vehicle.makerItems : [];
   }
 });
@@ -41725,7 +41756,7 @@ ${await paymentInstructions(conn, created, catalog)}`;
 
 // packages/api/dist/infrastructure/messaging/walk-in.js
 function checkInCommand(appointmentRef, km10, intake) {
-  const damaged = Object.entries(intake.damages).map(([zone, text19]) => `${zone}: ${text19}`).join("; ");
+  const damaged = Object.entries(intake.damages).map(([zone, text20]) => `${zone}: ${text20}`).join("; ");
   return {
     action: "checkIn",
     appointmentRef,
@@ -41890,13 +41921,13 @@ var init_vehicle_card_store = __esm({
         await this.audit(conn, userId, "taller", "card.created", "VehicleCard", id3, { shopId: shop.id, by: shop.actor, services: services.length, ...intake ? { walkIn: true, intakeSaved } : {} });
         const [verified] = await rows18(conn, "SELECT verificationStatus FROM `Shop` WHERE id = ?", [shop.id]);
         const label5 = `${command.make} ${command.model} ${command.year} (${command.plate})`;
-        const text19 = `Ficha ${code6}`;
+        const text20 = `Ficha ${code6}`;
         const link = cardLink(publicNumber3, code6);
         const until = new Date(Date.now() + CARD_DAYS * 864e5);
         return { userId, cardId: id3, code: code6, link, intakeSaved, message: [
           `Ficha ${code6} creada para ${label5}${services.length ? ` con ${services.map(serviceName).join(", ")} a los ${command.currentKm.toLocaleString("es-EC")} km` : ""}.`,
           `Reenv\xEDa este enlace al due\xF1o desde tu WhatsApp:
-${link ?? `que escriba al WhatsApp de AutoMantPro: ${text19}`}`,
+${link ?? `que escriba al WhatsApp de AutoMantPro: ${text20}`}`,
           `Al abrirlo ver\xE1 el veh\xEDculo y qu\xE9 acepta. Vence el ${ecDay3(until)}; si no la acepta, se borra.${verified?.verificationStatus === "verified" ? "" : " Tu taller sigue en verificaci\xF3n: se lo diremos al due\xF1o."}`,
           intakeSaved ? `Guardamos el ingreso. Cuando el cliente acepte la ficha abrimos la orden con ese ingreso y te avisamos para enviar el presupuesto.` : `Cuando la acepte te enviaremos el c\xF3digo de cita para registrar el ingreso.${intake ? " El ingreso no se guard\xF3: falta que el equipo pulse \xABAplicar actualizaciones\xBB." : ""} Para ver tus fichas: Mis fichas`
         ].join("\n") };
@@ -42722,15 +42753,15 @@ function rtvNotice(vehicle, now, label5) {
   };
 }
 function parseSoatDate(value2, now = /* @__PURE__ */ new Date()) {
-  const text19 = value2 instanceof Date ? Number.isNaN(value2.getTime()) ? "" : value2.toISOString().slice(0, 10) : String(value2 ?? "").trim();
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text19);
+  const text20 = value2 instanceof Date ? Number.isNaN(value2.getTime()) ? "" : value2.toISOString().slice(0, 10) : String(value2 ?? "").trim();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text20);
   if (!m)
     return null;
   const date2 = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  if (date2.toISOString().slice(0, 10) !== text19)
+  if (date2.toISOString().slice(0, 10) !== text20)
     return null;
   const year3 = Number(m[1]);
-  return year3 >= 2e3 && year3 <= ecMonthYear(now).year + 15 ? text19 : null;
+  return year3 >= 2e3 && year3 <= ecMonthYear(now).year + 15 ? text20 : null;
 }
 function soatDaysLeft(expiresAt, now) {
   const date2 = expiresAt === null || expiresAt === void 0 || expiresAt === "" ? null : parseSoatDate(expiresAt, now);
@@ -43024,12 +43055,12 @@ Para asignarlo a un conductor: Asignar ${command.plate} | D-XXXXXX` };
         const code6 = newSecretCode("J");
         await conn.query("INSERT INTO `FleetMember` (id, fleetId, userId, name, role, status, inviteHash, invitedBy) VALUES (?, ?, NULL, ?, ?, 'invited', ?, ?)", [id3, fleet.fleetId, command.name, command.role, secretHash(code6), userId]);
         await this.audit(conn, userId, "fleet.member.invited", "FleetMember", id3, { fleetId: fleet.fleetId, role: command.role });
-        const text19 = `Unirme flota ${code6} | ${command.name} | ACEPTO`;
-        const link = publicNumber3 ? `https://wa.me/${publicNumber3}?text=${encodeURIComponent(text19)}` : null;
+        const text20 = `Unirme flota ${code6} | ${command.name} | ACEPTO`;
+        const link = publicNumber3 ? `https://wa.me/${publicNumber3}?text=${encodeURIComponent(text20)}` : null;
         const ref4 = short3("D", id3);
         const what = command.role === "conductor" ? "conductor (reportar\xE1 kilometraje, gastos y novedades del veh\xEDculo que le asignes)" : command.role === "supervisor" ? "supervisor (ver\xE1 la flota y aprobar\xE1 gastos hasta el l\xEDmite que fijes)" : "administrador de la flota";
         return { userId, message: `Listo. Comparte este enlace con ${command.name} para que se una a ${fleet.name} como ${what} desde su propio WhatsApp:
-${link ?? `que escriba al WhatsApp de AutoMantPro: ${text19}`}
+${link ?? `que escriba al WhatsApp de AutoMantPro: ${text20}`}
 Al enviarlo acepta los t\xE9rminos y el tratamiento de datos. Su c\xF3digo en tu flota es ${ref4}${command.role === "conductor" ? `; para asignarle un veh\xEDculo: Asignar PLACA | ${ref4}` : ""}. Para quitarlo: Quitar ${ref4}` };
       }
       async join(conn, userId, role, command, createOwner) {
@@ -43353,16 +43384,30 @@ var init_shop_vehicle_access = __esm({
 });
 
 // packages/api/dist/domain/maintenance/inspection-checklist.js
+function makerLimitsOf(items) {
+  return items.flatMap((m) => m.catalog !== false && m.guide?.limiteNum ? [{ serviceId: m.serviceId, ...m.guide.limiteNum }] : []);
+}
+function withMakerLimits(items, limits) {
+  const round4 = (n3) => Math.round(n3 * 100) / 100;
+  return items.map((item2) => {
+    const limit = item2.unit && item2.serviceId ? limits.find((l) => l.serviceId === item2.serviceId && l.unit === item2.unit.toLowerCase()) : void 0;
+    if (!limit)
+      return item2;
+    const warn = limit.warn ?? round4(limit.kind === "minimo" ? limit.value * 1.25 : limit.value * 0.75);
+    const thresholds = limit.kind === "minimo" ? { cambiar: (v) => v < limit.value, observar: (v) => v < warn } : { cambiar: (v) => v >= limit.value, observar: (v) => v >= warn };
+    return { ...item2, thresholds, hint: `${item2.hint} \xB7 l\xEDmite del fabricante: ${limit.kind === "minimo" ? "m\xEDnimo" : "m\xE1ximo"} ${limit.value} ${item2.unit}` };
+  });
+}
 function checklistFor(vehicle) {
   const cls = String(vehicle.vehicleClass ?? ""), fuel2 = String(vehicle.fuel ?? "");
   return INSPECTION_ITEMS.filter((i) => !(i.fourWheels && TWO_WHEELS.has(cls)) && !(i.combustion && fuel2 === "bev") && !(i.sparkIgnition && fuel2 && !SPARK.has(fuel2)));
 }
-function parseInspection(text19, items) {
+function parseInspection(text20, items) {
   const byCode = new Map(items.map((i) => [i.code, i]));
   const all = new Map(INSPECTION_ITEMS.map((i) => [i.code, i]));
   const entries = /* @__PURE__ */ new Map();
   let restOk = false;
-  for (const raw of text19.split(/[;\n]+/).map((s) => s.trim()).filter(Boolean)) {
+  for (const raw of text20.split(/[;\n]+/).map((s) => s.trim()).filter(Boolean)) {
     const token2 = fold13(raw);
     if (token2 === "resto ok" || token2 === "todo lo demas ok" || token2 === "demas ok") {
       restOk = true;
@@ -43413,7 +43458,7 @@ function parseInspection(text19, items) {
         entries.set(item2.code, { code: item2.code, status: "ok", measure: null, unit: null });
   }
   if (!entries.size)
-    throw new InspectionParseError("INVALID_INSPECTION", text19);
+    throw new InspectionParseError("INVALID_INSPECTION", text20);
   return [...entries.values()].sort((a, b) => INSPECTION_ITEMS.findIndex((i) => i.code === a.code) - INSPECTION_ITEMS.findIndex((i) => i.code === b.code));
 }
 function normalizeInspection(raw, items) {
@@ -44743,12 +44788,12 @@ function toRecord(r) {
     ratingCount: Number(r.ratingCount ?? 0)
   };
 }
-async function executeShopMapCommand(conn, userId, role, command, fail27) {
+async function executeShopMapCommand(conn, userId, role, command, fail28) {
   if (role !== "taller")
-    fail27("FORBIDDEN");
+    fail28("FORBIDDEN");
   const [shop] = rows28(await conn.query("SELECT id, name, verificationStatus, city, zone FROM `Shop` WHERE userId = ? LIMIT 1 FOR UPDATE", [userId]));
   if (!shop)
-    return fail27("NOT_FOUND");
+    return fail28("NOT_FOUND");
   if (command.action === "shopMapLeave") {
     await conn.query("UPDATE `Shop` SET mapListed = FALSE, mapConsentAt = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [shop.id]);
     await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'map.shop.leave', ?, 'taller', 'Shop', ?, ?, UTC_TIMESTAMP(3))", [randomUUID21(), userId, shop.id, JSON.stringify({ source: "whatsapp" })]);
@@ -45112,6 +45157,8 @@ var init_error_messages = __esm({
       AGREEMENT_NOT_FOUND: "No encontramos ese convenio. Revisa la lista con: Convenios.",
       NO_REQUESTS: "Todav\xEDa no tienes solicitudes. Pide un servicio o repuesto desde tu panel: automantpro.app/cuenta",
       AMBIGUOUS_REFERENCE: "Hay m\xE1s de una solicitud con esa referencia. Incluye el c\xF3digo completo que empieza con S- o C-.",
+      INVALID_APPOINTMENT_EDIT: "No hay nada v\xE1lido que cambiar: revisa la fecha y la hora juntas y que quede al menos un servicio.",
+      APPOINTMENT_PROPOSED_FIRST: "El taller propuso otra fecha para esta cita: ac\xE9ptala o rech\xE1zala antes de editarla.",
       APPOINTMENT_IN_SHOP: "Ese veh\xEDculo ya ingres\xF3 con esta cita, as\xED que no se puede reprogramar ni rechazar. Revisa la orden con: \xD3rdenes.",
       APPOINTMENT_HAS_ORDER: "Tu veh\xEDculo ya ingres\xF3 con esta cita y tiene una orden abierta. Habla con el taller o responde su presupuesto.",
       APPOINTMENT_CLOSED: "Este turno ya no est\xE1 pendiente. Revisa el mensaje m\xE1s reciente de la cita o pide ayuda al equipo.",
@@ -45939,9 +45986,9 @@ var init_courses_store = __esm({
 
 // packages/api/dist/application/courses/whatsapp.js
 import { randomBytes as randomBytes4 } from "node:crypto";
-async function handleCourseCommand(conn, uid, role, text19, mediaId) {
-  const command = parseAccountCommand(text19);
-  const numeric = role === "taller" && /^\s*\d+(?:[ ,]+\d+)*\s*$/.test(text19);
+async function handleCourseCommand(conn, uid, role, text20, mediaId) {
+  const command = parseAccountCommand(text20);
+  const numeric = role === "taller" && /^\s*\d+(?:[ ,]+\d+)*\s*$/.test(text20);
   if (!numeric && (!command || !("action" in command) || !(command.action.startsWith("course") || ["myCourses", "becomeExpert"].includes(command.action))))
     return null;
   const [rate] = await rows30(conn, "SELECT COUNT(*) n FROM `InboundWebhook` WHERE phone=(SELECT phone FROM `WhatsAppIdentity` WHERE userId=?) AND status='completed' AND completedAt>DATE_SUB(UTC_TIMESTAMP(3),INTERVAL 60 SECOND)", [uid]);
@@ -45971,7 +46018,7 @@ ${options.map((o) => `${o.letra}. ${o.texto}`).join("\n")}`;
     const selection = state.selection;
     if (!selection || selection.expiresAt <= Date.now())
       return null;
-    const selected2 = [...new Set(text19.trim().split(/[ ,]+/).map(Number))];
+    const selected2 = [...new Set(text20.trim().split(/[ ,]+/).map(Number))];
     if (selected2.some((n3) => n3 < 1 || n3 > selection.technicians.length))
       return "Selecciona \xFAnicamente n\xFAmeros de la lista de t\xE9cnicos de tu taller.";
     let count3 = 0;
@@ -46103,14 +46150,14 @@ var init_whatsapp = __esm({
 
 // packages/api/dist/application/chat-account/self-service.js
 function parseSelfService(message2) {
-  const text19 = fold15(String(message2 ?? "").slice(0, 200));
-  if (BAJA.test(text19))
+  const text20 = fold15(String(message2 ?? "").slice(0, 200));
+  if (BAJA.test(text20))
     return "baja";
-  if (ALTA.test(text19))
+  if (ALTA.test(text20))
     return "alta";
-  if (DELETE.test(text19))
+  if (DELETE.test(text20))
     return "eliminar_cuenta";
-  if (HELP.test(text19))
+  if (HELP.test(text20))
     return "ayuda";
   return null;
 }
@@ -46493,12 +46540,12 @@ function hoursSummary(hours2) {
     const h = hours2[day6];
     if (!h)
       continue;
-    const text19 = `${h.from} a ${h.to}`;
+    const text20 = `${h.from} a ${h.to}`;
     const last = groups[groups.length - 1];
-    if (last && last.text === text19 && DAYS.indexOf(last.days[last.days.length - 1]) === DAYS.indexOf(day6) - 1)
+    if (last && last.text === text20 && DAYS.indexOf(last.days[last.days.length - 1]) === DAYS.indexOf(day6) - 1)
       last.days.push(day6);
     else
-      groups.push({ days: [day6], text: text19 });
+      groups.push({ days: [day6], text: text20 });
   }
   const short6 = (d) => DAY_NAMES[d].slice(0, 3);
   return groups.map((g) => `${g.days.length > 1 ? `${short6(g.days[0])} a ${short6(g.days[g.days.length - 1])}` : short6(g.days[0])} ${g.text}`).join("; ");
@@ -46537,10 +46584,10 @@ function founderIssues(issues) {
     parts.push(`sobra${extra.length === 1 ? "" : "n"} ${extra.join(", ")} (qu\xEDtalo${extra.length === 1 ? "" : "s"})`);
   return parts.join("; ") || "datos no v\xE1lidos";
 }
-function parseFounderImport(text19) {
+function parseFounderImport(text20) {
   let data4;
   try {
-    data4 = JSON.parse(text19);
+    data4 = JSON.parse(text20);
   } catch {
     return { items: [], errors: ["El archivo no es JSON v\xE1lido."] };
   }
@@ -46945,8 +46992,8 @@ var init_founder_store = __esm({
           }
           if (message2)
             await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'founder.answer', ?)", [randomUUID25(), `founder-answer:${id3}`, phone, JSON.stringify({ message: message2 })]);
-          for (const [i, text19] of guides.entries())
-            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload, nextAttemptAt) VALUES (?, ?, NULL, ?, 'founder.guide', ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? MINUTE))", [randomUUID25(), `founder-guide:${id3}:${i + 1}`, phone, JSON.stringify({ message: text19 }), i + 1]);
+          for (const [i, text20] of guides.entries())
+            await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload, nextAttemptAt) VALUES (?, ?, NULL, ?, 'founder.guide', ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? MINUTE))", [randomUUID25(), `founder-guide:${id3}:${i + 1}`, phone, JSON.stringify({ message: text20 }), i + 1]);
           await this.audit(conn, decision === "acepto" ? "founder.accepted" : "founder.rejected", null, id3, { via });
           if (decision !== "acepto")
             await conn.query("UPDATE `FounderInvite` SET phone = NULL WHERE id = ?", [id3]);
@@ -46988,12 +47035,12 @@ var init_auto_reply = __esm({
 
 // packages/api/dist/application/chat-account/confirmation.js
 function actionToConfirm(command) {
-  const text19 = fold19(command);
-  return ACTIONS.find(([pattern]) => pattern.test(text19))?.[1] ?? null;
+  const text20 = fold19(command);
+  return ACTIONS.find(([pattern]) => pattern.test(text20))?.[1] ?? null;
 }
 function confirmationAnswer(message2) {
-  const text19 = fold19(String(message2 ?? "").slice(0, 20)).replace(/[.!¡¿?]+/g, "").trim();
-  return text19 === "si" || text19 === "no" ? text19 : null;
+  const text20 = fold19(String(message2 ?? "").slice(0, 20)).replace(/[.!¡¿?]+/g, "").trim();
+  return text20 === "si" || text20 === "no" ? text20 : null;
 }
 var CONFIRMATION_MINUTES, fold19, ACTIONS, CONFIRMATION_MESSAGES;
 var init_confirmation = __esm({
@@ -47023,14 +47070,14 @@ Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, 
 
 // packages/api/dist/infrastructure/messaging/local-agent-broker.js
 import { createHash as createHash8, randomBytes as randomBytes6 } from "node:crypto";
-function recognizedCommand(text19) {
-  if (!text19 || text19.length > 2e3)
+function recognizedCommand(text20) {
+  if (!text20 || text20.length > 2e3)
     return false;
-  const account = parseAccountCommand(text19);
+  const account = parseAccountCommand(text20);
   if (account && !isInvalidAccountCommand(account))
     return true;
   try {
-    parseLocalChat(text19);
+    parseLocalChat(text20);
     return true;
   } catch {
     return false;
@@ -47083,7 +47130,7 @@ var init_local_agent_broker = __esm({
       "\xA1Hola! Recibimos tu mensaje en AutoMantPro. A\xFAn no tienes cuenta con este n\xFAmero; puedes crearla gratis ahora mismo con tu enlace:",
       "Hola, soy AutoMantPro \u{1F44B} Tu n\xFAmero todav\xEDa no est\xE1 registrado. Elige tu perfil y crea tu cuenta gratis aqu\xED:",
       "Gracias por contactar a AutoMantPro. Este n\xFAmero a\xFAn no tiene cuenta; reg\xEDstrate gratis con el enlace que te corresponde:"
-    ].map((text19) => `${text19}
+    ].map((text20) => `${text20}
 ${SIGNUP_LINKS}
 Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \xE9l entras, sin contrase\xF1a. Si tienes una emergencia en la v\xEDa, llama al 911.`);
     MysqlLocalAgentBroker = class {
@@ -47520,8 +47567,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
           const vehicles = role === "dueno" ? await data(conn, "SELECT make, model, year, currentKm FROM `Vehicle` WHERE userId = ? AND deletedAt IS NULL ORDER BY createdAt LIMIT 5", [id3]) : [];
           const requests = role === "dueno" ? await data(conn, "SELECT r.id, r.kind, r.category, r.zone, r.status, r.expiresAt, SUM(o.status IN ('offered','chosen')) AS offers FROM `LocalRequest` r LEFT JOIN `LocalOffer` o ON o.requestId = r.id WHERE r.ownerId = ? GROUP BY r.id ORDER BY r.createdAt DESC LIMIT 5", [id3]) : await data(conn, "SELECT r.id, r.kind, r.category, r.zone, r.status, r.expiresAt, o.status AS myOffer FROM `LocalOffer` o JOIN `LocalRequest` r ON r.id = o.requestId WHERE o.businessUserId = ? ORDER BY r.createdAt DESC LIMIT 5", [id3]);
           const recent = await data(conn, "SELECT q.payload, r.message AS reply FROM `LocalAgentReply` r JOIN `InboundWebhook` q ON q.wamid = r.wamid WHERE r.userId = ? ORDER BY r.createdAt DESC LIMIT 4", [id3]);
-          const text19 = String(payload?.message ?? "").trim();
-          const exactCommand = recognizedCommand(text19) ? text19 : null;
+          const text20 = String(payload?.message ?? "").trim();
+          const exactCommand = recognizedCommand(text20) ? text20 : null;
           const hasPhoto = !!payload?.mediaId || (await data(conn, "SELECT 1 FROM `InboundMedia` WHERE wamid = ? LIMIT 1", [wamid]).catch(() => [])).length > 0;
           return {
             exactCommand,
@@ -47978,8 +48025,8 @@ var init_deferred_work = __esm({
 
 // packages/api/dist/infrastructure/messaging/vehicle-care-store.js
 import { createHash as createHash9, randomUUID as randomUUID28 } from "node:crypto";
-function matchService(text19) {
-  const f = fold21(text19);
+function matchService(text20) {
+  const f = fold21(text20);
   const exact = SERVICES2.find((s) => s.id === f || fold21(s.name) === f);
   if (exact)
     return exact.id;
@@ -48091,7 +48138,7 @@ var init_vehicle_care_store = __esm({
       throw new VehicleCareError(code6);
     };
     fold21 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
-    createHashLike = (text19) => createHash9("sha256").update(text19).digest("hex").slice(0, 12);
+    createHashLike = (text20) => createHash9("sha256").update(text20).digest("hex").slice(0, 12);
     short4 = (prefix, id3) => `${prefix}-${id3.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     prefixOf3 = (code6) => `${code6.slice(2).toLowerCase()}%`;
     CARD_ACTIONS = ["createCard", "cardPreview", "claimCard", "declineCard", "listCards", "cancelCard", "revokeShop"];
@@ -48664,8 +48711,8 @@ ${out.join("\n")}` : out.join("\n") };
       async ownerPlan(conn, userId, role, full, plate2) {
         const vehicle = await this.planVehicle(conn, await this.ownerVehicle(conn, userId, role, plate2, "read"));
         const level = await vehicleLevel(conn, vehicle);
-        const text19 = full ? planTextFor(vehicle, level) : planSummaryFor(vehicle, level);
-        return { userId, message: text19 ?? "Todav\xEDa no hay reglas de mantenimiento para este veh\xEDculo; una persona del equipo te ayudar\xE1." };
+        const text20 = full ? planTextFor(vehicle, level) : planSummaryFor(vehicle, level);
+        return { userId, message: text20 ?? "Todav\xEDa no hay reglas de mantenimiento para este veh\xEDculo; una persona del equipo te ayudar\xE1." };
       }
       /** "Hecho": records the reminded service today at the current km; the plan then moves to the next milestone. */
       async reminderDone(conn, userId, role, service) {
@@ -48898,9 +48945,9 @@ El total de la orden qued\xF3 en ${formatUsd2(approvedTotal)}. Puedes iniciar el
         await conn.query("INSERT INTO `WorkOrderPromise` (workOrderId, promisedDate, reason, changes, setBy) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE promisedDate = VALUES(promisedDate), reason = VALUES(reason), changes = VALUES(changes), setBy = VALUES(setBy), updatedAt = CURRENT_TIMESTAMP(3)", [order.id, command.date, command.reason, changes, shop.actor]);
         await this.audit(conn, userId, "care.order.promise", "WorkOrder", String(order.id), { date: command.date, ...current ? { previous: String(current.promisedDate) } : {}, ...command.reason ? { reason: command.reason } : {}, by: shop.actor });
         const label5 = `${order.make} ${order.model} ${order.year}`;
-        const text19 = current ? `\u{1F4C5} ${shop.name} cambi\xF3 la fecha de entrega de tu ${label5} (${code6}): antes ${this.longDate(String(current.promisedDate))}, ahora ${this.longDate(command.date)}.${command.reason ? ` Motivo: ${command.reason}.` : ""}` : `\u{1F4C5} ${shop.name} te promete la entrega de tu ${label5} (${code6}) para el ${this.longDate(command.date)}.${command.reason ? ` ${command.reason}.` : ""}`;
-        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `promise:${String(order.id)}:${changes}`, "care.promise", text19);
-        await this.notifyDriver(conn, String(order.vehicleId), `promise-driver:${String(order.id)}:${changes}`, text19);
+        const text20 = current ? `\u{1F4C5} ${shop.name} cambi\xF3 la fecha de entrega de tu ${label5} (${code6}): antes ${this.longDate(String(current.promisedDate))}, ahora ${this.longDate(command.date)}.${command.reason ? ` Motivo: ${command.reason}.` : ""}` : `\u{1F4C5} ${shop.name} te promete la entrega de tu ${label5} (${code6}) para el ${this.longDate(command.date)}.${command.reason ? ` ${command.reason}.` : ""}`;
+        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `promise:${String(order.id)}:${changes}`, "care.promise", text20);
+        await this.notifyDriver(conn, String(order.vehicleId), `promise-driver:${String(order.id)}:${changes}`, text20);
         return { userId, message: `Fecha de entrega de ${code6}: ${this.longDate(command.date)}. Avisamos al due\xF1o.` };
       }
       /** El taller marca una cita confirmada cuya hora ya pasó como «No asistió». Libera el cupo y avisa al dueño; sin penalización. */
@@ -49114,9 +49161,9 @@ Responde: Aceptar garant\xEDa ${code6} (| nota) \xB7 Rechazar garant\xEDa ${code
         if (!accept) {
           await conn.query("UPDATE `WorkOrderWarranty` SET status = 'rechazada', shopNote = ?, decidedBy = ?, decidedAt = UTC_TIMESTAMP(3) WHERE id = ? AND status = 'abierta'", [note, userId, claim.id]);
           await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'care.warranty.rejected', ?, 'taller', 'WorkOrder', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID28(), userId, order.id, JSON.stringify({ claim: claim.id, by: shop.actor }), note]);
-          const text20 = `\u274C ${shop.name} no acept\xF3 tu reclamo de garant\xEDa de ${code6} (${ref4}): ${note}. Si no est\xE1s de acuerdo, habla con el taller.`;
-          await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `warranty-answer:${String(claim.id)}`, "care.warranty", text20);
-          await this.notifyDriver(conn, String(order.vehicleId), `warranty-answer-driver:${String(claim.id)}`, text20);
+          const text21 = `\u274C ${shop.name} no acept\xF3 tu reclamo de garant\xEDa de ${code6} (${ref4}): ${note}. Si no est\xE1s de acuerdo, habla con el taller.`;
+          await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `warranty-answer:${String(claim.id)}`, "care.warranty", text21);
+          await this.notifyDriver(conn, String(order.vehicleId), `warranty-answer-driver:${String(claim.id)}`, text21);
           return { userId, message: `Rechazaste el reclamo de garant\xEDa ${ref4} de ${code6}. Avisamos al due\xF1o con tu motivo.` };
         }
         const next = Number((await rows34(conn, "SELECT COALESCE(MAX(number), 0) + 1 AS next FROM `WorkOrder` FOR UPDATE"))[0]?.next ?? 1);
@@ -49127,9 +49174,9 @@ Responde: Aceptar garant\xEDa ${code6} (| nota) \xB7 Rechazar garant\xEDa ${code
         await conn.query("UPDATE `WorkOrderWarranty` SET status = 'aceptada', shopNote = ?, decidedBy = ?, decidedAt = UTC_TIMESTAMP(3), reentryOrderId = ? WHERE id = ? AND status = 'abierta'", [note, userId, reentryId, claim.id]);
         await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'care.warranty.accepted', ?, 'taller', 'WorkOrder', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID28(), userId, order.id, JSON.stringify({ claim: claim.id, reentryOrderId: reentryId, reentry: reentryCode, by: shop.actor }), note]);
         await this.audit(conn, userId, "care.warranty.reentry", "WorkOrder", reentryId, { origin: String(order.id), claim: String(claim.id), by: shop.actor });
-        const text19 = `\u2705 ${shop.name} acept\xF3 tu reclamo de garant\xEDa de ${code6} (${ref4}).${note ? ` Nota: ${note}.` : ""} Abri\xF3 la orden ${reentryCode} para atender tu ${label5}, sin costo. Sigue el avance con: Estado ${reentryCode}`;
-        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `warranty-answer:${String(claim.id)}`, "care.warranty", text19);
-        await this.notifyDriver(conn, String(order.vehicleId), `warranty-answer-driver:${String(claim.id)}`, text19);
+        const text20 = `\u2705 ${shop.name} acept\xF3 tu reclamo de garant\xEDa de ${code6} (${ref4}).${note ? ` Nota: ${note}.` : ""} Abri\xF3 la orden ${reentryCode} para atender tu ${label5}, sin costo. Sigue el avance con: Estado ${reentryCode}`;
+        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `warranty-answer:${String(claim.id)}`, "care.warranty", text20);
+        await this.notifyDriver(conn, String(order.vehicleId), `warranty-answer-driver:${String(claim.id)}`, text20);
         return { userId, message: `Aceptaste el reclamo de garant\xEDa ${ref4} de ${code6}. Abrimos la orden ${reentryCode} de reingreso, ligada a la original y sin cobro. Env\xEDa el presupuesto en cero: Presupuesto ${reentryCode} | mano de obra: Revisi\xF3n por garant\xEDa, 1, 0` };
       }
       /** Aviso al dueño del taller y a sus administradores activos. */
@@ -49190,8 +49237,8 @@ Responde: Aceptar garant\xEDa ${code6} (| nota) \xB7 Rechazar garant\xEDa ${code
         const label5 = `${vehicle.make} ${vehicle.model} ${vehicle.year}`;
         const owner = String(vehicle.ownerId);
         if (command.action === "shopPlan") {
-          const text19 = planSummaryFor(await this.planVehicle(conn, vehicle));
-          return { userId, message: text19 ?? `${label5}: todav\xEDa no hay reglas de mantenimiento para este veh\xEDculo.` };
+          const text20 = planSummaryFor(await this.planVehicle(conn, vehicle));
+          return { userId, message: text20 ?? `${label5}: todav\xEDa no hay reglas de mantenimiento para este veh\xEDculo.` };
         }
         if (command.action === "checkIn") {
           const [existing] = await rows34(conn, "SELECT number FROM `WorkOrder` WHERE appointmentId = ? AND status <> 'cancelada' ORDER BY number LIMIT 1 FOR UPDATE", [vehicle.appointmentId]);
@@ -49647,8 +49694,8 @@ Para quitar a alguien: Quitar t\xE9cnico T-XXXXXX` };
         const code6 = short4("T", id3);
         await conn.query("INSERT INTO `ShopMember` (id, shopId, name, status, invitedBy, role) VALUES (?, ?, ?, 'invited', ?, ?)", [id3, shop.id, command.name, userId, command.role]);
         await this.audit(conn, userId, "care.technician.invited", "ShopMember", id3, { shopId: shop.id, by: shop.isOwner ? "dueno" : "admin" });
-        const text19 = encodeURIComponent(`T\xE9cnico ${code6} | ${command.name} | ACEPTO`);
-        const link = publicNumber3 ? `https://wa.me/${publicNumber3}?text=${text19}` : null;
+        const text20 = encodeURIComponent(`T\xE9cnico ${code6} | ${command.name} | ACEPTO`);
+        const link = publicNumber3 ? `https://wa.me/${publicNumber3}?text=${text20}` : null;
         return { userId, message: `Listo. Comparte este enlace con ${command.name} para que se una a ${shop.name} como ${command.role === "admin" ? "administrador (recibir\xE1 el reporte diario)" : "t\xE9cnico"} desde su propio WhatsApp:
 ${link ?? `escribe al WhatsApp de AutoMantPro: T\xE9cnico ${code6} | ${command.name} | ACEPTO`}
 Al enviarlo acepta los t\xE9rminos y el tratamiento de datos. Para quitarlo despu\xE9s: Quitar t\xE9cnico ${code6}` };
@@ -49697,7 +49744,7 @@ La cita se confirma cuando verifiquemos tu RUC y direcci\xF3n. Tu primer cliente
         const shop = await this.actingShop(conn, userId, role);
         const vehicle = await this.shopVehicle(conn, shop.id, command.appointmentRef);
         const label5 = `${vehicle.make} ${vehicle.model} ${vehicle.year}`;
-        const items = checklistFor(vehicle);
+        const items = await this.inspectionItems(conn, vehicle, shop.ownerUserId);
         if (command.action === "checklist")
           return { userId, message: checklistText(label5, items, command.appointmentRef) };
         let entries;
@@ -49710,6 +49757,20 @@ La cita se confirma cuando verifiquemos tu RUC y direcci\xF3n. Tu primer cliente
         }
         return this.recordInspection(conn, userId, shop, vehicle, items, entries, command.note);
       }
+      /** Checklist del vehículo con los límites del fabricante cuando el plan es de nivel Confiabilidad; si no, el criterio general. */
+      async inspectionItems(conn, vehicle, shopOwnerUserId) {
+        const base = checklistFor(vehicle);
+        try {
+          const owner = await vehicleLevel(conn, vehicle);
+          const level = shopOwnerUserId ? higherLevel(owner, await shopLevel(conn, String(shopOwnerUserId))) : owner;
+          if (level !== "avanzado")
+            return base;
+          const planned = await this.planVehicle(conn, vehicle, level);
+          return withMakerLimits(base, makerLimitsOf(planned.makerItems ?? []));
+        } catch {
+          return base;
+        }
+      }
       /** Ficha web: el taller o su técnico registra la inspección del vehículo, con o sin cita. */
       async inspectVehicle(conn, userId, role, vehicleId, raw, note, link = null) {
         const shop = await this.actingShop(conn, userId, role);
@@ -49718,7 +49779,7 @@ La cita se confirma cuando verifiquemos tu RUC y direcci\xF3n. Tu primer cliente
           fail17("VEHICLE_NOT_FOUND");
         if (!await shopCanAccessVehicle(conn, shop.id, vehicleId))
           fail17("FORBIDDEN");
-        const items = checklistFor(vehicle);
+        const items = await this.inspectionItems(conn, vehicle, shop.ownerUserId);
         let entries;
         try {
           entries = normalizeInspection(raw, items);
@@ -59476,8 +59537,8 @@ var require_safe_stable_stringify = __commonJS({
     }
     function configure(options) {
       options = { ...options };
-      const fail27 = getStrictOption(options);
-      if (fail27) {
+      const fail28 = getStrictOption(options);
+      if (fail28) {
         if (options.bigint === void 0) {
           options.bigint = false;
         }
@@ -59588,7 +59649,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value2) ? String(value2) : fail27 ? fail27(value2) : "null";
+            return isFinite(value2) ? String(value2) : fail28 ? fail28(value2) : "null";
           case "boolean":
             return value2 === true ? "true" : "false";
           case "undefined":
@@ -59599,7 +59660,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail27 ? fail27(value2) : void 0;
+            return fail28 ? fail28(value2) : void 0;
         }
       }
       function stringifyArrayReplacer(key2, value2, stack, replacer, spacer, indentation) {
@@ -59679,7 +59740,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value2) ? String(value2) : fail27 ? fail27(value2) : "null";
+            return isFinite(value2) ? String(value2) : fail28 ? fail28(value2) : "null";
           case "boolean":
             return value2 === true ? "true" : "false";
           case "undefined":
@@ -59690,7 +59751,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail27 ? fail27(value2) : void 0;
+            return fail28 ? fail28(value2) : void 0;
         }
       }
       function stringifyIndent(key2, value2, stack, spacer, indentation) {
@@ -59791,7 +59852,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value2) ? String(value2) : fail27 ? fail27(value2) : "null";
+            return isFinite(value2) ? String(value2) : fail28 ? fail28(value2) : "null";
           case "boolean":
             return value2 === true ? "true" : "false";
           case "undefined":
@@ -59802,7 +59863,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail27 ? fail27(value2) : void 0;
+            return fail28 ? fail28(value2) : void 0;
         }
       }
       function stringifySimple(key2, value2, stack) {
@@ -59887,7 +59948,7 @@ ${originalIndentation}`;
             return `{${res}}`;
           }
           case "number":
-            return isFinite(value2) ? String(value2) : fail27 ? fail27(value2) : "null";
+            return isFinite(value2) ? String(value2) : fail28 ? fail28(value2) : "null";
           case "boolean":
             return value2 === true ? "true" : "false";
           case "undefined":
@@ -59898,7 +59959,7 @@ ${originalIndentation}`;
             }
           // fallthrough
           default:
-            return fail27 ? fail27(value2) : void 0;
+            return fail28 ? fail28(value2) : void 0;
         }
       }
       function stringify2(value2, replacer, space) {
@@ -63425,13 +63486,13 @@ var require_context = __commonJS({
       this.server = server;
     }
     function defaultSchemaErrorFormatter(errors, dataVar) {
-      let text19 = "";
+      let text20 = "";
       const separator = ", ";
       for (let i = 0; i !== errors.length; ++i) {
         const e9 = errors[i];
-        text19 += dataVar + (e9.instancePath || "") + " " + e9.message + separator;
+        text20 += dataVar + (e9.instancePath || "") + " " + e9.message + separator;
       }
-      return new Error(text19.slice(0, -separator.length));
+      return new Error(text20.slice(0, -separator.length));
     }
     module.exports = Context;
   }
@@ -63444,20 +63505,20 @@ var require_secure_json_parse = __commonJS({
     var hasBuffer = typeof Buffer !== "undefined";
     var suspectProtoRx = /"(?:_|\\u005[Ff])(?:_|\\u005[Ff])(?:p|\\u0070)(?:r|\\u0072)(?:o|\\u006[Ff])(?:t|\\u0074)(?:o|\\u006[Ff])(?:_|\\u005[Ff])(?:_|\\u005[Ff])"\s*:/;
     var suspectConstructorRx = /"(?:c|\\u0063)(?:o|\\u006[Ff])(?:n|\\u006[Ee])(?:s|\\u0073)(?:t|\\u0074)(?:r|\\u0072)(?:u|\\u0075)(?:c|\\u0063)(?:t|\\u0074)(?:o|\\u006[Ff])(?:r|\\u0072)"\s*:/;
-    function _parse(text19, reviver, options) {
+    function _parse(text20, reviver, options) {
       if (options == null) {
         if (reviver !== null && typeof reviver === "object") {
           options = reviver;
           reviver = void 0;
         }
       }
-      if (hasBuffer && Buffer.isBuffer(text19)) {
-        text19 = text19.toString();
+      if (hasBuffer && Buffer.isBuffer(text20)) {
+        text20 = text20.toString();
       }
-      if (text19 && text19.charCodeAt(0) === 65279) {
-        text19 = text19.slice(1);
+      if (text20 && text20.charCodeAt(0) === 65279) {
+        text20 = text20.slice(1);
       }
-      const obj = JSON.parse(text19, reviver);
+      const obj = JSON.parse(text20, reviver);
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
@@ -63467,15 +63528,15 @@ var require_secure_json_parse = __commonJS({
         return obj;
       }
       if (protoAction !== "ignore" && constructorAction !== "ignore") {
-        if (suspectProtoRx.test(text19) === false && suspectConstructorRx.test(text19) === false) {
+        if (suspectProtoRx.test(text20) === false && suspectConstructorRx.test(text20) === false) {
           return obj;
         }
       } else if (protoAction !== "ignore" && constructorAction === "ignore") {
-        if (suspectProtoRx.test(text19) === false) {
+        if (suspectProtoRx.test(text20) === false) {
           return obj;
         }
       } else {
-        if (suspectConstructorRx.test(text19) === false) {
+        if (suspectConstructorRx.test(text20) === false) {
           return obj;
         }
       }
@@ -63513,21 +63574,21 @@ var require_secure_json_parse = __commonJS({
       }
       return obj;
     }
-    function parse2(text19, reviver, options) {
+    function parse2(text20, reviver, options) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       try {
-        return _parse(text19, reviver, options);
+        return _parse(text20, reviver, options);
       } finally {
         Error.stackTraceLimit = stackTraceLimit;
       }
     }
-    function safeParse(text19, reviver) {
+    function safeParse(text20, reviver) {
       const { stackTraceLimit } = Error;
       Error.stackTraceLimit = 0;
       let result;
       try {
-        result = _parse(text19, reviver, { safe: true });
+        result = _parse(text20, reviver, { safe: true });
       } catch {
         result = void 0;
       } finally {
@@ -68542,7 +68603,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e9) => `${dataVar}${e9.instancePath} ${e9.message}`).reduce((text19, msg) => text19 + separator + msg);
+        return errors.map((e9) => `${dataVar}${e9.instancePath} ${e9.message}`).reduce((text20, msg) => text20 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -72293,8 +72354,8 @@ var require_parse = __commonJS({
           const vts = (0, util_1.useFunc)(gen, timestamp_1.default);
           const { allowDate, parseDate } = self2.opts;
           const notValid = allowDate ? (0, codegen_1._)`!${vts}(${data4}, true)` : (0, codegen_1._)`!${vts}(${data4})`;
-          const fail27 = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data4} = new Date(${data4}), false)`, (0, codegen_1._)`isNaN(${data4}.valueOf())`) : notValid;
-          gen.if(fail27, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
+          const fail28 = parseDate ? (0, codegen_1.or)(notValid, (0, codegen_1._)`(${data4} = new Date(${data4}), false)`, (0, codegen_1._)`isNaN(${data4}.valueOf())`) : notValid;
+          gen.if(fail28, () => parsingError(cxt, (0, codegen_1.str)`invalid timestamp`));
           break;
         }
         case "float32":
@@ -72340,10 +72401,10 @@ var require_parse = __commonJS({
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`"-0123456789".indexOf(${jsonSlice(1)}) < 0`, () => jsonSyntaxError(cxt), () => parseWith(cxt, parseJson_1.parseJsonNumber, maxDigits));
     }
-    function parseBooleanToken(bool2, fail27) {
+    function parseBooleanToken(bool2, fail28) {
       return (cxt) => {
         const { gen, data: data4 } = cxt;
-        tryParseToken(cxt, `${bool2}`, () => fail27(cxt), () => gen.assign(data4, bool2));
+        tryParseToken(cxt, `${bool2}`, () => fail28(cxt), () => gen.assign(data4, bool2));
       };
     }
     function parseRef(cxt) {
@@ -72376,14 +72437,14 @@ var require_parse = __commonJS({
     function parseToken(cxt, tok) {
       tryParseToken(cxt, tok, jsonSyntaxError);
     }
-    function tryParseToken(cxt, tok, fail27, success) {
+    function tryParseToken(cxt, tok, fail28, success) {
       const { gen } = cxt;
       const n3 = tok.length;
       skipWhitespace(cxt);
       gen.if((0, codegen_1._)`${jsonSlice(n3)} === ${tok}`, () => {
         gen.add(names_1.default.jsonPos, n3);
         success === null || success === void 0 ? void 0 : success(cxt);
-      }, () => fail27(cxt));
+      }, () => fail28(cxt));
     }
     function skipWhitespace({ gen, char: c }) {
       gen.code((0, codegen_1._)`while((${c}=${names_1.default.json}[${names_1.default.jsonPos}],${c}===" "||${c}==="\\n"||${c}==="\\r"||${c}==="\\t"))${names_1.default.jsonPos}++;`);
@@ -79637,7 +79698,7 @@ var require_core3 = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e9) => `${dataVar}${e9.instancePath} ${e9.message}`).reduce((text19, msg) => text19 + separator + msg);
+        return errors.map((e9) => `${dataVar}${e9.instancePath} ${e9.message}`).reduce((text20, msg) => text20 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -91762,7 +91823,7 @@ var require_parse_url = __commonJS({
 var require_form_data = __commonJS({
   "node_modules/light-my-request/lib/form-data.js"(exports, module) {
     "use strict";
-    var { randomUUID: randomUUID73 } = __require("node:crypto");
+    var { randomUUID: randomUUID74 } = __require("node:crypto");
     var { Readable } = __require("node:stream");
     var textEncoder;
     function isFormDataLike(payload) {
@@ -91770,7 +91831,7 @@ var require_form_data = __commonJS({
     }
     function formDataToStream(formdata) {
       textEncoder = textEncoder ?? new TextEncoder();
-      const boundary = `----formdata-${randomUUID73()}`;
+      const boundary = `----formdata-${randomUUID74()}`;
       const prefix = `--${boundary}\r
 Content-Disposition: form-data`;
       const escape2 = (str8) => str8.replace(/\n/g, "%0A").replace(/\r/g, "%0D").replace(/"/g, "%22");
@@ -98195,15 +98256,15 @@ var require_buffer = __commonJS({
     DecoderBuffer.prototype.isEmpty = function isEmpty() {
       return this.offset === this.length;
     };
-    DecoderBuffer.prototype.readUInt8 = function readUInt8(fail27) {
+    DecoderBuffer.prototype.readUInt8 = function readUInt8(fail28) {
       if (this.offset + 1 <= this.length)
         return this.base.readUInt8(this.offset++, true);
       else
-        return this.error(fail27 || "DecoderBuffer overrun");
+        return this.error(fail28 || "DecoderBuffer overrun");
     };
-    DecoderBuffer.prototype.skip = function skip(bytes, fail27) {
+    DecoderBuffer.prototype.skip = function skip(bytes, fail28) {
       if (!(this.offset + bytes <= this.length))
-        return this.error(fail27 || "DecoderBuffer overrun");
+        return this.error(fail28 || "DecoderBuffer overrun");
       const res = new DecoderBuffer(this.base);
       res._reporterState = this._reporterState;
       res.offset = this.offset;
@@ -99210,19 +99271,19 @@ var require_der3 = __commonJS({
       buffer.restore(state);
       return buffer.skip(len, 'Failed to match body of: "' + tag + '"');
     };
-    DERNode.prototype._skipUntilEnd = function skipUntilEnd(buffer, fail27) {
+    DERNode.prototype._skipUntilEnd = function skipUntilEnd(buffer, fail28) {
       for (; ; ) {
-        const tag = derDecodeTag(buffer, fail27);
+        const tag = derDecodeTag(buffer, fail28);
         if (buffer.isError(tag))
           return tag;
-        const len = derDecodeLen(buffer, tag.primitive, fail27);
+        const len = derDecodeLen(buffer, tag.primitive, fail28);
         if (buffer.isError(len))
           return len;
         let res;
         if (tag.primitive || len !== null)
           res = buffer.skip(len);
         else
-          res = this._skipUntilEnd(buffer, fail27);
+          res = this._skipUntilEnd(buffer, fail28);
         if (buffer.isError(res))
           return res;
         if (tag.tagStr === "end")
@@ -99363,8 +99424,8 @@ var require_der3 = __commonJS({
         entity = entity(obj);
       return entity._getDecoder("der").tree;
     };
-    function derDecodeTag(buf, fail27) {
-      let tag = buf.readUInt8(fail27);
+    function derDecodeTag(buf, fail28) {
+      let tag = buf.readUInt8(fail28);
       if (buf.isError(tag))
         return tag;
       const cls = der.tagClass[tag >> 6];
@@ -99373,7 +99434,7 @@ var require_der3 = __commonJS({
         let oct = tag;
         tag = 0;
         while ((oct & 128) === 128) {
-          oct = buf.readUInt8(fail27);
+          oct = buf.readUInt8(fail28);
           if (buf.isError(oct))
             return oct;
           tag <<= 7;
@@ -99390,8 +99451,8 @@ var require_der3 = __commonJS({
         tagStr
       };
     }
-    function derDecodeLen(buf, primitive, fail27) {
-      let len = buf.readUInt8(fail27);
+    function derDecodeLen(buf, primitive, fail28) {
+      let len = buf.readUInt8(fail28);
       if (buf.isError(len))
         return len;
       if (!primitive && len === 128)
@@ -99405,7 +99466,7 @@ var require_der3 = __commonJS({
       len = 0;
       for (let i = 0; i < num8; i++) {
         len <<= 8;
-        const j = buf.readUInt8(fail27);
+        const j = buf.readUInt8(fail28);
         if (buf.isError(j))
           return j;
         len |= j;
@@ -102498,8 +102559,8 @@ var init_qa_profiles = __esm({
       }
       async account(conn, userId) {
         try {
-          const [rows75] = await conn.query("SELECT role, name, city, qaProfiles FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
-          const row2 = rows75[0];
+          const [rows76] = await conn.query("SELECT role, name, city, qaProfiles FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
+          const row2 = rows76[0];
           if (!row2)
             return null;
           const role = String(row2.role);
@@ -117766,10 +117827,10 @@ var init_code_request = __esm({
       const d = phone.replace(/\D/g, "");
       return /^0\d{9}$/.test(d) ? `593${d.slice(1)}` : d;
     };
-    fold23 = (text19) => text19.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    isCodeRequest = (text19) => text19.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold23(text19)) && /automantpro/.test(fold23(text19));
-    isHomeEntry = (text19) => text19.length <= 160 && /^hola automantpro\b/.test(fold23(text19)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text19));
-    isSiteEntry = (text19) => text19.length <= 200 && (/^hola automantpro\b/.test(fold23(text19)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text19)));
+    fold23 = (text20) => text20.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    isCodeRequest = (text20) => text20.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold23(text20)) && /automantpro/.test(fold23(text20));
+    isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold23(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text20));
+    isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold23(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold23(text20)));
   }
 });
 
@@ -119491,10 +119552,10 @@ function escapeHtml(value2) {
 }
 function buildLinks(number2, code6, ref4, profile = null) {
   const intent = ENTRY_PROFILES.find((p) => p.key === profile)?.intent ?? null;
-  const text19 = `Hola AutoMantPro, ${intent ?? "quiero empezar"}. C\xF3digo: ${code6}${ref4 ? ` (ref: ${ref4})` : ""}`;
-  const encoded = encodeURIComponent(text19);
+  const text20 = `Hola AutoMantPro, ${intent ?? "quiero empezar"}. C\xF3digo: ${code6}${ref4 ? ` (ref: ${ref4})` : ""}`;
+  const encoded = encodeURIComponent(text20);
   return {
-    text: text19,
+    text: text20,
     app: `whatsapp://send?phone=${number2}&text=${encoded}`,
     wame: `https://wa.me/${number2}?text=${encoded}`,
     web: `https://web.whatsapp.com/send?phone=${number2}&text=${encoded}`
@@ -120543,8 +120604,8 @@ var init_settings_store = __esm({
       }
       get(name) {
         return this.run(async (conn) => {
-          const [rows75] = await conn.query("SELECT `value` FROM `AppSetting` WHERE `name` = ? LIMIT 1", [name]);
-          const row2 = Array.isArray(rows75) ? rows75[0] : void 0;
+          const [rows76] = await conn.query("SELECT `value` FROM `AppSetting` WHERE `name` = ? LIMIT 1", [name]);
+          const row2 = Array.isArray(rows76) ? rows76[0] : void 0;
           return row2?.value === void 0 || row2.value === null ? null : String(row2.value);
         });
       }
@@ -124352,8 +124413,8 @@ Corrige el dato con: Editar taller | campo | valor (o Editar almac\xE9n) y volve
             return affected3(await conn.query("UPDATE `NotificationOutbox` SET status = 'pending', attempts = GREATEST(attempts - 1, 0), nextAttemptAt = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? SECOND), lastError = 'PACING', leaseToken = NULL, lockedAt = NULL WHERE id = ? AND status = 'sending' AND leaseToken = ?", [delaySeconds, id3, leaseToken])) === 1;
           const changed2 = affected3(await conn.query("UPDATE `NotificationOutbox` SET status = IF(attempts >= ?, 'dead', 'pending'), nextAttemptAt = DATE_ADD(UTC_TIMESTAMP(3), INTERVAL ? SECOND), lastError = ?, leaseToken = NULL, lockedAt = NULL WHERE id = ? AND status = 'sending' AND leaseToken = ?", [MAX_ATTEMPTS2, delaySeconds, code6, id3, leaseToken])) === 1;
           if (changed2) {
-            const [rows75] = await conn.query("SELECT kind,status FROM `NotificationOutbox` WHERE id = ?", [id3]);
-            const row2 = rows75[0];
+            const [rows76] = await conn.query("SELECT kind,status FROM `NotificationOutbox` WHERE id = ?", [id3]);
+            const row2 = rows76[0];
             if (row2?.status === "dead" && row2.kind !== "admin.alert")
               void new MysqlAdminAlerts().notify("outbox_dead", 1);
           }
@@ -124420,9 +124481,9 @@ var init_local_agent_task_store = __esm({
           const max = Math.max(1, Math.min(1, Math.floor(limit) || 1));
           await c.query("START TRANSACTION");
           try {
-            const rows75 = await data2(c, "SELECT id,type,payload,attempts FROM `LocalAgentTask` WHERE status='queued' OR (status='processing' AND leaseUntil < UTC_TIMESTAMP(3)) ORDER BY createdAt,id LIMIT ? FOR UPDATE", [max]);
+            const rows76 = await data2(c, "SELECT id,type,payload,attempts FROM `LocalAgentTask` WHERE status='queued' OR (status='processing' AND leaseUntil < UTC_TIMESTAMP(3)) ORDER BY createdAt,id LIMIT ? FOR UPDATE", [max]);
             const out = [];
-            for (const row2 of rows75) {
+            for (const row2 of rows76) {
               if (Number(row2.attempts) >= 3) {
                 await c.query("UPDATE `LocalAgentTask` SET status='failed',errorCode='MAX_ATTEMPTS',completedAt=UTC_TIMESTAMP(3),updatedAt=UTC_TIMESTAMP(3) WHERE id=?", [row2.id]);
                 continue;
@@ -124547,12 +124608,12 @@ var init_agent_instruction_store = __esm({
       async create(input) {
         if (!isInstructionKind(input.kind))
           throw new InstructionError("INVALID_KIND");
-        const text19 = typeof input.text === "string" ? input.text.trim() : "";
-        if (!text19 || text19.length > MAX_INSTRUCTION_TEXT)
+        const text20 = typeof input.text === "string" ? input.text.trim() : "";
+        if (!text20 || text20.length > MAX_INSTRUCTION_TEXT)
           throw new InstructionError("INVALID_TEXT");
         const kind = input.kind, risk = INSTRUCTION_KINDS[kind], status = initialStatus(kind), id3 = randomUUID41();
         return this.run(async (c) => {
-          await c.query("INSERT INTO `AgentInstruction` (id,authorId,kind,risk,text,status,createdAt,updatedAt) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))", [id3, input.authorId, kind, risk, text19, status]);
+          await c.query("INSERT INTO `AgentInstruction` (id,authorId,kind,risk,text,status,createdAt,updatedAt) VALUES (?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3))", [id3, input.authorId, kind, risk, text20, status]);
           await audit6(c, "agent.instruction.created", input.authorId, id3, { kind, risk, status });
           return { id: id3, kind, risk, status };
         });
@@ -124575,9 +124636,9 @@ var init_agent_instruction_store = __esm({
         return this.run(async (c) => {
           await c.query("START TRANSACTION");
           try {
-            const rows75 = await data3(c, "SELECT id,kind,text,attempts FROM `AgentInstruction` WHERE status='en_cola' OR (status='procesando' AND leaseUntil<UTC_TIMESTAMP(3)) ORDER BY createdAt,id LIMIT 1 FOR UPDATE");
+            const rows76 = await data3(c, "SELECT id,kind,text,attempts FROM `AgentInstruction` WHERE status='en_cola' OR (status='procesando' AND leaseUntil<UTC_TIMESTAMP(3)) ORDER BY createdAt,id LIMIT 1 FOR UPDATE");
             const out = [];
-            for (const row2 of rows75) {
+            for (const row2 of rows76) {
               if (Number(row2.attempts) >= 3) {
                 await c.query("UPDATE `AgentInstruction` SET status='fallida',errorCode='MAX_ATTEMPTS',completedAt=UTC_TIMESTAMP(3),updatedAt=UTC_TIMESTAMP(3) WHERE id=?", [row2.id]);
                 continue;
@@ -124778,12 +124839,12 @@ function effectiveStatus(status, startDate, endDate, today) {
   return "aprobado";
 }
 function safeLink(value2) {
-  const text19 = clean4(value2, 300);
-  if (!text19)
+  const text20 = clean4(value2, 300);
+  if (!text20)
     return null;
   let url;
   try {
-    url = new URL(/^https?:\/\//i.test(text19) ? text19 : `https://${text19}`);
+    url = new URL(/^https?:\/\//i.test(text20) ? text20 : `https://${text20}`);
   } catch {
     return fail22("AD_LINK_INVALID", "El enlace no es v\xE1lido: escribe una direcci\xF3n como https://mitaller.ec");
   }
@@ -124797,10 +124858,10 @@ function safeLink(value2) {
 function parseAdDraft(body, today) {
   const b = body && typeof body === "object" ? body : {};
   const title = clean4(b.title, 80);
-  const text19 = clean4(b.body, 280);
+  const text20 = clean4(b.body, 280);
   if (title.length < 4)
     fail22("AD_TITLE_INVALID", "Escribe un t\xEDtulo de al menos 4 letras.");
-  if (text19.length < 10)
+  if (text20.length < 10)
     fail22("AD_BODY_INVALID", "Escribe el texto del anuncio (al menos 10 letras).");
   const formats = normalizeFormats(b.formats);
   const days2 = Number(b.days);
@@ -124814,7 +124875,7 @@ function parseAdDraft(body, today) {
     fail22("AD_START_INVALID", "Elige la fecha de inicio.");
   if (startDate < today || startDate > addDays(today, 60))
     fail22("AD_START_INVALID", "La fecha de inicio debe estar entre hoy y los pr\xF3ximos 60 d\xEDas.");
-  return { title, body: text19, linkUrl: safeLink(b.linkUrl), formats, city, zone, startDate, days: days2 };
+  return { title, body: text20, linkUrl: safeLink(b.linkUrl), formats, city, zone, startDate, days: days2 };
 }
 function campaignMessage(ad, link) {
   const body = ad.body.length > 200 ? `${ad.body.slice(0, 197)}\u2026` : ad.body;
@@ -125261,8 +125322,8 @@ var init_part_proposal = __esm({
 import { randomUUID as randomUUID48 } from "node:crypto";
 async function approvedParts(conn, make) {
   try {
-    const [rows75] = await conn.query("SELECT * FROM `PartProposal` WHERE status = 'aprobada' AND LOWER(marca) = LOWER(?) ORDER BY decidedAt DESC LIMIT 500", [make]);
-    return rows75.map(toProposal);
+    const [rows76] = await conn.query("SELECT * FROM `PartProposal` WHERE status = 'aprobada' AND LOWER(marca) = LOWER(?) ORDER BY decidedAt DESC LIMIT 500", [make]);
+    return rows76.map(toProposal);
   } catch (err4) {
     if (err4.code === "ER_NO_SUCH_TABLE")
       return [];
@@ -125300,8 +125361,8 @@ var init_part_proposal_store = __esm({
       }
       pending() {
         return this.run(async (conn) => {
-          const [rows75] = await conn.query("SELECT * FROM `PartProposal` WHERE status = 'pendiente' ORDER BY createdAt LIMIT 100");
-          return rows75.map(toProposal);
+          const [rows76] = await conn.query("SELECT * FROM `PartProposal` WHERE status = 'pendiente' ORDER BY createdAt LIMIT 100");
+          return rows76.map(toProposal);
         });
       }
       decide(id3, approve, adminId) {
@@ -129661,7 +129722,7 @@ var require_browser2 = __commonJS({
     var QRCode3 = require_qrcode();
     var CanvasRenderer = require_canvas();
     var SvgRenderer = require_svg_tag();
-    function renderCanvas(renderFunc, canvas, text19, opts, cb) {
+    function renderCanvas(renderFunc, canvas, text20, opts, cb) {
       const args = [].slice.call(arguments, 1);
       const argsNum = args.length;
       const isLastArgCb = typeof args[argsNum - 1] === "function";
@@ -129673,8 +129734,8 @@ var require_browser2 = __commonJS({
           throw new Error("Too few arguments provided");
         }
         if (argsNum === 2) {
-          cb = text19;
-          text19 = canvas;
+          cb = text20;
+          text20 = canvas;
           canvas = opts = void 0;
         } else if (argsNum === 3) {
           if (canvas.getContext && typeof cb === "undefined") {
@@ -129682,8 +129743,8 @@ var require_browser2 = __commonJS({
             opts = void 0;
           } else {
             cb = opts;
-            opts = text19;
-            text19 = canvas;
+            opts = text20;
+            text20 = canvas;
             canvas = void 0;
           }
         }
@@ -129692,16 +129753,16 @@ var require_browser2 = __commonJS({
           throw new Error("Too few arguments provided");
         }
         if (argsNum === 1) {
-          text19 = canvas;
+          text20 = canvas;
           canvas = opts = void 0;
         } else if (argsNum === 2 && !canvas.getContext) {
-          opts = text19;
-          text19 = canvas;
+          opts = text20;
+          text20 = canvas;
           canvas = void 0;
         }
         return new Promise(function(resolve3, reject) {
           try {
-            const data4 = QRCode3.create(text19, opts);
+            const data4 = QRCode3.create(text20, opts);
             resolve3(renderFunc(data4, canvas, opts));
           } catch (e9) {
             reject(e9);
@@ -129709,7 +129770,7 @@ var require_browser2 = __commonJS({
         });
       }
       try {
-        const data4 = QRCode3.create(text19, opts);
+        const data4 = QRCode3.create(text20, opts);
         cb(null, renderFunc(data4, canvas, opts));
       } catch (e9) {
         cb(e9);
@@ -129733,8 +129794,8 @@ var require_server2 = __commonJS({
     var Utf8Renderer = require_utf8();
     var TerminalRenderer = require_terminal2();
     var SvgRenderer = require_svg();
-    function checkParams(text19, opts, cb) {
-      if (typeof text19 === "undefined") {
+    function checkParams(text20, opts, cb) {
+      if (typeof text20 === "undefined") {
         throw new Error("String required as first argument");
       }
       if (typeof cb === "undefined") {
@@ -129781,11 +129842,11 @@ var require_server2 = __commonJS({
           return Utf8Renderer;
       }
     }
-    function render(renderFunc, text19, params2) {
+    function render(renderFunc, text20, params2) {
       if (!params2.cb) {
         return new Promise(function(resolve3, reject) {
           try {
-            const data4 = QRCode3.create(text19, params2.opts);
+            const data4 = QRCode3.create(text20, params2.opts);
             return renderFunc(data4, params2.opts, function(err4, data5) {
               return err4 ? reject(err4) : resolve3(data5);
             });
@@ -129795,7 +129856,7 @@ var require_server2 = __commonJS({
         });
       }
       try {
-        const data4 = QRCode3.create(text19, params2.opts);
+        const data4 = QRCode3.create(text20, params2.opts);
         return renderFunc(data4, params2.opts, params2.cb);
       } catch (e9) {
         params2.cb(e9);
@@ -129803,43 +129864,43 @@ var require_server2 = __commonJS({
     }
     exports.create = QRCode3.create;
     exports.toCanvas = require_browser2().toCanvas;
-    exports.toString = function toString3(text19, opts, cb) {
-      const params2 = checkParams(text19, opts, cb);
+    exports.toString = function toString3(text20, opts, cb) {
+      const params2 = checkParams(text20, opts, cb);
       const type = params2.opts ? params2.opts.type : void 0;
       const renderer = getStringRendererFromType(type);
-      return render(renderer.render, text19, params2);
+      return render(renderer.render, text20, params2);
     };
-    exports.toDataURL = function toDataURL(text19, opts, cb) {
-      const params2 = checkParams(text19, opts, cb);
+    exports.toDataURL = function toDataURL(text20, opts, cb) {
+      const params2 = checkParams(text20, opts, cb);
       const renderer = getRendererFromType(params2.opts.type);
-      return render(renderer.renderToDataURL, text19, params2);
+      return render(renderer.renderToDataURL, text20, params2);
     };
-    exports.toBuffer = function toBuffer(text19, opts, cb) {
-      const params2 = checkParams(text19, opts, cb);
+    exports.toBuffer = function toBuffer(text20, opts, cb) {
+      const params2 = checkParams(text20, opts, cb);
       const renderer = getRendererFromType(params2.opts.type);
-      return render(renderer.renderToBuffer, text19, params2);
+      return render(renderer.renderToBuffer, text20, params2);
     };
-    exports.toFile = function toFile(path, text19, opts, cb) {
-      if (typeof path !== "string" || !(typeof text19 === "string" || typeof text19 === "object")) {
+    exports.toFile = function toFile(path, text20, opts, cb) {
+      if (typeof path !== "string" || !(typeof text20 === "string" || typeof text20 === "object")) {
         throw new Error("Invalid argument");
       }
       if (arguments.length < 3 && !canPromise()) {
         throw new Error("Too few arguments provided");
       }
-      const params2 = checkParams(text19, opts, cb);
+      const params2 = checkParams(text20, opts, cb);
       const type = params2.opts.type || getTypeFromFilename(path);
       const renderer = getRendererFromType(type);
       const renderToFile = renderer.renderToFile.bind(null, path);
-      return render(renderToFile, text19, params2);
+      return render(renderToFile, text20, params2);
     };
-    exports.toFileStream = function toFileStream(stream, text19, opts) {
+    exports.toFileStream = function toFileStream(stream, text20, opts) {
       if (arguments.length < 2) {
         throw new Error("Too few arguments provided");
       }
-      const params2 = checkParams(text19, opts, stream.emit.bind(stream, "error"));
+      const params2 = checkParams(text20, opts, stream.emit.bind(stream, "error"));
       const renderer = getRendererFromType("png");
       const renderToFileStream = renderer.renderToFileStream.bind(null, stream);
-      render(renderToFileStream, text19, params2);
+      render(renderToFileStream, text20, params2);
     };
   }
 });
@@ -130133,7 +130194,7 @@ var init_chat_thread_store = __esm({
 });
 
 // packages/api/dist/infrastructure/operator/operator-key-store.js
-import { createHash as createHash17, randomBytes as randomBytes16, randomUUID as randomUUID59 } from "node:crypto";
+import { createHash as createHash17, randomBytes as randomBytes16, randomUUID as randomUUID60 } from "node:crypto";
 var OPERATOR_SCOPES, SCOPE_LABELS, KEY_FORMAT, isOperatorKeyFormat, hashOperatorKey, parseScopes, toRow, MysqlOperatorKeyStore;
 var init_operator_key_store = __esm({
   "packages/api/dist/infrastructure/operator/operator-key-store.js"() {
@@ -130174,11 +130235,11 @@ var init_operator_key_store = __esm({
         }
       }
       create(input) {
-        const id3 = randomUUID59();
+        const id3 = randomUUID60();
         const key2 = `amp_op_${randomBytes16(32).toString("base64url")}`;
         return this.run(async (conn) => {
           await conn.query("INSERT INTO `OperatorKey` (id, name, keyHash, scopes, createdByUserId) VALUES (?, ?, ?, ?, ?)", [id3, input.name, hashOperatorKey(key2), input.scopes.join(","), input.createdByUserId]);
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.created', ?, 'admin', 'OperatorKey', ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID59(), input.createdByUserId, id3, `${input.name}: ${input.scopes.join(", ")}`]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.created', ?, 'admin', 'OperatorKey', ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID60(), input.createdByUserId, id3, `${input.name}: ${input.scopes.join(", ")}`]);
           return { id: id3, key: key2 };
         });
       }
@@ -130190,7 +130251,7 @@ var init_operator_key_store = __esm({
           const [result] = await conn.query("UPDATE `OperatorKey` SET revokedAt = CURRENT_TIMESTAMP(3), revokedByUserId = ? WHERE id = ? AND revokedAt IS NULL", [byUserId, id3]);
           const changed2 = Number(result.affectedRows ?? 0) > 0;
           if (changed2)
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.revoked', ?, 'admin', 'OperatorKey', ?, 'llave revocada', CURRENT_TIMESTAMP(3))", [randomUUID59(), byUserId, id3]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, 'admin.operator_key.revoked', ?, 'admin', 'OperatorKey', ?, 'llave revocada', CURRENT_TIMESTAMP(3))", [randomUUID60(), byUserId, id3]);
           return changed2;
         });
       }
@@ -130207,7 +130268,7 @@ var init_operator_key_store = __esm({
       }
       audit(key2, eventType, entityType, entityId, reason) {
         return this.run(async (conn) => {
-          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID59(), `operator.${eventType}`, key2.createdByUserId, entityType, entityId, `[${key2.name}] ${reason}`.slice(0, 500)]);
+          await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, CURRENT_TIMESTAMP(3))", [randomUUID60(), `operator.${eventType}`, key2.createdByUserId, entityType, entityId, `[${key2.name}] ${reason}`.slice(0, 500)]);
         });
       }
     };
@@ -130215,7 +130276,7 @@ var init_operator_key_store = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/plan-store.js
-function rows55(result) {
+function rows56(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
 }
@@ -130284,9 +130345,9 @@ var init_plan_store = __esm({
       }
       create(input) {
         return this.run(async (conn) => {
-          const created = rows55(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows56(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
-          const next = rows55(await conn.query("SELECT COALESCE(MAX(`number`), 0) + 1 AS n FROM `Subscription`"))[0];
+          const next = rows56(await conn.query("SELECT COALESCE(MAX(`number`), 0) + 1 AS n FROM `Subscription`"))[0];
           await conn.query(
             // `active` se mantiene en falso mientras el pago no esté verificado, para que cualquier
             // lectura antigua de esa columna vea lo mismo que el estado nuevo.
@@ -130312,25 +130373,25 @@ var init_plan_store = __esm({
             params2.push(Math.max(1, Math.floor(soonDays)));
           } else if (filter === "vencida")
             where = "WHERE s.status = 'vencida' OR (s.status = 'activa' AND s.expiresAt IS NOT NULL AND s.expiresAt <= UTC_TIMESTAMP(3))";
-          const items = rows55(await conn.query(`${SELECT} ${where} ORDER BY s.status = 'pendiente' DESC, s.status = 'solicitada' DESC, s.createdAt DESC LIMIT ${PAGE_SIZE5} OFFSET ${offset2}`, params2)).map(toRow2);
+          const items = rows56(await conn.query(`${SELECT} ${where} ORDER BY s.status = 'pendiente' DESC, s.status = 'solicitada' DESC, s.createdAt DESC LIMIT ${PAGE_SIZE5} OFFSET ${offset2}`, params2)).map(toRow2);
           return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE5 };
         });
       }
       get(id3) {
         return this.run(async (conn) => {
-          const row2 = rows55(await conn.query(`${SELECT} WHERE s.id = ? LIMIT 1`, [id3]))[0];
+          const row2 = rows56(await conn.query(`${SELECT} WHERE s.id = ? LIMIT 1`, [id3]))[0];
           return row2 ? toRow2(row2) : null;
         });
       }
       forUser(userId) {
-        return this.run(async (conn) => rows55(await conn.query(`${SELECT} WHERE s.userId = ? ORDER BY s.createdAt DESC LIMIT 20`, [userId])).map(toRow2));
+        return this.run(async (conn) => rows56(await conn.query(`${SELECT} WHERE s.userId = ? ORDER BY s.createdAt DESC LIMIT 20`, [userId])).map(toRow2));
       }
       verify(id3, months2, verifiedBy) {
         return this.run(async (conn) => {
-          const [self2] = rows55(await conn.query("SELECT userId, plan FROM `Subscription` WHERE id = ? AND status IN ('pendiente','solicitada')", [id3]));
+          const [self2] = rows56(await conn.query("SELECT userId, plan FROM `Subscription` WHERE id = ? AND status IN ('pendiente','solicitada')", [id3]));
           if (!self2)
             return false;
-          const [running] = rows55(await conn.query("SELECT MAX(expiresAt) AS until FROM `Subscription` WHERE userId = ? AND plan = ? AND id <> ? AND status = 'activa' AND expiresAt > UTC_TIMESTAMP(3) AND COALESCE(source, '') <> 'taller'", [self2.userId, self2.plan, id3]));
+          const [running] = rows56(await conn.query("SELECT MAX(expiresAt) AS until FROM `Subscription` WHERE userId = ? AND plan = ? AND id <> ? AND status = 'activa' AND expiresAt > UTC_TIMESTAMP(3) AND COALESCE(source, '') <> 'taller'", [self2.userId, self2.plan, id3]));
           const from = running?.until ? "?" : "CURRENT_TIMESTAMP(3)";
           const fromParams = running?.until ? [running.until] : [];
           const vence = months2 === null ? "NULL" : `DATE_ADD(${from}, INTERVAL ? MONTH)`;
@@ -130359,7 +130420,7 @@ var init_plan_store = __esm({
       }
       pendingCount() {
         return this.run(async (conn) => {
-          const row2 = rows55(await conn.query("SELECT COUNT(*) AS n FROM `Subscription` WHERE status IN ('pendiente','solicitada')"))[0];
+          const row2 = rows56(await conn.query("SELECT COUNT(*) AS n FROM `Subscription` WHERE status IN ('pendiente','solicitada')"))[0];
           return Number(row2?.n ?? 0);
         });
       }
@@ -130367,7 +130428,7 @@ var init_plan_store = __esm({
         return this.run(async (conn) => {
           const cuenta = async (sql, params2) => {
             try {
-              const row2 = rows55(await conn.query(sql, params2))[0];
+              const row2 = rows56(await conn.query(sql, params2))[0];
               return Number(row2?.n ?? 0);
             } catch {
               return 0;
@@ -130385,7 +130446,7 @@ var init_plan_store = __esm({
       }
       planForUser(userId) {
         return this.run(async (conn) => {
-          const list7 = rows55(await conn.query("SELECT plan, status, startsAt, expiresAt AS endsAt FROM `Subscription` WHERE userId = ? AND status = 'activa'", [userId])).map((r) => ({
+          const list7 = rows56(await conn.query("SELECT plan, status, startsAt, expiresAt AS endsAt FROM `Subscription` WHERE userId = ? AND status = 'activa'", [userId])).map((r) => ({
             plan: String(r.plan),
             status: String(r.status),
             startsAt: r.startsAt,
@@ -130399,7 +130460,7 @@ var init_plan_store = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/billing-store.js
-import { randomUUID as randomUUID61 } from "node:crypto";
+import { randomUUID as randomUUID62 } from "node:crypto";
 function rowsOf2(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
@@ -130414,8 +130475,8 @@ function monthRange(month) {
 }
 function revenueCsv(report, planLabel) {
   const cell3 = (v) => {
-    const text19 = v === null || v === void 0 ? "" : String(v);
-    const safe = /^[=+\-@\t\r]/.test(text19) ? `'${text19}` : text19;
+    const text20 = v === null || v === void 0 ? "" : String(v);
+    const safe = /^[=+\-@\t\r]/.test(text20) ? `'${text20}` : text20;
     return /[;"\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const money8 = (n3) => n3.toFixed(2).replace(".", ",");
@@ -130478,7 +130539,7 @@ var init_billing_store = __esm({
       }
       addAccount(input, by) {
         return this.run(async (conn) => {
-          const id3 = randomUUID61();
+          const id3 = randomUUID62();
           await conn.query("INSERT INTO `PaymentAccount` (id, bank, accountType, number, holder, holderId, active, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, TRUE, ?, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, input.bank, input.accountType, input.number, input.holder, input.holderId, by]);
           return id3;
         });
@@ -130561,7 +130622,7 @@ var init_billing_store = __esm({
       }
       notify(userId, dedupKey, message2) {
         return this.run(async (conn) => {
-          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID61(), dedupKey.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
+          await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID62(), dedupKey.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
         });
       }
       instructions(id3) {
@@ -130577,13 +130638,13 @@ var init_billing_store = __esm({
 });
 
 // packages/api/dist/infrastructure/work-orders/claim-store.js
-var rows56, whenTableMissing7, CLAIM_FILTERS, FILTER_STATUSES, parse, vehicleText3, CLAIM_SELECT, CLAIM_FROM, toRow3, MysqlClaimStore;
+var rows57, whenTableMissing7, CLAIM_FILTERS, FILTER_STATUSES, parse, vehicleText3, CLAIM_SELECT, CLAIM_FROM, toRow3, MysqlClaimStore;
 var init_claim_store = __esm({
   "packages/api/dist/infrastructure/work-orders/claim-store.js"() {
     "use strict";
     init_work_order_claims();
     init_workflow();
-    rows56 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    rows57 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     whenTableMissing7 = (value2) => (err4) => {
       if (err4.code === "ER_NO_SUCH_TABLE")
         return value2;
@@ -130628,21 +130689,21 @@ var init_claim_store = __esm({
         return this.run(async (conn) => {
           const statuses = FILTER_STATUSES[filter];
           const order = filter === "en_admin" ? "c.escalatedAt, c.createdAt" : "c.createdAt DESC";
-          const list7 = await rows56(conn, `SELECT ${CLAIM_SELECT} ${CLAIM_FROM} ${statuses ? "WHERE c.status IN (?)" : ""} ORDER BY ${order}, c.id LIMIT 100`, statuses ? [statuses] : []);
+          const list7 = await rows57(conn, `SELECT ${CLAIM_SELECT} ${CLAIM_FROM} ${statuses ? "WHERE c.status IN (?)" : ""} ORDER BY ${order}, c.id LIMIT 100`, statuses ? [statuses] : []);
           return list7.map(toRow3);
         });
       }
       get(id3) {
         return this.run(async (conn) => {
-          const [r] = await rows56(conn, `SELECT ${CLAIM_SELECT}, w.id AS orderId, w.status AS orderStatus, w.total, w.intakeKm, w.intakeNotes, w.createdAt AS orderCreatedAt, v.plate ${CLAIM_FROM} WHERE c.id = ?`, [id3]);
+          const [r] = await rows57(conn, `SELECT ${CLAIM_SELECT}, w.id AS orderId, w.status AS orderStatus, w.total, w.intakeKm, w.intakeNotes, w.createdAt AS orderCreatedAt, v.plate ${CLAIM_FROM} WHERE c.id = ?`, [id3]);
           if (!r)
             return null;
           const orderId = String(r.orderId);
-          const items = await rows56(conn, "SELECT kind, description, quantity, unitPrice FROM `WorkOrderItem` WHERE workOrderId = ? ORDER BY createdAt, id", [orderId]);
-          const [intake] = await rows56(conn, "SELECT receivedAt, km, fuel, requested, damages, inventory, notes, ownerAnswer, ownerNote FROM `VehicleIntake` WHERE workOrderId = ?", [orderId]).catch(whenTableMissing7([]));
-          const payments = await rows56(conn, "SELECT amount, method, reference, status, ownerNote, createdAt FROM `WorkOrderPayment` WHERE workOrderId = ? ORDER BY createdAt", [orderId]).catch(whenTableMissing7([]));
-          const [delivery] = await rows56(conn, "SELECT description, reason, createdAt, decidedAt FROM `WorkOrderChange` WHERE workOrderId = ? AND kind = 'entrega' AND status IN ('approved','rejected') ORDER BY decidedAt DESC LIMIT 1", [orderId]);
-          const [comp] = await rows56(conn, "SELECT compensationKind, compensationUsd FROM `WorkOrderClaim` WHERE id = ?", [id3]).catch((err4) => {
+          const items = await rows57(conn, "SELECT kind, description, quantity, unitPrice FROM `WorkOrderItem` WHERE workOrderId = ? ORDER BY createdAt, id", [orderId]);
+          const [intake] = await rows57(conn, "SELECT receivedAt, km, fuel, requested, damages, inventory, notes, ownerAnswer, ownerNote FROM `VehicleIntake` WHERE workOrderId = ?", [orderId]).catch(whenTableMissing7([]));
+          const payments = await rows57(conn, "SELECT amount, method, reference, status, ownerNote, createdAt FROM `WorkOrderPayment` WHERE workOrderId = ? ORDER BY createdAt", [orderId]).catch(whenTableMissing7([]));
+          const [delivery] = await rows57(conn, "SELECT description, reason, createdAt, decidedAt FROM `WorkOrderChange` WHERE workOrderId = ? AND kind = 'entrega' AND status IN ('approved','rejected') ORDER BY decidedAt DESC LIMIT 1", [orderId]);
+          const [comp] = await rows57(conn, "SELECT compensationKind, compensationUsd FROM `WorkOrderClaim` WHERE id = ?", [id3]).catch((err4) => {
             if (err4.code === "ER_BAD_FIELD_ERROR")
               return [];
             throw err4;
@@ -130682,7 +130743,7 @@ var init_claim_store = __esm({
             return { ok: false, reason: "COMPENSATION_INVALID" };
           await conn.query("START TRANSACTION");
           try {
-            const [claim] = await rows56(conn, "SELECT c.id, c.status, c.workOrderId, w.number, w.ownerId, w.vehicleId, s.userId AS shopUserId FROM `WorkOrderClaim` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.id = ? FOR UPDATE", [input.id]);
+            const [claim] = await rows57(conn, "SELECT c.id, c.status, c.workOrderId, w.number, w.ownerId, w.vehicleId, s.userId AS shopUserId FROM `WorkOrderClaim` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.id = ? FOR UPDATE", [input.id]);
             if (!claim) {
               await conn.query("ROLLBACK");
               return { ok: false, reason: "NOT_FOUND" };
@@ -130692,7 +130753,7 @@ var init_claim_store = __esm({
               return { ok: false, reason: "NOT_IN_ADMIN" };
             }
             if (compensation.kind === "reembolso") {
-              const [sums] = await rows56(conn, "SELECT COALESCE(SUM(CASE WHEN status = 'pagado' THEN amount END), 0) AS paid, COALESCE(SUM(CASE WHEN status IN ('reembolso_informado','reembolso_confirmado') THEN amount END), 0) AS refunded FROM `WorkOrderPayment` WHERE workOrderId = ?", [claim.workOrderId]);
+              const [sums] = await rows57(conn, "SELECT COALESCE(SUM(CASE WHEN status = 'pagado' THEN amount END), 0) AS paid, COALESCE(SUM(CASE WHEN status IN ('reembolso_informado','reembolso_confirmado') THEN amount END), 0) AS refunded FROM `WorkOrderPayment` WHERE workOrderId = ?", [claim.workOrderId]);
               if (Number(compensation.amountUsd) > Number(sums?.paid ?? 0) - Number(sums?.refunded ?? 0) + 1e-3) {
                 await conn.query("ROLLBACK");
                 return { ok: false, reason: "COMPENSATION_EXCEEDS_PAID" };
@@ -130796,14 +130857,14 @@ function mapUsage(usage) {
     cachedTokens: usage?.prompt_tokens_details?.cached_tokens
   };
 }
-function classifyHttpError(status, text19) {
+function classifyHttpError(status, text20) {
   if (status === 429)
-    return new AdapterError(`LLM rate limited (429): ${text19}`, "rate_limited", status);
+    return new AdapterError(`LLM rate limited (429): ${text20}`, "rate_limited", status);
   if (status >= 500)
-    return new AdapterError(`LLM server error (${status}): ${text19}`, "server_error", status);
+    return new AdapterError(`LLM server error (${status}): ${text20}`, "server_error", status);
   if (status === 401 || status === 403)
-    return new AdapterError(`LLM auth error (${status}): ${text19}`, "auth", status);
-  return new AdapterError(`LLM API error (${status}): ${text19}`, "other", status);
+    return new AdapterError(`LLM auth error (${status}): ${text20}`, "auth", status);
+  return new AdapterError(`LLM API error (${status}): ${text20}`, "other", status);
 }
 function message(err4) {
   return err4 instanceof Error ? err4.message : String(err4);
@@ -130880,8 +130941,8 @@ var init_openai = __esm({
           throw new AdapterError(`Fallo de red hacia el proveedor: ${message(err4)}`, "network");
         }
         if (!res.ok) {
-          const text19 = await res.text().catch(() => "");
-          throw classifyHttpError(res.status, text19);
+          const text20 = await res.text().catch(() => "");
+          throw classifyHttpError(res.status, text20);
         }
         const data4 = await res.json();
         return { content: data4.text ?? null };
@@ -130919,8 +130980,8 @@ var init_openai = __esm({
           throw new AdapterError(`Fallo de red hacia el proveedor: ${message(err4)}`, "network");
         }
         if (!res.ok) {
-          const text19 = await res.text().catch(() => "");
-          throw classifyHttpError(res.status, text19);
+          const text20 = await res.text().catch(() => "");
+          throw classifyHttpError(res.status, text20);
         }
         const data4 = await res.json();
         const choice = data4.choices?.[0];
@@ -130974,14 +131035,14 @@ function parseArgs(raw) {
     return { _raw: raw };
   }
 }
-function classifyHttpError2(status, text19) {
+function classifyHttpError2(status, text20) {
   if (status === 429)
-    return new AdapterError(`LLM rate limited (429): ${text19}`, "rate_limited", status);
+    return new AdapterError(`LLM rate limited (429): ${text20}`, "rate_limited", status);
   if (status >= 500)
-    return new AdapterError(`LLM server error (${status}): ${text19}`, "server_error", status);
+    return new AdapterError(`LLM server error (${status}): ${text20}`, "server_error", status);
   if (status === 401 || status === 403)
-    return new AdapterError(`LLM auth error (${status}): ${text19}`, "auth", status);
-  return new AdapterError(`LLM API error (${status}): ${text19}`, "other", status);
+    return new AdapterError(`LLM auth error (${status}): ${text20}`, "auth", status);
+  return new AdapterError(`LLM API error (${status}): ${text20}`, "other", status);
 }
 var ANTHROPIC_VERSION, AnthropicAdapter;
 var init_anthropic = __esm({
@@ -131040,8 +131101,8 @@ var init_anthropic = __esm({
           throw new AdapterError(`Fallo de red hacia el proveedor: ${err4 instanceof Error ? err4.message : String(err4)}`, "network");
         }
         if (!res.ok) {
-          const text19 = await res.text().catch(() => "");
-          throw classifyHttpError2(res.status, text19);
+          const text20 = await res.text().catch(() => "");
+          throw classifyHttpError2(res.status, text20);
         }
         const data4 = await res.json();
         const blocks = data4.content ?? [];
@@ -131279,8 +131340,8 @@ var init_fallback = __esm({
 });
 
 // packages/agent/dist/llm-gateway/redact.js
-function redactPii(text19) {
-  return text19.replace(EMAIL_RE, EMAIL_MASK).replace(PHONE_RE, PHONE_MASK);
+function redactPii(text20) {
+  return text20.replace(EMAIL_RE, EMAIL_MASK).replace(PHONE_RE, PHONE_MASK);
 }
 function redactValue(value2, key2) {
   if (typeof value2 === "string") {
@@ -131384,23 +131445,23 @@ var init_authorization = __esm({
 });
 
 // packages/agent/dist/llm-gateway/guard.js
-function sanitizeUntrusted(text19, maxLength = 4e3) {
-  return String(text19 ?? "").normalize("NFKC").replace(INVISIBLE, "").replace(ROLE_MARKERS, " ").replace(/\r\n?/g, "\n").replace(/\n{4,}/g, "\n\n\n").slice(0, maxLength);
+function sanitizeUntrusted(text20, maxLength = 4e3) {
+  return String(text20 ?? "").normalize("NFKC").replace(INVISIBLE, "").replace(ROLE_MARKERS, " ").replace(/\r\n?/g, "\n").replace(/\n{4,}/g, "\n\n\n").slice(0, maxLength);
 }
-function detectInjection(text19) {
-  const raw = String(text19 ?? "");
+function detectInjection(text20) {
+  const raw = String(text20 ?? "");
   const clean6 = raw.normalize("NFKC").replace(INVISIBLE, "");
   const signals = INJECTION_PATTERNS.filter(([, re]) => re.test(clean6)).map(([name]) => name);
   if (raw.length - clean6.length >= 5)
     signals.push("caracteres-ocultos");
   return { suspicious: signals.length > 0, signals };
 }
-function normalizeForLeak(text19) {
-  return text19.toLowerCase().replace(/\s+/g, " ").trim();
+function normalizeForLeak(text20) {
+  return text20.toLowerCase().replace(/\s+/g, " ").trim();
 }
-function guardOutput(text19, options = {}) {
+function guardOutput(text20, options = {}) {
   const signals = [];
-  let out = String(text19 ?? "").replace(INVISIBLE, "");
+  let out = String(text20 ?? "").replace(INVISIBLE, "");
   if (options.systemPrompt) {
     const prompt = normalizeForLeak(options.systemPrompt);
     const answer = normalizeForLeak(out);
@@ -132510,17 +132571,17 @@ var init_platform = __esm({
 });
 
 // packages/api/dist/infrastructure/visits/visit-store.js
-function rows58(result) {
+function rows59(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
 }
-var MAX_AGE_MS, PAGE_SIZE6, text13, MysqlVisitStore;
+var MAX_AGE_MS, PAGE_SIZE6, text14, MysqlVisitStore;
 var init_visit_store = __esm({
   "packages/api/dist/infrastructure/visits/visit-store.js"() {
     "use strict";
     MAX_AGE_MS = 7 * 24 * 60 * 60 * 1e3;
     PAGE_SIZE6 = 50;
-    text13 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
+    text14 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     MysqlVisitStore = class {
       connect;
       constructor(connect) {
@@ -132542,22 +132603,22 @@ var init_visit_store = __esm({
       }
       exists(code6) {
         return this.run(async (conn) => {
-          const row2 = rows58(await conn.query("SELECT code FROM `Visit` WHERE code = ? LIMIT 1", [code6]))[0];
+          const row2 = rows59(await conn.query("SELECT code FROM `Visit` WHERE code = ? LIMIT 1", [code6]))[0];
           return !!row2;
         });
       }
       find(code6, now = /* @__PURE__ */ new Date()) {
         return this.run(async (conn) => {
-          const row2 = rows58(await conn.query("SELECT v.code, v.ref, v.profile, v.phone, v.userId, v.claimedAt, v.linkedAt, v.createdAt, u.name AS userName FROM `Visit` v LEFT JOIN `User` u ON u.id = v.userId WHERE v.code = ? AND v.createdAt >= ? LIMIT 1", [code6, new Date(now.getTime() - MAX_AGE_MS)]))[0];
+          const row2 = rows59(await conn.query("SELECT v.code, v.ref, v.profile, v.phone, v.userId, v.claimedAt, v.linkedAt, v.createdAt, u.name AS userName FROM `Visit` v LEFT JOIN `User` u ON u.id = v.userId WHERE v.code = ? AND v.createdAt >= ? LIMIT 1", [code6, new Date(now.getTime() - MAX_AGE_MS)]))[0];
           if (!row2)
             return null;
           return {
             code: String(row2.code),
-            ref: text13(row2.ref),
-            profile: text13(row2.profile),
-            phone: text13(row2.phone),
-            userId: text13(row2.userId),
-            userName: text13(row2.userName),
+            ref: text14(row2.ref),
+            profile: text14(row2.profile),
+            phone: text14(row2.phone),
+            userId: text14(row2.userId),
+            userName: text14(row2.userName),
             claimedAt: row2.claimedAt ?? null,
             linkedAt: row2.linkedAt ?? null,
             createdAt: row2.createdAt
@@ -132577,13 +132638,13 @@ var init_visit_store = __esm({
       list(page3) {
         const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE6;
         return this.run(async (conn) => {
-          const items = rows58(await conn.query(`SELECT v.code, v.ref, v.profile, v.phone, v.userId, v.claimedAt, v.linkedAt, v.createdAt, u.name AS userName FROM \`Visit\` v LEFT JOIN \`User\` u ON u.id = v.userId ORDER BY v.createdAt DESC LIMIT ${PAGE_SIZE6} OFFSET ${offset2}`)).map((row2) => ({
+          const items = rows59(await conn.query(`SELECT v.code, v.ref, v.profile, v.phone, v.userId, v.claimedAt, v.linkedAt, v.createdAt, u.name AS userName FROM \`Visit\` v LEFT JOIN \`User\` u ON u.id = v.userId ORDER BY v.createdAt DESC LIMIT ${PAGE_SIZE6} OFFSET ${offset2}`)).map((row2) => ({
             code: String(row2.code),
-            ref: text13(row2.ref),
-            profile: text13(row2.profile),
-            phone: text13(row2.phone),
-            userId: text13(row2.userId),
-            userName: text13(row2.userName),
+            ref: text14(row2.ref),
+            profile: text14(row2.profile),
+            phone: text14(row2.phone),
+            userId: text14(row2.userId),
+            userName: text14(row2.userName),
             claimedAt: row2.claimedAt ?? null,
             linkedAt: row2.linkedAt ?? null,
             createdAt: row2.createdAt
@@ -132593,9 +132654,9 @@ var init_visit_store = __esm({
       }
       stats(days2) {
         const window3 = Math.max(1, Math.floor(days2));
-        return this.run(async (conn) => rows58(await conn.query(`SELECT ref, profile, COUNT(*) AS visitas, SUM(phone IS NOT NULL) AS escribieron, SUM(userId IS NOT NULL) AS registrados FROM \`Visit\` WHERE createdAt >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ${window3} DAY) GROUP BY ref, profile ORDER BY visitas DESC LIMIT 50`)).map((row2) => ({
-          ref: text13(row2.ref),
-          profile: text13(row2.profile),
+        return this.run(async (conn) => rows59(await conn.query(`SELECT ref, profile, COUNT(*) AS visitas, SUM(phone IS NOT NULL) AS escribieron, SUM(userId IS NOT NULL) AS registrados FROM \`Visit\` WHERE createdAt >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ${window3} DAY) GROUP BY ref, profile ORDER BY visitas DESC LIMIT 50`)).map((row2) => ({
+          ref: text14(row2.ref),
+          profile: text14(row2.profile),
           visitas: Number(row2.visitas ?? 0),
           escribieron: Number(row2.escribieron ?? 0),
           registrados: Number(row2.registrados ?? 0)
@@ -132606,8 +132667,8 @@ var init_visit_store = __esm({
         const monday = (column2) => `DATE_FORMAT(DATE_SUB(DATE(${column2}), INTERVAL WEEKDAY(${column2}) DAY), '%Y-%m-%d')`;
         return this.run(async (conn) => {
           const since = `DATE_SUB(DATE_SUB(UTC_DATE(), INTERVAL WEEKDAY(UTC_DATE()) DAY), INTERVAL ${window3 - 1} WEEK)`;
-          const users = rows58(await conn.query(`SELECT ${monday("createdAt")} AS week, COUNT(*) AS n FROM \`User\` WHERE createdAt >= ${since} GROUP BY week`));
-          const visits = rows58(await conn.query(`SELECT ${monday("linkedAt")} AS week, COUNT(*) AS web, SUM(ref LIKE 'lp:%' OR ref LIKE 'servicio:%' OR ref LIKE 'ciudad:%' OR ref IN ('servicios', 'talleres')) AS busqueda FROM \`Visit\` WHERE userId IS NOT NULL AND linkedAt >= ${since} GROUP BY week`));
+          const users = rows59(await conn.query(`SELECT ${monday("createdAt")} AS week, COUNT(*) AS n FROM \`User\` WHERE createdAt >= ${since} GROUP BY week`));
+          const visits = rows59(await conn.query(`SELECT ${monday("linkedAt")} AS week, COUNT(*) AS web, SUM(ref LIKE 'lp:%' OR ref LIKE 'servicio:%' OR ref LIKE 'ciudad:%' OR ref IN ('servicios', 'talleres')) AS busqueda FROM \`Visit\` WHERE userId IS NOT NULL AND linkedAt >= ${since} GROUP BY week`));
           const byWeek = /* @__PURE__ */ new Map();
           const entry2 = (week) => {
             let item2 = byWeek.get(week);
@@ -132936,8 +132997,8 @@ var init_documents = __esm({
 async function databaseReadinessIssues(connect = openConnection) {
   const conn = await connect();
   try {
-    const [rows75] = await conn.query("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()");
-    const present = new Set(rows75.map((row2) => row2.name.toLowerCase()));
+    const [rows76] = await conn.query("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()");
+    const present = new Set(rows76.map((row2) => row2.name.toLowerCase()));
     const missingTables = EXPECTED_TABLES2.filter((table2) => !["VehicleModelPlan", "VehicleIntake", "WorkOrderPayment", "WorkOrderPhoto", "WorkOrderPromise", "WorkOrderPartialApproval", "AccountRecovery", "WorkOrderWarranty", "WorkOrderClaim", ...PART_ORDER_TABLES, "ShopTariff", "ProductFitment", ...COMPROBANTE_TABLES, ...OPTIONAL_FLOW_TABLES, ...FOUNDER_TABLES].includes(table2) && !present.has(table2.toLowerCase()));
     if (missingTables.length)
       return missingTables.map((table2) => `tabla ${table2}`);
@@ -133646,11 +133707,11 @@ var require_decodeText = __commonJS({
         return typeof data4 === "string" ? data4 : data4.toString();
       }
     };
-    function decodeText(text19, sourceEncoding, destEncoding) {
-      if (text19) {
-        return getDecoder(destEncoding)(text19, sourceEncoding);
+    function decodeText(text20, sourceEncoding, destEncoding) {
+      if (text20) {
+        return getDecoder(destEncoding)(text20, sourceEncoding);
       }
-      return text19;
+      return text20;
     }
     module.exports = decodeText;
   }
@@ -134151,13 +134212,13 @@ var require_parseParams = __commonJS({
     function encodedReplacer(match) {
       return EncodedLookup[match];
     }
-    function decodeUtf8Text(text19) {
-      for (var i = 0, len = text19.length; i < len; ++i) {
-        if (text19.charCodeAt(i) > 127) {
-          return decodeText(text19, "binary", "utf8");
+    function decodeUtf8Text(text20) {
+      for (var i = 0, len = text20.length; i < len; ++i) {
+        if (text20.charCodeAt(i) > 127) {
+          return decodeText(text20, "binary", "utf8");
         }
       }
-      return text19;
+      return text20;
     }
     var STATE_KEY = 0;
     var STATE_VALUE = 1;
@@ -136046,11 +136107,11 @@ var require_multipart2 = __commonJS({
 });
 
 // packages/api/dist/infrastructure/admin/admin-store.js
-function rows66(result) {
+function rows67(result) {
   return Array.isArray(result[0]) ? result[0] : [];
 }
 async function scalar(conn, sql, params2 = []) {
-  const row2 = rows66(await conn.query(sql, params2))[0];
+  const row2 = rows67(await conn.query(sql, params2))[0];
   return Number(row2?.n ?? 0);
 }
 function grouped(list7) {
@@ -136082,7 +136143,7 @@ var init_admin_store = __esm({
       }
       findAdminByEmail(email) {
         return this.run(async (conn) => {
-          const row2 = rows66(await conn.query("SELECT u.id, u.email, u.name, u.passwordHash, u.staffRole, t.secret AS totpSecret FROM `User` u LEFT JOIN `AdminTotp` t ON t.userId = u.id WHERE u.email = ? AND u.role = 'admin' AND u.deletedAt IS NULL LIMIT 1", [email.toLowerCase()]))[0];
+          const row2 = rows67(await conn.query("SELECT u.id, u.email, u.name, u.passwordHash, u.staffRole, t.secret AS totpSecret FROM `User` u LEFT JOIN `AdminTotp` t ON t.userId = u.id WHERE u.email = ? AND u.role = 'admin' AND u.deletedAt IS NULL LIMIT 1", [email.toLowerCase()]))[0];
           if (!row2)
             return null;
           return {
@@ -136098,13 +136159,13 @@ var init_admin_store = __esm({
       upsertAdmin(input) {
         return this.run(async (conn) => {
           const email = input.email.toLowerCase();
-          const existing = rows66(await conn.query("SELECT id FROM `User` WHERE email = ? LIMIT 1", [email]))[0];
+          const existing = rows67(await conn.query("SELECT id FROM `User` WHERE email = ? LIMIT 1", [email]))[0];
           let id3;
           if (existing) {
             id3 = String(existing.id);
             await conn.query("UPDATE `User` SET name = ?, passwordHash = ?, role = 'admin', staffRole = 'admin', deletedAt = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [input.name, input.passwordHash, id3]);
           } else {
-            const created = rows66(await conn.query("SELECT UUID() AS id"))[0];
+            const created = rows67(await conn.query("SELECT UUID() AS id"))[0];
             id3 = String(created?.id);
             await conn.query("INSERT INTO `User` (id, email, phone, passwordHash, role, staffRole, name, locale, createdAt, updatedAt) VALUES (?, ?, ?, ?, 'admin', 'admin', ?, 'es', CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, email, input.phone, input.passwordHash, input.name]);
           }
@@ -136114,7 +136175,7 @@ var init_admin_store = __esm({
       }
       findAdminById(id3) {
         return this.run(async (conn) => {
-          const row2 = rows66(await conn.query("SELECT u.id, u.email, u.name, u.passwordHash, u.staffRole, t.secret AS totpSecret FROM `User` u LEFT JOIN `AdminTotp` t ON t.userId = u.id WHERE u.id = ? AND u.role = 'admin' AND u.deletedAt IS NULL LIMIT 1", [id3]))[0];
+          const row2 = rows67(await conn.query("SELECT u.id, u.email, u.name, u.passwordHash, u.staffRole, t.secret AS totpSecret FROM `User` u LEFT JOIN `AdminTotp` t ON t.userId = u.id WHERE u.id = ? AND u.role = 'admin' AND u.deletedAt IS NULL LIMIT 1", [id3]))[0];
           if (!row2)
             return null;
           return {
@@ -136152,9 +136213,9 @@ var init_admin_store = __esm({
       }
       dashboard() {
         return this.run(async (conn) => ({
-          usersByRole: grouped(rows66(await conn.query("SELECT role AS k, COUNT(*) AS n FROM `User` WHERE deletedAt IS NULL GROUP BY role"))),
+          usersByRole: grouped(rows67(await conn.query("SELECT role AS k, COUNT(*) AS n FROM `User` WHERE deletedAt IS NULL GROUP BY role"))),
           vehicles: await scalar(conn, "SELECT COUNT(*) AS n FROM `Vehicle` WHERE deletedAt IS NULL"),
-          shopsByStatus: grouped(rows66(await conn.query("SELECT b.verificationStatus AS k, COUNT(*) AS n FROM `Shop` b WHERE b.userId IN (SELECT id FROM `User` WHERE consentAt IS NOT NULL) GROUP BY b.verificationStatus"))),
+          shopsByStatus: grouped(rows67(await conn.query("SELECT b.verificationStatus AS k, COUNT(*) AS n FROM `Shop` b WHERE b.userId IN (SELECT id FROM `User` WHERE consentAt IS NOT NULL) GROUP BY b.verificationStatus"))),
           stores: await scalar(conn, "SELECT COUNT(*) AS n FROM `Store`"),
           appointmentsToday: await scalar(conn, "SELECT COUNT(*) AS n FROM `Appointment` WHERE scheduledAt >= CURDATE() AND scheduledAt < CURDATE() + INTERVAL 1 DAY"),
           appointmentsPending: await scalar(conn, "SELECT COUNT(*) AS n FROM `Appointment` WHERE status = 'pending'"),
@@ -136164,28 +136225,28 @@ var init_admin_store = __esm({
       }
       listUsers(page3) {
         return this.run(async (conn) => ({
-          items: rows66(await conn.query("SELECT id, name, role, locale, createdAt FROM `User` WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
+          items: rows67(await conn.query("SELECT id, name, role, locale, createdAt FROM `User` WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
           page: page3,
           pageSize: PAGE_SIZE7
         }));
       }
       listVehicles(page3) {
         return this.run(async (conn) => ({
-          items: rows66(await conn.query("SELECT id, userId, make, model, year, plate, currentKm, createdAt FROM `Vehicle` WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
+          items: rows67(await conn.query("SELECT id, userId, make, model, year, plate, currentKm, createdAt FROM `Vehicle` WHERE deletedAt IS NULL ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
           page: page3,
           pageSize: PAGE_SIZE7
         }));
       }
       listShops(page3) {
         return this.run(async (conn) => ({
-          items: rows66(await conn.query("SELECT id, userId, name, city, verificationStatus, ratingAvg, createdAt FROM `Shop` ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
+          items: rows67(await conn.query("SELECT id, userId, name, city, verificationStatus, ratingAvg, createdAt FROM `Shop` ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
           page: page3,
           pageSize: PAGE_SIZE7
         }));
       }
       listAudit(page3) {
         return this.run(async (conn) => ({
-          items: rows66(await conn.query("SELECT eventType, actorUserId, actorRole, reason, createdAt FROM `AuditLog` ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
+          items: rows67(await conn.query("SELECT eventType, actorUserId, actorRole, reason, createdAt FROM `AuditLog` ORDER BY createdAt DESC LIMIT ? OFFSET ?", [PAGE_SIZE7, offset(page3)])),
           page: page3,
           pageSize: PAGE_SIZE7
         }));
@@ -136289,8 +136350,8 @@ function twoFactorView(error) {
   <label for="code">C\xF3digo</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code">
   <button class="full" type="submit">Entrar</button></form>`;
 }
-function messageView(title, text19) {
-  return `<div class="card"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(text19)}</p></div>`;
+function messageView(title, text20) {
+  return `<div class="card"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(text20)}</p></div>`;
 }
 function kv(record) {
   const entries = Object.entries(record);
@@ -136590,8 +136651,8 @@ var init_views_setup = __esm({
 
 // packages/api/dist/interfaces/admin/setup-wizard.js
 import { randomBytes as randomBytes28 } from "node:crypto";
-function qrSvg2(text19) {
-  return QRCode2.toString(text19, { type: "svg", errorCorrectionLevel: "M", margin: 1, width: 220 });
+function qrSvg2(text20) {
+  return QRCode2.toString(text20, { type: "svg", errorCorrectionLevel: "M", margin: 1, width: 220 });
 }
 async function adminCount(store) {
   try {
@@ -137125,8 +137186,8 @@ function toMember(row2) {
   };
 }
 function list6(result) {
-  const [rows75] = result;
-  return Array.isArray(rows75) ? rows75 : [];
+  const [rows76] = result;
+  return Array.isArray(rows76) ? rows76 : [];
 }
 var SELECT2, MysqlStaffStore;
 var init_staff_store = __esm({
@@ -137298,7 +137359,7 @@ function tabs(current, base, options) {
   return `<div class="tabs">${options.map(([key2, label5]) => `<a class="${key2 === current ? "active" : ""}" href="${base}?f=${escapeHtml(key2)}">${escapeHtml(label5)}</a>`).join("")}</div>`;
 }
 function relationsListView(input) {
-  const rows75 = input.page.items.map((r) => {
+  const rows76 = input.page.items.map((r) => {
     const waiting = waitingHours(r.waitingSince);
     const late2 = waiting !== null && waiting >= input.waitingHours;
     return `<tr><td><a href="/admin/relations/${escapeHtml(r.id)}">${escapeHtml(relationCode(r.number))}</a></td>
@@ -137315,7 +137376,7 @@ function relationsListView(input) {
   <p class="muted">Las partes hablan solo con AutoMantPro: aqu\xED registras lo que dice cada una y el texto listo para reenviar. El tel\xE9fono de una parte se muestra solo si autoriz\xF3 compartirlo.</p>
   ${empty}
   <div class="scroll"><table><thead><tr><th>V\xEDnculo</th><th>Tipo</th><th>Partes</th><th>Estado</th><th>Canal</th><th>\xDAltimo mensaje</th><th>Espera</th></tr></thead>
-  <tbody>${rows75}</tbody></table></div>
+  <tbody>${rows76}</tbody></table></div>
   <div class="pager">${input.page.page > 1 ? `<a href="/admin/relations?f=${escapeHtml(input.filter)}&amp;page=${input.page.page - 1}">\u2190 Anteriores</a>` : ""}
   ${input.page.items.length === input.page.pageSize ? `<a href="/admin/relations?f=${escapeHtml(input.filter)}&amp;page=${input.page.page + 1}">Siguientes \u2192</a>` : ""}</div></div>`;
 }
@@ -137408,7 +137469,7 @@ function relationDetailView(input) {
   </div>`;
 }
 function disputesListView(input) {
-  const rows75 = input.page.items.map((d) => {
+  const rows76 = input.page.items.map((d) => {
     const resolve3 = input.canResolve && (d.status === "abierta" || d.status === "en_revision") ? `${d.status === "en_revision" && d.resolution ? `<p class="muted">${escapeHtml(d.resolution.slice(0, 160))}</p>` : ""}<form method="post" action="/admin/disputes/${escapeHtml(d.id)}/resolve">${csrfField2(input.csrf)}
             <label for="res-${escapeHtml(d.id)}">Resoluci\xF3n</label><textarea id="res-${escapeHtml(d.id)}" name="resolution" rows="2" maxlength="2000" required></textarea>
             <select name="status"><option value="resuelta">Resuelta</option><option value="en_revision">En revisi\xF3n</option><option value="rechazada">Rechazada</option></select>
@@ -137424,10 +137485,10 @@ function disputesListView(input) {
   ${tabs(input.filter, "/admin/disputes", DISPUTE_FILTERS)}
   ${input.page.items.length === 0 ? `<p class="muted">No hay disputas con ese filtro.</p>` : ""}
   <div class="scroll"><table><thead><tr><th>Caso</th><th>V\xEDnculo</th><th>Partes</th><th>Motivo</th><th>Estado</th><th>Resoluci\xF3n</th></tr></thead>
-  <tbody>${rows75}</tbody></table></div></div>`;
+  <tbody>${rows76}</tbody></table></div></div>`;
 }
 function sanctionsListView(input) {
-  const rows75 = input.page.items.map((s) => {
+  const rows76 = input.page.items.map((s) => {
     const state = s.liftedAt ? `<span class="muted">levantada ${escapeHtml(when4(s.liftedAt))}</span>` : isActive(s) ? `<span class="error">vigente${s.endsAt ? ` hasta ${escapeHtml(when4(s.endsAt))}` : ""}</span>` : `<span class="muted">vencida</span>`;
     const lift = input.canLift && !s.liftedAt && isActive(s) ? `<form method="post" action="/admin/sanctions/${escapeHtml(s.id)}/lift">${csrfField2(input.csrf)}
             <label for="lift-${escapeHtml(s.id)}">Motivo para levantarla</label><input id="lift-${escapeHtml(s.id)}" name="reason" maxlength="191" required>
@@ -137442,7 +137503,7 @@ function sanctionsListView(input) {
   <p class="muted">Siempre con motivo, aviso a la entidad y registro en la auditor\xEDa. Se aplican desde el v\xEDnculo o desde la ficha de la persona.</p></div>
   ${input.page.items.length === 0 ? `<p class="muted">Todav\xEDa no hay sanciones registradas.</p>` : ""}
   <div class="scroll"><table><thead><tr><th>Entidad</th><th>Paso</th><th>Motivo</th><th>Vigencia</th><th>Levantar</th></tr></thead>
-  <tbody>${rows75}</tbody></table></div></div>`;
+  <tbody>${rows76}</tbody></table></div></div>`;
 }
 var FILTERS, DISPUTE_FILTERS, flashHtml2, csrfField2;
 var init_views_relations = __esm({
@@ -137474,7 +137535,7 @@ var init_views_relations = __esm({
 function registerRelationRoutes(app2, deps) {
   const { relations } = deps;
   const lateAfter = deps.waitingHours ?? 24;
-  const errorPage = (request, reply, session, title, text19, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR") {
@@ -137558,8 +137619,8 @@ function registerRelationRoutes(app2, deps) {
     const { id: id3 } = request.params;
     if (!UUID3.test(id3))
       return errorPage(request, reply, session, "Relaci\xF3n", "V\xEDnculo no encontrado.", 404);
-    const text19 = str8(body.body, 2e3);
-    if (text19.length < 2)
+    const text20 = str8(body.body, 2e3);
+    if (text20.length < 2)
       return renderDetail(request, reply, session, id3, { flash: { kind: "error", text: "Escribe el mensaje." }, status: 400 });
     let detail;
     try {
@@ -137587,7 +137648,7 @@ function registerRelationRoutes(app2, deps) {
         relationshipId: id3,
         fromUserId,
         toUserId: isNote ? null : target?.userId ?? null,
-        body: text19,
+        body: text20,
         kind: isNote ? "nota" : "reenvio",
         relayed,
         createdBy: session.userId
@@ -137608,7 +137669,7 @@ function registerRelationRoutes(app2, deps) {
         fromName: source?.name ?? "AutoMantPro",
         code: relationCode(detail.relation.number),
         subject: detail.relation.subject,
-        body: text19
+        body: text20
       })
     };
     const flash = detail.relation.relayPaused ? { kind: "error", text: "El reenv\xEDo est\xE1 en pausa: el mensaje qued\xF3 registrado pero no lo env\xEDes todav\xEDa." } : { kind: "ok", text: "Mensaje registrado. Copia el texto y env\xEDalo por WhatsApp." };
@@ -137912,7 +137973,7 @@ var init_relations = __esm({
 
 // packages/api/dist/interfaces/admin/views-claims.js
 function claimsListView(input) {
-  const rows75 = input.items.map((c) => `<tr><td><a href="/admin/claims/${escapeHtml(c.id)}">${escapeHtml(workOrderCode(c.orderNumber))}</a></td>
+  const rows76 = input.items.map((c) => `<tr><td><a href="/admin/claims/${escapeHtml(c.id)}">${escapeHtml(workOrderCode(c.orderNumber))}</a></td>
     <td>${escapeHtml(c.shopName)}<br><span class="muted">${escapeHtml(c.vehicle)}</span></td>
     <td>${escapeHtml(c.ownerReason.slice(0, 160))}<br><span class="muted">${c.source === "rechazo" ? "Entrega rechazada" : "Entrega aceptada con observaci\xF3n"}</span></td>
     <td>${escapeHtml(statusText(c.status))}${c.status === "abierto" ? `<br><span class="muted">Plazo: ${escapeHtml(when5(c.dueAt))}</span>` : ""}</td>
@@ -137922,7 +137983,7 @@ function claimsListView(input) {
   ${tabs2(input.filter)}
   ${input.items.length === 0 ? `<p class="muted">No hay reclamos con ese filtro.</p>` : ""}
   <div class="scroll"><table><thead><tr><th>Orden</th><th>Taller y veh\xEDculo</th><th>Motivo del due\xF1o</th><th>Estado</th><th>Abierto</th></tr></thead>
-  <tbody>${rows75}</tbody></table></div></div>`;
+  <tbody>${rows76}</tbody></table></div></div>`;
 }
 function claimDetailView(input) {
   const { claim, order, intake, payments, items, messages } = input.detail;
@@ -137936,7 +137997,7 @@ function claimDetailView(input) {
   const conversation = `<div class="card"><h2>Mensajes</h2>${messages.length ? `<ol>${messages.map((m) => `<li><strong>${m.from === "taller" ? "Taller" : m.from === "dueno" ? "Due\xF1o" : "AutoMantPro"}</strong> <span class="muted">${escapeHtml(when5(m.at))}</span><br>${escapeHtml(m.text)}</li>`).join("")}</ol>` : `<p class="muted">Sin mensajes.</p>`}</div>`;
   const intakeHtml = `<div class="card"><h2>Ficha de ingreso</h2>${intake ? `<div>Recibido: ${escapeHtml(when5(intake.receivedAt))} \xB7 ${escapeHtml(intake.km.toLocaleString("es-EC"))} km \xB7 Combustible: ${escapeHtml(intake.fuel)}</div>
        <div>Pedido del cliente: ${escapeHtml(intake.requested)}</div>
-       <div>Da\xF1os: ${Object.keys(intake.damages).length ? escapeHtml(Object.entries(intake.damages).map(([zone, text19]) => `${zone}: ${text19}`).join("; ")) : "sin da\xF1os anotados"}</div>
+       <div>Da\xF1os: ${Object.keys(intake.damages).length ? escapeHtml(Object.entries(intake.damages).map(([zone, text20]) => `${zone}: ${text20}`).join("; ")) : "sin da\xF1os anotados"}</div>
        <div>Inventario: ${intake.inventory.length ? escapeHtml(intake.inventory.join(", ")) : "\u2014"}</div>
        ${intake.notes ? `<div>Notas: ${escapeHtml(intake.notes)}</div>` : ""}
        <div>Respuesta del due\xF1o: ${escapeHtml(intake.ownerAnswer ?? "sin responder")}${intake.ownerNote ? ` \xB7 ${escapeHtml(intake.ownerNote)}` : ""}</div>` : order.intakeKm !== null ? `<div>Ingreso: ${escapeHtml(order.intakeKm.toLocaleString("es-EC"))} km \xB7 ${escapeHtml(when5(order.createdAt))}</div>${order.intakeNotes ? `<div>Observaciones: ${escapeHtml(order.intakeNotes)}</div>` : ""}<p class="muted">Sin ficha de ingreso detallada.</p>` : `<p class="muted">Sin ficha de ingreso.</p>`}</div>`;
@@ -137990,7 +138051,7 @@ var init_views_claims = __esm({
 // packages/api/dist/interfaces/admin/claims.js
 function registerClaimRoutes(app2, deps) {
   const { claims } = deps;
-  const errorPage = (request, reply, session, text19, status) => deps.html(reply, request, "Reclamos de entrega", `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, text20, status) => deps.html(reply, request, "Reclamos de entrega", `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR")
@@ -138089,7 +138150,7 @@ var init_claims = __esm({
 
 // packages/api/dist/interfaces/admin/chat-reports.js
 function registerChatReportRoutes(app2, deps) {
-  const message2 = (text19) => `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`;
+  const message2 = (text20) => `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`;
   async function page3(request, reply, session) {
     if (!can(session.role, "disputes"))
       return deps.html(reply, request, TITLE2, message2("No tienes permiso para revisar reportes."), session, 403);
@@ -138137,7 +138198,7 @@ var init_chat_reports = __esm({
 });
 
 // packages/api/dist/interfaces/admin/part-returns.js
-import { randomUUID as randomUUID70 } from "node:crypto";
+import { randomUUID as randomUUID71 } from "node:crypto";
 function partReturnsView(input) {
   const card2 = (t) => `<div class="card"><h2>${escapeHtml(shortCode("S", t.requestId))} \xB7 ${escapeHtml(t.category)}</h2>
     <div>Almac\xE9n: ${escapeHtml(t.storeName)} \xB7 Quien compr\xF3: ${escapeHtml(t.buyerName)} \xB7 Precio: ${escapeHtml(formatUsd2(t.priceUsd))}</div>
@@ -138160,8 +138221,8 @@ function registerPartReturnRoutes(app2, deps) {
       return deps.html(reply, request, "Devoluciones de repuestos", partReturnsView({ csrf: session.csrfToken, items: await deps.returns.list(), canResolve: can(session.role, "disputes"), flash }), session, status);
     } catch (err4) {
       const code6 = err4.code;
-      const text19 = code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR" ? "La base de datos necesita actualizarse: ve a Ajustes y pulsa \xABAplicar actualizaciones\xBB." : "No se pudo cargar la lista.";
-      return deps.html(reply, request, "Devoluciones de repuestos", `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, 503);
+      const text20 = code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR" ? "La base de datos necesita actualizarse: ve a Ajustes y pulsa \xABAplicar actualizaciones\xBB." : "No se pudo cargar la lista.";
+      return deps.html(reply, request, "Devoluciones de repuestos", `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, 503);
     }
   };
   app2.get("/part-returns", async (request, reply) => {
@@ -138206,7 +138267,7 @@ function registerPartReturnRoutes(app2, deps) {
     return page3(request, reply, session, { kind: "ok", text: "Decisi\xF3n registrada. Avisamos a quien compr\xF3 y al almac\xE9n." });
   });
 }
-var RETURN_DECISIONS, DECISION_TEXT, rows67, MysqlPartReturnAdminStore, UUID6, when7;
+var RETURN_DECISIONS, DECISION_TEXT, rows68, MysqlPartReturnAdminStore, UUID6, when7;
 var init_part_returns = __esm({
   "packages/api/dist/interfaces/admin/part-returns.js"() {
     "use strict";
@@ -138217,7 +138278,7 @@ var init_part_returns = __esm({
     init_workflow();
     RETURN_DECISIONS = ["resuelta_comprador", "resuelta_almacen"];
     DECISION_TEXT = { resuelta_comprador: "A favor de quien compr\xF3", resuelta_almacen: "A favor del almac\xE9n" };
-    rows67 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
+    rows68 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
     MysqlPartReturnAdminStore = class {
       connect;
       constructor(connect) {
@@ -138234,7 +138295,7 @@ var init_part_returns = __esm({
       /** R2: la foto de la pieza que adjuntó quien compró, si existe. */
       photo(id3) {
         return this.run(async (conn) => {
-          const [p] = await rows67(conn, "SELECT photoMime, photoData FROM `PartReturn` WHERE id = ? AND photoMime IS NOT NULL", [id3]).catch((err4) => {
+          const [p] = await rows68(conn, "SELECT photoMime, photoData FROM `PartReturn` WHERE id = ? AND photoMime IS NOT NULL", [id3]).catch((err4) => {
             if (err4.code === "ER_BAD_FIELD_ERROR")
               return [];
             throw err4;
@@ -138243,7 +138304,7 @@ var init_part_returns = __esm({
         });
       }
       list() {
-        return this.run(async (conn) => (await rows67(conn, "SELECT t.id, t.requestId, t.reason, t.storeNote, t.escalationReason, t.status, t.createdAt, t.adminNote, r.category, o.businessName, o.priceUsd, u.name AS buyerName FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId JOIN `User` u ON u.id = r.ownerId WHERE t.status IN ('en_admin','resuelta_comprador','resuelta_almacen') ORDER BY t.status = 'en_admin' DESC, t.createdAt DESC LIMIT 100")).map((r) => ({
+        return this.run(async (conn) => (await rows68(conn, "SELECT t.id, t.requestId, t.reason, t.storeNote, t.escalationReason, t.status, t.createdAt, t.adminNote, r.category, o.businessName, o.priceUsd, u.name AS buyerName FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId JOIN `User` u ON u.id = r.ownerId WHERE t.status IN ('en_admin','resuelta_comprador','resuelta_almacen') ORDER BY t.status = 'en_admin' DESC, t.createdAt DESC LIMIT 100")).map((r) => ({
           id: String(r.id),
           requestId: String(r.requestId),
           category: String(r.category),
@@ -138262,17 +138323,17 @@ var init_part_returns = __esm({
         return this.run(async (conn) => {
           await conn.query("START TRANSACTION");
           try {
-            const [t] = await rows67(conn, "SELECT t.id, t.status, t.requestId, r.ownerId, o.businessUserId FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId WHERE t.id = ? FOR UPDATE", [input.id]);
+            const [t] = await rows68(conn, "SELECT t.id, t.status, t.requestId, r.ownerId, o.businessUserId FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId WHERE t.id = ? FOR UPDATE", [input.id]);
             if (!t || t.status !== "en_admin") {
               await conn.query("ROLLBACK");
               return { ok: false };
             }
             await conn.query("UPDATE `PartReturn` SET status = ?, adminNote = ?, resolvedBy = ?, resolvedAt = UTC_TIMESTAMP(3) WHERE id = ?", [input.decision, input.note, input.adminUserId, input.id]);
             const ref4 = shortCode("S", String(t.requestId));
-            const text19 = `\u2696\uFE0F AutoMantPro decidi\xF3 la devoluci\xF3n del repuesto ${ref4}: ${DECISION_TEXT[input.decision].toLowerCase()}. ${input.note} AutoMantPro no mueve dinero: si corresponde un reembolso, lo acuerdan entre ustedes.`;
+            const text20 = `\u2696\uFE0F AutoMantPro decidi\xF3 la devoluci\xF3n del repuesto ${ref4}: ${DECISION_TEXT[input.decision].toLowerCase()}. ${input.note} AutoMantPro no mueve dinero: si corresponde un reembolso, lo acuerdan entre ustedes.`;
             for (const [who, key2] of [[String(t.ownerId), "buyer"], [String(t.businessUserId), "store"]])
-              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.return', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID70(), `partreturn-resolved:${input.id}:${key2}`, who, JSON.stringify({ message: text19 })]);
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'part.return.resolved', ?, 'admin', 'LocalRequest', ?, ?, UTC_TIMESTAMP(3))", [randomUUID70(), input.adminUserId, t.requestId, JSON.stringify({ returnId: input.id, decision: input.decision })]);
+              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.return', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID71(), `partreturn-resolved:${input.id}:${key2}`, who, JSON.stringify({ message: text20 })]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'part.return.resolved', ?, 'admin', 'LocalRequest', ?, ?, UTC_TIMESTAMP(3))", [randomUUID71(), input.adminUserId, t.requestId, JSON.stringify({ returnId: input.id, decision: input.decision })]);
             await conn.query("COMMIT");
             return { ok: true, ref: ref4 };
           } catch (err4) {
@@ -138342,8 +138403,8 @@ var init_metrics = __esm({
 // packages/api/dist/application/plans/model-plan-input.js
 import { createHash as createHash19 } from "node:crypto";
 function parseModelPlanInput(body) {
-  const marca = text14(body.marca, 80);
-  const modelo = text14(body.modelo, 80);
+  const marca = text15(body.marca, 80);
+  const modelo = text15(body.modelo, 80);
   if (marca.length < 2)
     return { ok: false, error: "Escribe la marca." };
   if (!modelo)
@@ -138353,10 +138414,10 @@ function parseModelPlanInput(body) {
   const { min, max } = MODEL_PLAN_LIMITS.year;
   if (typeof from !== "number" || typeof to !== "number" || from < min || to > max || from > to)
     return { ok: false, error: `Escribe el rango de a\xF1os (entre ${min} y ${max}, y \xABdesde\xBB no puede ser mayor que \xABhasta\xBB).` };
-  const combustible = text14(body.combustible, 20).toLowerCase() || null;
+  const combustible = text15(body.combustible, 20).toLowerCase() || null;
   if (combustible && !fuelIds.includes(combustible))
     return { ok: false, error: "Elige un combustible de la lista o d\xE9jalo vac\xEDo para todos." };
-  const serviceId = text14(body.serviceId, 80);
+  const serviceId = text15(body.serviceId, 80);
   if (!findSubservice(serviceId))
     return { ok: false, error: "Elige un servicio del cat\xE1logo." };
   const km10 = whole2(body.intervalKm);
@@ -138365,7 +138426,7 @@ function parseModelPlanInput(body) {
     return { ok: false, error: "Los intervalos deben ser n\xFAmeros enteros positivos." };
   if (km10 === null && months2 === null)
     return { ok: false, error: "Escribe el intervalo en kil\xF3metros, en meses o en ambos." };
-  const fuente = text14(body.fuente, MODEL_PLAN_LIMITS.fuenteMax);
+  const fuente = text15(body.fuente, MODEL_PLAN_LIMITS.fuenteMax);
   if (!fuente)
     return { ok: false, error: "La fuente es obligatoria: escribe el manual, la p\xE1gina o el documento de donde sale el intervalo." };
   return { ok: true, value: { marca, modelo, anioDesde: from, anioHasta: to, combustible, serviceId, intervalKm: km10, intervalMonths: months2, fuente, verificado: body.verificado === "on" || body.verificado === true || body.verificado === "1" } };
@@ -138373,15 +138434,15 @@ function parseModelPlanInput(body) {
 function modelPlanId(v) {
   return createHash19("sha256").update([v.marca, v.modelo, v.anioDesde, v.anioHasta, v.combustible ?? "", v.serviceId].join("|").toLowerCase()).digest("hex").slice(0, 36);
 }
-var MODEL_PLAN_LIMITS, text14, whole2;
+var MODEL_PLAN_LIMITS, text15, whole2;
 var init_model_plan_input = __esm({
   "packages/api/dist/application/plans/model-plan-input.js"() {
     "use strict";
     init_catalogs();
     MODEL_PLAN_LIMITS = { year: { min: 1950, max: 2100 }, maxKm: 5e5, maxMonths: 240, fuenteMax: 1e3 };
-    text14 = (value2, max) => typeof value2 === "string" ? value2.replace(/\s+/g, " ").trim().slice(0, max) : "";
+    text15 = (value2, max) => typeof value2 === "string" ? value2.replace(/\s+/g, " ").trim().slice(0, max) : "";
     whole2 = (value2) => {
-      const raw = typeof value2 === "number" ? String(value2) : text14(value2, 12);
+      const raw = typeof value2 === "number" ? String(value2) : text15(value2, 12);
       if (raw === "")
         return null;
       return /^\d+$/.test(raw) ? Number(raw) : "bad";
@@ -138390,7 +138451,7 @@ var init_model_plan_input = __esm({
 });
 
 // packages/api/dist/infrastructure/plans/model-plan-admin-store.js
-import { randomUUID as randomUUID71 } from "node:crypto";
+import { randomUUID as randomUUID72 } from "node:crypto";
 var MODEL_PLAN_PAGE_SIZE, ModelPlanConflictError, toRecord3, COLUMNS2, snapshot, MysqlModelPlanAdminStore;
 var init_model_plan_admin_store = __esm({
   "packages/api/dist/infrastructure/plans/model-plan-admin-store.js"() {
@@ -138434,7 +138495,7 @@ var init_model_plan_admin_store = __esm({
       }
       rows = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
       async audit(conn, eventType, actor, id3, before, after) {
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, 'admin', 'VehicleModelPlan', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID71(), eventType, actor, id3, before === null ? null : JSON.stringify(before), JSON.stringify(after)]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `before`, `after`, createdAt) VALUES (?, ?, ?, 'admin', 'VehicleModelPlan', ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID72(), eventType, actor, id3, before === null ? null : JSON.stringify(before), JSON.stringify(after)]);
       }
       async tx(conn, work) {
         await conn.query("START TRANSACTION");
@@ -138525,7 +138586,7 @@ var init_model_plan_admin_store = __esm({
 function modelPlansListView(input) {
   const base = (page3) => `/admin/model-plans?${new URLSearchParams({ ...input.q ? { q: input.q } : {}, ...input.marca ? { marca: input.marca } : {}, page: String(page3) }).toString()}`;
   const pages = Math.max(1, Math.ceil(input.total / input.pageSize));
-  const rows75 = input.items.map((r) => `<tr>
+  const rows76 = input.items.map((r) => `<tr>
     <td>${escapeHtml(r.marca)}<br><span class="muted">${escapeHtml(r.modelo)}</span></td>
     <td>${r.anioDesde}\u2013${r.anioHasta}${r.combustible ? `<br><span class="muted">${escapeHtml(r.combustible)}</span>` : ""}</td>
     <td>${escapeHtml(serviceName4(r.serviceId))}<br><span class="muted">${escapeHtml(interval(r))}</span></td>
@@ -138538,7 +138599,7 @@ ${flashHtml4(input.flash)}
 <p class="muted">Cada fila fija el intervalo de un servicio para un modelo y un rango de a\xF1os. Solo las filas que se usan (columna \xABverificado\xBB) entran en el plan de los veh\xEDculos; las dem\xE1s se conservan sin efecto. Al desactivar una fila no se borra.</p>
 <div class="card"><h2>Filas por marca</h2>${input.brands.length ? `<div class="scroll"><table><thead><tr><th>Marca</th><th class="num">Filas</th><th class="num">Se usan</th></tr></thead><tbody>${input.brands.map((b) => `<tr><td><a href="/admin/model-plans?marca=${encodeURIComponent(b.marca)}">${escapeHtml(b.marca)}</a></td><td class="num">${b.total}</td><td class="num">${b.verificadas}</td></tr>`).join("")}</tbody></table></div>` : '<p class="muted">Todav\xEDa no hay filas.</p>'}</div>
 <div class="card"><h2>Buscar</h2><form method="get" action="/admin/model-plans"><label for="mp-q">Marca, modelo, servicio o fuente</label><input id="mp-q" name="q" maxlength="80" value="${escapeHtml(input.q)}"><button type="submit">Buscar</button></form>${input.canEdit ? '<p><a href="/admin/model-plans/new">Agregar una fila</a></p>' : ""}</div>
-<div class="card"><h2>${input.total} ${input.total === 1 ? "fila" : "filas"}${input.marca ? ` de ${escapeHtml(input.marca)}` : ""}</h2>${input.items.length ? `<div class="scroll"><table><thead><tr><th>Marca y modelo</th><th>A\xF1os</th><th>Servicio</th><th>Fuente</th><th>Estado</th><th></th></tr></thead><tbody>${rows75}</tbody></table></div>
+<div class="card"><h2>${input.total} ${input.total === 1 ? "fila" : "filas"}${input.marca ? ` de ${escapeHtml(input.marca)}` : ""}</h2>${input.items.length ? `<div class="scroll"><table><thead><tr><th>Marca y modelo</th><th>A\xF1os</th><th>Servicio</th><th>Fuente</th><th>Estado</th><th></th></tr></thead><tbody>${rows76}</tbody></table></div>
 <p>${input.page > 1 ? `<a href="${escapeHtml(base(input.page - 1))}">Anteriores</a> \xB7 ` : ""}P\xE1gina ${input.page} de ${pages}${input.page < pages ? ` \xB7 <a href="${escapeHtml(base(input.page + 1))}">Siguientes</a>` : ""}</p>` : '<p class="muted">No hay filas con ese criterio.</p>'}</div>`;
 }
 function modelPlanFormView(input) {
@@ -138576,7 +138637,7 @@ var init_views_model_plans = __esm({
 // packages/api/dist/interfaces/admin/model-plans.js
 function registerModelPlanRoutes(app2, deps) {
   const { modelPlans } = deps;
-  const errorPage = (request, reply, session, text19, status) => deps.html(reply, request, "Base de planes", `<div class="card"><p class="error">${escapeHtml(text19)}</p><p><a href="/admin/model-plans">Volver a la base de planes</a></p></div>`, session, status);
+  const errorPage = (request, reply, session, text20, status) => deps.html(reply, request, "Base de planes", `<div class="card"><p class="error">${escapeHtml(text20)}</p><p><a href="/admin/model-plans">Volver a la base de planes</a></p></div>`, session, status);
   const dbError2 = (err4) => {
     const code6 = err4.code;
     return code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR" ? { status: 503, text: "La base de datos necesita actualizarse: ve a Ajustes y pulsa \xABAplicar actualizaciones\xBB." } : { status: 502, text: `No se pudo completar la operaci\xF3n (${code6 ?? "base de datos no disponible"}).` };
@@ -138803,8 +138864,8 @@ var init_plan_package = __esm({
 });
 
 // packages/api/dist/domain/maintenance/plan-coverage.js
-function planCoverage(rows75, top = 30, models = SRI_MODELS) {
-  const verified = rows75.filter((r) => !r.referencial);
+function planCoverage(rows76, top = 30, models = SRI_MODELS) {
+  const verified = rows76.filter((r) => !r.referencial);
   return models.filter((m) => m.group === "liviano").sort((a, b) => b.units - a.units).slice(0, top).map(({ make, model, fuel: fuel2, yearFrom, yearTo, units }) => ({
     make,
     model,
@@ -138841,10 +138902,10 @@ ${field2("accion", "Acci\xF3n: inspeccionar, reemplazar\u2026 (opcional)", 'maxl
 ${field2("inspeccion_km", "Revisar cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field2("severo_km", "Uso severo: cada cu\xE1ntos km (opcional)", 'type="number" min="1" max="2000000"')}${field2("especificacion", "Fluido, norma o capacidad (opcional)", 'maxlength="200"')}${field2("torque", "Par de apriete, solo taller y t\xE9cnico (opcional)", 'maxlength="120"')}
 <button type="submit">Ver vista previa</button></form></div>`;
 }
-function coverageCard(rows75) {
-  const done = rows75.filter((r) => r.covered).length;
-  return `<div class="card"><h2>Cobertura de los m\xE1s vendidos</h2><p class="muted">${done} de ${rows75.length} codificaciones m\xE1s vendidas (SRI, livianos) tienen manual importado. El plan gen\xE9rico de la marca no cuenta.</p>
-<details><summary>Ver la lista</summary><div class="scroll"><table><thead><tr><th>Marca</th><th>Modelo</th><th>Combustible</th><th>A\xF1os</th><th>Unidades</th><th>Manual</th></tr></thead><tbody>${rows75.map((r) => `<tr><td>${escapeHtml(r.make)}</td><td>${escapeHtml(r.model)}</td><td>${escapeHtml(r.fuel)}</td><td>${r.yearFrom}\u2013${r.yearTo}</td><td>${r.units}</td><td>${r.covered ? "Importado" : "Falta"}</td></tr>`).join("")}</tbody></table></div></details></div>`;
+function coverageCard(rows76) {
+  const done = rows76.filter((r) => r.covered).length;
+  return `<div class="card"><h2>Cobertura de los m\xE1s vendidos</h2><p class="muted">${done} de ${rows76.length} codificaciones m\xE1s vendidas (SRI, livianos) tienen manual importado. El plan gen\xE9rico de la marca no cuenta.</p>
+<details><summary>Ver la lista</summary><div class="scroll"><table><thead><tr><th>Marca</th><th>Modelo</th><th>Combustible</th><th>A\xF1os</th><th>Unidades</th><th>Manual</th></tr></thead><tbody>${rows76.map((r) => `<tr><td>${escapeHtml(r.make)}</td><td>${escapeHtml(r.model)}</td><td>${escapeHtml(r.fuel)}</td><td>${r.yearFrom}\u2013${r.yearTo}</td><td>${r.units}</td><td>${r.covered ? "Importado" : "Falta"}</td></tr>`).join("")}</tbody></table></div></details></div>`;
 }
 function proposalsCard(csrf, list7) {
   const button = (id3, decision, label5) => `<form method="post" action="/admin/component-import/proposal"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input type="hidden" name="id" value="${escapeHtml(id3)}"><input type="hidden" name="decision" value="${decision}"><button type="submit">${label5}</button></form>`;
@@ -138854,7 +138915,7 @@ function componentImportView(input) {
   const p = input.preview;
   const summary = p && !p.fatal ? `<p>${p.counts.nueva} nuevas \xB7 ${p.counts.actualizada} actualizadas \xB7 ${p.counts.sin_cambio} sin cambio \xB7 ${p.counts.error} con error</p>` : "";
   const table2 = p && !p.fatal && p.lines.length ? `<div class="scroll"><table><thead><tr><th>L\xEDnea</th><th>Estado</th><th>Componente</th><th>Intervalo</th><th>Origen</th><th>Detalle</th></tr></thead><tbody>${p.lines.slice(0, 300).map((l) => `<tr><td>${l.file ? `<span class="muted">${escapeHtml(l.file)}</span><br>` : ""}${l.line}</td><td>${LABEL2[l.status]}</td>${l.row ? `<td>${escapeHtml(l.row.marca)} ${escapeHtml(l.row.modelo)} ${l.row.anioDesde}\u2013${l.row.anioHasta}<br><span class="muted">${escapeHtml([l.row.extra.codigo_item, l.row.extra.item_fabricante].filter(Boolean).join(" \xB7 ") || l.row.componentId)}</span></td><td>${[l.row.intervalKm !== null ? `${l.row.intervalKm} km` : "", l.row.intervalMonths !== null ? `${l.row.intervalMonths} meses` : ""].filter(Boolean).join(" \xB7 ")}</td><td>${l.row.referencial ? "Referencial" : "Fabricante"}</td><td class="muted">${escapeHtml(Object.entries(l.row.extra).map(([k, v]) => `${k}: ${v}`).join("; "))}</td>` : `<td colspan="3"></td><td class="error">${l.errors.map(escapeHtml).join("; ")}</td>`}</tr>`).join("")}</tbody></table></div>${p.lines.length > 300 ? `<p class="muted">Se muestran las primeras 300 l\xEDneas.</p>` : ""}` : "";
-  const save = p && !p.fatal && input.canEdit && p.counts.nueva + p.counts.actualizada > 0 ? `<form method="post" action="/admin/component-import"><input type="hidden" name="csrf" value="${escapeHtml(input.csrf)}"><input type="hidden" name="action" value="save">${(input.package?.length ? input.package.map((f) => f.text) : [input.csv]).map((text19) => `<textarea name="csv" hidden>${escapeHtml(text19)}</textarea>`).join("")}<button type="submit">Guardar ${p.counts.nueva + p.counts.actualizada} filas (las filas con error se omiten)</button></form>` : "";
+  const save = p && !p.fatal && input.canEdit && p.counts.nueva + p.counts.actualizada > 0 ? `<form method="post" action="/admin/component-import"><input type="hidden" name="csrf" value="${escapeHtml(input.csrf)}"><input type="hidden" name="action" value="save">${(input.package?.length ? input.package.map((f) => f.text) : [input.csv]).map((text20) => `<textarea name="csv" hidden>${escapeHtml(text20)}</textarea>`).join("")}<button type="submit">Guardar ${p.counts.nueva + p.counts.actualizada} filas (las filas con error se omiten)</button></form>` : "";
   return `<h1>Importar plan por componentes</h1>
 ${input.flash ? `<p class="${input.flash.kind === "ok" ? "ok" : "error"}" role="status">${escapeHtml(input.flash.text)}</p>` : ""}
 <p class="muted">Pega un CSV (coma o punto y coma, m\xE1ximo ${IMPORT_LIMITS.maxBytes / 1e3} KB y ${IMPORT_LIMITS.maxRows} filas). Columnas: sistema, item, marca, modelo, anio (o anio_desde y anio_hasta), intervalo_km, intervalo_meses, fuente, url, fecha. Opcionales: accion, operacion, ref_procedimiento, repuestos (nombre | n\xFAmero de parte | cantidad, separados por \xAB;\xBB), inspeccion_km, inspeccion_meses, severo_km, severo_meses, especificacion, torque. Las filas sin fuente, URL y fecha quedan \xABreferencial\xBB y no cuentan como dato del fabricante. Las columnas que no son del esquema se guardan como campos propios. Las celdas que empiezan con = + - @ se neutralizan.</p>
@@ -138873,7 +138934,7 @@ function registerComponentImportRoutes(app2, deps) {
     const session = deps.requireSession(request, reply);
     if (!session)
       return reply;
-    const coverage = await deps.components.list().then((rows75) => planCoverage(rows75)).catch(() => void 0);
+    const coverage = await deps.components.list().then((rows76) => planCoverage(rows76)).catch(() => void 0);
     const proposals = can(session.role, "settings") ? await deps.proposals?.pending().catch(() => void 0) : void 0;
     return page3(request, reply, session, { csv: "", preview: null, ...coverage ? { coverage } : {}, ...proposals ? { proposals } : {} });
   });
@@ -138908,15 +138969,15 @@ function registerComponentImportRoutes(app2, deps) {
       return page3(request, reply, session, { csv: "", preview: null, flash: { kind: "error", text: "Solo el administrador puede importar." } }, 403);
     const many = Array.isArray(body.csv) ? body.csv.filter((t) => typeof t === "string") : [];
     const csv = body.action === "manual" ? manualCsv(body) : typeof body.csv === "string" ? body.csv : "";
-    const pack = many.map((text19, i) => ({ name: `archivo ${i + 1}`, text: text19 }));
+    const pack = many.map((text20, i) => ({ name: `archivo ${i + 1}`, text: text20 }));
     try {
       const preview = pack.length ? previewPackage(pack, await deps.components.list()) : previewImport(csv, await deps.components.list());
       if (body.action !== "save")
         return page3(request, reply, session, { csv, preview });
-      const rows75 = rowsToSave(preview);
-      if (preview.fatal || !rows75.length)
+      const rows76 = rowsToSave(preview);
+      if (preview.fatal || !rows76.length)
         return page3(request, reply, session, { csv, preview, flash: { kind: "error", text: "No hay filas v\xE1lidas para guardar." } }, 422);
-      const saved = await deps.components.save(rows75, { userId: session.userId, role: "admin" });
+      const saved = await deps.components.save(rows76, { userId: session.userId, role: "admin" });
       return page3(request, reply, session, { csv: "", preview: null, flash: { kind: "ok", text: `${saved} filas guardadas. Las que traen fuente completa ya se usan en los planes; las dem\xE1s quedan referenciales.` } });
     } catch (err4) {
       const code6 = err4.code;
@@ -138931,7 +138992,7 @@ function registerComponentImportRoutes(app2, deps) {
         return reply;
       const uploads = [];
       let csrf = "";
-      const bad2 = (text19, status = 422) => page3(request, reply, session, { csv: "", preview: null, flash: { kind: "error", text: text19 } }, status);
+      const bad2 = (text20, status = 422) => page3(request, reply, session, { csv: "", preview: null, flash: { kind: "error", text: text20 } }, status);
       try {
         for await (const part of request.parts()) {
           if (part.type === "file")
@@ -138995,7 +139056,7 @@ var init_metrics_store = __esm({
         const conn = await this.connect();
         const d7 = new Date(now.getTime() - 7 * DAY4);
         const d30 = new Date(now.getTime() - 30 * DAY4);
-        const rows75 = async (sql, args = []) => (await conn.query(sql, args))[0];
+        const rows76 = async (sql, args = []) => (await conn.query(sql, args))[0];
         const part = async (work) => {
           try {
             return await work();
@@ -139007,24 +139068,24 @@ var init_metrics_store = __esm({
         };
         try {
           await conn.query("START TRANSACTION READ ONLY");
-          const users = await rows75("SELECT role, COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `User` WHERE deletedAt IS NULL GROUP BY role ORDER BY role", [d7, d30]);
-          const requests = await part(async () => counts((await rows75("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `LocalRequest`", [d7, d30]))[0]));
+          const users = await rows76("SELECT role, COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `User` WHERE deletedAt IS NULL GROUP BY role ORDER BY role", [d7, d30]);
+          const requests = await part(async () => counts((await rows76("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `LocalRequest`", [d7, d30]))[0]));
           const appointments = await part(async () => {
-            const total = counts((await rows75("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `Appointment`", [d7, d30]))[0]);
-            const byStatus = Object.fromEntries((await rows75("SELECT status, COUNT(*) AS n FROM `Appointment` GROUP BY status")).map((r) => [String(r.status), num6(r.n)]));
+            const total = counts((await rows76("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `Appointment`", [d7, d30]))[0]);
+            const byStatus = Object.fromEntries((await rows76("SELECT status, COUNT(*) AS n FROM `Appointment` GROUP BY status")).map((r) => [String(r.status), num6(r.n)]));
             return { ...total, byStatus };
           });
           const orders = await part(async () => {
-            const [open2] = await rows75("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE status IN (?)", [OPEN_STATUSES]);
-            const closed = counts((await rows75("SELECT COUNT(*) AS total, COALESCE(SUM(closedAt >= ?), 0) AS last7, COALESCE(SUM(closedAt >= ?), 0) AS last30 FROM `WorkOrder` WHERE status = 'cerrada'", [d7, d30]))[0]);
+            const [open2] = await rows76("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE status IN (?)", [OPEN_STATUSES]);
+            const closed = counts((await rows76("SELECT COUNT(*) AS total, COALESCE(SUM(closedAt >= ?), 0) AS last7, COALESCE(SUM(closedAt >= ?), 0) AS last30 FROM `WorkOrder` WHERE status = 'cerrada'", [d7, d30]))[0]);
             return { open: num6(open2?.n), closed };
           });
           const shopResponse = await part(async () => {
             const base = "SELECT AVG(TIMESTAMPDIFF(MINUTE, r.createdAt, o.createdAt)) AS avgMin, COUNT(*) AS n FROM `LocalOffer` o JOIN `LocalRequest` r ON r.id = o.requestId WHERE r.kind = 'servicio' AND o.priceUsd IS NOT NULL AND o.createdAt >= r.createdAt";
             const hours2 = (r) => ({ avgHours: r && r.avgMin !== null && r.avgMin !== void 0 && num6(r.n) > 0 ? Math.round(num6(r.avgMin) / 6) / 10 : null, samples: num6(r?.n) });
-            return { overall: hours2((await rows75(base))[0]), last30: hours2((await rows75(`${base} AND o.createdAt >= ?`, [d30]))[0]) };
+            return { overall: hours2((await rows76(base))[0]), last30: hours2((await rows76(`${base} AND o.createdAt >= ?`, [d30]))[0]) };
           });
-          const claimsOpen = await part(async () => num6((await rows75("SELECT COUNT(*) AS n FROM `WorkOrderClaim` WHERE status IN ('abierto','respondido','en_admin')"))[0]?.n));
+          const claimsOpen = await part(async () => num6((await rows76("SELECT COUNT(*) AS n FROM `WorkOrderClaim` WHERE status IN ('abierto','respondido','en_admin')"))[0]?.n));
           return { generatedAt: now, usersByRole: users.map((r) => ({ role: String(r.role), ...counts(r) })), requests, appointments, orders, shopResponse, claimsOpen };
         } finally {
           await conn.query("ROLLBACK").catch(() => void 0);
@@ -139039,14 +139100,14 @@ var init_metrics_store = __esm({
 function cell2(value2) {
   if (value2 === null || value2 === void 0)
     return "";
-  const text19 = value2 instanceof Date ? value2.toISOString() : String(value2);
-  const clean6 = text19.replace(/\r?\n/g, " ").replace(/\t/g, " ");
+  const text20 = value2 instanceof Date ? value2.toISOString() : String(value2);
+  const clean6 = text20.replace(/\r?\n/g, " ").replace(/\t/g, " ");
   const safe = /^[=+\-@]/.test(clean6) ? `'${clean6}` : clean6;
   return `"${safe.replace(/"/g, '""')}"`;
 }
-function toCsv(columns, rows75) {
+function toCsv(columns, rows76) {
   const head = columns.map(([, label5]) => cell2(label5)).join(SEPARATOR);
-  const body = rows75.map((row2) => columns.map(([key2]) => cell2(row2[key2])).join(SEPARATOR));
+  const body = rows76.map((row2) => columns.map(([key2]) => cell2(row2[key2])).join(SEPARATOR));
   return `\uFEFF${[head, ...body].join("\r\n")}\r
 `;
 }
@@ -139070,7 +139131,7 @@ function when8(value2) {
   return new Intl.DateTimeFormat("es-EC", { dateStyle: "short", timeZone: "America/Guayaquil" }).format(date2);
 }
 function exportsView(input) {
-  const rows75 = DATASETS.map((d) => `<tr><td>${escapeHtml(d.label)}</td>
+  const rows76 = DATASETS.map((d) => `<tr><td>${escapeHtml(d.label)}</td>
     <td>${input.counts ? String(input.counts[d.key] ?? 0) : "\u2014"}</td>
     <td>${d.personal ? '<span class="error">datos personales</span>' : '<span class="muted">sin datos personales</span>'}</td>
     <td><a href="/admin/exports/${escapeHtml(d.key)}.csv">Descargar CSV</a></td></tr>`).join("");
@@ -139078,11 +139139,11 @@ function exportsView(input) {
   <div class="card"><h2>C\xF3mo usarlo</h2>
     <p class="muted">Cada archivo se abre en Excel o en Google Sheets. Guarda los respaldos en un lugar cifrado y b\xF3rralos cuando ya no los necesites: los archivos marcados contienen datos personales y su descarga queda en la auditor\xEDa.</p>
     <p class="muted">La descarga trae hasta 5.000 filas por archivo, las m\xE1s recientes primero.</p></div>
-  <div class="scroll"><table><thead><tr><th>Conjunto</th><th>Filas</th><th>Contenido</th><th></th></tr></thead><tbody>${rows75}</tbody></table></div></div>`;
+  <div class="scroll"><table><thead><tr><th>Conjunto</th><th>Filas</th><th>Contenido</th><th></th></tr></thead><tbody>${rows76}</tbody></table></div></div>`;
 }
 function dataRequestsView(input) {
   const tabs3 = STATUS_FILTERS.map(([key2, label5]) => `<a class="${key2 === input.filter ? "active" : ""}" href="/admin/data-requests?f=${escapeHtml(key2)}">${escapeHtml(label5)}</a>`).join("");
-  const rows75 = input.items.map((r) => {
+  const rows76 = input.items.map((r) => {
     const left = daysLeft2(r.dueAt);
     const plazo = isOverdue(r) ? `<span class="error">vencido hace ${Math.abs(left)} d\xEDas</span>` : r.status === "atendida" || r.status === "rechazada" ? `<span class="muted">cerrado ${when8(r.resolvedAt)}</span>` : `<span class="${left <= 3 ? "error" : "muted"}">${left} d\xEDas</span>`;
     const actions = r.status === "recibida" || r.status === "en_proceso" ? `<a href="/admin/data-requests/${escapeHtml(r.id)}/export.json">Descargar sus datos</a>
@@ -139107,7 +139168,7 @@ function dataRequestsView(input) {
     <ul>${REQUEST_KINDS.map((k) => `<li><strong>${escapeHtml(k.label)}:</strong> ${escapeHtml(k.description)}</li>`).join("")}</ul>
     <p class="muted">Las solicitudes se abren desde la ficha del titular.</p></div>
   ${input.items.length === 0 ? `<p class="muted">No hay solicitudes con ese filtro.</p>` : ""}
-  <div class="scroll"><table><thead><tr><th>Caso</th><th>Titular</th><th>Tipo</th><th>Estado</th><th>Plazo</th><th>Acciones</th></tr></thead><tbody>${rows75}</tbody></table></div></div>`;
+  <div class="scroll"><table><thead><tr><th>Caso</th><th>Titular</th><th>Tipo</th><th>Estado</th><th>Plazo</th><th>Acciones</th></tr></thead><tbody>${rows76}</tbody></table></div></div>`;
 }
 function userDataRequestsCard(userId, items, csrf) {
   const list7 = items.length ? `<ul>${items.map((r) => `<li>${escapeHtml(dataRequestCode(r.number))} \xB7 ${escapeHtml(kindLabel(r.kind))} \xB7 ${escapeHtml(REQUEST_STATUS_LABELS[r.status] ?? r.status)}${isOverdue(r) ? ' <span class="error">vencido</span>' : ""}</li>`).join("")}</ul>` : `<p class="muted">Sin solicitudes de datos.</p>`;
@@ -139143,7 +139204,7 @@ var init_views_data = __esm({
 // packages/api/dist/interfaces/admin/data.js
 function registerDataRoutes(app2, deps) {
   const { data: data4 } = deps;
-  const errorPage = (request, reply, session, title, text19, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR") {
@@ -139194,15 +139255,15 @@ function registerDataRoutes(app2, deps) {
     const dataset = DATASETS.find((d) => d.key === raw);
     if (!dataset)
       return errorPage(request, reply, session, "Respaldos", "Ese conjunto no existe.", 404);
-    let rows75;
+    let rows76;
     try {
-      rows75 = await data4.exportRows(dataset.key);
+      rows76 = await data4.exportRows(dataset.key);
     } catch (err4) {
       const m = dbError2(err4);
       return errorPage(request, reply, session, "Respaldos", m.text, m.status);
     }
-    await deps.audit("admin.export.download", session.userId, `Export\xF3 ${dataset.label} (${rows75.length} filas${dataset.personal ? ", con datos personales" : ""})`);
-    return reply.header("Content-Type", "text/csv; charset=utf-8").header("Content-Disposition", `attachment; filename="${csvFileName(dataset.key)}"`).header("Cache-Control", "no-store").send(toCsv(dataset.columns, rows75));
+    await deps.audit("admin.export.download", session.userId, `Export\xF3 ${dataset.label} (${rows76.length} filas${dataset.personal ? ", con datos personales" : ""})`);
+    return reply.header("Content-Type", "text/csv; charset=utf-8").header("Content-Disposition", `attachment; filename="${csvFileName(dataset.key)}"`).header("Cache-Control", "no-store").send(toCsv(dataset.columns, rows76));
   });
   app2.get("/data-requests", async (request, reply) => {
     const session = deps.requireSession(request, reply);
@@ -139335,8 +139396,8 @@ var init_data = __esm({
 
 // packages/api/dist/interfaces/admin/recoveries.js
 function view(items, csrf, filter) {
-  const rows75 = items.map((r) => `<tr><td><a href="/admin/users/${escapeHtml(r.userId)}">${escapeHtml(r.accountName)}</a></td><td>${escapeHtml(r.claimantName)}</td><td class="mono">${escapeHtml(r.newPhone)}</td><td>${escapeHtml(r.detail)}</td><td>${escapeHtml(STATUS4[r.status] ?? r.status)}${r.resolutionNote ? `<br><small>${escapeHtml(r.resolutionNote)}</small>` : ""}</td><td>${r.status === "recibida" ? `<form method="post" action="/admin/recoveries/${escapeHtml(r.id)}/resolve"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input name="note" required minlength="10" maxlength="300" aria-label="C\xF3mo comprobaste la identidad" placeholder="C\xF3mo comprobaste la identidad"><button name="decision" value="approve">Aprobar</button> <button name="decision" value="reject">Rechazar</button></form>` : ""}</td></tr>`).join("");
-  return `<div class="card"><h2>${TITLE3}</h2><p>Personas que perdieron el n\xFAmero de su cuenta. Comprobaron con un c\xF3digo que el n\xFAmero nuevo es suyo, pero <strong>no que la cuenta lo sea</strong>: confirma su identidad por fuera antes de aprobar. Aprobar entrega la cuenta y avisa al n\xFAmero anterior.</p><p><a href="/admin/recoveries">Por revisar</a> \xB7 <a href="/admin/recoveries?f=todas">Todas</a></p>${items.length ? `<table><thead><tr><th>Cuenta</th><th>Dice ser</th><th>N\xFAmero nuevo</th><th>Detalle</th><th>Estado</th><th>Decisi\xF3n</th></tr></thead><tbody>${rows75}</tbody></table>` : `<p>${filter === "todas" ? "No hay solicitudes." : "No hay solicitudes por revisar."}</p>`}</div>`;
+  const rows76 = items.map((r) => `<tr><td><a href="/admin/users/${escapeHtml(r.userId)}">${escapeHtml(r.accountName)}</a></td><td>${escapeHtml(r.claimantName)}</td><td class="mono">${escapeHtml(r.newPhone)}</td><td>${escapeHtml(r.detail)}</td><td>${escapeHtml(STATUS4[r.status] ?? r.status)}${r.resolutionNote ? `<br><small>${escapeHtml(r.resolutionNote)}</small>` : ""}</td><td>${r.status === "recibida" ? `<form method="post" action="/admin/recoveries/${escapeHtml(r.id)}/resolve"><input type="hidden" name="csrf" value="${escapeHtml(csrf)}"><input name="note" required minlength="10" maxlength="300" aria-label="C\xF3mo comprobaste la identidad" placeholder="C\xF3mo comprobaste la identidad"><button name="decision" value="approve">Aprobar</button> <button name="decision" value="reject">Rechazar</button></form>` : ""}</td></tr>`).join("");
+  return `<div class="card"><h2>${TITLE3}</h2><p>Personas que perdieron el n\xFAmero de su cuenta. Comprobaron con un c\xF3digo que el n\xFAmero nuevo es suyo, pero <strong>no que la cuenta lo sea</strong>: confirma su identidad por fuera antes de aprobar. Aprobar entrega la cuenta y avisa al n\xFAmero anterior.</p><p><a href="/admin/recoveries">Por revisar</a> \xB7 <a href="/admin/recoveries?f=todas">Todas</a></p>${items.length ? `<table><thead><tr><th>Cuenta</th><th>Dice ser</th><th>N\xFAmero nuevo</th><th>Detalle</th><th>Estado</th><th>Decisi\xF3n</th></tr></thead><tbody>${rows76}</tbody></table>` : `<p>${filter === "todas" ? "No hay solicitudes." : "No hay solicitudes por revisar."}</p>`}</div>`;
 }
 function registerRecoveryRoutes(app2, deps) {
   const page3 = async (request, reply, session, filter) => {
@@ -139358,21 +139419,21 @@ function registerRecoveryRoutes(app2, deps) {
     const session = deps.requireSession(request, reply);
     if (!session)
       return reply;
-    const fail27 = (text19, status) => deps.html(reply, request, TITLE3, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+    const fail28 = (text20, status) => deps.html(reply, request, TITLE3, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
     const body = request.body ?? {};
     if (!verifyCsrf(session, body.csrf))
-      return fail27("Solicitud inv\xE1lida: vuelve a abrir la p\xE1gina.", 403);
+      return fail28("Solicitud inv\xE1lida: vuelve a abrir la p\xE1gina.", 403);
     const { id: id3 } = request.params;
     const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
     if (!UUID8.test(id3) || !["approve", "reject"].includes(String(body.decision)))
-      return fail27("Solicitud no encontrada.", 404);
+      return fail28("Solicitud no encontrada.", 404);
     if (note.length < 10)
-      return fail27("Escribe c\xF3mo comprobaste la identidad.", 400);
+      return fail28("Escribe c\xF3mo comprobaste la identidad.", 400);
     try {
       await deps.phones.resolve(id3, session.userId, body.decision === "approve", note);
     } catch (err4) {
       if (err4 instanceof AccountPhoneError)
-        return fail27(err4.message, err4.code === "NOT_FOUND" ? 404 : 409);
+        return fail28(err4.message, err4.code === "NOT_FOUND" ? 404 : 409);
       throw err4;
     }
     await deps.audit("admin.account.recovery", session.userId, `Recuperaci\xF3n ${id3}: ${String(body.decision)}`);
@@ -139445,7 +139506,7 @@ function contractView(input) {
   </div>`;
 }
 function catalogView(input) {
-  const rows75 = input.catalog.map((o) => {
+  const rows76 = input.catalog.map((o) => {
     const id3 = escapeHtml(o.key);
     const lim = (k) => o.limits[k] === void 0 ? "" : String(o.limits[k]);
     return `<div class="card"><h2>${escapeHtml(PROFILE_LABELS[o.profile])} \xB7 ${escapeHtml(o.name)}</h2>
@@ -139471,7 +139532,7 @@ function catalogView(input) {
   }).join("");
   return `<div class="stack wide"><h1>Cat\xE1logo y precios</h1>${billingTabs("catalogo")}${flashHtml6(input.flash)}
   <div class="card"><p class="muted">Los precios se guardan sin IVA y se muestran con IVA incluido (${escapeHtml(formatUsd(withIva(1)))} por cada US$ 1). Un cambio de precio vale para contratos nuevos y renovaciones; nunca cambia un per\xEDodo ya pagado. Un tope vac\xEDo significa sin tope.</p></div>
-  ${rows75}</div>`;
+  ${rows76}</div>`;
 }
 function accountsView(input) {
   const list7 = input.accounts.length ? `<div class="scroll"><table><thead><tr><th>Banco</th><th>Cuenta</th><th>Titular</th><th>Estado</th><th></th></tr></thead><tbody>${input.accounts.map((a) => `<tr><td>${escapeHtml(a.bank)}</td><td>${escapeHtml(a.accountType)} N\xB0 ${escapeHtml(a.number)}</td><td>${escapeHtml(a.holder)}<br><span class="muted">${escapeHtml(a.holderId)}</span></td>
@@ -139491,7 +139552,7 @@ function accountsView(input) {
 }
 function revenueView(input) {
   const r = input.report;
-  const rows75 = r.rows.map((x) => `<tr><td>SB-${escapeHtml(String(x.number).padStart(4, "0"))}</td><td>${escapeHtml(when9(x.verifiedAt))}</td><td>${escapeHtml(x.userName ?? "")}</td><td>${escapeHtml(planName(x.plan, input.catalog))}${x.period ? `<br><span class="muted">${escapeHtml(x.period)}</span>` : ""}</td>
+  const rows76 = r.rows.map((x) => `<tr><td>SB-${escapeHtml(String(x.number).padStart(4, "0"))}</td><td>${escapeHtml(when9(x.verifiedAt))}</td><td>${escapeHtml(x.userName ?? "")}</td><td>${escapeHtml(planName(x.plan, input.catalog))}${x.period ? `<br><span class="muted">${escapeHtml(x.period)}</span>` : ""}</td>
       <td>${escapeHtml(money4(x.subtotalUsd))}</td><td>${escapeHtml(money4(x.ivaUsd))}</td><td><strong>${escapeHtml(money4(x.amountUsd))}</strong></td><td>${escapeHtml(x.invoiceNumber ?? "\u2014")}</td></tr>`).join("");
   const [y, m] = r.month.split("-").map(Number);
   const prev = `${m === 1 ? y - 1 : y}-${String(m === 1 ? 12 : m - 1).padStart(2, "0")}`;
@@ -139504,7 +139565,7 @@ function revenueView(input) {
     <div class="card"><h2>Por verificar</h2><div class="big">${escapeHtml(String(r.toVerify))}</div><p class="muted">pagos informados \xB7 <a href="/admin/plans?f=pendiente">ver</a></p></div>
     <div class="card"><h2>Sin renovar</h2><div class="big">${escapeHtml(String(r.lapsed))}</div><p class="muted">planes que vencieron este mes</p></div>
   </div>
-  ${r.rows.length ? `<div class="scroll"><table><thead><tr><th>Contrato</th><th>Verificado</th><th>Cliente</th><th>Plan</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Factura</th></tr></thead><tbody>${rows75}</tbody></table></div>` : `<p class="muted">No hay pagos verificados en este mes.</p>`}
+  ${r.rows.length ? `<div class="scroll"><table><thead><tr><th>Contrato</th><th>Verificado</th><th>Cliente</th><th>Plan</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Factura</th></tr></thead><tbody>${rows76}</tbody></table></div>` : `<p class="muted">No hay pagos verificados en este mes.</p>`}
   </div>`;
 }
 var flashHtml6, csrfField6, money4, statusLabel;
@@ -139538,7 +139599,7 @@ function planBadge(plan2, endsAt) {
 function plansListView(input) {
   const catalog = input.catalog ?? DEFAULT_OFFERS;
   const tabs3 = FILTERS4.map(([key2, label5]) => `<a class="${key2 === input.filter ? "active" : ""}" href="/admin/plans?f=${escapeHtml(key2)}">${escapeHtml(label5)}${key2 === "pendiente" && input.pending > 0 ? ` (${input.pending})` : ""}</a>`).join("");
-  const rows75 = input.items.map((s) => {
+  const rows76 = input.items.map((s) => {
     const left = daysLeft(s.endsAt);
     const vigencia = s.status === "activa" ? s.endsAt ? `${when10(s.startsAt)} \u2192 ${when10(s.endsAt)}<br><span class="${left !== null && left <= 7 ? "error" : "muted"}">${left} d\xEDas</span>` : `desde ${when10(s.startsAt)}<br><span class="muted">sin vencimiento</span>` : `<span class="muted">${when10(s.createdAt)}</span>`;
     const acciones = input.canDecide && (s.status === "pendiente" || s.status === "solicitada") ? `<form method="post" action="/admin/subscriptions/${escapeHtml(s.id)}/verify">${csrfField7(input.csrf)}
@@ -139563,7 +139624,7 @@ function plansListView(input) {
     <p class="muted">Premium habilita: ${Object.values(FEATURE_LABELS).slice(2).map((f) => escapeHtml(f)).join(" \xB7 ")}.</p></div>
   ${input.items.length === 0 ? `<p class="muted">No hay suscripciones con ese filtro.</p>` : ""}
   <div class="scroll"><table><thead><tr><th>C\xF3digo</th><th>Titular</th><th>Plan</th><th>Pago</th><th>Vigencia</th><th>Acciones</th></tr></thead>
-  <tbody>${rows75}</tbody></table></div></div>`;
+  <tbody>${rows76}</tbody></table></div></div>`;
 }
 function userPlanCard(userId, subs, csrf, canRegister, role = "dueno", usage = {}) {
   const plan2 = effectivePlan(subs);
@@ -139615,7 +139676,7 @@ var init_views_plans = __esm({
 // packages/api/dist/interfaces/admin/plans.js
 function registerPlanRoutes(app2, deps) {
   const { plans } = deps;
-  const errorPage = (request, reply, session, text19, status) => deps.html(reply, request, "Planes", `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, text20, status) => deps.html(reply, request, "Planes", `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR") {
@@ -139636,10 +139697,10 @@ function registerPlanRoutes(app2, deps) {
   }
   const str8 = (value2, max) => typeof value2 === "string" ? value2.trim().slice(0, max) : "";
   const whole3 = (value2, max) => {
-    const text19 = str8(value2, 6);
-    if (!text19)
+    const text20 = str8(value2, 6);
+    if (!text20)
       return null;
-    const n3 = Number(text19);
+    const n3 = Number(text20);
     return Number.isFinite(n3) && n3 >= 1 && n3 <= max ? Math.floor(n3) : null;
   };
   async function render(request, reply, session, filter, flash, status = 200) {
@@ -139804,7 +139865,7 @@ var init_plans2 = __esm({
 // packages/api/dist/interfaces/admin/ads.js
 function adsListView(input) {
   const tabs3 = AD_FILTERS.map((key2) => `<a class="${key2 === input.filter ? "active" : ""}" href="/admin/publicidad?f=${escapeHtml(key2)}">${escapeHtml(LABELS2[key2])}${key2 === "pago_enviado" && input.pending > 0 ? ` (${input.pending})` : ""}</a>`).join("");
-  const rows75 = input.items.map((a) => {
+  const rows76 = input.items.map((a) => {
     const files = [a.hasProof ? `<a href="/admin/publicidad/${escapeHtml(a.id)}/comprobante" target="_blank" rel="noopener">Ver comprobante</a>` : "", a.hasImage ? `<a href="/admin/publicidad/${escapeHtml(a.id)}/imagen" target="_blank" rel="noopener">Ver imagen</a>` : ""].filter(Boolean).join(" \xB7 ");
     const actions = input.canDecide && a.status === "pago_enviado" ? `<form method="post" action="/admin/publicidad/${escapeHtml(a.id)}/aprobar">${csrfField8(input.csrf)}<button type="submit">Aprobar el pago y publicar</button></form>
         <form method="post" action="/admin/publicidad/${escapeHtml(a.id)}/rechazar">${csrfField8(input.csrf)}<label for="r-${escapeHtml(a.id)}">Motivo del rechazo</label><input id="r-${escapeHtml(a.id)}" name="reason" maxlength="191" required><button class="danger" type="submit">Rechazar</button></form>` : input.canDecide && (a.status === "borrador" || a.status === "rechazado") ? `${a.rejectReason ? `<span class="muted">${escapeHtml(a.rejectReason)}</span><br>` : ""}${a.paymentSentAt ? `<span class="muted">Datos de pago enviados el ${escapeHtml(when11(a.paymentSentAt))}</span>` : ""}
@@ -139821,7 +139882,7 @@ function adsListView(input) {
   <div class="tabs">${tabs3}</div>
   <div class="card"><h2>C\xF3mo se revisa</h2><p class="muted">Igual que al contratar un plan: el taller o almac\xE9n arma el anuncio en su perfil, ve el precio por formatos y d\xEDas (tarifas en packages/api/docs/publicidad-tarifas.md), recibe por WhatsApp, desde el n\xFAmero de AutoMantPro, los datos de pago que se env\xEDan aqu\xED (\xABPor enviar datos de pago\xBB), transfiere y sube la foto del comprobante. Aqu\xED se verifica que el dinero lleg\xF3 y que el texto y la imagen son aptos: sin datos de terceros, sin precios enga\xF1osos ni marcas ajenas. Al aprobar, el anuncio sale en su fecha de inicio y luego se registra la factura del SRI, que tambi\xE9n le llega por WhatsApp; al rechazar, el negocio recibe el motivo y puede subir otro comprobante.</p></div>
   ${input.items.length === 0 ? `<p class="muted">No hay anuncios con ese filtro.</p>` : ""}
-  <div class="scroll"><table><thead><tr><th>C\xF3digo</th><th>Anuncio</th><th>Formatos</th><th>Fechas</th><th>Pago</th><th>Acciones</th></tr></thead><tbody>${rows75}</tbody></table></div></div>`;
+  <div class="scroll"><table><thead><tr><th>C\xF3digo</th><th>Anuncio</th><th>Formatos</th><th>Fechas</th><th>Pago</th><th>Acciones</th></tr></thead><tbody>${rows76}</tbody></table></div></div>`;
 }
 function registerAdAdminRoutes(app2, deps) {
   const { ads } = deps;
@@ -139966,7 +140027,7 @@ function currentMonth(now = /* @__PURE__ */ new Date()) {
 }
 function registerBillingRoutes(app2, deps) {
   const { billing } = deps;
-  const errorPage = (request, reply, session, text19, status) => deps.html(reply, request, "Planes", `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, text20, status) => deps.html(reply, request, "Planes", `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR") {
@@ -140430,7 +140491,7 @@ var init_views_service_requests = __esm({
 // packages/api/dist/interfaces/admin/service-requests.js
 function registerServiceRequestRoutes(app2, deps) {
   const store = deps.serviceRequests;
-  const errorPage = (request, reply, session, text19, status) => deps.html(reply, request, "Solicitudes", `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, text20, status) => deps.html(reply, request, "Solicitudes", `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function dbError2(err4) {
     const code6 = err4.code;
     if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR") {
@@ -140452,10 +140513,10 @@ function registerServiceRequestRoutes(app2, deps) {
   const str8 = (value2, max) => typeof value2 === "string" ? value2.trim().slice(0, max) : "";
   const list7 = (value2) => Array.isArray(value2) ? value2.map(String) : typeof value2 === "string" && value2 ? [value2] : [];
   const whole3 = (value2, max) => {
-    const text19 = str8(value2, 6);
-    if (!text19)
+    const text20 = str8(value2, 6);
+    if (!text20)
       return null;
-    const n3 = Number(text19);
+    const n3 = Number(text20);
     return Number.isFinite(n3) && n3 >= 0 && n3 <= max ? Math.floor(n3) : null;
   };
   async function renderDetail(request, reply, session, id3, flash, status = 200) {
@@ -140680,7 +140741,7 @@ var init_service_requests = __esm({
 });
 
 // packages/api/dist/infrastructure/service-requests/service-request-store.js
-function rows68(result) {
+function rows69(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
 }
@@ -140706,15 +140767,15 @@ function toRequest2(row2) {
     ownerId: String(row2.ownerId),
     ownerName: String(row2.ownerName ?? ""),
     ownerPhone: String(row2.ownerPhone ?? ""),
-    vehicleId: text15(row2.vehicleId),
+    vehicleId: text16(row2.vehicleId),
     vehicleLabel: label5,
     category: String(row2.category),
     description: String(row2.description ?? ""),
-    city: text15(row2.city),
-    zone: text15(row2.zone),
+    city: text16(row2.city),
+    zone: text16(row2.zone),
     status: String(row2.status),
-    chosenOfferId: text15(row2.chosenOfferId),
-    closeReason: text15(row2.closeReason),
+    chosenOfferId: text16(row2.chosenOfferId),
+    closeReason: text16(row2.closeReason),
     createdAt: row2.createdAt,
     respuestas: Number(row2.respuestas ?? 0)
   };
@@ -140727,23 +140788,23 @@ function toOffer(row2) {
     shopName: String(row2.shopName ?? ""),
     shopUserId: String(row2.shopUserId ?? ""),
     shopCity: String(row2.shopCity ?? ""),
-    shopZone: text15(row2.shopZone),
+    shopZone: text16(row2.shopZone),
     status: String(row2.status),
     priceUsd: numberOrNull(row2.priceUsd),
     durationMin: numberOrNull(row2.durationMin),
-    availability: text15(row2.availability),
+    availability: text16(row2.availability),
     warrantyDays: numberOrNull(row2.warrantyDays),
-    notes: text15(row2.notes),
+    notes: text16(row2.notes),
     respondedAt: row2.respondedAt ?? null
   };
 }
-var PAGE_SIZE8, text15, numberOrNull, SELECT_REQUESTS2, MysqlServiceRequestStore;
+var PAGE_SIZE8, text16, numberOrNull, SELECT_REQUESTS2, MysqlServiceRequestStore;
 var init_service_request_store = __esm({
   "packages/api/dist/infrastructure/service-requests/service-request-store.js"() {
     "use strict";
     init_appointment_store();
     PAGE_SIZE8 = 25;
-    text15 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
+    text16 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     numberOrNull = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     SELECT_REQUESTS2 = "SELECT r.*, u.name AS ownerName, u.phone AS ownerPhone, v.make, v.model, v.year, (SELECT COUNT(*) FROM `ServiceOffer` o WHERE o.requestId = r.id AND o.status = 'ofertado') AS respuestas FROM `ServiceRequest` r JOIN `User` u ON u.id = r.ownerId LEFT JOIN `Vehicle` v ON v.id = r.vehicleId";
     MysqlServiceRequestStore = class {
@@ -140761,7 +140822,7 @@ var init_service_request_store = __esm({
       }
       candidates(city) {
         const base = "SELECT sh.id, sh.name, sh.city, sh.zone, sh.specialties, sh.ratingAvg FROM `Shop` sh WHERE sh.verificationStatus = 'verified' AND (? = '' OR LOWER(TRIM(sh.city)) = LOWER(TRIM(?))) ";
-        return this.run(async (conn) => rows68(await conn.query(`${base}${NOT_SANCTIONED("sh")}ORDER BY sh.ratingAvg DESC, sh.name LIMIT 100`, [city.trim(), city.trim()]).catch((err4) => {
+        return this.run(async (conn) => rows69(await conn.query(`${base}${NOT_SANCTIONED("sh")}ORDER BY sh.ratingAvg DESC, sh.name LIMIT 100`, [city.trim(), city.trim()]).catch((err4) => {
           if (err4.code !== "ER_NO_SUCH_TABLE")
             throw err4;
           return conn.query(`${base}ORDER BY sh.name LIMIT 100`, [city.trim(), city.trim()]);
@@ -140769,16 +140830,16 @@ var init_service_request_store = __esm({
           id: String(row2.id),
           name: String(row2.name),
           city: String(row2.city),
-          zone: text15(row2.zone),
+          zone: text16(row2.zone),
           services: stringList3(row2.specialties),
           ratingAvg: Number(row2.ratingAvg ?? 0)
         })));
       }
       create(input) {
         return this.run(async (conn) => {
-          const created = rows68(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows69(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
-          const next = rows68(await conn.query("SELECT COALESCE(MAX(`number`), 0) + 1 AS n FROM `ServiceRequest`"))[0];
+          const next = rows69(await conn.query("SELECT COALESCE(MAX(`number`), 0) + 1 AS n FROM `ServiceRequest`"))[0];
           await conn.query("INSERT INTO `ServiceRequest` (id, `number`, ownerId, vehicleId, category, description, city, zone, status, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'abierta', ?, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, Number(next?.n ?? 1), input.ownerId, input.vehicleId, input.category, input.description, input.city, input.zone, input.createdBy]);
           for (const shopId of input.shopIds) {
             await conn.query("INSERT INTO `ServiceOffer` (id, requestId, shopId, status, createdAt) VALUES (UUID(), ?, ?, 'invitado', CURRENT_TIMESTAMP(3))", [id3, shopId]);
@@ -140796,21 +140857,21 @@ var init_service_request_store = __esm({
             where = "WHERE r.status = 'abierta' AND (SELECT COUNT(*) FROM `ServiceOffer` o WHERE o.requestId = r.id AND o.status = 'ofertado') = 0";
           else if (filter === "cerradas")
             where = "WHERE r.status IN ('cerrada', 'cancelada')";
-          const items = rows68(await conn.query(`${SELECT_REQUESTS2} ${where} ORDER BY r.createdAt DESC LIMIT ${PAGE_SIZE8} OFFSET ${offset2}`)).map(toRequest2);
+          const items = rows69(await conn.query(`${SELECT_REQUESTS2} ${where} ORDER BY r.createdAt DESC LIMIT ${PAGE_SIZE8} OFFSET ${offset2}`)).map(toRequest2);
           return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE8 };
         });
       }
       get(id3) {
         return this.run(async (conn) => {
-          const row2 = rows68(await conn.query(`${SELECT_REQUESTS2} WHERE r.id = ? LIMIT 1`, [id3]))[0];
+          const row2 = rows69(await conn.query(`${SELECT_REQUESTS2} WHERE r.id = ? LIMIT 1`, [id3]))[0];
           if (!row2)
             return null;
-          const offers = rows68(await conn.query("SELECT o.*, s.name AS shopName, s.city AS shopCity, s.zone AS shopZone, s.userId AS shopUserId FROM `ServiceOffer` o JOIN `Shop` s ON s.id = o.shopId WHERE o.requestId = ? ORDER BY o.status = 'ofertado' DESC, o.priceUsd IS NULL, o.priceUsd ASC, s.name", [id3])).map(toOffer);
+          const offers = rows69(await conn.query("SELECT o.*, s.name AS shopName, s.city AS shopCity, s.zone AS shopZone, s.userId AS shopUserId FROM `ServiceOffer` o JOIN `Shop` s ON s.id = o.shopId WHERE o.requestId = ? ORDER BY o.status = 'ofertado' DESC, o.priceUsd IS NULL, o.priceUsd ASC, s.name", [id3])).map(toOffer);
           return { request: toRequest2(row2), offers };
         });
       }
       forUser(userId) {
-        return this.run(async (conn) => rows68(await conn.query(`${SELECT_REQUESTS2} WHERE r.ownerId = ? OR EXISTS (SELECT 1 FROM \`ServiceOffer\` o JOIN \`Shop\` s ON s.id = o.shopId WHERE o.requestId = r.id AND s.userId = ?) ORDER BY r.createdAt DESC LIMIT 20`, [userId, userId])).map(toRequest2));
+        return this.run(async (conn) => rows69(await conn.query(`${SELECT_REQUESTS2} WHERE r.ownerId = ? OR EXISTS (SELECT 1 FROM \`ServiceOffer\` o JOIN \`Shop\` s ON s.id = o.shopId WHERE o.requestId = r.id AND s.userId = ?) ORDER BY r.createdAt DESC LIMIT 20`, [userId, userId])).map(toRequest2));
       }
       saveOffer(requestId, offerId, response) {
         return this.run(async (conn) => {
@@ -140840,7 +140901,7 @@ var init_service_request_store = __esm({
 });
 
 // packages/api/dist/infrastructure/ratings/rating-store.js
-function rows69(result) {
+function rows70(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
 }
@@ -140848,22 +140909,22 @@ function toRow4(row2) {
   return {
     id: String(row2.id),
     fromId: String(row2.fromId),
-    fromName: text16(row2.fromName),
+    fromName: text17(row2.fromName),
     toId: String(row2.toId),
     score: Number(row2.score ?? 0),
-    comment: text16(row2.comment),
-    kind: text16(row2.kind),
-    workOrderId: text16(row2.workOrderId),
+    comment: text17(row2.comment),
+    kind: text17(row2.kind),
+    workOrderId: text17(row2.workOrderId),
     hiddenAt: row2.hiddenAt ?? null,
-    hiddenReason: text16(row2.hiddenReason),
+    hiddenReason: text17(row2.hiddenReason),
     createdAt: row2.createdAt
   };
 }
-var text16, SELECT3, MysqlRatingStore;
+var text17, SELECT3, MysqlRatingStore;
 var init_rating_store = __esm({
   "packages/api/dist/infrastructure/ratings/rating-store.js"() {
     "use strict";
-    text16 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
+    text17 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     SELECT3 = "SELECT r.*, u.name AS fromName FROM `Rating` r LEFT JOIN `User` u ON u.id = r.fromId";
     MysqlRatingStore = class {
       connect;
@@ -140886,7 +140947,7 @@ var init_rating_store = __esm({
       }
       add(input) {
         return this.run(async (conn) => {
-          const created = rows69(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows70(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
           await conn.query("INSERT INTO `Rating` (id, fromId, toId, score, comment, kind, workOrderId, quoteRequestId, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))", [id3, input.fromId, input.toId, input.score, input.comment, input.kind, input.workOrderId, input.quoteRequestId]);
           await this.refresh(conn, input.toId);
@@ -140895,23 +140956,23 @@ var init_rating_store = __esm({
       }
       forUser(userId, limit = 20) {
         const cap = Math.min(Math.max(1, Math.floor(limit)), 100);
-        return this.run(async (conn) => rows69(await conn.query(`${SELECT3} WHERE r.toId = ? ORDER BY r.createdAt DESC LIMIT ${cap}`, [userId])).map(toRow4));
+        return this.run(async (conn) => rows70(await conn.query(`${SELECT3} WHERE r.toId = ? ORDER BY r.createdAt DESC LIMIT ${cap}`, [userId])).map(toRow4));
       }
       forWorkOrder(workOrderId) {
         return this.run(async (conn) => {
-          const row2 = rows69(await conn.query(`${SELECT3} WHERE r.workOrderId = ? ORDER BY r.createdAt DESC LIMIT 1`, [workOrderId]))[0];
+          const row2 = rows70(await conn.query(`${SELECT3} WHERE r.workOrderId = ? ORDER BY r.createdAt DESC LIMIT 1`, [workOrderId]))[0];
           return row2 ? toRow4(row2) : null;
         });
       }
       get(id3) {
         return this.run(async (conn) => {
-          const row2 = rows69(await conn.query(`${SELECT3} WHERE r.id = ? LIMIT 1`, [id3]))[0];
+          const row2 = rows70(await conn.query(`${SELECT3} WHERE r.id = ? LIMIT 1`, [id3]))[0];
           return row2 ? toRow4(row2) : null;
         });
       }
       hide(id3, reason, hiddenBy) {
         return this.run(async (conn) => {
-          const row2 = rows69(await conn.query("SELECT toId FROM `Rating` WHERE id = ? LIMIT 1", [id3]))[0];
+          const row2 = rows70(await conn.query("SELECT toId FROM `Rating` WHERE id = ? LIMIT 1", [id3]))[0];
           if (!row2)
             return false;
           const [result] = await conn.query("UPDATE `Rating` SET hiddenAt = CURRENT_TIMESTAMP(3), hiddenBy = ?, hiddenReason = ? WHERE id = ? AND hiddenAt IS NULL", [hiddenBy, reason, id3]);
@@ -140923,7 +140984,7 @@ var init_rating_store = __esm({
       }
       show(id3) {
         return this.run(async (conn) => {
-          const row2 = rows69(await conn.query("SELECT toId FROM `Rating` WHERE id = ? LIMIT 1", [id3]))[0];
+          const row2 = rows70(await conn.query("SELECT toId FROM `Rating` WHERE id = ? LIMIT 1", [id3]))[0];
           if (!row2)
             return false;
           const [result] = await conn.query("UPDATE `Rating` SET hiddenAt = NULL, hiddenBy = NULL, hiddenReason = NULL WHERE id = ? AND hiddenAt IS NOT NULL", [id3]);
@@ -140938,7 +140999,7 @@ var init_rating_store = __esm({
 });
 
 // packages/api/dist/infrastructure/relations/relation-store.js
-function rows70(result) {
+function rows71(result) {
   const [list7] = result;
   return Array.isArray(list7) ? list7 : [];
 }
@@ -141019,15 +141080,15 @@ var init_relation_store = __esm({
         }
       }
       async nextNumber(conn, table2) {
-        const row2 = rows70(await conn.query(`SELECT COALESCE(MAX(\`number\`), 0) + 1 AS n FROM \`${table2}\``))[0];
+        const row2 = rows71(await conn.query(`SELECT COALESCE(MAX(\`number\`), 0) + 1 AS n FROM \`${table2}\``))[0];
         return Number(row2?.n ?? 1);
       }
       ensureForOrigin(input) {
         return this.run(async (conn) => {
-          const existing = rows70(await conn.query("SELECT id FROM `Relationship` WHERE originType = ? AND originId = ? LIMIT 1", [input.originType, input.originId]))[0];
+          const existing = rows71(await conn.query("SELECT id FROM `Relationship` WHERE originType = ? AND originId = ? LIMIT 1", [input.originType, input.originId]))[0];
           if (existing)
             return String(existing.id);
-          const created = rows70(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows71(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
           const number2 = await this.nextNumber(conn, "Relationship");
           await conn.query("INSERT INTO `Relationship` (id, `number`, kind, status, channel, originType, originId, subject, createdBy, createdAt, updatedAt) VALUES (?, ?, ?, 'activa', 'mediado', ?, ?, ?, ?, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, number2, input.kind, input.originType, input.originId, input.subject, input.createdBy]);
@@ -141053,16 +141114,16 @@ var init_relation_store = __esm({
           } else if (filter === "cerradas") {
             where = "WHERE r.status IN ('cerrada', 'bloqueada')";
           }
-          const items = rows70(await conn.query(`${SELECT_RELATION} ${where} ORDER BY r.waitingSince IS NULL, r.waitingSince ASC, r.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toRelation);
+          const items = rows71(await conn.query(`${SELECT_RELATION} ${where} ORDER BY r.waitingSince IS NULL, r.waitingSince ASC, r.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toRelation);
           return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
         });
       }
       get(id3) {
         return this.run(async (conn) => {
-          const row2 = rows70(await conn.query(`${SELECT_RELATION} WHERE r.id = ? LIMIT 1`, [id3]))[0];
+          const row2 = rows71(await conn.query(`${SELECT_RELATION} WHERE r.id = ? LIMIT 1`, [id3]))[0];
           if (!row2)
             return null;
-          const parties = rows70(await conn.query("SELECT p.id, p.userId, p.role, p.consentShareContact, p.consentAt, p.mutedAt, u.name, u.phone FROM `RelationshipParty` p JOIN `User` u ON u.id = p.userId WHERE p.relationshipId = ? ORDER BY p.role ASC", [id3])).map((p) => ({
+          const parties = rows71(await conn.query("SELECT p.id, p.userId, p.role, p.consentShareContact, p.consentAt, p.mutedAt, u.name, u.phone FROM `RelationshipParty` p JOIN `User` u ON u.id = p.userId WHERE p.relationshipId = ? ORDER BY p.role ASC", [id3])).map((p) => ({
             id: String(p.id),
             userId: String(p.userId),
             role: String(p.role),
@@ -141072,7 +141133,7 @@ var init_relation_store = __esm({
             consentAt: p.consentAt ?? null,
             mutedAt: p.mutedAt ?? null
           }));
-          const messages = rows70(await conn.query("SELECT m.id, m.fromUserId, m.toUserId, m.body, m.kind, m.relayedAt, m.flagged, m.createdAt, f.name AS fromName, t.name AS toName FROM `RelationshipMessage` m LEFT JOIN `User` f ON f.id = m.fromUserId LEFT JOIN `User` t ON t.id = m.toUserId WHERE m.relationshipId = ? ORDER BY m.createdAt ASC LIMIT 200", [id3])).map((m) => ({
+          const messages = rows71(await conn.query("SELECT m.id, m.fromUserId, m.toUserId, m.body, m.kind, m.relayedAt, m.flagged, m.createdAt, f.name AS fromName, t.name AS toName FROM `RelationshipMessage` m LEFT JOIN `User` f ON f.id = m.fromUserId LEFT JOIN `User` t ON t.id = m.toUserId WHERE m.relationshipId = ? ORDER BY m.createdAt ASC LIMIT 200", [id3])).map((m) => ({
             id: String(m.id),
             fromUserId: str5(m.fromUserId),
             toUserId: str5(m.toUserId),
@@ -141084,16 +141145,16 @@ var init_relation_store = __esm({
             flagged: bool(m.flagged),
             createdAt: m.createdAt
           }));
-          const disputes = rows70(await conn.query("SELECT d.*, r.`number` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM `Dispute` d LEFT JOIN `Relationship` r ON r.id = d.relationshipId LEFT JOIN `User` c ON c.id = d.claimantUserId LEFT JOIN `User` a ON a.id = d.againstUserId WHERE d.relationshipId = ? ORDER BY d.createdAt DESC", [id3])).map(toDispute);
+          const disputes = rows71(await conn.query("SELECT d.*, r.`number` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM `Dispute` d LEFT JOIN `Relationship` r ON r.id = d.relationshipId LEFT JOIN `User` c ON c.id = d.claimantUserId LEFT JOIN `User` a ON a.id = d.againstUserId WHERE d.relationshipId = ? ORDER BY d.createdAt DESC", [id3])).map(toDispute);
           return { relation: toRelation(row2), parties, messages, disputes };
         });
       }
       forUser(userId) {
-        return this.run(async (conn) => rows70(await conn.query(`${SELECT_RELATION} JOIN \`RelationshipParty\` mp ON mp.relationshipId = r.id AND mp.userId = ? ORDER BY r.createdAt DESC LIMIT 20`, [userId])).map(toRelation));
+        return this.run(async (conn) => rows71(await conn.query(`${SELECT_RELATION} JOIN \`RelationshipParty\` mp ON mp.relationshipId = r.id AND mp.userId = ? ORDER BY r.createdAt DESC LIMIT 20`, [userId])).map(toRelation));
       }
       addMessage(input) {
         return this.run(async (conn) => {
-          const created = rows70(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows71(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
           await conn.query(`INSERT INTO \`RelationshipMessage\` (id, relationshipId, fromUserId, toUserId, body, kind, relayedAt, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, ${input.relayed ? "CURRENT_TIMESTAMP(3)" : "NULL"}, ?, CURRENT_TIMESTAMP(3))`, [id3, input.relationshipId, input.fromUserId, input.toUserId, input.body, input.kind, input.createdBy]);
           await conn.query("UPDATE `Relationship` SET lastMessageAt = CURRENT_TIMESTAMP(3), waitingSince = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [input.toUserId ? /* @__PURE__ */ new Date() : null, input.relationshipId]);
@@ -141124,7 +141185,7 @@ var init_relation_store = __esm({
       }
       openDispute(input) {
         return this.run(async (conn) => {
-          const created = rows70(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows71(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
           const number2 = await this.nextNumber(conn, "Dispute");
           await conn.query("INSERT INTO `Dispute` (id, `number`, relationshipId, openedBy, claimantUserId, againstUserId, reason, status, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, 'abierta', CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, number2, input.relationshipId, input.openedBy, input.claimantUserId, input.againstUserId, input.reason]);
@@ -141139,13 +141200,13 @@ var init_relation_store = __esm({
         return this.run(async (conn) => {
           const where = status === "todas" ? "" : "WHERE d.status = ?";
           const params2 = status === "todas" ? [] : [status];
-          const items = rows70(await conn.query(`SELECT d.*, r.\`number\` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM \`Dispute\` d LEFT JOIN \`Relationship\` r ON r.id = d.relationshipId LEFT JOIN \`User\` c ON c.id = d.claimantUserId LEFT JOIN \`User\` a ON a.id = d.againstUserId ${where} ORDER BY d.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toDispute);
+          const items = rows71(await conn.query(`SELECT d.*, r.\`number\` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM \`Dispute\` d LEFT JOIN \`Relationship\` r ON r.id = d.relationshipId LEFT JOIN \`User\` c ON c.id = d.claimantUserId LEFT JOIN \`User\` a ON a.id = d.againstUserId ${where} ORDER BY d.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toDispute);
           return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
         });
       }
       getDispute(id3) {
         return this.run(async (conn) => {
-          const row2 = rows70(await conn.query("SELECT d.*, r.`number` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM `Dispute` d LEFT JOIN `Relationship` r ON r.id = d.relationshipId LEFT JOIN `User` c ON c.id = d.claimantUserId LEFT JOIN `User` a ON a.id = d.againstUserId WHERE d.id = ? LIMIT 1", [id3]))[0];
+          const row2 = rows71(await conn.query("SELECT d.*, r.`number` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM `Dispute` d LEFT JOIN `Relationship` r ON r.id = d.relationshipId LEFT JOIN `User` c ON c.id = d.claimantUserId LEFT JOIN `User` a ON a.id = d.againstUserId WHERE d.id = ? LIMIT 1", [id3]))[0];
           return row2 ? toDispute(row2) : null;
         });
       }
@@ -141162,7 +141223,7 @@ var init_relation_store = __esm({
       }
       addSanction(input) {
         return this.run(async (conn) => {
-          const created = rows70(await conn.query("SELECT UUID() AS id"))[0];
+          const created = rows71(await conn.query("SELECT UUID() AS id"))[0];
           const id3 = String(created?.id);
           await conn.query("INSERT INTO `Sanction` (id, userId, level, reason, relationshipId, disputeId, startsAt, endsAt, createdBy, createdAt) VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3), ?, ?, CURRENT_TIMESTAMP(3))", [id3, input.userId, input.level, input.reason, input.relationshipId, input.disputeId, input.endsAt, input.createdBy]);
           return id3;
@@ -141171,12 +141232,12 @@ var init_relation_store = __esm({
       listSanctions(page3) {
         const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE9;
         return this.run(async (conn) => {
-          const items = rows70(await conn.query(`SELECT s.*, u.name AS userName FROM \`Sanction\` s JOIN \`User\` u ON u.id = s.userId ORDER BY s.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`)).map(toSanction);
+          const items = rows71(await conn.query(`SELECT s.*, u.name AS userName FROM \`Sanction\` s JOIN \`User\` u ON u.id = s.userId ORDER BY s.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`)).map(toSanction);
           return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
         });
       }
       sanctionsForUser(userId) {
-        return this.run(async (conn) => rows70(await conn.query("SELECT s.*, u.name AS userName FROM `Sanction` s JOIN `User` u ON u.id = s.userId WHERE s.userId = ? ORDER BY s.createdAt DESC LIMIT 50", [userId])).map(toSanction));
+        return this.run(async (conn) => rows71(await conn.query("SELECT s.*, u.name AS userName FROM `Sanction` s JOIN `User` u ON u.id = s.userId WHERE s.userId = ? ORDER BY s.createdAt DESC LIMIT 50", [userId])).map(toSanction));
       }
       liftSanction(id3, reason, liftedBy) {
         return this.run(async (conn) => {
@@ -141185,7 +141246,7 @@ var init_relation_store = __esm({
         });
       }
       sanctionUser(id3) {
-        return this.run(async (conn) => str5(rows70(await conn.query("SELECT userId FROM `Sanction` WHERE id = ? LIMIT 1", [id3]))[0]?.userId));
+        return this.run(async (conn) => str5(rows71(await conn.query("SELECT userId FROM `Sanction` WHERE id = ? LIMIT 1", [id3]))[0]?.userId));
       }
       notify(userId, dedupKey, kind, message2) {
         return this.run(async (conn) => {
@@ -141193,7 +141254,7 @@ var init_relation_store = __esm({
         });
       }
       searchBlockedUserIds() {
-        return this.run(async (conn) => rows70(await conn.query("SELECT DISTINCT userId FROM `Sanction` WHERE liftedAt IS NULL AND startsAt <= UTC_TIMESTAMP(3) AND (endsAt IS NULL OR endsAt > UTC_TIMESTAMP(3)) AND level IN ('suspension_busquedas', 'suspension', 'baja')")).map((r) => String(r.userId)));
+        return this.run(async (conn) => rows71(await conn.query("SELECT DISTINCT userId FROM `Sanction` WHERE liftedAt IS NULL AND startsAt <= UTC_TIMESTAMP(3) AND (endsAt IS NULL OR endsAt > UTC_TIMESTAMP(3)) AND level IN ('suspension_busquedas', 'suspension', 'baja')")).map((r) => String(r.userId)));
       }
     };
   }
@@ -141633,15 +141694,15 @@ function registerSettingsRoutes(app2, deps) {
     if (!ctx)
       return reply;
     const { session } = ctx;
-    const fail27 = (text19, status) => render(request, reply, session, { kind: "error", text: text19 }, status);
+    const fail28 = (text20, status) => render(request, reply, session, { kind: "error", text: text20 }, status);
     const account = await deps.store.findAdminById(session.userId);
     if (!account?.email)
-      return fail27("Tu cuenta no tiene correo guardado.", 404);
+      return fail28("Tu cuenta no tiene correo guardado.", 404);
     const config = smtpConfig();
     if (!config)
-      return fail27(`No se envi\xF3. ${smtpIssues().join(" ")}`, 400);
+      return fail28(`No se envi\xF3. ${smtpIssues().join(" ")}`, 400);
     if (Date.now() - (lastMailTest.get(session.userId) ?? 0) < 3e4)
-      return fail27("Espera medio minuto antes de repetir la prueba.", 429);
+      return fail28("Espera medio minuto antes de repetir la prueba.", 429);
     lastMailTest.set(session.userId, Date.now());
     try {
       await sendMail(config, { to: account.email, template: { kind: "prueba" }, subject: "Prueba de correo de AutoMantPro", text: "Este es un correo de prueba enviado desde Ajustes. Si lo ves, el env\xEDo funciona." });
@@ -141651,7 +141712,7 @@ function registerSettingsRoutes(app2, deps) {
       request.log.warn({ code: code6, reason }, "test mail not sent");
       await deps.audit("admin.settings.mail_test", session.userId, `Correo de prueba fall\xF3: ${code6}${reason ? ` ${reason}` : ""}`);
       const target = /^[a-z0-9.-]{1,120}$/i.test(config.host) ? ` Servidor probado: ${config.host}, puerto ${config.port}.` : " SMTP_HOST no tiene forma de nombre de servidor.";
-      return fail27(`No se envi\xF3 (${code6}${reason ? `: ${reason}` : ""}). ${(config.relay ? "" : smtpReasonExplain(reason)) || smtpExplain(code6)}${target}`, 200);
+      return fail28(`No se envi\xF3 (${code6}${reason ? `: ${reason}` : ""}). ${(config.relay ? "" : smtpReasonExplain(reason)) || smtpExplain(code6)}${target}`, 200);
     }
     await deps.audit("admin.settings.mail_test", session.userId, "Correo de prueba aceptado por el servidor");
     return render(request, reply, session, { kind: "ok", text: "El servidor acept\xF3 el correo de prueba. Revisa tu bandeja y el spam; si no llega, el problema est\xE1 en la entrega (DNS o filtro del destino)." });
@@ -141958,7 +142019,7 @@ function registerAgentChatRoutes(app2, deps) {
     reply.header("Cache-Control", "no-store").header("Pragma", "no-cache").header("Referrer-Policy", "no-referrer");
     const csrf = `<input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}">`;
     const options = Object.entries(INSTRUCTION_KINDS).map(([kind, risk]) => `<option value="${kind}"${kind === "instruccion_libre" ? " selected" : ""}>${escapeHtml(INSTRUCTION_LABELS[kind])} (${risk === "riesgo" ? "pide confirmaci\xF3n" : "autom\xE1tico"})</option>`).join("");
-    const rows75 = (input.items ?? items ?? []).map((row2) => {
+    const rows76 = (input.items ?? items ?? []).map((row2) => {
       const status = String(row2.status ?? ""), id3 = String(row2.id ?? "");
       const decide = status === "propuesta" ? `<form method="post" action="/admin/agente/${encodeURIComponent(id3)}/decidir" class="inline">${csrf}<button type="submit" name="decision" value="si">Confirmar</button> <button type="submit" name="decision" value="no">Rechazar</button></form>` : "";
       const kind = String(row2.kind ?? "");
@@ -141976,7 +142037,7 @@ function registerAgentChatRoutes(app2, deps) {
         <label>Tipo<select name="kind">${options}</select></label>
         <label>Instrucci\xF3n o correcci\xF3n<textarea name="text" maxlength="${MAX_INSTRUCTION_TEXT}" rows="4" required></textarea></label>
         <button type="submit">Enviar al agente</button></form></div>
-      <h2>Conversaci\xF3n y registro</h2><ul class="stack">${rows75 || "<li>A\xFAn no hay instrucciones.</li>"}</ul>
+      <h2>Conversaci\xF3n y registro</h2><ul class="stack">${rows76 || "<li>A\xFAn no hay instrucciones.</li>"}</ul>
       ${input.token ? `<div class="card"><h2>Clave del canal de instrucciones: se muestra una sola vez</h2><code>${escapeHtml(input.token)}</code><p>Gu\xE1rdala en LOCAL_AGENT_INSTRUCTIONS_TOKEN del .env del equipo local. Es distinta de la clave de trabajos y no se puede recuperar.</p></div>` : ""}
       <div class="card"><h2>Clave del canal</h2>${keyForm("rotate", "Generar clave nueva")}${keyForm("disable", "Revocar clave")}</div>
       <p><a href="/admin/local-agent">Equipo de atenci\xF3n local</a></p></div>`;
@@ -142098,13 +142159,13 @@ function registerFounderAdminRoutes(app2, deps) {
       pending = true;
     }
     const csrf = escapeHtml(session.csrfToken);
-    const rows75 = list7.map((r) => `<tr><td>${escapeHtml(String(r.name ?? "(borrada)"))}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>\u2026${escapeHtml(String(r.phoneEnd ?? ""))}</td><td>${escapeHtml(STATUS5[String(r.status)] ?? String(r.status))}${r.answeredVia ? ` (${escapeHtml(String(r.answeredVia))})` : ""}</td><td>${escapeHtml(when13(r.sentAt))}${Number(r.sends) > 1 ? ` \xB7 ${Number(r.sends)} env\xEDos` : ""}</td><td>${r.status === "borrador" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/enviar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Enviar confirmaci\xF3n</button></form>` : r.status === "enviado" ? "Esperando respuesta" : r.status === "respondio" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/preguntar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit" title="Le escribe de nuevo: \xBFquieres retomar tu lugar como taller fundador? Responde ACEPTO o RECHAZO.">Preguntar de nuevo</button></form>` : r.status === "aceptado" && !Number(r.listed) ? `No sale en /talleres <form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/publicar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Publicar de nuevo</button></form>` : ""}</td></tr>`).join("");
+    const rows76 = list7.map((r) => `<tr><td>${escapeHtml(String(r.name ?? "(borrada)"))}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>\u2026${escapeHtml(String(r.phoneEnd ?? ""))}</td><td>${escapeHtml(STATUS5[String(r.status)] ?? String(r.status))}${r.answeredVia ? ` (${escapeHtml(String(r.answeredVia))})` : ""}</td><td>${escapeHtml(when13(r.sentAt))}${Number(r.sends) > 1 ? ` \xB7 ${Number(r.sends)} env\xEDos` : ""}</td><td>${r.status === "borrador" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/enviar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Enviar confirmaci\xF3n</button></form>` : r.status === "enviado" ? "Esperando respuesta" : r.status === "respondio" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/preguntar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit" title="Le escribe de nuevo: \xBFquieres retomar tu lugar como taller fundador? Responde ACEPTO o RECHAZO.">Preguntar de nuevo</button></form>` : r.status === "aceptado" && !Number(r.listed) ? `No sale en /talleres <form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/publicar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Publicar de nuevo</button></form>` : ""}</td></tr>`).join("");
     const body = `<div class="stack"><h1>Talleres fundadores</h1>
       ${notes.map((n3) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n3)}</p>`).join("")}${errorNotes.map((n3) => `<p class="error">${escapeHtml(n3)}</p>`).join("")}
       ${pending ? `<p>Falta \xABAplicar actualizaciones\xBB en Ajustes para crear la tabla de fundadores.</p>` : ""}
       <p>Cada fundador tiene la misma ficha de taller, con la etiqueta \xABFundador\xBB y Taller Pro sin costo de plan durante 12 meses. La ficha queda privada (no aparece en ninguna lista) hasta que el taller acepta. Si rechaza, se borra.</p>
       ${campaignNote()}
-      <div class="card"><h2>Fichas</h2>${list7.length ? `<div class="scroll"><table><thead><tr><th>Taller</th><th>Sector</th><th>Tel\xE9fono</th><th>Estado</th><th>Enviado</th><th></th></tr></thead><tbody>${rows75}</tbody></table></div>` : "<p>A\xFAn no hay fichas cargadas.</p>"}</div>
+      <div class="card"><h2>Fichas</h2>${list7.length ? `<div class="scroll"><table><thead><tr><th>Taller</th><th>Sector</th><th>Tel\xE9fono</th><th>Estado</th><th>Enviado</th><th></th></tr></thead><tbody>${rows76}</tbody></table></div>` : "<p>A\xFAn no hay fichas cargadas.</p>"}</div>
       <div class="card"><h2>Cargar fichas borrador</h2>
         <p>Pega el contenido del archivo privado de fundadores (JSON con la lista \xABtalleres\xBB). No se env\xEDa ning\xFAn mensaje al cargar.</p>
         <form method="post" action="/admin/fundadores/importar" autocomplete="off"><input type="hidden" name="csrf" value="${csrf}">
@@ -142138,13 +142199,13 @@ function registerFounderAdminRoutes(app2, deps) {
     const body = request.body ?? {};
     if (!verifyCsrf(session, body.csrf))
       return render(request, reply, session, ["Solicitud inv\xE1lida. Abre de nuevo el panel."], 403);
-    const text19 = typeof body.archivo === "string" ? body.archivo : "";
-    const parsed = parseFounderImport(text19);
+    const text20 = typeof body.archivo === "string" ? body.archivo : "";
+    const parsed = parseFounderImport(text20);
     if (!parsed.items.length)
-      return render(request, reply, session, parsed.errors.length ? parsed.errors : ["No hay fichas v\xE1lidas."], 422, text19);
+      return render(request, reply, session, parsed.errors.length ? parsed.errors : ["No hay fichas v\xE1lidas."], 422, text20);
     try {
       const result = await founders.importDrafts(parsed.items, session.userId);
-      return render(request, reply, session, [`Fichas borrador creadas: ${result.created}.`, ...result.skipped], 200, parsed.errors.length ? text19 : "", parsed.errors);
+      return render(request, reply, session, [`Fichas borrador creadas: ${result.created}.`, ...result.skipped], 200, parsed.errors.length ? text20 : "", parsed.errors);
     } catch (err4) {
       const code6 = err4.code;
       if (code6 === "ER_NO_SUCH_TABLE" || code6 === "ER_BAD_FIELD_ERROR")
@@ -142238,13 +142299,13 @@ function registerDirectoryAdminRoutes(app2, deps) {
       pending = true;
     }
     const csrf = escapeHtml(session.csrfToken);
-    const rows75 = list7.map((r) => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>${escapeHtml(r.services.join(", "))}</td><td>${escapeHtml(r.source)}</td><td>${r.active ? "Visible" : "Oculto"}</td><td><form method="post" action="/admin/directorio/${escapeHtml(r.id)}/${r.active ? "ocultar" : "mostrar"}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${r.active ? "Ocultar" : "Mostrar"}</button></form></td></tr>`).join("");
+    const rows76 = list7.map((r) => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>${escapeHtml(r.services.join(", "))}</td><td>${escapeHtml(r.source)}</td><td>${r.active ? "Visible" : "Oculto"}</td><td><form method="post" action="/admin/directorio/${escapeHtml(r.id)}/${r.active ? "ocultar" : "mostrar"}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${r.active ? "Ocultar" : "Mostrar"}</button></form></td></tr>`).join("");
     const body = `<div class="stack"><h1>Directorio de talleres no registrados</h1>
       ${notes.map((n3) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n3)}</p>`).join("")}
       ${pending ? "<p>Falta \xABAplicar actualizaciones\xBB en Ajustes para crear la tabla del directorio.</p>" : ""}
       <p>Completan \xABTalleres cerca de ti\xBB del due\xF1o cuando su ciudad tiene menos de 5 talleres registrados. Salen marcados \xABNo registrado en AutoMantPro\xBB, sin cita directa, con un bot\xF3n para que el due\xF1o invite al taller desde su WhatsApp.</p>
       <p>Solo datos p\xFAblicos del negocio: nombre, ciudad, sector y servicios, y de d\xF3nde sali\xF3 el dato. Sin tel\xE9fonos, correos ni nombres de personas. Si un taller pide salir, oc\xFAltalo.</p>
-      <div class="card"><h2>Talleres</h2>${list7.length ? `<div class="scroll"><table><thead><tr><th>Taller</th><th>Sector</th><th>Servicios</th><th>Fuente</th><th>Estado</th><th></th></tr></thead><tbody>${rows75}</tbody></table></div>` : "<p>A\xFAn no hay talleres en el directorio.</p>"}</div>
+      <div class="card"><h2>Talleres</h2>${list7.length ? `<div class="scroll"><table><thead><tr><th>Taller</th><th>Sector</th><th>Servicios</th><th>Fuente</th><th>Estado</th><th></th></tr></thead><tbody>${rows76}</tbody></table></div>` : "<p>A\xFAn no hay talleres en el directorio.</p>"}</div>
       <div class="card"><h2>Cargar talleres</h2>
         <p>JSON con la lista \xABtalleres\xBB (hasta ${MAX_DIRECTORY_IMPORT}). Ejemplo: <code>${escapeHtml(EXAMPLE)}</code></p>
         <form method="post" action="/admin/directorio/importar" autocomplete="off"><input type="hidden" name="csrf" value="${csrf}">
@@ -142275,16 +142336,16 @@ function registerDirectoryAdminRoutes(app2, deps) {
     const body = request.body ?? {};
     if (!verifyCsrf(session, body.csrf))
       return render(request, reply, session, ["Solicitud inv\xE1lida. Abre de nuevo el panel."], 403);
-    const text19 = typeof body.archivo === "string" ? body.archivo : "";
-    const parsed = parseDirectoryImport(text19);
+    const text20 = typeof body.archivo === "string" ? body.archivo : "";
+    const parsed = parseDirectoryImport(text20);
     if (!parsed.items.length)
-      return render(request, reply, session, parsed.errors.length ? parsed.errors : ["No hay talleres v\xE1lidos."], 422, text19);
+      return render(request, reply, session, parsed.errors.length ? parsed.errors : ["No hay talleres v\xE1lidos."], 422, text20);
     try {
       const r = await directory.importMany(parsed.items, session.userId);
-      return render(request, reply, session, [`Talleres agregados: ${r.created}.${r.existing ? ` Ya estaban: ${r.existing}.` : ""}`, ...parsed.errors], 200, parsed.errors.length ? text19 : "");
+      return render(request, reply, session, [`Talleres agregados: ${r.created}.${r.existing ? ` Ya estaban: ${r.existing}.` : ""}`, ...parsed.errors], 200, parsed.errors.length ? text20 : "");
     } catch (err4) {
       if (err4.code === "ER_NO_SUCH_TABLE")
-        return render(request, reply, session, ["Falta \xABAplicar actualizaciones\xBB en Ajustes antes de cargar el directorio."], 503, text19);
+        return render(request, reply, session, ["Falta \xABAplicar actualizaciones\xBB en Ajustes antes de cargar el directorio."], 503, text20);
       throw err4;
     }
   });
@@ -142353,14 +142414,14 @@ function registerWhatsAppQueueRoutes(app2, deps) {
     const flash = okFlag === "1" ? `<p class="ok">Aviso puesto de nuevo en la cola.</p>` : okFlag === "2" ? `<p class="ok">Aviso descartado: ya no se intentar\xE1 enviar.</p>` : "";
     const counts2 = Object.entries(LABELS3).map(([k, label5]) => `<li>${escapeHtml(label5)}: <strong>${data4.counts[k] ?? 0}</strong></li>`).join("");
     const discardForm = (id3) => `<form method="post" action="/admin/whatsapp/${encodeURIComponent(id3)}/discard"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><button type="submit" class="secondary">Descartar</button></form>`;
-    const rows75 = data4.attention.map((r) => `<tr><td>${escapeHtml(when14(r.createdAt))}</td><td>${escapeHtml(String(r.recipient))} ${r.phoneEnd ? `(\u2026${escapeHtml(String(r.phoneEnd))})` : ""}</td><td>${escapeHtml(String(r.kind))}</td><td>${escapeHtml(String(r.status))}</td><td>${escapeHtml(String(r.attempts))}</td><td>${escapeHtml(String(r.lastError ?? "\u2014"))}</td><td>${r.status === "dead" ? `<form method="post" action="/admin/whatsapp/${encodeURIComponent(String(r.id))}/requeue"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><button type="submit">Reintentar</button></form>` : `pr\xF3ximo intento ${escapeHtml(when14(r.nextAttemptAt))}`}${discardForm(String(r.id))}</td></tr>`).join("");
+    const rows76 = data4.attention.map((r) => `<tr><td>${escapeHtml(when14(r.createdAt))}</td><td>${escapeHtml(String(r.recipient))} ${r.phoneEnd ? `(\u2026${escapeHtml(String(r.phoneEnd))})` : ""}</td><td>${escapeHtml(String(r.kind))}</td><td>${escapeHtml(String(r.status))}</td><td>${escapeHtml(String(r.attempts))}</td><td>${escapeHtml(String(r.lastError ?? "\u2014"))}</td><td>${r.status === "dead" ? `<form method="post" action="/admin/whatsapp/${encodeURIComponent(String(r.id))}/requeue"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><button type="submit">Reintentar</button></form>` : `pr\xF3ximo intento ${escapeHtml(when14(r.nextAttemptAt))}`}${discardForm(String(r.id))}</td></tr>`).join("");
     const inbound = data4.inboundDead.map((r) => `<tr><td>${escapeHtml(when14(r.createdAt))}</td><td>\u2026${escapeHtml(String(r.phoneEnd))}</td><td>${escapeHtml(String(r.attempts))}</td><td>${escapeHtml(String(r.lastError ?? "\u2014"))}</td></tr>`).join("");
     const alertLabels = { outbox_dead: "Mensajes salientes fallidos", inbound_dead: "Mensajes entrantes fallidos", reminders_failed: "Ciclo de recordatorios", database_not_ready: "Base de datos" };
     const alerts = (data4.lastAlerts ?? []).map((r) => `<li>${escapeHtml(alertLabels[String(r.type)] ?? String(r.type))}: ${escapeHtml(when14(r.sentAt))}</li>`).join("");
     const body = `<div class="stack"><h1>Cola de WhatsApp</h1>${flash}
       <p>Canal activo: <strong>${escapeHtml({ off: "ninguno (no se env\xEDa nada)", bridge: "puente WhatsApp Web del equipo local", cloud: "API oficial de WhatsApp" }[whatsappDelivery()])}</strong>. Aqu\xED no se muestra el texto de los mensajes.</p>${healthCard}
       <div class="card"><h2>Avisos</h2><ul>${counts2}</ul><h3>\xDAltima alerta enviada por tipo</h3>${alerts ? `<ul>${alerts}</ul>` : "<p>Ninguna alerta enviada.</p>"}</div>
-      <div class="card"><h2>Necesitan atenci\xF3n</h2>${rows75 ? `<table><thead><tr><th>Creado</th><th>Para</th><th>Tipo</th><th>Estado</th><th>Intentos</th><th>\xDAltimo error</th><th></th></tr></thead><tbody>${rows75}</tbody></table>` : "<p>Nada pendiente de revisi\xF3n.</p>"}
+      <div class="card"><h2>Necesitan atenci\xF3n</h2>${rows76 ? `<table><thead><tr><th>Creado</th><th>Para</th><th>Tipo</th><th>Estado</th><th>Intentos</th><th>\xDAltimo error</th><th></th></tr></thead><tbody>${rows76}</tbody></table>` : "<p>Nada pendiente de revisi\xF3n.</p>"}
       <p class="muted">TEMPLATE_REQUIRED: la API oficial necesita una plantilla aprobada porque pasaron m\xE1s de 24 horas desde el \xFAltimo mensaje del contacto. PACING: el puente esper\xF3 por el ritmo humano. CHAT_NOT_AVAILABLE: WhatsApp Web no abri\xF3 el chat de ese n\xFAmero.</p></div>
       <div class="card"><h2>Mensajes entrantes sin procesar</h2>${inbound ? `<table><thead><tr><th>Recibido</th><th>Tel\xE9fono</th><th>Intentos</th><th>\xDAltimo error</th></tr></thead><tbody>${inbound}</tbody></table>` : "<p>Ninguno.</p>"}</div></div>`;
     return deps.html(reply, request, "WhatsApp", body, session);
@@ -142423,8 +142484,8 @@ function chatLink(phone, label5) {
     return "";
   return `<a href="https://wa.me/${e4(digits)}" target="_blank" rel="noopener">${e4(label5)} (${e4(formatWhatsappNumber(digits))})</a>`;
 }
-function copyBox(id3, label5, content, rows75 = 8) {
-  return `<label for="${id3}">${e4(label5)}</label><textarea id="${id3}" readonly rows="${rows75}">${e4(content)}</textarea>`;
+function copyBox(id3, label5, content, rows76 = 8) {
+  return `<label for="${id3}">${e4(label5)}</label><textarea id="${id3}" readonly rows="${rows76}">${e4(content)}</textarea>`;
 }
 function appointmentsListView(input) {
   const tabs3 = FILTERS8.map(([id3, label5]) => `<a href="/admin/appointments?f=${id3}"${id3 === input.filter ? ' class="active"' : ""}>${e4(label5)}</a>`).join("");
@@ -142628,8 +142689,8 @@ function chatLink2(phone, label5) {
     return "";
   return `<a href="https://wa.me/${e5(digits)}" target="_blank" rel="noopener">${e5(label5)} (${e5(formatWhatsappNumber(digits))})</a>`;
 }
-function copyBox2(id3, label5, content, rows75 = 9) {
-  return `<label for="${id3}">${e5(label5)}</label><textarea id="${id3}" readonly rows="${rows75}">${e5(content)}</textarea>`;
+function copyBox2(id3, label5, content, rows76 = 9) {
+  return `<label for="${id3}">${e5(label5)}</label><textarea id="${id3}" readonly rows="${rows76}">${e5(content)}</textarea>`;
 }
 function workOrdersListView(input) {
   const tabs3 = FILTERS9.map(([id3, label5]) => `<a href="/admin/work-orders?f=${id3}"${id3 === input.filter ? ' class="active"' : ""}>${e5(label5)}</a>`).join("");
@@ -142949,8 +143010,8 @@ function chatLink3(phone, label5) {
     return "";
   return `<a href="https://wa.me/${e6(digits)}" target="_blank" rel="noopener">${e6(label5)} (${e6(formatWhatsappNumber(digits))})</a>`;
 }
-function copyBox3(id3, label5, content, rows75 = 8) {
-  return `<label for="${id3}">${e6(label5)}</label><textarea id="${id3}" readonly rows="${rows75}">${e6(content)}</textarea>`;
+function copyBox3(id3, label5, content, rows76 = 8) {
+  return `<label for="${id3}">${e6(label5)}</label><textarea id="${id3}" readonly rows="${rows76}">${e6(content)}</textarea>`;
 }
 function quotesListView(input) {
   const tabs3 = FILTERS10.map(([id3, label5]) => `<a href="/admin/quotes?f=${id3}"${id3 === input.filter ? ' class="active"' : ""}>${e6(label5)}</a>`).join("");
@@ -143094,9 +143155,9 @@ function day5(value2) {
   return date2 && !Number.isNaN(date2.getTime()) ? date2.toISOString().slice(0, 10) : "\u2014";
 }
 function phoneLabel(value2) {
-  const text19 = String(value2 ?? "");
-  const digits = text19.replace(/\D/g, "");
-  return text19.startsWith("+") && digits.length >= 8 ? formatWhatsappNumber(digits) : text19;
+  const text20 = String(value2 ?? "");
+  const digits = text20.replace(/\D/g, "");
+  return text20.startsWith("+") && digits.length >= 8 ? formatWhatsappNumber(digits) : text20;
 }
 function value(values2, key2) {
   const v = values2[key2];
@@ -143107,7 +143168,7 @@ function field(values2, name, label5, attrs = "") {
 }
 function select(values2, name, label5, options, placeholder) {
   const selected2 = String(values2[name] ?? "");
-  const opts = options.map(([id3, text19]) => `<option value="${e7(id3)}"${id3 === selected2 ? " selected" : ""}>${e7(text19)}</option>`).join("");
+  const opts = options.map(([id3, text20]) => `<option value="${e7(id3)}"${id3 === selected2 ? " selected" : ""}>${e7(text20)}</option>`).join("");
   const empty = placeholder ? `<option value="">${e7(placeholder)}</option>` : "";
   return `<label for="f-${name}">${e7(label5)}</label><select id="f-${name}" name="${name}">${empty}${opts}</select>`;
 }
@@ -143411,7 +143472,7 @@ function flashFrom(request) {
 }
 function registerRegistrationRoutes(app2, deps) {
   const { registrations } = deps;
-  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text21, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text21)}</p></div>`, session, status);
   function withCsrf(request, reply) {
     const session = deps.requireSession(request, reply);
     if (!session)
@@ -143569,7 +143630,7 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     const { session, body } = ctx;
     const perfil = PERFILES.includes(body.perfil) ? body.perfil : "dueno";
-    const invalid3 = (text20, status) => deps.html(reply, request, "Nuevo registro", newUserView({ perfil, csrf: session.csrfToken, values: body, error: text20 }), session, status);
+    const invalid3 = (text21, status) => deps.html(reply, request, "Nuevo registro", newUserView({ perfil, csrf: session.csrfToken, values: body, error: text21 }), session, status);
     const userFrom = async (data4, keepEmail) => ({
       phone: data4.phone,
       name: data4.name,
@@ -143671,7 +143732,7 @@ function registerRegistrationRoutes(app2, deps) {
     await deps.audit("admin.vehicle.create", session.userId, `Veh\xEDculo agregado al usuario ${id3}`);
     return reply.redirect(`/admin/users/${id3}?ok=vehiculo`, 302);
   });
-  const text19 = (v, max) => String(v ?? "").trim().slice(0, max);
+  const text20 = (v, max) => String(v ?? "").trim().slice(0, max);
   const manageOr503 = (request, reply, session) => {
     if (!deps.manage) {
       errorPage(request, reply, session, "Administraci\xF3n", "Esta instalaci\xF3n no tiene la administraci\xF3n de cuentas.", 503);
@@ -143690,11 +143751,11 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     if (!UUID13.test(id3))
       return errorPage(request, reply, session, "Usuario", "Usuario no encontrado.", 404);
-    const name = text19(body.name, 120);
+    const name = text20(body.name, 120);
     if (name.length < 2)
       return errorPage(request, reply, session, "Usuario", "Indica el nombre (al menos 2 letras).", 400);
     try {
-      const ok = await manage.editUser(session.userId, id3, { name, city: text19(body.city, 80) || null, zone: text19(body.zone, 80) || null });
+      const ok = await manage.editUser(session.userId, id3, { name, city: text20(body.city, 80) || null, zone: text20(body.zone, 80) || null });
       if (!ok)
         return errorPage(request, reply, session, "Usuario", "No se puede editar esta cuenta aqu\xED: las del equipo se editan en Equipo.", 400);
     } catch (err4) {
@@ -143711,7 +143772,7 @@ function registerRegistrationRoutes(app2, deps) {
     const { id: id3 } = request.params;
     if (!manageOr503(request, reply, session))
       return reply;
-    const action = text19(body.action, 8);
+    const action = text20(body.action, 8);
     if (!UUID13.test(id3) || action !== "activar" && action !== "quitar")
       return errorPage(request, reply, session, "Usuario", "Acci\xF3n no v\xE1lida.", 400);
     try {
@@ -143734,8 +143795,8 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     if (!UUID13.test(id3))
       return errorPage(request, reply, session, "Usuario", "Usuario no encontrado.", 404);
-    const action = text19(body.action, 12);
-    const reason = text19(body.reason, 300);
+    const action = text20(body.action, 12);
+    const reason = text20(body.reason, 300);
     if (action !== "baja" && action !== "reactivar")
       return errorPage(request, reply, session, "Usuario", "Acci\xF3n no v\xE1lida.", 400);
     if (reason.length < 5)
@@ -143763,11 +143824,11 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     if (!UUID13.test(id3))
       return errorPage(request, reply, session, "Veh\xEDculo", "Veh\xEDculo no encontrado.", 404);
-    const make = text19(body.make, 60);
-    const model = text19(body.model, 60);
-    const year3 = Number(text19(body.year, 4));
-    const km10 = Number(text19(body.currentKm, 12).replace(/[.\s,]/g, ""));
-    const rawPlate = text19(body.plate, 12);
+    const make = text20(body.make, 60);
+    const model = text20(body.model, 60);
+    const year3 = Number(text20(body.year, 4));
+    const km10 = Number(text20(body.currentKm, 12).replace(/[.\s,]/g, ""));
+    const rawPlate = text20(body.plate, 12);
     const plate2 = rawPlate ? normalizePlate2(rawPlate) : null;
     const maxYear = (/* @__PURE__ */ new Date()).getFullYear() + 1;
     if (make.length < 2 || model.length < 1)
@@ -143780,7 +143841,7 @@ function registerRegistrationRoutes(app2, deps) {
       return errorPage(request, reply, session, "Veh\xEDculo", "Placa no v\xE1lida: usa el formato ABC-1234.", 400);
     let ownerId;
     try {
-      ownerId = await manage.editVehicle(session.userId, id3, { make, model, year: year3, plate: plate2, currentKm: km10, vehicleClass: text19(body.vehicleClass, 30) || null, fuel: text19(body.fuel, 30) || null });
+      ownerId = await manage.editVehicle(session.userId, id3, { make, model, year: year3, plate: plate2, currentKm: km10, vehicleClass: text20(body.vehicleClass, 30) || null, fuel: text20(body.fuel, 30) || null });
     } catch (err4) {
       const m = dbError(err4);
       return errorPage(request, reply, session, "Veh\xEDculo", m.text, m.status);
@@ -143800,8 +143861,8 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     if (!UUID13.test(id3))
       return errorPage(request, reply, session, "Veh\xEDculo", "Veh\xEDculo no encontrado.", 404);
-    const action = text19(body.action, 12);
-    const reason = text19(body.reason, 300);
+    const action = text20(body.action, 12);
+    const reason = text20(body.reason, 300);
     if (action !== "baja" && action !== "restaurar")
       return errorPage(request, reply, session, "Veh\xEDculo", "Acci\xF3n no v\xE1lida.", 400);
     if (reason.length < 5)
@@ -143828,14 +143889,14 @@ function registerRegistrationRoutes(app2, deps) {
       return reply;
     if (kind !== "shop" && kind !== "store" || !UUID13.test(id3))
       return errorPage(request, reply, session, "Negocio", "Negocio no encontrado.", 404);
-    const name = text19(body.name, 120);
-    const address = text19(body.address, 200);
-    const city = text19(body.city, 80);
+    const name = text20(body.name, 120);
+    const address = text20(body.address, 200);
+    const city = text20(body.city, 80);
     if (name.length < 2 || address.length < 5 || city.length < 2)
       return errorPage(request, reply, session, "Negocio", "Indica nombre comercial, direcci\xF3n y ciudad.", 400);
     let ownerId;
     try {
-      ownerId = await manage.editBusiness(session.userId, kind, id3, { name, address, city, zone: text19(body.zone, 120) || null, hours: text19(body.hours, 120) || null });
+      ownerId = await manage.editBusiness(session.userId, kind, id3, { name, address, city, zone: text20(body.zone, 120) || null, hours: text20(body.hours, 120) || null });
     } catch (err4) {
       const m = dbError(err4);
       return errorPage(request, reply, session, "Negocio", m.text, m.status);
@@ -143860,8 +143921,8 @@ function registerRegistrationRoutes(app2, deps) {
     } catch (err4) {
       if (!(err4 instanceof BrokerError))
         throw err4;
-      const text20 = err4.code === "PHONE_ALREADY_LINKED" ? "Ese n\xFAmero o esta cuenta ya est\xE1 vinculado a otra cuenta. Rev\xEDsalo antes de continuar." : err4.code === "INVALID_PHONE" ? "El tel\xE9fono de la cuenta no es v\xE1lido para WhatsApp." : "La cuenta no est\xE1 activa o no tiene consentimiento registrado.";
-      return renderDetail(request, reply, session, id3, { error: text20, status: 409 });
+      const text21 = err4.code === "PHONE_ALREADY_LINKED" ? "Ese n\xFAmero o esta cuenta ya est\xE1 vinculado a otra cuenta. Rev\xEDsalo antes de continuar." : err4.code === "INVALID_PHONE" ? "El tel\xE9fono de la cuenta no es v\xE1lido para WhatsApp." : "La cuenta no est\xE1 activa o no tiene consentimiento registrado.";
+      return renderDetail(request, reply, session, id3, { error: text21, status: 409 });
     }
     await deps.audit("admin.whatsapp.link", session.userId, `WhatsApp vinculado al usuario ${id3} tras confirmar el chat con ese n\xFAmero`);
     return reply.redirect(`/admin/users/${id3}?ok=whatsapp`, 302);
@@ -144006,22 +144067,22 @@ function registerRegistrationRoutes(app2, deps) {
     const decision = body.decision === "verified" ? "verified" : body.decision === "rejected" ? "rejected" : null;
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 500) : "";
     const returnTo = typeof body.returnTo === "string" && UUID13.test(body.returnTo) ? body.returnTo : null;
-    const fail27 = (text20, status) => returnTo ? renderDetail(request, reply, session, returnTo, { flash: { kind: "error", text: text20 }, status }) : errorPage(request, reply, session, "Verificaciones", text20, status);
+    const fail28 = (text21, status) => returnTo ? renderDetail(request, reply, session, returnTo, { flash: { kind: "error", text: text21 }, status }) : errorPage(request, reply, session, "Verificaciones", text21, status);
     if (!decision)
-      return fail27("Elige aprobar o rechazar.", 400);
+      return fail28("Elige aprobar o rechazar.", 400);
     if (decision === "rejected" && reason.length < 5)
-      return fail27("Para rechazar escribe la observaci\xF3n que recibir\xE1 la entidad.", 400);
+      return fail28("Para rechazar escribe la observaci\xF3n que recibir\xE1 la entidad.", 400);
     try {
       const business = (await registrations.pendingVerifications()).find((item2) => item2.kind === kind && item2.id === id3);
       const updated = await registrations.setVerification(kind, id3, decision);
       if (!updated)
-        return fail27("Registro no encontrado.", 404);
+        return fail28("Registro no encontrado.", 404);
       const ownerId = business?.userId ?? returnTo;
       if (ownerId)
         await (deps.verificationNotices ?? new MysqlOutboxDeliveryStore()).enqueueVerification(ownerId, id3, decision, reason).catch(() => app2.log.warn("verification notice could not be queued"));
     } catch (err4) {
       const m = dbError(err4);
-      return fail27(m.text, m.status);
+      return fail28(m.text, m.status);
     }
     const label5 = kind === "shop" ? "Taller" : "Almac\xE9n";
     await deps.audit(`admin.verification.${decision}`, session.userId, `${label5} ${id3}: ${reason || "sin observaciones"}`);
@@ -144074,7 +144135,7 @@ var init_registrations = __esm({
 });
 
 // packages/api/dist/infrastructure/admin/admin-manage-store.js
-import { randomUUID as randomUUID72 } from "node:crypto";
+import { randomUUID as randomUUID73 } from "node:crypto";
 function changed(before, after) {
   const out = {};
   for (const [k, v] of Object.entries(after))
@@ -144082,11 +144143,11 @@ function changed(before, after) {
       out[k] = { antes: before[k] ?? null, despues: v ?? null };
   return out;
 }
-var rows71, AdminManageStore;
+var rows72, AdminManageStore;
 var init_admin_manage_store = __esm({
   "packages/api/dist/infrastructure/admin/admin-manage-store.js"() {
     "use strict";
-    rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    rows72 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     AdminManageStore = class {
       connect;
       constructor(connect) {
@@ -144107,25 +144168,25 @@ var init_admin_manage_store = __esm({
         }
       }
       async audit(conn, actor, eventType, entityType, entityId, after, reason) {
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, `after`, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID72(), eventType, actor, entityType, entityId, reason, JSON.stringify(after)]);
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, reason, `after`, createdAt) VALUES (?, ?, ?, 'admin', ?, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID73(), eventType, actor, entityType, entityId, reason, JSON.stringify(after)]);
       }
       async notice(conn, userId, key2, kind, message2) {
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID72(), key2.slice(0, 191), userId, kind, JSON.stringify({ message: message2 })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID73(), key2.slice(0, 191), userId, kind, JSON.stringify({ message: message2 })]);
       }
       /** Cuenta con su estado de acceso: la ficha de /admin también abre las dadas de baja. */
       async account(userId) {
         return this.run(async (conn) => {
-          const [u] = await rows71(conn, "SELECT id, role, deletedAt, zone FROM `User` WHERE id = ? LIMIT 1", [userId]);
+          const [u] = await rows72(conn, "SELECT id, role, deletedAt, zone FROM `User` WHERE id = ? LIMIT 1", [userId]);
           return u ? { id: String(u.id), role: String(u.role), deletedAt: u.deletedAt ?? null, zone: u.zone ? String(u.zone) : null } : null;
         });
       }
       /** Vehículos dados de baja de la cuenta, para poder restaurarlos. */
       async removedVehicles(userId) {
-        return this.run((conn) => rows71(conn, "SELECT id, make, model, year, plate, deletedAt FROM `Vehicle` WHERE userId = ? AND deletedAt IS NOT NULL ORDER BY deletedAt DESC LIMIT 20", [userId]));
+        return this.run((conn) => rows72(conn, "SELECT id, make, model, year, plate, deletedAt FROM `Vehicle` WHERE userId = ? AND deletedAt IS NOT NULL ORDER BY deletedAt DESC LIMIT 20", [userId]));
       }
       async editUser(actor, userId, edit) {
         return this.run(async (conn) => {
-          const [before] = await rows71(conn, "SELECT name, city, zone, role FROM `User` WHERE id = ? FOR UPDATE", [userId]);
+          const [before] = await rows72(conn, "SELECT name, city, zone, role FROM `User` WHERE id = ? FOR UPDATE", [userId]);
           if (!before || before.role === "admin")
             return false;
           const diff = changed(before, { name: edit.name, city: edit.city, zone: edit.zone });
@@ -144144,7 +144205,7 @@ var init_admin_manage_store = __esm({
         if (actor === userId)
           return "self";
         return this.run(async (conn) => {
-          const [u] = await rows71(conn, "SELECT role, deletedAt FROM `User` WHERE id = ? FOR UPDATE", [userId]);
+          const [u] = await rows72(conn, "SELECT role, deletedAt FROM `User` WHERE id = ? FOR UPDATE", [userId]);
           if (!u)
             return "not_found";
           if (u.role === "admin")
@@ -144166,7 +144227,7 @@ var init_admin_manage_store = __esm({
       }
       async editVehicle(actor, vehicleId, edit) {
         return this.run(async (conn) => {
-          const [before] = await rows71(conn, "SELECT userId, make, model, year, plate, currentKm, vehicleClass, fuel FROM `Vehicle` WHERE id = ? FOR UPDATE", [vehicleId]);
+          const [before] = await rows72(conn, "SELECT userId, make, model, year, plate, currentKm, vehicleClass, fuel FROM `Vehicle` WHERE id = ? FOR UPDATE", [vehicleId]);
           if (!before)
             return null;
           const diff = changed(before, { ...edit });
@@ -144180,7 +144241,7 @@ var init_admin_manage_store = __esm({
       /** Baja o restauración del vehículo: con baja deja de verse y de recibir recordatorios; el historial queda. */
       async setVehicleRemoved(actor, vehicleId, removed, reason) {
         return this.run(async (conn) => {
-          const [v] = await rows71(conn, "SELECT userId FROM `Vehicle` WHERE id = ? FOR UPDATE", [vehicleId]);
+          const [v] = await rows72(conn, "SELECT userId FROM `Vehicle` WHERE id = ? FOR UPDATE", [vehicleId]);
           if (!v)
             return null;
           if (removed)
@@ -144194,7 +144255,7 @@ var init_admin_manage_store = __esm({
       async editBusiness(actor, kind, id3, edit) {
         const table2 = kind === "shop" ? "`Shop`" : "`Store`";
         return this.run(async (conn) => {
-          const [before] = await rows71(conn, `SELECT userId, name, address, city, zone, hours FROM ${table2} WHERE id = ? FOR UPDATE`, [id3]);
+          const [before] = await rows72(conn, `SELECT userId, name, address, city, zone, hours FROM ${table2} WHERE id = ? FOR UPDATE`, [id3]);
           if (!before)
             return null;
           const diff = changed(before, { ...edit });
@@ -144230,7 +144291,7 @@ function dbErrorText(err4) {
 }
 function registerAppointmentRoutes(app2, deps) {
   const { appointments, registrations } = deps;
-  const errorPage = (request, reply, session, title, text19, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function withCsrf(request, reply) {
     const session = deps.requireSession(request, reply);
     if (!session)
@@ -144308,33 +144369,33 @@ function registerAppointmentRoutes(app2, deps) {
     const shopId = typeof body.shopId === "string" && UUID14.test(body.shopId) ? body.shopId : null;
     const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 500) || null : null;
     const scheduledAt = parseEcDateTime(body.date, body.time);
-    const fail27 = (error, status = 400) => renderSchedule(request, reply, session, ownerId, vehicleId, services, { error, values: body, status });
+    const fail28 = (error, status = 400) => renderSchedule(request, reply, session, ownerId, vehicleId, services, { error, values: body, status });
     const operation = deps.platform ? await deps.platform() : null;
     const paused = operation ? featurePaused(operation, "appointments") : null;
     if (paused)
-      return fail27(paused);
+      return fail28(paused);
     if (services.length === 0)
-      return fail27("Elige al menos un servicio.");
+      return fail28("Elige al menos un servicio.");
     if (!shopId)
-      return fail27("Elige un taller.");
+      return fail28("Elige un taller.");
     if (!scheduledAt)
-      return fail27("Fecha u hora no v\xE1lida.");
+      return fail28("Fecha u hora no v\xE1lida.");
     const now = Date.now();
     if (scheduledAt.getTime() < now - 5 * 60 * 1e3)
-      return fail27("La fecha y hora ya pasaron: elige un horario futuro.");
+      return fail28("La fecha y hora ya pasaron: elige un horario futuro.");
     if (scheduledAt.getTime() > now + MAX_AHEAD_MS)
-      return fail27("Solo se agendan turnos dentro de los pr\xF3ximos 6 meses.");
+      return fail28("Solo se agendan turnos dentro de los pr\xF3ximos 6 meses.");
     let id3;
     let shopName;
     try {
       const detail = await registrations.getUserDetail(ownerId);
       if (!detail || String(detail.user.role) !== "dueno")
-        return fail27("Solo se agendan turnos para due\xF1os de veh\xEDculo registrados.", 404);
+        return fail28("Solo se agendan turnos para due\xF1os de veh\xEDculo registrados.", 404);
       if (!detail.vehicles.some((v) => String(v.id) === vehicleId))
-        return fail27("El veh\xEDculo no pertenece a este due\xF1o.");
+        return fail28("El veh\xEDculo no pertenece a este due\xF1o.");
       const shop = (await appointments.verifiedShops("")).find((s) => s.id === shopId);
       if (!shop)
-        return fail27("El taller elegido no est\xE1 verificado.");
+        return fail28("El taller elegido no est\xE1 verificado.");
       shopName = shop.name;
       id3 = await appointments.createAppointment({
         ownerId,
@@ -144362,7 +144423,7 @@ function registerAppointmentRoutes(app2, deps) {
       }
     } catch (err4) {
       const m = dbErrorText(err4);
-      return fail27(m.text, m.status);
+      return fail28(m.text, m.status);
     }
     await deps.audit("admin.appointment.create", session.userId, `Turno ${id3} en ${shopName} para el usuario ${ownerId}`);
     return reply.redirect(`/admin/appointments/${id3}?ok=creado`, 302);
@@ -144599,21 +144660,21 @@ function welcomeMessage(ctx, options = {}) {
   return `${intro}${parts.join("\n\n")}`;
 }
 function detectProfileIntent(input) {
-  const text19 = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  if (/\bya tengo cuenta\b|\bya estoy registrad|\bmi cuenta\b/.test(text19))
+  const text20 = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/\bya tengo cuenta\b|\bya estoy registrad|\bmi cuenta\b/.test(text20))
     return "cuenta";
-  if (/\balmacen\b|\brepuester|\bvendo repuestos\b|\btienda de repuestos\b/.test(text19))
+  if (/\balmacen\b|\brepuester|\bvendo repuestos\b|\btienda de repuestos\b/.test(text20))
     return "almacen";
-  if (/\btaller\b|\bmecanic|\blubricadora\b/.test(text19))
+  if (/\btaller\b|\bmecanic|\blubricadora\b/.test(text20))
     return "taller";
-  if (/\bdueno\b|\bmi (carro|auto|vehiculo|moto|camioneta)\b|\btengo un (vehiculo|carro|auto|moto)\b/.test(text19))
+  if (/\bdueno\b|\bmi (carro|auto|vehiculo|moto|camioneta)\b|\btengo un (vehiculo|carro|auto|moto)\b/.test(text20))
     return "dueno";
   return null;
 }
 function parseContactInput(input) {
-  const text19 = input.slice(0, 2e3);
-  const code6 = /\bAMP-[A-HJ-NP-Z2-9]{4,6}\b/i.exec(text19)?.[0]?.toUpperCase() ?? null;
-  const rest = code6 ? text19.split(new RegExp(code6, "i")).join(" ") : text19;
+  const text20 = input.slice(0, 2e3);
+  const code6 = /\bAMP-[A-HJ-NP-Z2-9]{4,6}\b/i.exec(text20)?.[0]?.toUpperCase() ?? null;
+  const rest = code6 ? text20.split(new RegExp(code6, "i")).join(" ") : text20;
   for (const candidate of rest.match(/\+?\d[\d\s().-]{6,}\d/g) ?? []) {
     const digits = normalizeWhatsappNumber(candidate);
     if (digits)
@@ -144965,7 +145026,7 @@ function dbErrorText2(err4) {
 }
 function registerWorkOrderRoutes(app2, deps) {
   const { workOrders, appointments, registrations } = deps;
-  const errorPage = (request, reply, session, title, text19, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function withCsrf(request, reply) {
     const session = deps.requireSession(request, reply);
     if (!session)
@@ -145151,15 +145212,15 @@ function registerWorkOrderRoutes(app2, deps) {
       const description = str6(body.description, 191);
       const quantity = parseAmount(body.quantity);
       const unitPrice = parseAmount(body.unitPrice);
-      const fail27 = (text19) => renderOrder(request, reply, session, id3, { kind: "error", text: text19 }, 400);
+      const fail28 = (text20) => renderOrder(request, reply, session, id3, { kind: "error", text: text20 }, 400);
       if (!kind)
-        return fail27("Elige si es repuesto o mano de obra.");
+        return fail28("Elige si es repuesto o mano de obra.");
       if (description.length < 2)
-        return fail27("Escribe la descripci\xF3n del \xEDtem.");
+        return fail28("Escribe la descripci\xF3n del \xEDtem.");
       if (quantity === null || quantity <= 0 || quantity > 999)
-        return fail27("Cantidad no v\xE1lida.");
+        return fail28("Cantidad no v\xE1lida.");
       if (unitPrice === null || unitPrice > 1e5)
-        return fail27("Precio unitario no v\xE1lido.");
+        return fail28("Precio unitario no v\xE1lido.");
       await workOrders.addItem(id3, { kind, description, brand: optional2(body.brand, 60), partCode: optional2(body.partCode, 60), quantity, unitPrice });
     } catch (err4) {
       const m = dbErrorText2(err4);
@@ -145219,19 +145280,19 @@ function registerWorkOrderRoutes(app2, deps) {
       if (!found)
         return reply;
       order = found.order;
-      const fail27 = (text19) => renderOrder(request, reply, session, id3, { kind: "error", text: text19 }, 400);
+      const fail28 = (text20) => renderOrder(request, reply, session, id3, { kind: "error", text: text20 }, 400);
       if (next === "cerrada" || !(WORK_ORDER_TRANSITIONS[order.status] ?? []).includes(next))
-        return fail27("Ese cambio de estado no es posible.");
+        return fail28("Ese cambio de estado no es posible.");
       if (next === "presupuesto_enviado" && found.items.length === 0)
-        return fail27("Agrega al menos un \xEDtem antes de enviar el presupuesto.");
+        return fail28("Agrega al menos un \xEDtem antes de enviar el presupuesto.");
       if ((next === "rechazado" || next === "cancelada") && reason.length < 5)
-        return fail27("Escribe el motivo.");
+        return fail28("Escribe el motivo.");
       const updated = await workOrders.setStatus(id3, order.status, next, {
         rejectionReason: next === "rechazado" ? reason : void 0,
         cancelReason: next === "cancelada" ? reason : void 0
       });
       if (!updated)
-        return fail27("La orden cambi\xF3 mientras tanto: revisa su estado actual.");
+        return fail28("La orden cambi\xF3 mientras tanto: revisa su estado actual.");
     } catch (err4) {
       const m = dbErrorText2(err4);
       return errorPage(request, reply, session, "Orden de trabajo", m.text, m.status);
@@ -145299,17 +145360,17 @@ function registerWorkOrderRoutes(app2, deps) {
       if (!found)
         return reply;
       order = found.order;
-      const fail27 = (text19) => renderOrder(request, reply, session, id3, { kind: "error", text: text19 }, 400);
+      const fail28 = (text20) => renderOrder(request, reply, session, id3, { kind: "error", text: text20 }, 400);
       if (!(WORK_ORDER_TRANSITIONS[order.status] ?? []).includes("cerrada"))
-        return fail27("Solo se cierra una orden en ejecuci\xF3n o esperando repuesto.");
+        return fail28("Solo se cierra una orden en ejecuci\xF3n o esperando repuesto.");
       const exitKm = wholeNumber(body.exitKm, 0, 2e6);
       if (exitKm === null)
-        return fail27("Kilometraje de salida no v\xE1lido.");
+        return fail28("Kilometraje de salida no v\xE1lido.");
       if (order.intakeKm !== null && exitKm < order.intakeKm)
-        return fail27("El kilometraje de salida no puede ser menor que el de ingreso.");
+        return fail28("El kilometraje de salida no puede ser menor que el de ingreso.");
       const warrantyDays = wholeNumber(body.warrantyDays, 0, 3650);
       if (warrantyDays === null)
-        return fail27("D\xEDas de garant\xEDa no v\xE1lidos.");
+        return fail28("D\xEDas de garant\xEDa no v\xE1lidos.");
       const diagnosisOutcome = DIAGNOSIS_OUTCOMES.some(([k]) => k === body.diagnosisOutcome) ? String(body.diagnosisOutcome) : "no_aplica";
       const nextService = optional2(body.nextService, 191);
       const closed = await workOrders.close(id3, {
@@ -145321,7 +145382,7 @@ function registerWorkOrderRoutes(app2, deps) {
         historyDescription: historyDescription({ ...order, warrantyDays, nextService }, found.items)
       });
       if (!closed)
-        return fail27("La orden cambi\xF3 mientras tanto: revisa su estado actual.");
+        return fail28("La orden cambi\xF3 mientras tanto: revisa su estado actual.");
     } catch (err4) {
       const m = dbErrorText2(err4);
       return errorPage(request, reply, session, "Orden de trabajo", m.text, m.status);
@@ -145376,7 +145437,7 @@ function dbErrorText3(err4) {
 }
 function registerQuoteRoutes(app2, deps) {
   const { quotes, registrations, appointments } = deps;
-  const errorPage = (request, reply, session, title, text19, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text19)}</p></div>`, session, status);
+  const errorPage = (request, reply, session, title, text20, status) => deps.html(reply, request, title, `<div class="card"><p class="error">${escapeHtml(text20)}</p></div>`, session, status);
   function withCsrf(request, reply) {
     const session = deps.requireSession(request, reply);
     if (!session)
@@ -145555,20 +145616,20 @@ function registerQuoteRoutes(app2, deps) {
     const { id: id3, quoteId } = request.params;
     if (!UUID17.test(id3) || !UUID17.test(quoteId))
       return errorPage(request, reply, session, "Cotizaci\xF3n", "Solicitud no encontrada.", 404);
-    const fail27 = (text19) => renderRequest(request, reply, session, id3, { kind: "error", text: text19 }, 400);
+    const fail28 = (text20) => renderRequest(request, reply, session, id3, { kind: "error", text: text20 }, 400);
     const action = body.action === "sin_stock" ? "sin_stock" : "cotizado";
     let unitPrice = null;
     if (action === "cotizado") {
       unitPrice = parseAmount(body.unitPrice);
       if (unitPrice === null || unitPrice <= 0 || unitPrice > 1e5)
-        return fail27("Escribe un precio unitario v\xE1lido.");
+        return fail28("Escribe un precio unitario v\xE1lido.");
     }
     const warrantyDays = smallInt(body.warrantyDays, 0, 3650);
     const validDays = smallInt(body.validDays, 0, 365);
     if (warrantyDays === null)
-      return fail27("D\xEDas de garant\xEDa no v\xE1lidos.");
+      return fail28("D\xEDas de garant\xEDa no v\xE1lidos.");
     if (validDays === null)
-      return fail27("D\xEDas de validez no v\xE1lidos.");
+      return fail28("D\xEDas de validez no v\xE1lidos.");
     try {
       const saved = await quotes.saveQuote(id3, quoteId, {
         status: action,
@@ -145581,7 +145642,7 @@ function registerQuoteRoutes(app2, deps) {
         notes: optional3(body.notes, 191)
       });
       if (!saved)
-        return fail27("La solicitud ya no est\xE1 abierta o el almac\xE9n no fue invitado.");
+        return fail28("La solicitud ya no est\xE1 abierta o el almac\xE9n no fue invitado.");
     } catch (err4) {
       const m = dbErrorText3(err4);
       return errorPage(request, reply, session, "Cotizaci\xF3n", m.text, m.status);
@@ -145717,7 +145778,7 @@ var init_quotes = __esm({
 });
 
 // packages/api/dist/infrastructure/quotes/quote-store.js
-function rows72(result) {
+function rows73(result) {
   return Array.isArray(result[0]) ? result[0] : [];
 }
 function toRequest3(r) {
@@ -145729,16 +145790,16 @@ function toRequest3(r) {
     requesterName: String(r.requesterName),
     requesterPhone: String(r.requesterPhone),
     requesterRole: String(r.requesterRole),
-    vehicleId: text17(r.vehicleId),
+    vehicleId: text18(r.vehicleId),
     vehicleLabel: label4(r),
-    plate: text17(r.plate),
-    workOrderId: text17(r.workOrderId),
+    plate: text18(r.plate),
+    workOrderId: text18(r.workOrderId),
     partName: String(r.partName),
-    partCode: text17(r.partCode),
+    partCode: text18(r.partCode),
     quantity: Number(r.quantity ?? 1),
     city: String(r.city),
-    notes: text17(r.notes),
-    closeReason: text17(r.closeReason),
+    notes: text18(r.notes),
+    closeReason: text18(r.closeReason),
     createdAt: r.createdAt
   };
 }
@@ -145753,13 +145814,13 @@ function toQuote(r) {
     storePhone: String(r.storePhone),
     status: String(r.status),
     unitPrice: num7(r.unitPrice),
-    brand: text17(r.brand),
-    availability: text17(r.availability),
+    brand: text18(r.brand),
+    availability: text18(r.availability),
     warrantyDays: num7(r.warrantyDays),
-    deliveryTime: text17(r.deliveryTime),
+    deliveryTime: text18(r.deliveryTime),
     validDays: num7(r.validDays),
-    notes: text17(r.notes),
-    lossReason: text17(r.lossReason),
+    notes: text18(r.notes),
+    lossReason: text18(r.lossReason),
     respondedAt: r.respondedAt ?? null
   };
 }
@@ -145769,10 +145830,10 @@ function toOrder(r) {
     stage: String(r.stage ?? "confirmado"),
     status: String(r.status),
     total: Number(r.total ?? 0),
-    cancelReason: text17(r.cancelReason),
+    cancelReason: text18(r.cancelReason),
     createdAt: r.createdAt,
     quoteRequestId: String(r.quoteRequestId),
-    quoteId: text17(r.quoteId),
+    quoteId: text18(r.quoteId),
     requestNumber: Number(r.requestNumber),
     partName: String(r.partName),
     quantity: Number(r.quantity ?? 1),
@@ -145784,11 +145845,11 @@ function toOrder(r) {
     requesterName: String(r.requesterName),
     requesterPhone: String(r.requesterPhone),
     unitPrice: num7(r.unitPrice),
-    brand: text17(r.brand),
-    deliveryTime: text17(r.deliveryTime)
+    brand: text18(r.brand),
+    deliveryTime: text18(r.deliveryTime)
   };
 }
-var PAGE_SIZE10, SELECT_REQUESTS3, SELECT_QUOTES, SELECT_ORDERS, LIST_OPEN, LIST_ORDERED, LIST_ALL2, text17, num7, label4, MysqlQuoteStore;
+var PAGE_SIZE10, SELECT_REQUESTS3, SELECT_QUOTES, SELECT_ORDERS, LIST_OPEN, LIST_ORDERED, LIST_ALL2, text18, num7, label4, MysqlQuoteStore;
 var init_quote_store = __esm({
   "packages/api/dist/infrastructure/quotes/quote-store.js"() {
     "use strict";
@@ -145801,7 +145862,7 @@ var init_quote_store = __esm({
     LIST_OPEN = `${SELECT_REQUESTS3} WHERE q.status = 'abierta' ORDER BY q.createdAt DESC LIMIT ? OFFSET ?`;
     LIST_ORDERED = `${SELECT_REQUESTS3} WHERE q.status = 'con_pedido' ORDER BY q.createdAt DESC LIMIT ? OFFSET ?`;
     LIST_ALL2 = `${SELECT_REQUESTS3} ORDER BY q.createdAt DESC LIMIT ? OFFSET ?`;
-    text17 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
+    text18 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     num7 = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     label4 = (r) => {
       const parts = [r.make, r.model, r.year].filter((v) => v !== null && v !== void 0 && v !== "");
@@ -145835,7 +145896,7 @@ var init_quote_store = __esm({
       }
       verifiedStores(city) {
         const base = "SELECT id, name, city, zone, categories, delivery FROM `Store` st WHERE verificationStatus = 'verified' AND (? = '' OR LOWER(TRIM(city)) = LOWER(TRIM(?))) ";
-        return this.run(async (conn) => rows72(await conn.query(`${base}${NOT_SANCTIONED("st")}ORDER BY name LIMIT 200`, [city.trim(), city.trim()]).catch((err4) => {
+        return this.run(async (conn) => rows73(await conn.query(`${base}${NOT_SANCTIONED("st")}ORDER BY name LIMIT 200`, [city.trim(), city.trim()]).catch((err4) => {
           if (err4.code !== "ER_NO_SUCH_TABLE")
             throw err4;
           return conn.query(`${base}ORDER BY name LIMIT 200`, [city.trim(), city.trim()]);
@@ -145843,15 +145904,15 @@ var init_quote_store = __esm({
           id: String(r.id),
           name: String(r.name),
           city: String(r.city),
-          zone: text17(r.zone),
-          categories: text17(r.categories),
+          zone: text18(r.zone),
+          categories: text18(r.categories),
           delivery: !!Number(r.delivery ?? 0)
         })));
       }
       async createRequest(input) {
         const attempt = () => this.transaction(async (conn) => {
-          const id3 = String(rows72(await conn.query("SELECT UUID() AS id"))[0]?.id);
-          const next = Number(rows72(await conn.query("SELECT COALESCE(MAX(number), 0) + 1 AS n FROM `QuoteRequest` FOR UPDATE"))[0]?.n ?? 1);
+          const id3 = String(rows73(await conn.query("SELECT UUID() AS id"))[0]?.id);
+          const next = Number(rows73(await conn.query("SELECT COALESCE(MAX(number), 0) + 1 AS n FROM `QuoteRequest` FOR UPDATE"))[0]?.n ?? 1);
           await conn.query("INSERT INTO `QuoteRequest` (id, number, requesterId, vehicleId, workOrderId, partName, partCode, quantity, city, notes, status, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'abierta', CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, next, input.requesterId, input.vehicleId, input.workOrderId, input.partName, input.partCode, input.quantity, input.city, input.notes]);
           for (const storeId of input.storeIds) {
             await conn.query("INSERT INTO `Quote` (id, requestId, storeId, status, createdAt) VALUES (UUID(), ?, ?, 'invitado', CURRENT_TIMESTAMP(3))", [id3, storeId]);
@@ -145868,26 +145929,26 @@ var init_quote_store = __esm({
       }
       getRequest(id3) {
         return this.run(async (conn) => {
-          const row2 = rows72(await conn.query(`${SELECT_REQUESTS3} WHERE q.id = ? LIMIT 1`, [id3]))[0];
+          const row2 = rows73(await conn.query(`${SELECT_REQUESTS3} WHERE q.id = ? LIMIT 1`, [id3]))[0];
           if (!row2)
             return null;
-          const quotes = rows72(await conn.query(`${SELECT_QUOTES} WHERE qt.requestId = ? ORDER BY s.name`, [id3])).map(toQuote);
-          const order = rows72(await conn.query(`${SELECT_ORDERS} WHERE o.quoteRequestId = ? ORDER BY o.createdAt DESC LIMIT 1`, [id3]))[0];
+          const quotes = rows73(await conn.query(`${SELECT_QUOTES} WHERE qt.requestId = ? ORDER BY s.name`, [id3])).map(toQuote);
+          const order = rows73(await conn.query(`${SELECT_ORDERS} WHERE o.quoteRequestId = ? ORDER BY o.createdAt DESC LIMIT 1`, [id3]))[0];
           return { request: toRequest3(row2), quotes, order: order ? toOrder(order) : null };
         });
       }
       listRequests(filter, page3) {
         return this.run(async (conn) => {
           const sql = filter === "abiertas" ? LIST_OPEN : filter === "con_pedido" ? LIST_ORDERED : LIST_ALL2;
-          const items = rows72(await conn.query(sql, [PAGE_SIZE10, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE10])).map(toRequest3);
+          const items = rows73(await conn.query(sql, [PAGE_SIZE10, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE10])).map(toRequest3);
           return { items, page: page3, pageSize: PAGE_SIZE10 };
         });
       }
       listForUser(userId) {
         return this.run(async (conn) => {
-          const requests = rows72(await conn.query(`${SELECT_REQUESTS3} WHERE q.requesterId = ? ORDER BY q.createdAt DESC LIMIT 20`, [userId])).map(toRequest3);
-          const storeQuotes = rows72(await conn.query(`${SELECT_QUOTES.replace(" FROM `Quote` qt", ", q.number AS requestNumber, q.partName, q.status AS requestStatus FROM `Quote` qt")} JOIN \`QuoteRequest\` q ON q.id = qt.requestId WHERE s.userId = ? ORDER BY q.createdAt DESC LIMIT 20`, [userId])).map((r) => ({ ...toQuote(r), requestNumber: Number(r.requestNumber), partName: String(r.partName), requestStatus: String(r.requestStatus) }));
-          const orders = rows72(await conn.query(`${SELECT_ORDERS} WHERE o.fromUserId = ? OR s.userId = ? ORDER BY o.createdAt DESC LIMIT 20`, [userId, userId])).map(toOrder);
+          const requests = rows73(await conn.query(`${SELECT_REQUESTS3} WHERE q.requesterId = ? ORDER BY q.createdAt DESC LIMIT 20`, [userId])).map(toRequest3);
+          const storeQuotes = rows73(await conn.query(`${SELECT_QUOTES.replace(" FROM `Quote` qt", ", q.number AS requestNumber, q.partName, q.status AS requestStatus FROM `Quote` qt")} JOIN \`QuoteRequest\` q ON q.id = qt.requestId WHERE s.userId = ? ORDER BY q.createdAt DESC LIMIT 20`, [userId])).map((r) => ({ ...toQuote(r), requestNumber: Number(r.requestNumber), partName: String(r.partName), requestStatus: String(r.requestStatus) }));
+          const orders = rows73(await conn.query(`${SELECT_ORDERS} WHERE o.fromUserId = ? OR s.userId = ? ORDER BY o.createdAt DESC LIMIT 20`, [userId, userId])).map(toOrder);
           return { requests, storeQuotes, orders };
         });
       }
@@ -145910,16 +145971,16 @@ var init_quote_store = __esm({
       }
       choose(requestId, quoteId) {
         return this.transaction(async (conn) => {
-          const request = rows72(await conn.query("SELECT requesterId, partName, quantity, status FROM `QuoteRequest` WHERE id = ? FOR UPDATE", [requestId]))[0];
+          const request = rows73(await conn.query("SELECT requesterId, partName, quantity, status FROM `QuoteRequest` WHERE id = ? FOR UPDATE", [requestId]))[0];
           if (!request || request.status !== "abierta")
             return null;
-          const quote2 = rows72(await conn.query("SELECT qt.storeId, qt.unitPrice, qt.status, s.userId AS storeUserId FROM `Quote` qt JOIN `Store` s ON s.id = qt.storeId WHERE qt.id = ? AND qt.requestId = ? FOR UPDATE", [quoteId, requestId]))[0];
+          const quote2 = rows73(await conn.query("SELECT qt.storeId, qt.unitPrice, qt.status, s.userId AS storeUserId FROM `Quote` qt JOIN `Store` s ON s.id = qt.storeId WHERE qt.id = ? AND qt.requestId = ? FOR UPDATE", [quoteId, requestId]))[0];
           if (!quote2 || quote2.status !== "cotizado" || quote2.unitPrice === null)
             return null;
           const quantity = Number(request.quantity ?? 1);
           const unitPrice = Number(quote2.unitPrice);
           const total = Math.round(unitPrice * quantity * 100) / 100;
-          const orderId = String(rows72(await conn.query("SELECT UUID() AS id"))[0]?.id);
+          const orderId = String(rows73(await conn.query("SELECT UUID() AS id"))[0]?.id);
           await conn.query("UPDATE `Quote` SET status = 'elegida' WHERE id = ?", [quoteId]);
           await conn.query("UPDATE `Quote` SET status = 'descartada' WHERE requestId = ? AND id <> ? AND status IN ('invitado', 'cotizado')", [requestId, quoteId]);
           await conn.query("UPDATE `QuoteRequest` SET status = 'con_pedido', updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [requestId]);
@@ -146047,8 +146108,8 @@ ${redactPii(sanitizeUntrusted(customerText, 2e3))}`];
 ${redactPii(sanitizeUntrusted(instruction, 300))}`);
   return parts.join("\n\n");
 }
-function parseDraft(text19) {
-  const clean6 = text19.trim();
+function parseDraft(text20) {
+  const clean6 = text20.trim();
   const match = /RESPUESTA:\s*([\s\S]*?)(?:\n\s*NOTA PARA EL OPERADOR:\s*([\s\S]*))?$/i.exec(clean6);
   if (!match)
     return { reply: clean6.slice(0, 1500), note: null };
@@ -146312,7 +146373,7 @@ ${input.instruction ?? ""}`);
 });
 
 // packages/api/dist/infrastructure/copilot/copilot-store.js
-function rows73(result) {
+function rows74(result) {
   return Array.isArray(result[0]) ? result[0] : [];
 }
 var MysqlCopilotStore;
@@ -146334,7 +146395,7 @@ var init_copilot_store = __esm({
       }
       recordUsage(usage) {
         return this.run(async (conn) => {
-          const id3 = String(rows73(await conn.query("SELECT UUID() AS id"))[0]?.id);
+          const id3 = String(rows74(await conn.query("SELECT UUID() AS id"))[0]?.id);
           await conn.query("INSERT INTO `LlmUsage` (id, agent, `function`, provider, model, promptVersion, inputTokens, outputTokens, cachedTokens, costUsd, latencyMs, outcome, createdAt) VALUES (?, 'copilot', 'draft_reply', ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP(3))", [
             id3,
             usage.provider,
@@ -146352,7 +146413,7 @@ var init_copilot_store = __esm({
       }
       spentBetween(start, end) {
         return this.run(async (conn) => {
-          const row2 = rows73(await conn.query("SELECT COALESCE(SUM(costUsd), 0) AS n FROM `LlmUsage` WHERE agent = 'copilot' AND createdAt >= ? AND createdAt < ?", [start, end]))[0];
+          const row2 = rows74(await conn.query("SELECT COALESCE(SUM(costUsd), 0) AS n FROM `LlmUsage` WHERE agent = 'copilot' AND createdAt >= ? AND createdAt < ?", [start, end]))[0];
           return Number(row2?.n ?? 0);
         });
       }
@@ -146363,7 +146424,7 @@ var init_copilot_store = __esm({
       }
       feedbackSummary(since) {
         return this.run(async (conn) => {
-          const row2 = rows73(await conn.query("SELECT COALESCE(SUM(score >= 4), 0) AS approved, COALESCE(SUM(score = 3), 0) AS edited, COALESCE(SUM(score <= 2), 0) AS rejected FROM `Feedback` WHERE target LIKE 'copilot:%' AND createdAt >= ?", [since]))[0];
+          const row2 = rows74(await conn.query("SELECT COALESCE(SUM(score >= 4), 0) AS approved, COALESCE(SUM(score = 3), 0) AS edited, COALESCE(SUM(score <= 2), 0) AS rejected FROM `Feedback` WHERE target LIKE 'copilot:%' AND createdAt >= ?", [since]))[0];
           return { approved: Number(row2?.approved ?? 0), edited: Number(row2?.edited ?? 0), rejected: Number(row2?.rejected ?? 0) };
         });
       }
@@ -146372,7 +146433,7 @@ var init_copilot_store = __esm({
 });
 
 // packages/api/dist/infrastructure/work-orders/work-order-store.js
-function rows74(result) {
+function rows75(result) {
   return Array.isArray(result[0]) ? result[0] : [];
 }
 function toOrder2(r) {
@@ -146389,19 +146450,19 @@ function toOrder2(r) {
     ownerPhone: String(r.ownerPhone),
     vehicleId: String(r.vehicleId),
     vehicleLabel: [r.make, r.model, r.year].filter((v) => v !== null && v !== void 0 && v !== "").join(" "),
-    plate: text18(r.plate),
+    plate: text19(r.plate),
     vehicleKm: Number(r.currentKm ?? 0),
-    appointmentId: text18(r.appointmentId),
+    appointmentId: text19(r.appointmentId),
     intakeKm: int(r.intakeKm),
-    intakeNotes: text18(r.intakeNotes),
-    diagnosis: text18(r.diagnosis),
-    rejectionReason: text18(r.rejectionReason),
-    cancelReason: text18(r.cancelReason),
+    intakeNotes: text19(r.intakeNotes),
+    diagnosis: text19(r.diagnosis),
+    rejectionReason: text19(r.rejectionReason),
+    cancelReason: text19(r.cancelReason),
     exitKm: int(r.exitKm),
     warrantyDays: int(r.warrantyDays),
-    nextService: text18(r.nextService),
-    diagnosisOutcome: text18(r.diagnosisOutcome),
-    outcomeNote: text18(r.outcomeNote),
+    nextService: text19(r.nextService),
+    diagnosisOutcome: text19(r.diagnosisOutcome),
+    outcomeNote: text19(r.outcomeNote),
     total: Number(r.total ?? 0),
     createdAt: r.createdAt,
     closedAt: r.closedAt ?? null
@@ -146412,13 +146473,13 @@ function toItem2(r) {
     id: String(r.id),
     kind: String(r.kind),
     description: String(r.description),
-    brand: text18(r.brand),
-    partCode: text18(r.partCode),
+    brand: text19(r.brand),
+    partCode: text19(r.partCode),
     quantity: Number(r.quantity),
     unitPrice: Number(r.unitPrice)
   };
 }
-var PAGE_SIZE11, care, SELECT_ORDERS2, LIST_OPEN2, LIST_TO_APPROVE, LIST_IN_SHOP, LIST_CLOSED, LIST_ALL3, GET_ONE2, FOR_USER2, RECALCULATE_TOTAL2, text18, int, MysqlWorkOrderStore;
+var PAGE_SIZE11, care, SELECT_ORDERS2, LIST_OPEN2, LIST_TO_APPROVE, LIST_IN_SHOP, LIST_CLOSED, LIST_ALL3, GET_ONE2, FOR_USER2, RECALCULATE_TOTAL2, text19, int, MysqlWorkOrderStore;
 var init_work_order_store = __esm({
   "packages/api/dist/infrastructure/work-orders/work-order-store.js"() {
     "use strict";
@@ -146437,7 +146498,7 @@ var init_work_order_store = __esm({
     GET_ONE2 = `${SELECT_ORDERS2} WHERE w.id = ? LIMIT 1`;
     FOR_USER2 = `${SELECT_ORDERS2} WHERE w.ownerId = ? OR su.id = ? ORDER BY w.createdAt DESC LIMIT 20`;
     RECALCULATE_TOTAL2 = "UPDATE `WorkOrder` SET total = (SELECT COALESCE(SUM(ROUND(quantity * unitPrice, 2)), 0) FROM `WorkOrderItem` WHERE workOrderId = ?), updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?";
-    text18 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
+    text19 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     int = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     MysqlWorkOrderStore = class {
       connect;
@@ -146467,20 +146528,20 @@ var init_work_order_store = __esm({
       }
       monthlyRoom(shopId) {
         return this.run(async (conn) => {
-          const owner = rows74(await conn.query("SELECT userId FROM `Shop` WHERE id = ?", [shopId]))[0];
+          const owner = rows75(await conn.query("SELECT userId FROM `Shop` WHERE id = ?", [shopId]))[0];
           if (!owner)
             return null;
           const limits = await shopLimits(conn, String(owner.userId));
           if (!limits || limits.workOrdersPerMonth == null)
             return null;
-          const used = Number(rows74(await conn.query("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND createdAt >= DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-01')", [shopId]))[0]?.n ?? 0);
+          const used = Number(rows75(await conn.query("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND createdAt >= DATE_FORMAT(UTC_TIMESTAMP(3), '%Y-%m-01')", [shopId]))[0]?.n ?? 0);
           return { used, limit: limits.workOrdersPerMonth, planKey: limits.planKey };
         });
       }
       async create(input) {
         const attempt = () => this.transaction(async (conn) => {
-          const id3 = String(rows74(await conn.query("SELECT UUID() AS id"))[0]?.id);
-          const next = Number(rows74(await conn.query("SELECT COALESCE(MAX(number), 0) + 1 AS n FROM `WorkOrder` FOR UPDATE"))[0]?.n ?? 1);
+          const id3 = String(rows75(await conn.query("SELECT UUID() AS id"))[0]?.id);
+          const next = Number(rows75(await conn.query("SELECT COALESCE(MAX(number), 0) + 1 AS n FROM `WorkOrder` FOR UPDATE"))[0]?.n ?? 1);
           await conn.query("INSERT INTO `WorkOrder` (id, number, shopId, ownerId, vehicleId, appointmentId, status, intakeKm, intakeNotes, diagnosis, total, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, 'recepcion', ?, ?, ?, 0, CURRENT_TIMESTAMP(3), CURRENT_TIMESTAMP(3))", [id3, next, input.shopId, input.ownerId, input.vehicleId, input.appointmentId, input.intakeKm, input.intakeNotes, input.diagnosis]);
           return id3;
         });
@@ -146494,10 +146555,10 @@ var init_work_order_store = __esm({
       }
       get(id3) {
         return this.run(async (conn) => {
-          const row2 = rows74(await conn.query(GET_ONE2, [id3]))[0];
+          const row2 = rows75(await conn.query(GET_ONE2, [id3]))[0];
           if (!row2)
             return null;
-          const items = rows74(await conn.query("SELECT id, kind, description, brand, partCode, quantity, unitPrice FROM `WorkOrderItem` WHERE workOrderId = ? ORDER BY createdAt", [id3])).map(toItem2);
+          const items = rows75(await conn.query("SELECT id, kind, description, brand, partCode, quantity, unitPrice FROM `WorkOrderItem` WHERE workOrderId = ? ORDER BY createdAt", [id3])).map(toItem2);
           return { order: toOrder2(row2), items };
         });
       }
@@ -146505,15 +146566,15 @@ var init_work_order_store = __esm({
         return this.run(async (conn) => {
           const params2 = [PAGE_SIZE11, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE11];
           const sql = filter === "abiertas" ? LIST_OPEN2 : filter === "por_aprobar" ? LIST_TO_APPROVE : filter === "en_taller" ? LIST_IN_SHOP : filter === "cerradas" ? LIST_CLOSED : LIST_ALL3;
-          return { items: rows74(await conn.query(sql, params2)).map(toOrder2), page: page3, pageSize: PAGE_SIZE11 };
+          return { items: rows75(await conn.query(sql, params2)).map(toOrder2), page: page3, pageSize: PAGE_SIZE11 };
         });
       }
       listForUser(userId) {
-        return this.run(async (conn) => rows74(await conn.query(FOR_USER2, [userId, userId])).map(toOrder2));
+        return this.run(async (conn) => rows75(await conn.query(FOR_USER2, [userId, userId])).map(toOrder2));
       }
       findByAppointment(appointmentId) {
         return this.run(async (conn) => {
-          const row2 = rows74(await conn.query("SELECT id FROM `WorkOrder` WHERE appointmentId = ? AND status <> 'cancelada' ORDER BY createdAt DESC LIMIT 1", [appointmentId]))[0];
+          const row2 = rows75(await conn.query("SELECT id FROM `WorkOrder` WHERE appointmentId = ? AND status <> 'cancelada' ORDER BY createdAt DESC LIMIT 1", [appointmentId]))[0];
           return row2 ? String(row2.id) : null;
         });
       }
@@ -146547,7 +146608,7 @@ var init_work_order_store = __esm({
       }
       close(id3, input) {
         return this.transaction(async (conn) => {
-          const order = rows74(await conn.query("SELECT vehicleId, shopId, appointmentId, total FROM `WorkOrder` WHERE id = ? AND status IN ('en_ejecucion', 'esperando_repuesto') FOR UPDATE", [id3]))[0];
+          const order = rows75(await conn.query("SELECT vehicleId, shopId, appointmentId, total FROM `WorkOrder` WHERE id = ? AND status IN ('en_ejecucion', 'esperando_repuesto') FOR UPDATE", [id3]))[0];
           if (!order)
             return false;
           await conn.query("UPDATE `WorkOrder` SET status = 'cerrada', exitKm = ?, warrantyDays = ?, nextService = ?, diagnosisOutcome = ?, outcomeNote = ?, closedAt = CURRENT_TIMESTAMP(3), updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [input.exitKm, input.warrantyDays, input.nextService, input.diagnosisOutcome, input.outcomeNote, id3]);
@@ -146561,7 +146622,7 @@ var init_work_order_store = __esm({
         });
       }
       historyForUser(userId) {
-        return this.run(async (conn) => rows74(await conn.query("SELECT s.createdAt, sh.name AS shopName, v.make, v.model, v.year, s.description, s.cost FROM `Service` s JOIN `Vehicle` v ON v.id = s.vehicleId JOIN `Shop` sh ON sh.id = s.shopId WHERE v.userId = ? ORDER BY s.createdAt DESC LIMIT 30", [userId])).map((r) => ({
+        return this.run(async (conn) => rows75(await conn.query("SELECT s.createdAt, sh.name AS shopName, v.make, v.model, v.year, s.description, s.cost FROM `Service` s JOIN `Vehicle` v ON v.id = s.vehicleId JOIN `Shop` sh ON sh.id = s.shopId WHERE v.userId = ? ORDER BY s.createdAt DESC LIMIT 30", [userId])).map((r) => ({
           createdAt: r.createdAt,
           shopName: String(r.shopName),
           vehicleLabel: [r.make, r.model, r.year].filter((v) => v !== null && v !== void 0 && v !== "").join(" "),
@@ -146644,13 +146705,13 @@ var init_views_visits = __esm({
 // packages/api/dist/interfaces/admin/courses.js
 function registerCourseAdminRoutes(app2, deps) {
   const { store, requireSession, html } = deps;
-  const text19 = (value2) => String(value2 ?? "");
+  const text20 = (value2) => String(value2 ?? "");
   app2.get("/expertos", async (request, reply) => {
     const session = requireSession(request, reply);
     if (!session)
       return reply;
-    const rows75 = await store.adminExperts();
-    const content = rows75.map((row2) => row2.verificationStatus !== "pendiente" || !row2.hasDocument ? `<article><h2>${escapeHtml(text19(row2.name))}</h2><p>${escapeHtml(text19(row2.verificationStatus))}${row2.motivo ? ` \xB7 ${escapeHtml(text19(row2.motivo))}` : ""}${row2.verificationStatus === "pendiente" ? " \xB7 Enlace enviado; todav\xEDa no recibimos su documento." : ` \xB7 ${escapeHtml(text19(row2.especialidades))}`}</p></article>` : `<article><h2>${escapeHtml(text19(row2.name))}</h2><p>${escapeHtml(text19(row2.verificationStatus))} \xB7 ${escapeHtml(text19(row2.especialidades))}</p><p><a href="/admin/expertos/${encodeURIComponent(String(row2.userId))}/documento" target="_blank" rel="noopener">Abrir documento</a></p><form method="post" action="/admin/expertos/${encodeURIComponent(String(row2.userId))}"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Tipo de documento revisado <input name="documentType" required maxlength="80"></label><label>Motivo (requerido para rechazar) <input name="reason" maxlength="500"></label><button name="decision" value="verificar">Verificar y borrar documento</button><button name="decision" value="rechazar">Rechazar y borrar documento</button></form></article>`).join("");
+    const rows76 = await store.adminExperts();
+    const content = rows76.map((row2) => row2.verificationStatus !== "pendiente" || !row2.hasDocument ? `<article><h2>${escapeHtml(text20(row2.name))}</h2><p>${escapeHtml(text20(row2.verificationStatus))}${row2.motivo ? ` \xB7 ${escapeHtml(text20(row2.motivo))}` : ""}${row2.verificationStatus === "pendiente" ? " \xB7 Enlace enviado; todav\xEDa no recibimos su documento." : ` \xB7 ${escapeHtml(text20(row2.especialidades))}`}</p></article>` : `<article><h2>${escapeHtml(text20(row2.name))}</h2><p>${escapeHtml(text20(row2.verificationStatus))} \xB7 ${escapeHtml(text20(row2.especialidades))}</p><p><a href="/admin/expertos/${encodeURIComponent(String(row2.userId))}/documento" target="_blank" rel="noopener">Abrir documento</a></p><form method="post" action="/admin/expertos/${encodeURIComponent(String(row2.userId))}"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Tipo de documento revisado <input name="documentType" required maxlength="80"></label><label>Motivo (requerido para rechazar) <input name="reason" maxlength="500"></label><button name="decision" value="verificar">Verificar y borrar documento</button><button name="decision" value="rechazar">Rechazar y borrar documento</button></form></article>`).join("");
     return html(reply, request, "Expertos", `<h1>Expertos</h1>${content || "<p>No hay solicitudes.</p>"}`, session);
   });
   app2.post("/expertos/:id", async (request, reply) => {
@@ -146685,15 +146746,15 @@ function registerCourseAdminRoutes(app2, deps) {
     for (const row2 of courses)
       if (row2.estado === "en_revision" && row2.firstPublishedAt == null) {
         const { lessons, questions } = await store.adminCourseContent(String(row2.id));
-        contents.set(String(row2.id), `<h3>Lecciones</h3><ul>${lessons.map((l) => `<li>${escapeHtml(text19(l.orden))}. ${escapeHtml(text19(l.titulo))}${l.texto ? `: ${escapeHtml(text19(l.texto))}` : ""}${l.videoUrl ? ` \xB7 ${escapeHtml(text19(l.videoUrl))}` : ""}${l.pdfUrl ? ` \xB7 ${escapeHtml(text19(l.pdfUrl))}` : ""}</li>`).join("")}</ul><h3>Preguntas</h3><ul>${questions.map((q) => `<li>${escapeHtml(text19(q.orden))}. ${escapeHtml(text19(q.enunciado))} \u2014 ${escapeHtml(text19(q.letra))}: ${escapeHtml(text19(q.texto))}${q.correcta ? " (correcta)" : ""}</li>`).join("")}</ul>`);
+        contents.set(String(row2.id), `<h3>Lecciones</h3><ul>${lessons.map((l) => `<li>${escapeHtml(text20(l.orden))}. ${escapeHtml(text20(l.titulo))}${l.texto ? `: ${escapeHtml(text20(l.texto))}` : ""}${l.videoUrl ? ` \xB7 ${escapeHtml(text20(l.videoUrl))}` : ""}${l.pdfUrl ? ` \xB7 ${escapeHtml(text20(l.pdfUrl))}` : ""}</li>`).join("")}</ul><h3>Preguntas</h3><ul>${questions.map((q) => `<li>${escapeHtml(text20(q.orden))}. ${escapeHtml(text20(q.enunciado))} \u2014 ${escapeHtml(text20(q.letra))}: ${escapeHtml(text20(q.texto))}${q.correcta ? " (correcta)" : ""}</li>`).join("")}</ul>`);
       }
     const reports = await store.adminReports();
     const history = await store.courseHistory();
     const commission = await store.commission();
-    const cRows = courses.map((row2) => `<article><h2>${escapeHtml(text19(row2.titulo))}</h2><p>${escapeHtml(text19(row2.expertName))} \xB7 ${escapeHtml(text19(row2.estado))} \xB7 ${escapeHtml(text19(row2.precioUsd ?? "Gratis"))}</p>${contents.get(String(row2.id)) ?? ""}${row2.estado === "en_revision" && row2.firstPublishedAt == null ? `<form method="post" action="/admin/cursos/${encodeURIComponent(String(row2.id))}/publicacion"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Motivo de devoluci\xF3n <input name="reason" maxlength="500"></label><button name="decision" value="aprobar">Aprobar primera publicaci\xF3n</button><button name="decision" value="devolver">Devolver con motivo</button></form>` : ""}</article>`).join("");
-    const rRows = reports.map((row2) => `<article><h3>${escapeHtml(text19(row2.titulo))}</h3><p>${escapeHtml(text19(row2.motivo))}</p><form method="post" action="/admin/cursos/denuncias/${encodeURIComponent(String(row2.id))}"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Motivo <input name="reason" maxlength="500"></label><button name="decision" value="ocultar">Ocultar curso</button><button name="decision" value="restaurar">Restaurar curso</button></form></article>`).join("");
-    const hist = history.map((row2) => `<li>${escapeHtml(text19(row2.titulo))} \xB7 ${escapeHtml(text19(row2.campo))}: ${escapeHtml(text19(row2.antes))} \u2192 ${escapeHtml(text19(row2.despues))}</li>`).join("");
-    const commissionForm = session.role === "admin" ? `<form method="post" action="/admin/cursos/comision"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Comisi\xF3n (%) <input name="commission" inputmode="decimal" value="${escapeHtml(text19(commission ?? ""))}"></label><p>Mientras est\xE9 vac\xEDo, solo se publican cursos gratis. Los cursos de pago requieren una comisi\xF3n num\xE9rica.</p><button>Guardar comisi\xF3n</button></form>` : `<p>Comisi\xF3n actual: ${escapeHtml(text19(commission ?? "Vac\xEDa"))}. Mientras est\xE9 vac\xEDa, solo se publican cursos gratis.</p>`;
+    const cRows = courses.map((row2) => `<article><h2>${escapeHtml(text20(row2.titulo))}</h2><p>${escapeHtml(text20(row2.expertName))} \xB7 ${escapeHtml(text20(row2.estado))} \xB7 ${escapeHtml(text20(row2.precioUsd ?? "Gratis"))}</p>${contents.get(String(row2.id)) ?? ""}${row2.estado === "en_revision" && row2.firstPublishedAt == null ? `<form method="post" action="/admin/cursos/${encodeURIComponent(String(row2.id))}/publicacion"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Motivo de devoluci\xF3n <input name="reason" maxlength="500"></label><button name="decision" value="aprobar">Aprobar primera publicaci\xF3n</button><button name="decision" value="devolver">Devolver con motivo</button></form>` : ""}</article>`).join("");
+    const rRows = reports.map((row2) => `<article><h3>${escapeHtml(text20(row2.titulo))}</h3><p>${escapeHtml(text20(row2.motivo))}</p><form method="post" action="/admin/cursos/denuncias/${encodeURIComponent(String(row2.id))}"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Motivo <input name="reason" maxlength="500"></label><button name="decision" value="ocultar">Ocultar curso</button><button name="decision" value="restaurar">Restaurar curso</button></form></article>`).join("");
+    const hist = history.map((row2) => `<li>${escapeHtml(text20(row2.titulo))} \xB7 ${escapeHtml(text20(row2.campo))}: ${escapeHtml(text20(row2.antes))} \u2192 ${escapeHtml(text20(row2.despues))}</li>`).join("");
+    const commissionForm = session.role === "admin" ? `<form method="post" action="/admin/cursos/comision"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><label>Comisi\xF3n (%) <input name="commission" inputmode="decimal" value="${escapeHtml(text20(commission ?? ""))}"></label><p>Mientras est\xE9 vac\xEDo, solo se publican cursos gratis. Los cursos de pago requieren una comisi\xF3n num\xE9rica.</p><button>Guardar comisi\xF3n</button></form>` : `<p>Comisi\xF3n actual: ${escapeHtml(text20(commission ?? "Vac\xEDa"))}. Mientras est\xE9 vac\xEDa, solo se publican cursos gratis.</p>`;
     return html(reply, request, "Cursos", `<h1>Cursos</h1>${commissionForm}<h2>Primera publicaci\xF3n</h2>${cRows || "<p>Sin cursos.</p>"}<h2>Denuncias</h2>${rRows || "<p>Sin denuncias pendientes.</p>"}<h2>Historial</h2><ul>${hist}</ul>`, session);
   });
   app2.post("/cursos/:id/publicacion", async (request, reply) => {
@@ -146971,8 +147032,8 @@ async function adminPanelRoutes(app2, options = {}) {
       return html(reply, request, "Origen", visitsView({ items: list7.items, stats, days: days2, weekly }), session);
     } catch (err4) {
       const code6 = err4.code;
-      const text19 = code6 === "ER_NO_SUCH_TABLE" ? "La base de datos necesita actualizarse: ve a Ajustes y pulsa \xABAplicar actualizaciones\xBB." : `No se pudo consultar el origen de los contactos (${code6 ?? "base de datos no disponible"}).`;
-      return html(reply, request, "Origen", messageView("Origen", text19), session, 503);
+      const text20 = code6 === "ER_NO_SUCH_TABLE" ? "La base de datos necesita actualizarse: ve a Ajustes y pulsa \xABAplicar actualizaciones\xBB." : `No se pudo consultar el origen de los contactos (${code6 ?? "base de datos no disponible"}).`;
+      return html(reply, request, "Origen", messageView("Origen", text20), session, 503);
     }
   });
   app2.get("/login", async (request, reply) => {
@@ -148511,8 +148572,8 @@ async function maintenanceRoutes(app2) {
 // packages/api/dist/application/relations/sanction-guard.js
 async function hiddenTestUserIds(viewerId) {
   try {
-    const rows75 = await prisma.$queryRaw`SELECT id FROM \`User\` WHERE qaProfiles = 1`;
-    const ids = rows75.map((row2) => String(row2.id));
+    const rows76 = await prisma.$queryRaw`SELECT id FROM \`User\` WHERE qaProfiles = 1`;
+    const ids = rows76.map((row2) => String(row2.id));
     return viewerId && ids.includes(viewerId) ? [] : ids;
   } catch {
     return [];
@@ -148520,8 +148581,8 @@ async function hiddenTestUserIds(viewerId) {
 }
 async function searchBlockedUserIds() {
   try {
-    const rows75 = await prisma.$queryRaw`SELECT DISTINCT userId FROM \`Sanction\` WHERE liftedAt IS NULL AND startsAt <= UTC_TIMESTAMP(3) AND (endsAt IS NULL OR endsAt > UTC_TIMESTAMP(3)) AND level IN ('suspension_busquedas', 'suspension', 'baja')`;
-    return rows75.map((row2) => String(row2.userId));
+    const rows76 = await prisma.$queryRaw`SELECT DISTINCT userId FROM \`Sanction\` WHERE liftedAt IS NULL AND startsAt <= UTC_TIMESTAMP(3) AND (endsAt IS NULL OR endsAt > UTC_TIMESTAMP(3)) AND level IN ('suspension_busquedas', 'suspension', 'baja')`;
+    return rows76.map((row2) => String(row2.userId));
   } catch {
     return [];
   }
@@ -148819,12 +148880,12 @@ async function appointmentRoutes(app2) {
 // packages/api/dist/application/inactive-products.js
 async function inactiveProductIds() {
   try {
-    const rows75 = await prisma.$queryRaw`SELECT id FROM \`Product\` WHERE active = 0`;
-    return rows75.map((r) => String(r.id));
+    const rows76 = await prisma.$queryRaw`SELECT id FROM \`Product\` WHERE active = 0`;
+    return rows76.map((r) => String(r.id));
   } catch (err4) {
     const e9 = err4;
-    const text19 = `${e9.message ?? ""} ${e9.meta?.message ?? ""}`;
-    if (String(e9.meta?.code) === "1054" || e9.code === "ER_BAD_FIELD_ERROR" || /unknown column/i.test(text19))
+    const text20 = `${e9.message ?? ""} ${e9.meta?.message ?? ""}`;
+    if (String(e9.meta?.code) === "1054" || e9.code === "ER_BAD_FIELD_ERROR" || /unknown column/i.test(text20))
       return [];
     throw err4;
   }
@@ -151299,6 +151360,11 @@ details.fold{margin:6px 0;padding:0;background:none;border:0;border-top:1px soli
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grid2 label{margin:0 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.line.cita{flex-wrap:wrap;align-items:flex-start}.cita-mas{flex:1 1 100%;margin:4px 0 0;padding:0;background:none;border:0;box-shadow:none}
+.cita-mas>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font:600 13px/1.3 var(--c-font);color:var(--c-accent);text-decoration:underline}
+.cita-det{display:grid;gap:3px;margin:0 0 8px}.cita-det small{display:block;color:var(--c-muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.cita-edit{flex:1 1 100%}.cita-plan{display:grid;gap:4px;max-height:260px;overflow:auto;padding:6px 0}.cita-plan-box{background:none;border:0;box-shadow:none;padding:0}.cita-plan-box>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font:600 13px/1.3 var(--c-font)}
+@media (min-width:900px){.cita-mas>summary{display:none!important}.cita-det{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px}}
 .panel .chip{min-height:38px;padding:7px 12px;border-radius:8px;border:1px solid var(--c-line);background:var(--c-surface);color:var(--c-ink);font-weight:500;font-variant-numeric:tabular-nums}
 .panel .chip[aria-pressed="true"]{background:var(--c-accent);color:var(--c-on-accent);border-color:var(--c-accent)}
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
@@ -151495,9 +151561,12 @@ function recordForm(s,e,rec,reload,appt){
  const done=h('input',{type:'date',required:true,max:today,'aria-label':'Fecha en que se hizo',value:rec?rec.doneAt||'':today});
  const kmIn=h('input',{type:'number',min:'0',max:'2000000',required:true,inputmode:'numeric','aria-label':'Km cuando se hizo',placeholder:'Km cuando se hizo',value:rec&&rec.km!==null?rec.km:(s.km||'')});
  const detail=h('textarea',{maxlength:'500',placeholder:'Detalle: qu\xE9 se hizo, medidas, tipo de aceite\u2026','aria-label':'Detalle'});detail.value=rec&&rec.detail||'';
- const parts=h('textarea',{maxlength:'900',placeholder:'Repuestos, uno por l\xEDnea: nombre | marca | c\xF3digo | cantidad','aria-label':'Repuestos'});const guide=!rec&&e.guide||null;parts.value=rec?rec.parts.map(p=>[p.name,p.brand||'',p.code||'',p.qty].join(' | ')).join(NL):guide?guide.repuestos.map(p=>[p.name,'',p.code||'',p.qty].join(' | ')).join(NL):'';
+ const parts=h('textarea',{maxlength:'1500',placeholder:'Insumos y repuestos, uno por l\xEDnea: nombre | marca | c\xF3digo | cantidad | unidad | especificaci\xF3n | tipo','aria-label':'Repuestos'});const guide=!rec&&e.guide||null;const trim=l=>l.replace(/( | )+$/,'');parts.value=rec?rec.parts.map(p=>trim([p.name,p.brand||'',p.code||'',p.qty,p.unit||'',p.spec||'',p.kind||''].join(' | '))).join(NL):guide?guide.repuestos.map(p=>trim([p.name,'',p.code||'',p.qty,p.unit||'',p.spec||'',p.kind||''].join(' | '))).join(NL):'';
  const op=h('textarea',{maxlength:'600',placeholder:'Operaci\xF3n realizada','aria-label':'Operaci\xF3n realizada'});op.value=rec?rec.operation||'':guide&&guide.operacion||'';
- const procRef=h('input',{type:'text',maxlength:'200','aria-label':'Procedimiento del manual',placeholder:'Procedimiento del manual (secci\xF3n o p\xE1gina)',value:rec?rec.procedureRef||'':guide&&guide.refProcedimiento||''});
+ const procRef=h('input',{type:'text',maxlength:'200','aria-label':'Procedimiento del manual',placeholder:'Procedimiento del manual (secci\xF3n o p\xE1gina)',value:rec?rec.procedureRef||'':guide?[guide.codigoProcedimiento,guide.refProcedimiento].filter(Boolean).join(' \xB7 '):''});
+ const tools=h('input',{type:'text',maxlength:'300','aria-label':'Herramientas usadas',placeholder:'Herramientas usadas',value:rec?rec.tools||'':guide&&guide.herramientas||''});
+ const timeMin=h('input',{type:'number',min:'1',max:'1440',inputmode:'numeric','aria-label':'Tiempo real en minutos',placeholder:guide&&guide.tiempoMin?'Tiempo real (min) \xB7 estimado '+guide.tiempoMin:'Tiempo real (min)',value:rec&&rec.timeMin!==null?rec.timeMin:''});
+ const torque=s.editor==='taller'?h('input',{type:'text',maxlength:'300','aria-label':'Pares de apriete aplicados',placeholder:'Pares de apriete aplicados',value:rec?rec.torque||'':guide&&guide.torque||''}):null;
  const cost=h('input',{type:'number',min:'0',max:'100000',step:'0.01',inputmode:'decimal','aria-label':'Costo en d\xF3lares',placeholder:'Costo $',value:rec&&rec.costUsd!==null?rec.costUsd:''});
  const shopName=h('input',{type:'text',maxlength:'120','aria-label':'Taller',placeholder:'Taller (si fue fuera de AutoMantPro)',value:rec&&rec.source==='dueno'?rec.shopName||'':''});
  const tech=h('input',{type:'text',maxlength:'80','aria-label':'T\xE9cnico',placeholder:'T\xE9cnico que lo hizo',value:rec&&rec.technician||''});
@@ -151507,12 +151576,12 @@ function recordForm(s,e,rec,reload,appt){
  const photo=h('input',{type:'file',accept:'image/jpeg,image/png','aria-label':'Foto del servicio (opcional)'});
  const save=h('button',{class:'primary'},rec?'Guardar cambios':'Guardar registro');
  let extra=null;const extraBox=h('div',{});if(!rec&&s.editor==='taller'&&typeof planExtras==='function')loadShopForms(false).then(()=>{extra=planExtras();if(extra)extraBox.append(extra.node);});
- f.append(h('p',{class:'sub',text:(rec?'Corregir':'Nuevo')+' registro \xB7 '+e.element+(appt?' \xB7 cita '+appt.ref:'')}),h('div',{class:'grid2'},done,kmIn),guide?h('p',{class:'note',text:'Operaci\xF3n y repuestos precargados del manual: corrige lo que no se hizo as\xED.'}):null,op,procRef,detail,parts,h('div',{class:'grid2'},cost,finding),s.editor==='taller'?tech:shopName,h('p',{class:'sub',text:'Pr\xF3ximo servicio (opcional)'}),h('div',{class:'grid2'},nextAt,nextKm),h('label',{class:'note'},'Foto (opcional) ',photo),extraBox,save,btn('Cancelar','ghost',()=>reload()));
+ f.append(h('p',{class:'sub',text:(rec?'Corregir':'Nuevo')+' registro \xB7 '+e.element+(appt?' \xB7 cita '+appt.ref:'')}),h('div',{class:'grid2'},done,kmIn),...(guide?[h('p',{class:'note',text:'Operaci\xF3n y repuestos precargados del manual: corrige lo que no se hizo as\xED.'})]:[]),op,procRef,detail,parts,tools,...(torque?[torque]:[]),h('div',{class:'grid2'},timeMin,cost),finding,s.editor==='taller'?tech:shopName,h('p',{class:'sub',text:'Pr\xF3ximo servicio (opcional)'}),h('div',{class:'grid2'},nextAt,nextKm),h('label',{class:'note'},'Foto (opcional) ',photo),extraBox,save,btn('Cancelar','ghost',()=>reload()));
  f.onsubmit=async ev=>{ev.preventDefault();
-  const list=[];for(const line of parts.value.split(NL)){const c=line.split('|').map(x=>x.trim());if(!c[0])continue;const q=Number(c[3]||1);list.push({name:c[0].slice(0,80),brand:c[1]?c[1].slice(0,60):null,code:c[2]?c[2].slice(0,40):null,qty:Number.isInteger(q)&&q>0&&q<100?q:1});}
+  const list=[];for(const line of parts.value.split(NL)){const c=line.split('|').map(x=>x.trim());if(!c[0])continue;const q=Number((c[3]||'1').replace(',','.'));const unit=c[4]?c[4].slice(0,8):'';if(!(q>0&&q<1000)||(Number.isInteger(q)?q>99&&!unit:!unit)){status('Cantidad no v\xE1lida en \xAB'+c[0].slice(0,40)+'\xBB: con decimales escribe tambi\xE9n la unidad (L, ml\u2026).');return;}list.push(Object.assign({name:c[0].slice(0,80),brand:c[1]?c[1].slice(0,60):null,code:c[2]?c[2].slice(0,40):null,qty:q},unit?{unit}:{},c[5]?{spec:c[5].slice(0,120)}:{},['fluido','repuesto','consumible'].includes(c[6])?{kind:c[6]}:{}));}
   if(list.length>12){status('M\xE1ximo 12 repuestos por registro.');return;}
   if(extra){const m=extra.missing();if(m){status('Falta: '+m+'.');return;}}
-  const body={km:Number(kmIn.value),doneAt:done.value,operation:op.value.trim()||null,procedureRef:procRef.value.trim()||null,detail:detail.value.trim()||null,parts:list,costUsd:cost.value===''?null:Number(cost.value),technician:s.editor==='taller'?(tech.value.trim()||null):(rec&&rec.technician||null),shopName:s.editor==='taller'?null:(shopName.value.trim()||null),finding:finding.value||null,nextDueAt:nextAt.value||null,nextDueKm:nextKm.value===''?null:Number(nextKm.value)};
+  const body={km:Number(kmIn.value),doneAt:done.value,operation:op.value.trim()||null,procedureRef:procRef.value.trim()||null,detail:detail.value.trim()||null,parts:list,tools:tools.value.trim()||null,timeMin:timeMin.value===''?null:Number(timeMin.value),torque:torque?(torque.value.trim()||null):null,costUsd:cost.value===''?null:Number(cost.value),technician:s.editor==='taller'?(tech.value.trim()||null):(rec&&rec.technician||null),shopName:s.editor==='taller'?null:(shopName.value.trim()||null),finding:finding.value||null,nextDueAt:nextAt.value||null,nextDueKm:nextKm.value===''?null:Number(nextKm.value)};
   save.disabled=true;
   try{let id=rec&&rec.id;
    if(rec)await api('/pilot/plan-records/update',{method:'POST',body:JSON.stringify(Object.assign({id:rec.id},body))});
@@ -151524,10 +151593,10 @@ function recordForm(s,e,rec,reload,appt){
  return f;}
 async function recordPhotos(s,e,r,area){area.replaceChildren(h('p',{class:'note',text:'Cargando fotos\u2026'}));try{const data=await api('/pilot/vehicle-sheet/photos?vehicleId='+encodeURIComponent(s.id)+'&serviceId='+encodeURIComponent(e.serviceId));const mine=data.items.filter(p=>p.recordId===r.id);area.replaceChildren();for(const p of mine){const x=await fetch(apiUrl('/pilot/vehicle-sheet/photos/'+p.id+'?vehicleId='+encodeURIComponent(s.id)),{headers:{Authorization:'Bearer '+token}});if(x.ok)area.append(h('img',{class:'ot-photo',alt:'Foto de '+e.element+' ('+p.by+')',src:URL.createObjectURL(await x.blob())}));}if(!mine.length)area.append(h('p',{class:'note',text:'Este registro no tiene fotos.'}));}catch(err){area.replaceChildren(h('p',{class:'note',text:err.message}));}}
 // Insumos y repuestos de una operaci\xF3n: cada uno con su especificaci\xF3n, cantidad y c\xF3digo del fabricante.
-function insumos(list){return h('ul',{class:'insumos','aria-label':'Insumos y repuestos'},...list.map(p=>h('li',{},h('b',{text:p.kind?p.name+' \xB7 '+p.kind:p.name}),(p.unit||p.qty>1||p.spec)?h('span',{text:[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' unidades':null,p.spec].filter(Boolean).join(' \xB7 ')}):null,h('span',{class:'cod',text:p.code?'C\xF3digo '+p.code:'Sin c\xF3digo del fabricante'}),p.alt?h('span',{text:'Equivalentes: '+p.alt}):null,p.page?h('span',{class:'cod',text:'Manual p\xE1g. '+p.page}):null)));}
+function insumos(list){return h('ul',{class:'insumos','aria-label':'Insumos y repuestos'},...list.map(p=>h('li',{},h('b',{text:p.kind?p.name+' \xB7 '+p.kind:p.name}),(p.unit||p.qty>1||p.spec||p.required||p.kit)?h('span',{text:[p.unit?p.qty+' '+p.unit+(p.tol?' \xB1 '+p.tol:''):p.qty>1?p.qty+' unidades':null,p.spec,p.required?'Reemplazo obligatorio':null,p.kit?'Kit: '+p.kit:null].filter(Boolean).join(' \xB7 ')}):null,h('span',{class:'cod',text:p.code?'C\xF3digo '+p.code:'Sin c\xF3digo del fabricante'}),p.alt?h('span',{text:'Equivalentes: '+p.alt}):null,p.page?h('span',{class:'cod',text:'Manual p\xE1g. '+p.page}):null)));}
 function entryHistory(s,e,reload){const recs=(s.records||[]).filter(r=>r.serviceId===e.serviceId);const box=h('div',{class:'hist'});
- const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
- for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.qty>1?p.qty+' \xD7':null,p.name,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
+ const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.codigoProcedimiento?'C\xF3digo de procedimiento: '+g.codigoProcedimiento+(g.gama?' \xB7 gama '+g.gama:''):null,g.variante?'Gama: '+g.variante:null,g.primerCambio?'Primer cambio: '+g.primerCambio:null,g.criticidad?'Criticidad: '+g.criticidad:null,g.condicion?'Se adelanta si: '+g.condicion:null,g.limite?'L\xEDmite: '+g.limite:null,g.advertencias?'Advertencias: '+g.advertencias:null,g.verificacion?'Al terminar, comprobar: '+g.verificacion:null,g.edicion?'Edici\xF3n del manual: '+g.edicion:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
+ for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' \xD7':null,p.name,p.spec?'('+p.spec+')':null,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,r.tools?h('small',{text:'Herramientas: '+r.tools}):null,r.torque?h('small',{text:'Par de apriete: '+r.torque}):null,r.timeMin?h('small',{text:'Tiempo: '+r.timeMin+' min'}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
   const area=h('div',{class:'chips'});const acts=h('div',{class:'acts'});acts.append(btn('Fotos','ghost',()=>recordPhotos(s,e,r,area)));
   if(r.canEdit)acts.append(btn('Corregir','ghost',()=>{line.replaceWith(recordForm(s,e,r,reload));}),btn('Quitar','ghost',async()=>{if(!window.confirm('\xBFQuitar este registro del historial? El plan se recalcula sin \xE9l.'))return;try{const x=await api('/pilot/plan-records/remove',{method:'POST',body:JSON.stringify({id:r.id})});status(x.message);reload();}catch(err){status(err.message);}}));
   if(r.canVoid)acts.append(reasonBtn('Anular con motivo',async(why)=>{if(!window.confirm('\xBFAnular este registro? Ya pas\xF3 el plazo para corregirlo: sale del historial y del plan, y avisamos al due\xF1o con tu motivo.'))return;try{const x=await api('/pilot/plan-records/void',{method:'POST',body:JSON.stringify({id:r.id,reason:why})});status(x.message);reload();}catch(err){status(err.message);}}));
@@ -151657,7 +151726,7 @@ function renderOwner(root,d){
  if(d.vehicles.length>1)root.append(vehicleSwitch(d));
  if(d.sheet)root.append(sheetBoard(d.sheet,()=>loadPanel(generation,panelVehicle)));
  const driving=d.sheet&&d.sheet.editor==='conductor';
- if(d.appointments&&d.appointments.length)root.append(anchor(appointmentsCard(d),'citas'));
+ if(d.appointments&&d.appointments.length)root.append(anchor(appointmentsCard(d,()=>loadPanel(generation,panelVehicle)),'citas'));
  root.append(ordersCard(d));
  if(!driving)root.append(talleresCard(d,r));
  if(!driving)root.append(bookCard(d,r));
@@ -151757,7 +151826,52 @@ function rateForm(o){const b=btn('Calificar '+o.shopName,'ghost',()=>{const f=h(
 function rateStoreForm(p){const b=btn('Calificar a '+p.storeName,'ghost',()=>{const f=h('form',{class:'acts'});const right=h('select',{'aria-label':'\xBFEra la pieza correcta?'},h('option',{value:'si',text:'Pieza correcta: s\xED'}),h('option',{value:'no',text:'Pieza correcta: no'}));const ask=(label)=>h('input',{type:'number',min:'1',max:'5',required:true,inputmode:'numeric','aria-label':label+' de 1 a 5',placeholder:label+' 1-5'});const q=ask('Calidad'),t=ask('Plazo'),c=ask('Precio'),s=ask('Atenci\xF3n');const note=h('input',{maxlength:'150','aria-label':'Comentario',placeholder:'Comentario (opcional)'});f.append(right,q,t,c,s,note,h('button',{class:'ghost'},'Enviar calificaci\xF3n'));f.onsubmit=e=>{e.preventDefault();void act(['Calificar '+p.ref,right.value,q.value,t.value,c.value,s.value,...(note.value.trim()?[note.value.trim()]:[])],{btn:sub(e),ask:'\xBFEnviar tu calificaci\xF3n de '+p.storeName+'?'});};b.replaceWith(f);});return b;}
 function partOrdersCard(d){const list=h('div',{class:'list'});for(const p of d.partOrders){const wait=p.state==='por_recibir';list.append(h('div',{class:'line st-'+(wait?'pronto':'al_dia')},h('div',{},h('b',{text:p.category+' \xB7 '+p.ref}),h('small',{text:p.description}),h('small',{text:p.storeName+' \xB7 para '+p.vehicle}),h('span',{class:'tag '+(wait?'st-pronto':'st-al_dia'),text:wait?'Esperando tu confirmaci\xF3n de recibido':'Recibido: falta tu calificaci\xF3n'}))),h('div',{class:'chips'},wait?abtn('Ya lo recib\xED','primary',['Recibido '+p.ref],'\xBFConfirmar que ya recibiste el repuesto? Se le avisar\xE1 al almac\xE9n.'):rateStoreForm(p)));}
  return card('Repuestos elegidos',d.partOrders.length+(d.partOrders.length===1?' pedido':' pedidos'),list);}
-function appointmentsCard(d){const list=h('div',{class:'list'});for(const a of d.appointments)list.append(h('div',{class:'line'},h('div',{},h('b',{text:a.shopName}),h('small',{text:ecDate(a.scheduledAt,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' \xB7 '+a.vehicle+' \xB7 '+a.statusText}))),h('div',{class:'chips'},...(a.proposed&&a.canDecide!==false?[abtn('Aceptar la fecha','primary',['Aceptar visita '+a.ref],'\xBFAceptar la fecha que propone '+a.shopName+'? La visita quedar\xE1 confirmada.'),abtn('Rechazar la fecha','ghost',['Rechazar visita '+a.ref],'\xBFRechazar la fecha que propone '+a.shopName+'? Se le avisar\xE1 al taller.')]:[]),abtn('Cancelar cita '+a.ref,'ghost',['Cancelar cita '+a.ref],'\xBFCancelar tu cita en '+a.shopName+'?')));return card('Pr\xF3ximas citas',d.appointments.length+(d.appointments.length===1?' cita':' citas'),list);}
+// Citas (01/12/2026): lo principal a la vista y el detalle en un desplegable en el celular; en escritorio todo abierto.
+let citaMq=null;
+function citaMore(label,...kids){const det=h('details',{class:'cita-mas'},h('summary',{text:label}),...kids);if(window.matchMedia){if(!citaMq){citaMq=window.matchMedia('(min-width:900px)');citaMq.addEventListener('change',e=>document.querySelectorAll('.cita-mas').forEach(x=>{x.open=e.matches;}));}det.open=citaMq.matches;}return det;}
+const CITA_WHEN={weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};
+function citaLine(text,cls){return text?h('small',{class:cls||'',text}):null;}
+function citaEditForm(d,reload){
+ const f=h('form',{class:'stack rec-form','aria-label':'Editar cita '+d.ref});
+ f.append(h('p',{class:'sub',text:'Editar cita '+d.ref+' \xB7 '+d.vehicle}));
+ if(d.locked){f.append(h('p',{class:'note',text:d.locked}),btn('Cerrar','ghost',()=>reload()));return f;}
+ const e=d.editable;const body={};
+ let dateIn=null,timeIn=null;
+ if(e.date){const today=new Date(Date.now()-5*3600000).toISOString().slice(0,10);dateIn=h('input',{type:'date',required:true,min:today,'aria-label':'D\xEDa de la cita',value:d.date});timeIn=h('input',{type:'time',required:true,'aria-label':'Hora de la cita',value:d.time});f.append(h('p',{class:'note',text:'Si cambias el d\xEDa o la hora, el taller debe confirmarla de nuevo.'}),h('div',{class:'grid2'},dateIn,timeIn));}
+ const services=h('textarea',{maxlength:'500',rows:'3','aria-label':'Servicios de la cita',placeholder:'Un servicio por l\xEDnea'});services.value=d.services.join(NL);
+ if(e.services)f.append(h('label',{class:'note'},'Servicios (uno por l\xEDnea, m\xE1ximo 8)'),services);
+ const picks=new Set(d.planPicked);let planSummary=null;
+ if(e.plan&&d.planOptions.length){const list=h('div',{class:'cita-plan'});const count=()=>'Elementos del plan para esta cita ('+picks.size+')';planSummary=h('summary',{text:count()});for(const o of d.planOptions){const cb=h('input',{type:'checkbox'});cb.checked=picks.has(o.serviceId);cb.onchange=()=>{if(cb.checked)picks.add(o.serviceId);else picks.delete(o.serviceId);planSummary.textContent=count();};list.append(h('label',{class:'consent'},cb,' '+o.name));}f.append(h('details',{class:'cita-plan-box'},planSummary,list));}
+ let sheet=null,plan=null,pickup=null,note=null;
+ if(e.attachments){sheet=h('input',{type:'checkbox'});sheet.checked=d.shareSheet===true;plan=h('input',{type:'checkbox'});plan.checked=d.sharePlan!==false;f.append(h('label',{class:'consent'},sheet,' Adjuntar la ficha de mi veh\xEDculo'),h('label',{class:'consent'},plan,' Adjuntar mi plan de mantenimiento'));}
+ if(e.pickup){pickup=h('input',{type:'text',maxlength:'120','aria-label':'Retiro a domicilio',placeholder:'Retiro a domicilio: sector o referencia (vac\xEDo = sin retiro)',value:d.pickupNote||''});f.append(pickup);}
+ const mine=e.ownerNote?'ownerNote':e.shopNote?'shopNote':null;
+ if(mine){note=h('textarea',{maxlength:'300',rows:'2','aria-label':e.ownerNote?'Nota para el taller':'Nota para el due\xF1o',placeholder:e.ownerNote?'Nota para el taller':'Nota para el due\xF1o'});note.value=(e.ownerNote?d.ownerNote:d.shopNote)||'';f.append(note);}
+ const theirs=e.ownerNote?d.shopNote:d.ownerNote;if(theirs)f.append(h('p',{class:'note',text:(e.ownerNote?'Nota del taller: ':'Nota del due\xF1o: ')+theirs}));
+ const save=h('button',{class:'primary'},'Guardar cambios');
+ f.append(save,btn('Cancelar','ghost',()=>reload()));
+ f.onsubmit=async ev=>{ev.preventDefault();
+  if(e.date&&(dateIn.value!==d.date||timeIn.value!==d.time)){body.date=dateIn.value;body.time=timeIn.value;}
+  if(e.services){const list=services.value.split(NL).map(x=>x.trim()).filter(Boolean);if(!list.length){status('Deja al menos un servicio.');return;}if(list.length>8){status('M\xE1ximo 8 servicios.');return;}if(list.join('|')!==d.services.join('|'))body.services=list;}
+  if(e.plan&&d.planOptions.length&&[...picks].sort().join('|')!==[...d.planPicked].sort().join('|'))body.planServiceIds=[...picks];
+  if(e.attachments){if(sheet.checked!==(d.shareSheet===true))body.shareSheet=sheet.checked;if(plan.checked!==(d.sharePlan!==false))body.sharePlan=plan.checked;}
+  if(e.pickup&&(pickup.value.trim()||null)!==(d.pickupNote||null))body.pickupNote=pickup.value.trim()||null;
+  if(mine){const was=(e.ownerNote?d.ownerNote:d.shopNote)||null;if((note.value.trim()||null)!==was)body[mine]=note.value.trim()||null;}
+  if(!Object.keys(body).length){status('No hay cambios que guardar.');return;}
+  save.disabled=true;
+  try{const res=await api('/pilot/appointments/'+encodeURIComponent(d.ref)+'/edit',{method:'POST',body:JSON.stringify(body),headers:{'Idempotency-Key':crypto.randomUUID()}});status(res&&res.message||'Cita actualizada.');reload();}
+  catch(err){status(err.message);save.disabled=false;}};
+ return f;}
+function citaEdit(a,reload){const box=h('div',{class:'cita-edit'});const open=btn('Editar cita','ghost',async()=>{open.disabled=true;try{const d=await api('/pilot/appointments/'+encodeURIComponent(a.ref)+'/detail');box.replaceChildren(citaEditForm(d,reload));open.hidden=true;}catch(err){status(err.message);}finally{open.disabled=false;}});return h('div',{},open,box);}
+function appointmentsCard(d,reload){const list=h('div',{class:'list'});for(const a of d.appointments){
+  const when=ecDate(a.scheduledAt,CITA_WHEN);
+  const decide=a.proposed&&a.canDecide!==false?[abtn('Aceptar la fecha','primary',['Aceptar visita '+a.ref],'\xBFAceptar la fecha que propone '+a.shopName+'? La visita quedar\xE1 confirmada.'),abtn('Rechazar la fecha','ghost',['Rechazar visita '+a.ref],'\xBFRechazar la fecha que propone '+a.shopName+'? Se le avisar\xE1 al taller.')]:[];
+  const attached=[a.shareSheet?'ficha del veh\xEDculo':null,a.sharePlan===false?null:'plan'].filter(Boolean);
+  const more=citaMore('Detalle y acciones',
+   h('div',{class:'cita-det'},citaLine('Veh\xEDculo: '+a.vehicle),a.services&&a.services.length?citaLine('Pediste: '+a.services.join(', ')):null,a.planPicked&&a.planPicked.length?citaLine('Del plan, marcado: '+a.planPicked.join(', ')):null,citaLine('Adjuntaste: '+(attached.length?attached.join(' y '):'nada')),a.pickupNote?citaLine('Retiro a domicilio: '+a.pickupNote):null,a.ownerNote?citaLine('Tu nota: '+a.ownerNote):null,a.shopNote?citaLine('Nota del taller: '+a.shopNote):null,citaLine('Referencia '+a.ref,'mono')),
+   h('div',{class:'chips'},...(a.canEdit?[citaEdit(a,reload)]:[]),abtn('Cancelar cita '+a.ref,'ghost',['Cancelar cita '+a.ref],'\xBFCancelar tu cita en '+a.shopName+'?')));
+  list.append(h('div',{class:'line cita st-'+(a.proposed?'pronto':a.statusText==='Confirmada'?'al_dia':'pronto')},h('div',{},h('b',{text:a.shopName}),h('small',{text:when+' \xB7 '+a.statusText})),h('div',{class:'chips'},...decide),more));}
+ return card('Pr\xF3ximas citas',d.appointments.length+(d.appointments.length===1?' cita':' citas'),list);}
 function historyCard(d){if(!d.history||!d.history.length)return card('Historial de servicios',null,h('p',{class:'note',text:'Todav\xEDa no hay servicios anotados en este veh\xEDculo. Registra la \xFAltima vez desde la ficha.'}));const ul=h('ul',{class:'sys'});for(const r of d.history)ul.append(h('li',{class:'st-al_dia'},h('span',{class:'led st-al_dia'}),h('span',{class:'nm'},r.serviceName,h('small',{class:'sub',text:ecDate(r.doneAt,{day:'numeric',month:'short',year:'numeric'})+' \xB7 '+r.by})),h('span',{class:'pill',text:km(r.km)})));return card('Historial de servicios',d.history.length+(d.history.length===1?' registro':' registros'),ul);}
 function withId(n){n.id='misSolicitudes';return n;}
 function minText(m){m=Number(m)||0;return m>=1440&&m%1440===0?m/1440+(m===1440?' d\xEDa':' d\xEDas'):m>=60&&m%60===0?m/60+' h':m+' min';}
@@ -151945,12 +152059,17 @@ function shopOrdersCard(d){const list=h('div',{class:'list'});for(const o of d.o
 // Ficha que el due\xF1o adjunt\xF3 a la cita: se abre ah\xED mismo.
 function attachedSheet(a,label){const box=h('div',{});const open=btn(label||'Ver ficha adjunta','ghost',async()=>{const load=async()=>{try{box.replaceChildren(sheetBoard(await api('/pilot/vehicle-sheet?vehicleId='+encodeURIComponent(a.vehicleId)),load));}catch(err){status(err.message);}};open.disabled=true;await load();open.disabled=false;});return h('div',{},open,box);}
 // Citas por atender del taller: cada bot\xF3n prepara el comando de esa cita; el estado decide cu\xE1les se ven.
-function shopAppointmentsCard(d){const list=h('div',{class:'list'});for(const a of d.appointments){const when=[{label:'Nuevo d\xEDa',type:'date',raw:true},{label:'Nueva hora',type:'time',raw:true}];const acts=h('div',{class:'chips'});
+function shopAppointmentsCard(d,reload){const list=h('div',{class:'list'});for(const a of d.appointments){const when=[{label:'Nuevo d\xEDa',type:'date',raw:true},{label:'Nueva hora',type:'time',raw:true}];const acts=h('div',{class:'chips'});const main=h('div',{class:'chips'});
   if(!a.hasOrder&&!a.proposed)acts.append(inlineAct('Reprogramar',when,v=>['Reprogramar cita '+a.ref,v[0],v[1]],'\xBFProponer esta nueva fecha al due\xF1o? \xC9l deber\xE1 aceptarla.'),reasonBtn('Rechazar cita',(why,b)=>act(['Rechazar cita '+a.ref,why],{btn:b,ask:'\xBFRechazar esta cita? Se avisar\xE1 al due\xF1o con tu motivo.'})));
-  if(a.status==='confirmed'&&!a.hasOrder){acts.append(intakeForm(a));if(new Date(a.time)<new Date())acts.append(abtn('No asisti\xF3','ghost',['No asisti\xF3 '+a.ref],'\xBFMarcar que el cliente no lleg\xF3? Se liberar\xE1 el cupo y le avisaremos.'));}
+  if(a.status==='confirmed'&&!a.hasOrder){main.append(intakeForm(a));if(new Date(a.time)<new Date())acts.append(abtn('No asisti\xF3','ghost',['No asisti\xF3 '+a.ref],'\xBFMarcar que el cliente no lleg\xF3? Se liberar\xE1 el cupo y le avisaremos.'));}
   if(a.status==='confirmed'){acts.append(inlineAct('Registrar servicio',[{label:'Servicios hechos (separados por coma)',raw:true},{label:'Km actual',type:'number'},{label:'Detalle (opcional)',raw:true,optional:true}],v=>['Servicio '+a.ref,v[0],v[1],...(v[2]?[v[2]]:[])],'\xBFRegistrar este servicio en el plan del veh\xEDculo? El due\xF1o recibir\xE1 el resumen.'));if(!a.proposed)acts.append(inlineAct('Proponer pr\xF3xima visita',[{label:'D\xEDa',type:'date',raw:true},{label:'Hora',type:'time',raw:true}],v=>['Pr\xF3xima visita '+a.ref,v[0],v[1]],'\xBFProponer esta fecha al due\xF1o? \xC9l deber\xE1 aceptarla.'));}
-  if(a.status==='pending'&&!a.proposed&&!a.hasOrder)acts.append(abtn('Confirmar cita','primary',['Confirmar '+a.ref],'\xBFConfirmar esta cita? Se avisar\xE1 al due\xF1o.'));
-  list.append(h('div',{class:'line st-'+(a.status==='confirmed'?'al_dia':'pronto')},h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+' \xB7 '+ecDate(a.time,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' \xB7 '+(a.proposed?'Espera la respuesta del due\xF1o':a.status==='confirmed'?'Confirmada':'Por confirmar')}),a.services&&a.services.length?h('small',{text:'Pide: '+a.services.join(', ')}):null,h('small',{text:a.knownClient?'Cliente que ya atendiste'+(a.pastOrders?' \xB7 '+a.pastOrders+(a.pastOrders===1?' orden anterior':' \xF3rdenes anteriores'):''):'Cliente nuevo'}),a.pendingCard?h('small',{text:'Tienes una ficha pendiente de esta placa: se une cuando el due\xF1o la acepte.'}):null,a.planPicked&&a.planPicked.length?h('small',{text:'Del plan, marcado por el due\xF1o: '+a.planPicked.join(', ')}):a.planBrief?h('small',{text:a.planBrief}):null),a.sheetAttached&&a.vehicleId?attachedSheet(a):null),acts);}
+  if(a.status==='pending'&&!a.proposed&&!a.hasOrder)main.append(abtn('Confirmar cita','primary',['Confirmar '+a.ref],'\xBFConfirmar esta cita? Se avisar\xE1 al due\xF1o.'));
+  if(a.canEdit)acts.append(citaEdit(a,reload));
+  const state=a.proposed?'Espera la respuesta del due\xF1o':a.status==='confirmed'?'Confirmada':'Por confirmar';
+  const more=citaMore('Detalle y acciones',
+   h('div',{class:'cita-det'},a.services&&a.services.length?citaLine('Pide: '+a.services.join(', ')):null,citaLine(a.knownClient?'Cliente que ya atendiste'+(a.pastOrders?' \xB7 '+a.pastOrders+(a.pastOrders===1?' orden anterior':' \xF3rdenes anteriores'):''):'Cliente nuevo'),a.pendingCard?citaLine('Tienes una ficha pendiente de esta placa: se une cuando el due\xF1o la acepte.'):null,a.planPicked&&a.planPicked.length?citaLine('Del plan, marcado por el due\xF1o: '+a.planPicked.join(', ')):a.planBrief?citaLine(a.planBrief):null,a.pickupNote?citaLine('Retiro a domicilio: '+a.pickupNote):null,a.ownerNote?citaLine('Nota del due\xF1o: '+a.ownerNote):null,a.shopNote?citaLine('Tu nota: '+a.shopNote):null),
+   a.sheetAttached&&a.vehicleId?attachedSheet(a):null,acts);
+  list.append(h('div',{class:'line cita st-'+(a.status==='confirmed'?'al_dia':'pronto')},h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+' \xB7 '+ecDate(a.time,CITA_WHEN)+' \xB7 '+state})),main,more));}
  return card('Citas por atender',d.appointments.length+(d.appointments.length===1?' cita':' citas'),list);}
 // B3: agenda visual del taller. Ocupaci\xF3n por hora con los cupos simult\xE1neos; en una hora libre se propone al due\xF1o
 // el horario de una cita pendiente (\xABReprogramar cita\xBB, \xE9l la acepta). Las citas completadas liberan su cupo.
@@ -152055,7 +152174,7 @@ function renderShop(root,d){
   kpi(k.budgetsWaiting,'Presupuestos sin respuesta',k.budgetsWaiting?'alert':'idle'),kpi(k.clientsDue,'Clientes con mantenimiento por hacer',k.clientsDue?'alert':'idle')),
   d.today.length?h('div',{class:'list'},...d.today.map(a=>{const st=a.status==='confirmed'?'al_dia':'pronto';return h('div',{class:'line st-'+st},h('div',{class:'who'},h('span',{class:'time',text:ecDate(a.time,{hour:'2-digit',minute:'2-digit'})}),h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+(a.plate?' \xB7 '+a.plate:'')}))),h('span',{class:'pill'},st==='al_dia'?'Confirmada':'Por confirmar'));})):h('p',{class:'note',text:'No hay citas para hoy.'}),
   d.canManage?abtn('Ver resumen del d\xEDa','ghost',['Resumen hoy']):null));
- if(d.appointments?.length)root.append(anchor(shopAppointmentsCard(d),'citas'));
+ if(d.appointments?.length)root.append(anchor(shopAppointmentsCard(d,()=>loadPanel(generation,panelVehicle)),'citas'));
  {const wi=shopWalkInCard(d);if(wi)root.append(anchor(wi,'sin-cita'));}
  {const ops=opsBoardCard(d);if(ops)root.append(anchor(ops,'tablero'));}
  if(d.orders?.length){const bar=ordersFilterBar(d);if(bar)root.append(bar);root.append(anchor(shopOrdersCard(ordersView(d)),'ordenes'));}
@@ -152562,7 +152681,7 @@ var SIGNUP_SERVICES = JSON.stringify(serviceTaxonomy.categories.map((c) => [c.id
 var connectText = (code6) => `Hola AutoMantPro, quiero entrar. C\xF3digo: ${code6}`;
 var CONNECT_TEXT = "Quiero entrar a AutoMantPro";
 var WA_ICON = `<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>`;
-var codeLink = (number2, id3, text19 = CONNECT_TEXT) => number2 ? `<a id="${id3}" class="cod-wa" href="https://wa.me/${number2}?text=${encodeURIComponent(text19)}" target="_blank" rel="noopener">${WA_ICON}<span>Conectar con WhatsApp</span></a><p class="ayuda-wa">Se abre WhatsApp con el mensaje listo. Env\xEDalo y te llega un <b>enlace para entrar</b>: t\xF3calo y listo.</p>` : "";
+var codeLink = (number2, id3, text20 = CONNECT_TEXT) => number2 ? `<a id="${id3}" class="cod-wa" href="https://wa.me/${number2}?text=${encodeURIComponent(text20)}" target="_blank" rel="noopener">${WA_ICON}<span>Conectar con WhatsApp</span></a><p class="ayuda-wa">Se abre WhatsApp con el mensaje listo. Env\xEDalo y te llega un <b>enlace para entrar</b>: t\xF3calo y listo.</p>` : "";
 function renderPilotPage(nonce2, number2 = null, visitCode = newVisitCode()) {
   const connect = connectText(visitCode);
   return `<!doctype html><html lang="es-EC"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AutoMantPro"><meta name="apple-mobile-web-app-status-bar-style" content="default">${THEME_COLOR_META}<title>Mi cuenta \xB7 AutoMantPro</title>
@@ -152909,7 +153028,7 @@ var MysqlImportedContactStore = class {
     return this.run(async (conn) => {
       let queued = 0;
       let skipped = 0;
-      const text19 = `${message2}
+      const text20 = `${message2}
 
 Si no quieres recibir m\xE1s mensajes de AutoMantPro, responde: BAJA`;
       for (const phone of phones) {
@@ -152919,7 +153038,7 @@ Si no quieres recibir m\xE1s mensajes de AutoMantPro, responde: BAJA`;
           continue;
         }
         await conn.query("UPDATE `ImportedContact` SET status = 'approved', contactedAt = UTC_TIMESTAMP(3) WHERE id = ?", [contact.id]);
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'contact.reactivation', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID39(), `reactivation:${createHash15("sha256").update(phone).digest("hex").slice(0, 40)}`, phone, JSON.stringify({ message: text19 })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'contact.reactivation', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID39(), `reactivation:${createHash15("sha256").update(phone).digest("hex").slice(0, 40)}`, phone, JSON.stringify({ message: text20 })]);
         await conn.query("INSERT INTO `AuditLog` (id, eventType, entityType, entityId, `after`, createdAt) VALUES (?, 'contact.reactivation.queued', 'ImportedContact', ?, ?, UTC_TIMESTAMP(3))", [randomUUID39(), contact.id, JSON.stringify({ approvedBy })]);
         queued++;
       }
@@ -153305,8 +153424,8 @@ async function ownerZone(conn, userId) {
 var MIN_LISTED = 5;
 function inviteLink(name) {
   const site3 = (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
-  const text19 = "Hola, " + name + ". Quiero agendar una cita para mi veh\xEDculo y gestionarla con ustedes por automantpro.app (cita, presupuesto que apruebo, orden de trabajo e historial). El registro del taller es gratis: " + site3 + "/cuenta#crear";
-  return "https://wa.me/?text=" + encodeURIComponent(text19);
+  const text20 = "Hola, " + name + ". Quiero agendar una cita para mi veh\xEDculo y gestionarla con ustedes por automantpro.app (cita, presupuesto que apruebo, orden de trabajo e historial). El registro del taller es gratis: " + site3 + "/cuenta#crear";
+  return "https://wa.me/?text=" + encodeURIComponent(text20);
 }
 var ShopDirectoryStore = class {
   connect;
@@ -153876,14 +153995,14 @@ function number(raw, sep) {
     return NaN;
   return Number(t);
 }
-function parseCatalogCsv(text19) {
+function parseCatalogCsv(text20) {
   const problems = [];
-  if (text19.length > CSV_MAX_CHARS)
+  if (text20.length > CSV_MAX_CHARS)
     return { rows: [], problems: [{ line: 0, reason: "El archivo es muy grande. Divide el cat\xE1logo en partes de hasta 500 productos." }] };
-  const lines = text19.replace(/^﻿/, "").split(/\r?\n/);
+  const lines = text20.replace(/^﻿/, "").split(/\r?\n/);
   const firstData = lines.find((l) => l.trim() !== "") ?? "";
   const sep = (firstData.match(/;/g)?.length ?? 0) >= (firstData.match(/,/g)?.length ?? 0) && firstData.includes(";") ? ";" : ",";
-  const rows75 = [];
+  const rows76 = [];
   const seen = /* @__PURE__ */ new Map();
   let headerChecked = false;
   lines.forEach((raw, index) => {
@@ -153923,13 +154042,13 @@ function parseCatalogCsv(text19) {
     if (seen.has(key2))
       return void bad2(`El producto ya aparece en la l\xEDnea ${seen.get(key2)}. Cada producto va una sola vez.`);
     seen.set(key2, line2);
-    rows75.push({ line: line2, name, price, stock, make: make || null, model: model || null, yearFrom, yearTo, ...componentId ? { componentId } : {}, ...partBrand ? { partBrand } : {}, ...partCode ? { partCode } : {}, ...oemCode ? { oemCode } : {} });
+    rows76.push({ line: line2, name, price, stock, make: make || null, model: model || null, yearFrom, yearTo, ...componentId ? { componentId } : {}, ...partBrand ? { partBrand } : {}, ...partCode ? { partCode } : {}, ...oemCode ? { oemCode } : {} });
   });
-  if (rows75.length > CSV_MAX_ROWS)
+  if (rows76.length > CSV_MAX_ROWS)
     problems.push({ line: 0, reason: `M\xE1ximo ${CSV_MAX_ROWS} productos por carga. Divide el archivo.` });
-  if (!rows75.length && !problems.length)
+  if (!rows76.length && !problems.length)
     problems.push({ line: 0, reason: "El archivo no tiene productos." });
-  return { rows: rows75, problems };
+  return { rows: rows76, problems };
 }
 
 // packages/api/dist/interfaces/catalog-tariff.routes.js
@@ -154264,8 +154383,8 @@ function newTransferCode() {
     out += INVITE_ALPHABET[randomBytes13(1)[0] % 31];
   return `V-${out}`;
 }
-function normalizeTransferCode(text19) {
-  const plain2 = text19.trim().toUpperCase().replace(/^V-?/, "").replace(/\s+/g, "");
+function normalizeTransferCode(text20) {
+  const plain2 = text20.trim().toUpperCase().replace(/^V-?/, "").replace(/\s+/g, "");
   return plain2.length === 8 && [...plain2].every((c) => INVITE_ALPHABET.includes(c)) ? `V-${plain2}` : null;
 }
 var label2 = (v) => [v.make, v.model, v.year].filter(Boolean).join(" ") + (v.plate ? ` (${String(v.plate)})` : "");
@@ -154382,11 +154501,11 @@ var VehicleTransferStore = class {
     await conn.query("UPDATE `VehicleTransfer` SET status = 'used', toUserId = ?, usedAt = UTC_TIMESTAMP(3) WHERE id = ?", [buyerId, transfer.id]);
     await conn.query("UPDATE `VehicleTransfer` SET status = 'cancelled' WHERE vehicleId = ? AND status = 'pending' AND id <> ?", [vehicleId, transfer.id]);
     const [services] = await rows45(conn, "SELECT COUNT(*) AS n FROM `VehicleServiceRecord` WHERE vehicleId = ?", [vehicleId]);
-    const text19 = label2(vehicle);
+    const text20 = label2(vehicle);
     await this.audit(conn, buyerId, "dueno", "vehicle.transfer.completed", "Vehicle", vehicleId, { transferId: String(transfer.id), fromUserId: sellerId, toUserId: buyerId, appointmentsCancelled: Number(upcoming[0].affectedRows ?? 0) });
-    await this.notify(conn, sellerId, `transfer:${String(transfer.id)}:from`, "vehicle.transfer", `\u{1F511} Tu ${text19} pas\xF3 a otra cuenta con el c\xF3digo de cambio de propietario. Ya no lo ver\xE1s en tu panel ni podr\xE1s gestionarlo.`);
-    await this.notify(conn, buyerId, `transfer:${String(transfer.id)}:to`, "vehicle.transfer", `\u{1F511} Recibiste el ${text19} con su historial de servicios. Est\xE1 en tu panel. Los recordatorios por WhatsApp de este veh\xEDculo empiezan apagados: act\xEDvalos cuando quieras.`);
-    return { vehicleId, vehicleLabel: text19, services: Number(services?.n ?? 0) };
+    await this.notify(conn, sellerId, `transfer:${String(transfer.id)}:from`, "vehicle.transfer", `\u{1F511} Tu ${text20} pas\xF3 a otra cuenta con el c\xF3digo de cambio de propietario. Ya no lo ver\xE1s en tu panel ni podr\xE1s gestionarlo.`);
+    await this.notify(conn, buyerId, `transfer:${String(transfer.id)}:to`, "vehicle.transfer", `\u{1F511} Recibiste el ${text20} con su historial de servicios. Est\xE1 en tu panel. Los recordatorios por WhatsApp de este veh\xEDculo empiezan apagados: act\xEDvalos cuando quieras.`);
+    return { vehicleId, vehicleLabel: text20, services: Number(services?.n ?? 0) };
   }
   async notify(conn, recipient, dedup, kind, message2) {
     await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID46(), dedup.slice(0, 191), recipient, kind, JSON.stringify({ message: message2 })]);
@@ -154568,7 +154687,7 @@ async function registerComprobanteRoutes(app2, deps) {
   app2.get("/pilot/print", { preHandler: [pilot] }, async (request, reply) => {
     const nonce2 = randomBytes14(16).toString("base64");
     const headers = (r) => r.header("Cache-Control", "no-store").header("Referrer-Policy", "no-referrer").header("X-Content-Type-Options", "nosniff").header("Content-Security-Policy", `default-src 'none'; style-src 'nonce-${nonce2}'; script-src 'nonce-${nonce2}'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).type("text/html; charset=utf-8");
-    const gone = (code6, text19) => headers(reply).code(code6).send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>AutoMantPro</title><p>${text19}</p></html>`);
+    const gone = (code6, text20) => headers(reply).code(code6).send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex"><title>AutoMantPro</title><p>${text20}</p></html>`);
     const ticket = external_exports.string().min(20).max(1500).safeParse(request.query.t);
     let claims;
     try {
@@ -154755,8 +154874,8 @@ async function ownShopId(userId) {
   let conn = null;
   try {
     conn = await openConnection();
-    const [rows75] = await conn.query("SELECT s.id FROM `Shop` s JOIN `User` u ON u.id = s.userId WHERE s.userId = ? AND u.role = 'taller' AND u.deletedAt IS NULL LIMIT 1", [userId]);
-    const first = rows75[0];
+    const [rows76] = await conn.query("SELECT s.id FROM `Shop` s JOIN `User` u ON u.id = s.userId WHERE s.userId = ? AND u.role = 'taller' AND u.deletedAt IS NULL LIMIT 1", [userId]);
+    const first = rows76[0];
     return first ? String(first.id) : null;
   } finally {
     await conn?.end().catch(() => void 0);
@@ -154795,10 +154914,10 @@ function registerShopComponentImportRoutes(app2, deps) {
       const view2 = { fatal: preview.fatal, counts: preview.counts, lines: preview.lines.slice(0, 300).map((l) => ({ line: l.line, status: l.status, errors: l.errors, componentId: l.row?.componentId ?? null, marca: l.row?.marca ?? null, modelo: l.row?.modelo ?? null, referencial: l.row?.referencial ?? null })) };
       if (body.action === "preview")
         return { data: { preview: view2, saved: 0 }, error: null };
-      const rows75 = rowsToSave(preview);
-      if (preview.fatal || !rows75.length)
+      const rows76 = rowsToSave(preview);
+      if (preview.fatal || !rows76.length)
         return reply.code(422).send({ data: { preview: view2, saved: 0 }, error: { code: "NOTHING_TO_SAVE" } });
-      return { data: { preview: view2, saved: await store.save(rows75, { userId: request.userId, role: "taller" }, shopId) }, error: null };
+      return { data: { preview: view2, saved: await store.save(rows76, { userId: request.userId, role: "taller" }, shopId) }, error: null };
     } catch (err4) {
       const code6 = err4.code;
       return reply.code(code6 === "ER_NO_SUCH_TABLE" ? 503 : 502).send({ data: null, error: { code: code6 === "ER_NO_SUCH_TABLE" ? "SCHEMA_OUTDATED" : "UNAVAILABLE" } });
@@ -154847,8 +154966,8 @@ var ShopPrivacyStore = class {
       const shop = await this.care.actingShop(conn, userId, role);
       const canManage = Boolean(shop.isOwner || shop.isAdmin);
       try {
-        const [rows75] = await conn.query("SELECT showOwnerName FROM `Shop` WHERE id = ?", [shop.id]);
-        return { available: true, showOwnerName: Number(rows75[0]?.showOwnerName ?? 0) === 1, canManage };
+        const [rows76] = await conn.query("SELECT showOwnerName FROM `Shop` WHERE id = ?", [shop.id]);
+        return { available: true, showOwnerName: Number(rows76[0]?.showOwnerName ?? 0) === 1, canManage };
       } catch (err4) {
         if (err4.code !== "ER_BAD_FIELD_ERROR")
           throw err4;
@@ -155781,8 +155900,8 @@ var OrderMessageStore = class {
   send(userId, role, number2, body) {
     return withConnection(this.connect, async (conn) => {
       const order = await this.order(conn, userId, role, number2);
-      const text19 = body.trim();
-      if (!text19 || text19.length > 500)
+      const text20 = body.trim();
+      if (!text20 || text20.length > 500)
         return fail2("INVALID_MESSAGE", "Escribe un mensaje de hasta 500 caracteres.", 422);
       if (CLOSED.includes(order.status))
         return fail2("ORDER_CLOSED", "La orden ya est\xE1 cerrada: los mensajes quedan solo para consulta.");
@@ -155792,17 +155911,17 @@ var OrderMessageStore = class {
       if (Number(recent?.n ?? 0) >= MAX_PER_10_MIN2)
         return fail2("TOO_MANY_MESSAGES", "Enviaste muchos mensajes seguidos. Espera unos minutos.", 429);
       const id3 = randomUUID54();
-      await conn.query("INSERT INTO `WorkOrderMessage` (id, workOrderId, authorId, side, body, createdAt) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, order.id, userId, order.side, text19]);
+      await conn.query("INSERT INTO `WorkOrderMessage` (id, workOrderId, authorId, side, body, createdAt) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP(3))", [id3, order.id, userId, order.side, text20]);
       const recipients = order.side === "taller" ? [order.ownerId, ...await fleetManagers(conn, order.vehicleId)] : [order.shopUserId];
       const from = order.side === "taller" ? `de ${order.shopName}` : "del cliente";
-      const short6 = text19.length > 200 ? `${text19.slice(0, 197)}\u2026` : text19;
+      const short6 = text20.length > 200 ? `${text20.slice(0, 197)}\u2026` : text20;
       for (const recipient of new Set(recipients)) {
         if (recipient === userId)
           continue;
         await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, status) VALUES (?, ?, ?, 'order.message', ?, 'panel') ON DUPLICATE KEY UPDATE id = id", [randomUUID54(), `ordermsg:${id3}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u{1F4AC} Mensaje ${from} en ${code5(number2)}: \xAB${short6}\xBB` })]);
       }
-      if (MENTION.test(text19)) {
-        const question = text19.replace(MENTION, " ").trim() || "Hola";
+      if (MENTION.test(text20)) {
+        const question = text20.replace(MENTION, " ").trim() || "Hola";
         await new MysqlInboundWebhookStore(this.connect).enqueue({ wamid: `pilot_mention_${id3}`, phone: "000000", payload: { channel: "pilot", userId, message: question, orderThread: number2 } });
       }
       return { code: code5(number2), canWrite: true, items: await this.items(conn, order, userId) };
@@ -156419,10 +156538,11 @@ init_shop_indicators();
 init_supply_store();
 init_appointment_capacity();
 init_record_photos();
-import { randomUUID as randomUUID58 } from "node:crypto";
+import { randomUUID as randomUUID59 } from "node:crypto";
 
 // packages/api/dist/infrastructure/messaging/plan-records.js
 var rows49 = async (c, sql, args = []) => (await c.query(sql, args))[0];
+var PART_KINDS = ["fluido", "repuesto", "consumible"];
 var SHOP_EDIT_DAYS = 30;
 var text11 = (v, max) => {
   const s = typeof v === "string" ? v.trim().replace(/\s+/g, " ") : "";
@@ -156437,9 +156557,12 @@ function cleanFields(input) {
   for (const p of parts) {
     const name = text11(p?.name, 80);
     const qty = Number(p?.qty ?? 1);
-    if (!name || !Number.isInteger(qty) || qty < 1 || qty > 99)
+    const unit = text11(p?.unit, 8);
+    if (!name || !(qty > 0 && qty < 1e3) || (Number.isInteger(qty) ? qty > 99 && unit === null : unit === null))
       return null;
-    cleanParts.push({ name, brand: text11(p?.brand, 60), code: text11(p?.code, 40), qty });
+    const spec = text11(p?.spec, 120);
+    const kind = PART_KINDS.find((k) => k === p?.kind);
+    cleanParts.push({ name, brand: text11(p?.brand, 60), code: text11(p?.code, 40), qty, ...unit ? { unit } : {}, ...spec ? { spec } : {}, ...kind ? { kind } : {} });
   }
   const cost = input.costUsd === null || input.costUsd === void 0 ? null : Number(input.costUsd);
   if (cost !== null && (!Number.isFinite(cost) || cost < 0 || cost > 1e5))
@@ -156453,6 +156576,9 @@ function cleanFields(input) {
     return null;
   if (typeof input.detail === "string" && input.detail.trim().length > 500)
     return null;
+  const timeMin = input.timeMin === null || input.timeMin === void 0 ? null : Number(input.timeMin);
+  if (timeMin !== null && (!Number.isInteger(timeMin) || timeMin < 1 || timeMin > 1440))
+    return null;
   return {
     detail: text11(input.detail, 500),
     parts: cleanParts,
@@ -156463,11 +156589,14 @@ function cleanFields(input) {
     nextDueAt: ymd(input.nextDueAt),
     nextDueKm: nextKm,
     operation: text11(input.operation, 600),
-    procedureRef: text11(input.procedureRef, 200)
+    procedureRef: text11(input.procedureRef, 200),
+    tools: text11(input.tools, 300),
+    timeMin,
+    torque: text11(input.torque, 300)
   };
 }
 function hasFields(f) {
-  return Boolean(f.detail || f.parts.length || f.costUsd !== null || f.shopName || f.technician || f.finding || f.nextDueAt || f.nextDueKm !== null || f.operation || f.procedureRef);
+  return Boolean(f.detail || f.parts.length || f.costUsd !== null || f.shopName || f.technician || f.finding || f.nextDueAt || f.nextDueKm !== null || f.operation || f.procedureRef || f.tools || f.timeMin !== null || f.torque);
 }
 function canEditRecord(record, viewer, now = Date.now()) {
   if (viewer.role === "dueno")
@@ -156499,7 +156628,7 @@ var parseParts = (v) => {
 };
 async function listPlanRecords(conn, vehicleId, viewer) {
   const queries = [
-    "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
+    "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200"
   ];
@@ -156529,6 +156658,10 @@ async function listPlanRecords(conn, vehicleId, viewer) {
     nextDueKm: r.nextDueKm === null || r.nextDueKm === void 0 ? null : Number(r.nextDueKm),
     operation: r.operation ? String(r.operation) : null,
     procedureRef: r.procedureRef ? String(r.procedureRef) : null,
+    tools: r.tools ? String(r.tools) : null,
+    timeMin: r.timeMin === null || r.timeMin === void 0 ? null : Number(r.timeMin),
+    // El par de apriete es de taller y técnico: el dueño no lo ve.
+    torque: viewer.role === "taller" && r.torque ? String(r.torque) : null,
     appointment: r.appointmentId ? `C-${String(r.appointmentId).replace(/-/g, "").slice(0, 6).toUpperCase()}` : null,
     canEdit: canEditRecord(r, viewer),
     editedAt: ecDay4(r.updatedAt),
@@ -156637,13 +156770,239 @@ init_component_sources2();
 init_component_source_store();
 init_recommendations();
 init_entitlements();
+
+// packages/api/dist/infrastructure/messaging/appointment-edit-store.js
+init_catalogs();
+init_messages();
+init_apply();
+init_appointment_capacity();
+import { randomUUID as randomUUID56 } from "node:crypto";
+var rows51 = async (c, sql, args = []) => (await c.query(sql, args))[0];
+var AppointmentEditError = class extends Error {
+  code;
+  constructor(code6) {
+    super(code6);
+    this.code = code6;
+  }
+};
+var fail26 = (code6) => {
+  throw new AppointmentEditError(code6);
+};
+var PROPOSED_VISIT = "Visita propuesta por el taller";
+var ASKED_BY_OWNER = "Cita pedida por el due\xF1o";
+var OWNER_FIELDS = /* @__PURE__ */ new Set(["date", "time", "services", "planServiceIds", "shareSheet", "sharePlan", "pickupNote", "ownerNote"]);
+var SHOP_FIELDS = /* @__PURE__ */ new Set(["services", "planServiceIds", "shopNote"]);
+var KNOWN_SERVICE = new Map(serviceTaxonomy.categories.flatMap((c) => c.subservices.map((s) => [s.id, s.name])));
+var text12 = (v, max) => {
+  const s = typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+  return s ? s.slice(0, max) : null;
+};
+var parseList = (v) => {
+  try {
+    const l = typeof v === "string" ? JSON.parse(v) : v;
+    return Array.isArray(l) ? l.map(String) : [];
+  } catch {
+    return [];
+  }
+};
+var refOf = (id3) => `C-${String(id3).replace(/-/g, "").slice(0, 6).toUpperCase()}`;
+var vehicleOf2 = (r) => [r.make, r.model, r.year].filter(Boolean).join(" ");
+var ecParts = (d) => {
+  const x = new Date(new Date(d).getTime() - 5 * 36e5).toISOString();
+  return { date: x.slice(0, 10), time: x.slice(11, 16) };
+};
+var AppointmentEditStore = class {
+  deps;
+  constructor(deps) {
+    this.deps = deps;
+  }
+  async run(work, transaction = false) {
+    const c = await (this.deps.connect ?? openConnection)();
+    try {
+      if (transaction)
+        await c.query("START TRANSACTION");
+      const out = await work(c);
+      if (transaction)
+        await c.query("COMMIT");
+      return out;
+    } catch (err4) {
+      if (transaction)
+        await c.query("ROLLBACK").catch(() => void 0);
+      throw err4;
+    } finally {
+      await c.end().catch(() => void 0);
+    }
+  }
+  /** La cita con quien mira como dueño de ella o como su taller; null si no le corresponde. */
+  async load(c, userId, role, ref4, lock) {
+    const prefix = /^C-([0-9A-F]{6})$/i.exec(ref4.trim())?.[1]?.toLowerCase();
+    if (!prefix)
+      return fail26("NOT_FOUND");
+    const base = "SELECT a.id, a.ownerId, a.vehicleId, a.shopId, a.scheduledAt, a.status, a.summary, a.services, v.make, v.model, v.year FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE REPLACE(a.id, '-', '') LIKE ? AND a.status IN ('pending', 'confirmed')";
+    const [a] = await rows51(c, `${base}${lock ? " FOR UPDATE" : ""}`, [`${prefix}%`]);
+    if (!a)
+      return fail26("NOT_FOUND");
+    const [shop] = await rows51(c, "SELECT id, userId, name FROM `Shop` WHERE id = ?", [a.shopId]);
+    if (!shop)
+      return fail26("NOT_FOUND");
+    if (role === "dueno") {
+      if (String(a.ownerId) !== userId)
+        return fail26("NOT_FOUND");
+      return { a, shop, actor: "dueno" };
+    }
+    const own2 = (await rows51(c, "SELECT id FROM `Shop` WHERE userId = ? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId = ? AND status = 'active'", [userId, userId])).some((s) => String(s.id) === String(a.shopId));
+    if (!own2)
+      return fail26("NOT_FOUND");
+    return { a, shop, actor: "taller" };
+  }
+  async extras(c, id3) {
+    const flag = (v) => v === null || v === void 0 ? null : Number(v) === 1;
+    const attempts = [
+      "SELECT planServiceIds, shareSheet, sharePlan, pickupNote, ownerNote, shopNote FROM `Appointment` WHERE id = ?",
+      "SELECT planServiceIds, shareSheet, sharePlan, pickupNote FROM `Appointment` WHERE id = ?",
+      "SELECT NULL AS planServiceIds FROM `Appointment` WHERE id = ?"
+    ];
+    for (const sql of attempts) {
+      try {
+        const [r] = await rows51(c, sql, [id3]);
+        return { planIds: parseList(r?.planServiceIds), shareSheet: flag(r?.shareSheet), sharePlan: flag(r?.sharePlan), pickupNote: r?.pickupNote ? String(r.pickupNote) : null, ownerNote: r?.ownerNote ? String(r.ownerNote) : null, shopNote: r?.shopNote ? String(r.shopNote) : null };
+      } catch (err4) {
+        if (err4.code !== "ER_BAD_FIELD_ERROR")
+          throw err4;
+      }
+    }
+    return { planIds: [], shareSheet: null, sharePlan: null, pickupNote: null, ownerNote: null, shopNote: null };
+  }
+  async detail(userId, role, ref4) {
+    return this.run(async (c) => {
+      const { a, shop, actor } = await this.load(c, userId, role, ref4, false);
+      const x = await this.extras(c, a.id);
+      const [vehicle] = await rows51(c, "SELECT * FROM `Vehicle` WHERE id = ?", [a.vehicleId]);
+      const options = vehicle ? await this.deps.planOptions(c, vehicle) : [];
+      const when16 = ecParts(a.scheduledAt);
+      const proposed = a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT);
+      const inShop = (await rows51(c, "SELECT id FROM `WorkOrder` WHERE appointmentId = ? AND status <> 'cancelada' LIMIT 1", [a.id])).length > 0;
+      const locked = inShop ? "El veh\xEDculo ya ingres\xF3 con esta cita: lo que falta se gestiona en la orden." : proposed && actor === "dueno" ? "El taller propuso otra fecha: ac\xE9ptala o rech\xE1zala antes de editar." : null;
+      const open2 = locked === null;
+      const names = new Map(options.map((o) => [o.serviceId, o.name]));
+      const services = parseList(a.services);
+      return {
+        ref: refOf(a.id),
+        status: String(a.status),
+        proposed,
+        vehicle: vehicleOf2(a),
+        shopName: String(shop.name),
+        counterpart: actor === "dueno" ? "taller" : "dueno",
+        scheduledAt: new Date(a.scheduledAt).toISOString(),
+        ...when16,
+        services: services.length ? services : String(a.summary ?? "").startsWith(ASKED_BY_OWNER) ? String(a.summary).slice(ASKED_BY_OWNER.length + 1).split(",").map((s) => s.trim()).filter(Boolean) : [],
+        planPicked: x.planIds.filter((id3) => names.has(id3) || KNOWN_SERVICE.has(id3) || id3.startsWith("custom-")),
+        planOptions: options,
+        shareSheet: x.shareSheet,
+        sharePlan: x.sharePlan,
+        pickupNote: x.pickupNote,
+        ownerNote: x.ownerNote,
+        shopNote: x.shopNote,
+        editable: { date: open2 && actor === "dueno", services: open2, plan: open2, attachments: open2 && actor === "dueno", pickup: open2 && actor === "dueno", ownerNote: open2 && actor === "dueno", shopNote: open2 && actor === "taller" },
+        locked
+      };
+    });
+  }
+  async edit(userId, role, ref4, input) {
+    const allowed = role === "dueno" ? OWNER_FIELDS : SHOP_FIELDS;
+    const sent = Object.keys(input).filter((k) => input[k] !== void 0);
+    if (!sent.length)
+      return fail26("INVALID_APPOINTMENT_EDIT");
+    if (sent.some((k) => !allowed.has(k)))
+      return fail26("FORBIDDEN");
+    if (input.date === void 0 !== (input.time === void 0))
+      return fail26("INVALID_APPOINTMENT_EDIT");
+    const services = input.services === void 0 ? void 0 : [...new Set(input.services.map((s) => text12(s, 60)).filter((s) => s !== null))].slice(0, 8);
+    if (services && !services.length)
+      return fail26("INVALID_APPOINTMENT_EDIT");
+    return this.run(async (c) => {
+      const { a, shop, actor } = await this.load(c, userId, role, ref4, true);
+      if ((await rows51(c, "SELECT id FROM `WorkOrder` WHERE appointmentId = ? AND status <> 'cancelada' LIMIT 1", [a.id])).length)
+        return fail26("APPOINTMENT_IN_SHOP");
+      if (actor === "dueno" && a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT))
+        return fail26("APPOINTMENT_PROPOSED_FIRST");
+      const label5 = vehicleOf2(a);
+      const changed2 = [];
+      const sets = [];
+      const args = [];
+      const set = (column2, value2, what) => {
+        sets.push(`${column2} = ?`);
+        args.push(value2);
+        changed2.push(what);
+      };
+      let movedTo = null;
+      if (input.date !== void 0 && input.time !== void 0) {
+        const at = parseEcDateTime(input.date, input.time);
+        if (!at || at.getTime() <= Date.now() || at.getTime() > Date.now() + 90 * 864e5)
+          return fail26("INVALID_PROPOSED_DATE");
+        if (at.getTime() !== new Date(a.scheduledAt).getTime()) {
+          await assertShopOpen(c, String(a.shopId), input.date, input.time);
+          await ensureShopSlot(c, String(a.shopId), at, 60, String(a.id));
+          set("scheduledAt", at, "la fecha y la hora");
+          movedTo = at;
+          sets.push("status = 'pending'");
+        }
+      }
+      if (services) {
+        set("services", JSON.stringify(services), "los servicios");
+        if (String(a.summary ?? "").startsWith(ASKED_BY_OWNER)) {
+          sets.push("summary = ?");
+          args.push(`${ASKED_BY_OWNER}: ${services.join(", ")}`.slice(0, 191));
+        }
+      }
+      if (input.planServiceIds !== void 0) {
+        const picked = [...new Set(input.planServiceIds.map(String))].filter((s) => KNOWN_SERVICE.has(s) || s.startsWith("custom-")).slice(0, 80);
+        set("planServiceIds", picked.length ? JSON.stringify(picked) : null, "los elementos del plan");
+      }
+      if (input.shareSheet !== void 0)
+        set("shareSheet", input.shareSheet ? 1 : 0, "la ficha adjunta");
+      if (input.sharePlan !== void 0)
+        set("sharePlan", input.sharePlan ? 1 : 0, "el plan adjunto");
+      if (input.pickupNote !== void 0) {
+        const note = input.pickupNote === null || input.pickupNote.trim() === "" ? null : await resolvePickup(c, String(a.shopId), input.pickupNote);
+        set("pickupNote", note, "el retiro a domicilio");
+      }
+      if (input.ownerNote !== void 0)
+        set("ownerNote", text12(input.ownerNote, 300), "la nota del due\xF1o");
+      if (input.shopNote !== void 0)
+        set("shopNote", text12(input.shopNote, 300), "la nota del taller");
+      if (!changed2.length)
+        return { ref: refOf(a.id), changed: [], message: "No hay cambios que guardar." };
+      try {
+        await c.query(`UPDATE \`Appointment\` SET ${sets.join(", ")}, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?`, [...args, a.id]);
+      } catch (err4) {
+        if (err4.code === "ER_BAD_FIELD_ERROR")
+          return fail26("FEATURE_UPDATE_PENDING");
+        throw err4;
+      }
+      const list7 = changed2.length === 1 ? changed2[0] : `${changed2.slice(0, -1).join(", ")} y ${changed2.at(-1)}`;
+      const code6 = refOf(a.id);
+      const when16 = movedTo ? ` Nueva fecha: ${formatEcDateTime(movedTo)}; queda por confirmar.` : "";
+      if (actor === "dueno") {
+        await c.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'local.booking', ?)", [randomUUID56(), `appt-edit:${String(a.id)}:${Date.now()}`, shop.userId, JSON.stringify({ message: `\u270F\uFE0F El due\xF1o cambi\xF3 ${list7} de la cita ${code6} (${label5}).${when16}
+Rev\xEDsala en tu panel (Citas por atender).${movedTo ? ` Confirma con: Confirmar ${code6}.` : ""}` })]);
+      } else {
+        await c.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.visit', ?)", [randomUUID56(), `appt-edit:${String(a.id)}:${Date.now()}`, a.ownerId, JSON.stringify({ message: `\u270F\uFE0F ${String(shop.name)} actualiz\xF3 ${list7} de tu cita ${code6} (${label5}). Rev\xEDsala en tu panel (Citas).` })]);
+      }
+      await c.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'appointment.edit', ?, ?, 'Appointment', ?, ?, UTC_TIMESTAMP(3))", [randomUUID56(), userId, actor, a.id, JSON.stringify({ changed: changed2 })]);
+      return { ref: code6, changed: changed2, message: `Cita ${code6} actualizada: ${list7}. Avisamos ${actor === "dueno" ? "al taller" : "al due\xF1o"}.${when16}` };
+    }, true);
+  }
+};
+
+// packages/api/dist/infrastructure/messaging/pilot-panel-store.js
 init_fleet_access();
 init_vehicle_care_store();
 init_order_ready();
 init_budget_review();
 
 // packages/api/dist/infrastructure/messaging/operations-board.js
-var rows51 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+var rows52 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var DAY2 = 864e5;
 var STAGE_MAX_DAYS = { recepcion: 1, presupuesto_enviado: 2, rechazado: 3, aprobado: 2, en_ejecucion: 5, esperando_repuesto: 7, lista: 3 };
 async function orderPace(conn, orders, now = /* @__PURE__ */ new Date()) {
@@ -156651,7 +157010,7 @@ async function orderPace(conn, orders, now = /* @__PURE__ */ new Date()) {
   const open2 = orders.filter((o) => !["cerrada", "cancelada"].includes(o.status));
   if (!open2.length)
     return out;
-  const moved = new Map((await rows51(conn, "SELECT entityId, MAX(createdAt) AS at FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId IN (?) GROUP BY entityId", [open2.map((o) => o.id)])).map((r) => [String(r.entityId), new Date(String(r.at))]));
+  const moved = new Map((await rows52(conn, "SELECT entityId, MAX(createdAt) AS at FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId IN (?) GROUP BY entityId", [open2.map((o) => o.id)])).map((r) => [String(r.entityId), new Date(String(r.at))]));
   const today = now.toISOString().slice(0, 10);
   for (const o of open2) {
     const created = o.createdAt ? new Date(String(o.createdAt instanceof Date ? o.createdAt.toISOString() : o.createdAt)) : now;
@@ -156667,12 +157026,12 @@ async function orderPace(conn, orders, now = /* @__PURE__ */ new Date()) {
 }
 
 // packages/api/dist/infrastructure/messaging/vehicle-archive.js
-import { randomUUID as randomUUID56 } from "node:crypto";
-var rows52 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+import { randomUUID as randomUUID57 } from "node:crypto";
+var rows53 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var err3 = (code6) => Object.assign(new Error(code6), { code: code6 });
 var archivedSql = "SELECT v.id, v.make, v.model, v.year, v.plate, v.deletedAt, (SELECT a.reason FROM `AuditLog` a WHERE a.entityType = 'Vehicle' AND a.entityId = v.id AND a.eventType = 'vehicle.archived' ORDER BY a.createdAt DESC LIMIT 1) AS reason FROM `Vehicle` v WHERE v.userId = ? AND v.fleetId IS NULL AND v.deletedAt IS NOT NULL AND EXISTS (SELECT 1 FROM `AuditLog` a WHERE a.entityType = 'Vehicle' AND a.entityId = v.id AND a.eventType = 'vehicle.archived' AND a.actorUserId = ?)";
 async function archivedVehicles(conn, userId) {
-  return (await rows52(conn, `${archivedSql} ORDER BY v.deletedAt DESC LIMIT 20`, [userId, userId])).map((v) => ({
+  return (await rows53(conn, `${archivedSql} ORDER BY v.deletedAt DESC LIMIT 20`, [userId, userId])).map((v) => ({
     id: String(v.id),
     label: `${String(v.make)} ${String(v.model)} ${String(v.year)}`,
     plate: v.plate ? String(v.plate) : null,
@@ -156681,21 +157040,21 @@ async function archivedVehicles(conn, userId) {
   }));
 }
 async function archiveVehicle(conn, userId, vehicleId, reason) {
-  const [v] = await rows52(conn, "SELECT id, make, model, year FROM `Vehicle` WHERE id = ? AND userId = ? AND fleetId IS NULL AND deletedAt IS NULL FOR UPDATE", [vehicleId, userId]);
+  const [v] = await rows53(conn, "SELECT id, make, model, year FROM `Vehicle` WHERE id = ? AND userId = ? AND fleetId IS NULL AND deletedAt IS NULL FOR UPDATE", [vehicleId, userId]);
   if (!v)
     throw err3("NOT_FOUND");
-  if ((await rows52(conn, "SELECT id FROM `WorkOrder` WHERE vehicleId = ? AND status NOT IN ('cerrada','cancelada') LIMIT 1", [vehicleId])).length)
+  if ((await rows53(conn, "SELECT id FROM `WorkOrder` WHERE vehicleId = ? AND status NOT IN ('cerrada','cancelada') LIMIT 1", [vehicleId])).length)
     throw err3("ORDER_OPEN");
   await conn.query("UPDATE `Vehicle` SET deletedAt = CURRENT_TIMESTAMP(3), remindersOptIn = FALSE, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [vehicleId]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'vehicle.archived', ?, 'dueno', 'Vehicle', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID56(), userId, vehicleId, reason]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, reason, createdAt) VALUES (?, 'vehicle.archived', ?, 'dueno', 'Vehicle', ?, '{}', ?, UTC_TIMESTAMP(3))", [randomUUID57(), userId, vehicleId, reason]);
   return { message: `${String(v.make)} ${String(v.model)} ${String(v.year)} archivado. Su historial se conserva; lo reactivas cuando quieras desde \xABVeh\xEDculos archivados\xBB.` };
 }
 async function reactivateVehicle(conn, userId, vehicleId) {
-  const [v] = await rows52(conn, `${archivedSql} AND v.id = ? FOR UPDATE`, [userId, userId, vehicleId]);
+  const [v] = await rows53(conn, `${archivedSql} AND v.id = ? FOR UPDATE`, [userId, userId, vehicleId]);
   if (!v)
     throw err3("NOT_FOUND");
   await conn.query("UPDATE `Vehicle` SET deletedAt = NULL, updatedAt = CURRENT_TIMESTAMP(3) WHERE id = ?", [vehicleId]);
-  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'vehicle.reactivated', ?, 'dueno', 'Vehicle', ?, '{}', UTC_TIMESTAMP(3))", [randomUUID56(), userId, vehicleId]);
+  await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'vehicle.reactivated', ?, 'dueno', 'Vehicle', ?, '{}', UTC_TIMESTAMP(3))", [randomUUID57(), userId, vehicleId]);
   return { vehicleId, message: `${String(v.make)} ${String(v.model)} ${String(v.year)} volvi\xF3 a tu garaje con su historial. Activa los recordatorios si los quieres.` };
 }
 
@@ -156726,8 +157085,8 @@ init_reminder_done();
 init_apply();
 init_shop_vehicle_access();
 init_catalogs();
-import { randomUUID as randomUUID57 } from "node:crypto";
-var rows53 = async (c, sql, args = []) => (await c.query(sql, args))[0];
+import { randomUUID as randomUUID58 } from "node:crypto";
+var rows54 = async (c, sql, args = []) => (await c.query(sql, args))[0];
 var PlanOverrideError = class extends Error {
   code;
   constructor(code6) {
@@ -156749,7 +157108,7 @@ var VehiclePlanOverrideStore = class {
     }
   }
   async list(vehicleId) {
-    return this.run(async (c) => rows53(c, "SELECT o.*, s.name AS shopName FROM `VehiclePlanOverride` o LEFT JOIN `Shop` s ON s.id = o.shopId WHERE o.vehicleId = ?", [vehicleId]));
+    return this.run(async (c) => rows54(c, "SELECT o.*, s.name AS shopName FROM `VehiclePlanOverride` o LEFT JOIN `Shop` s ON s.id = o.shopId WHERE o.vehicleId = ?", [vehicleId]));
   }
   async recordLastService(userId, role, input) {
     const fields = cleanFields(input);
@@ -156758,10 +157117,10 @@ var VehiclePlanOverrideStore = class {
     if (!Number.isInteger(input.km) || input.km < 0 || input.km > 2e6 || !/^\d{4}-\d{2}-\d{2}$/.test(input.doneAt) || !input.serviceId.startsWith("custom-") && !serviceTaxonomy.categories.some((c) => c.subservices.some((s) => s.id === input.serviceId)))
       throw new PlanOverrideError("INVALID_SERVICE_RECORD");
     return this.run(async (c) => {
-      const [actor] = await rows53(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
+      const [actor] = await rows54(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
       if (String(actor?.role) !== role)
         throw new PlanOverrideError("FORBIDDEN");
-      const [vehicle] = await rows53(c, "SELECT id,userId,currentKm FROM `Vehicle` WHERE id=? AND deletedAt IS NULL", [input.vehicleId]);
+      const [vehicle] = await rows54(c, "SELECT id,userId,currentKm FROM `Vehicle` WHERE id=? AND deletedAt IS NULL", [input.vehicleId]);
       if (!vehicle)
         throw new PlanOverrideError("NOT_FOUND");
       let shopId = null;
@@ -156769,7 +157128,7 @@ var VehiclePlanOverrideStore = class {
         if (String(vehicle.userId) !== userId)
           throw new PlanOverrideError("FORBIDDEN");
       } else {
-        const [shop] = await rows53(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
+        const [shop] = await rows54(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
         shopId = shop ? String(shop.id) : null;
         const related = shopId ? await shopCanAccessVehicle(c, String(shopId), input.vehicleId) : false;
         if (!shop || !related)
@@ -156781,17 +157140,19 @@ var VehiclePlanOverrideStore = class {
         throw new PlanOverrideError("KM_AHEAD_OF_ODOMETER");
       let appointmentId = null;
       if (input.appointmentId) {
-        const [appointment] = await rows53(c, "SELECT id FROM `Appointment` WHERE id=? AND vehicleId=? AND (? IS NULL OR shopId=?)", [input.appointmentId, input.vehicleId, shopId, shopId]);
+        const [appointment] = await rows54(c, "SELECT id FROM `Appointment` WHERE id=? AND vehicleId=? AND (? IS NULL OR shopId=?)", [input.appointmentId, input.vehicleId, shopId, shopId]);
         if (!appointment)
           throw new PlanOverrideError("NOT_FOUND");
         appointmentId = String(appointment.id);
       }
-      const id3 = randomUUID57();
+      const id3 = randomUUID58();
       const base = [id3, input.vehicleId, input.serviceId, input.km, `${input.doneAt} 12:00:00.000`, role === "taller" ? "taller" : "dueno", shopId, userId, input.recordedAt ? new Date(input.recordedAt).toISOString().slice(0, 23).replace("T", " ") : /* @__PURE__ */ new Date()];
       try {
         await c.query("INSERT INTO `VehicleServiceRecord` (id,vehicleId,serviceId,km,doneAt,source,shopId,createdBy,createdAt,detail,parts,costUsd,shopName,technician,finding,nextDueAt,nextDueKm,appointmentId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", [...base, fields.detail, fields.parts.length ? JSON.stringify(fields.parts) : null, fields.costUsd, fields.shopName, fields.technician, fields.finding, fields.nextDueAt, fields.nextDueKm, appointmentId]);
         if (fields.operation || fields.procedureRef)
           await c.query("UPDATE `VehicleServiceRecord` SET operation=?, procedureRef=? WHERE id=?", [fields.operation, fields.procedureRef, id3]);
+        if (fields.tools || fields.timeMin !== null || role === "taller" && fields.torque)
+          await this.saveGuideFields(c, id3, fields, role);
       } catch (err4) {
         if (err4.code !== "ER_BAD_FIELD_ERROR")
           throw err4;
@@ -156801,10 +157162,22 @@ var VehiclePlanOverrideStore = class {
       }
       if (role === "taller") {
         const serviceName5 = serviceTaxonomy.categories.flatMap((cat) => cat.subservices).find((x) => x.id === input.serviceId)?.name ?? "un servicio";
-        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `plan-record:${input.vehicleId}:${new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)}`, String(vehicle.userId), "care.service", JSON.stringify({ message: `\u{1F527} El taller registr\xF3 ${serviceName5.toLowerCase()} en el plan de tu veh\xEDculo. M\xEDralo en la ficha, en el plan de mantenimiento.` })]);
+        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID58(), `plan-record:${input.vehicleId}:${new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10)}`, String(vehicle.userId), "care.service", JSON.stringify({ message: `\u{1F527} El taller registr\xF3 ${serviceName5.toLowerCase()} en el plan de tu veh\xEDculo. M\xEDralo en la ficha, en el plan de mantenimiento.` })]);
       }
       return { id: id3 };
     });
+  }
+  /** Herramientas, tiempo real y pares aplicados. Antes de «Aplicar actualizaciones» las columnas no existen: solo falla si traen datos. */
+  async saveGuideFields(c, id3, fields, role) {
+    const torque = role === "taller" ? fields.torque : null;
+    try {
+      await c.query("UPDATE `VehicleServiceRecord` SET tools=?, timeMin=?, torque=? WHERE id=?", [fields.tools, fields.timeMin, torque, id3]);
+    } catch (err4) {
+      if (err4.code !== "ER_BAD_FIELD_ERROR")
+        throw err4;
+      if (fields.tools || fields.timeMin !== null || torque)
+        throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
+    }
   }
   /** Corrige un registro del historial: el dueño los suyos; el taller y sus técnicos los de su taller (30 días). */
   async updateRecord(userId, role, input) {
@@ -156833,7 +157206,8 @@ var VehiclePlanOverrideStore = class {
         if (fields.operation || fields.procedureRef)
           throw new PlanOverrideError("FEATURE_UPDATE_PENDING");
       }
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.update", userId, role, "VehicleServiceRecord", input.id, JSON.stringify({ serviceId: record.serviceId, km: record.km, doneAt: record.doneAt }), JSON.stringify({ ...after, detail: after.detail ? "(texto)" : null, operation: after.operation ? "(texto)" : null })]);
+      await this.saveGuideFields(c, input.id, fields, role);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.service-record.update", userId, role, "VehicleServiceRecord", input.id, JSON.stringify({ serviceId: record.serviceId, km: record.km, doneAt: record.doneAt }), JSON.stringify({ ...after, detail: after.detail ? "(texto)" : null, operation: after.operation ? "(texto)" : null })]);
     });
   }
   /** Quita un registro con las mismas reglas; sus fotos quedan en la ficha, sin registro. */
@@ -156845,7 +157219,7 @@ var VehiclePlanOverrideStore = class {
           throw err4;
       });
       await c.query("DELETE FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.remove", userId, role, "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, source: record.source }), null]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.service-record.remove", userId, role, "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, source: record.source }), null]);
     });
   }
   /**
@@ -156854,10 +157228,10 @@ var VehiclePlanOverrideStore = class {
    */
   async voidRecord(userId, id3, reason) {
     return this.run(async (c) => {
-      const [shop] = await rows53(c, "SELECT s.id, s.name FROM `Shop` s WHERE s.userId = ? UNION SELECT s.id, s.name FROM `ShopMember` m JOIN `Shop` s ON s.id = m.shopId WHERE m.userId = ? AND m.status = 'active' AND m.role = 'admin' LIMIT 1", [userId, userId]);
+      const [shop] = await rows54(c, "SELECT s.id, s.name FROM `Shop` s WHERE s.userId = ? UNION SELECT s.id, s.name FROM `ShopMember` m JOIN `Shop` s ON s.id = m.shopId WHERE m.userId = ? AND m.status = 'active' AND m.role = 'admin' LIMIT 1", [userId, userId]);
       if (!shop)
         throw new PlanOverrideError("FORBIDDEN");
-      const [record] = await rows53(c, "SELECT r.id, r.vehicleId, r.serviceId, r.km, r.doneAt, r.createdAt, r.createdBy, v.userId AS ownerId, v.make, v.model, v.year FROM `VehicleServiceRecord` r JOIN `Vehicle` v ON v.id = r.vehicleId WHERE r.id = ? AND r.shopId = ? AND v.deletedAt IS NULL", [id3, shop.id]);
+      const [record] = await rows54(c, "SELECT r.id, r.vehicleId, r.serviceId, r.km, r.doneAt, r.createdAt, r.createdBy, v.userId AS ownerId, v.make, v.model, v.year FROM `VehicleServiceRecord` r JOIN `Vehicle` v ON v.id = r.vehicleId WHERE r.id = ? AND r.shopId = ? AND v.deletedAt IS NULL", [id3, shop.id]);
       if (!record)
         throw new PlanOverrideError("NOT_FOUND");
       await c.query("UPDATE `VehicleRecordPhoto` SET recordId = NULL WHERE recordId = ?", [id3]).catch((err4) => {
@@ -156865,25 +157239,25 @@ var VehiclePlanOverrideStore = class {
           throw err4;
       });
       await c.query("DELETE FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,reason,createdAt) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.service-record.voided", userId, "taller", "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, createdAt: record.createdAt, createdBy: record.createdBy }), JSON.stringify({ shopId: shop.id }), reason]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,reason,createdAt) VALUES (?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.service-record.voided", userId, "taller", "VehicleServiceRecord", id3, JSON.stringify({ vehicleId: record.vehicleId, serviceId: record.serviceId, km: record.km, doneAt: record.doneAt, createdAt: record.createdAt, createdBy: record.createdBy }), JSON.stringify({ shopId: shop.id }), reason]);
       const label5 = `${String(record.make)} ${String(record.model)} ${String(record.year)}`;
-      await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `record-void:${id3}`, String(record.ownerId), "care.service", JSON.stringify({ message: `\u270F\uFE0F ${String(shop.name)} anul\xF3 un registro del historial de tu ${label5} (${String(record.serviceId)}). Motivo: ${reason}. Tu plan se recalcula sin ese registro.` })]);
+      await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID58(), `record-void:${id3}`, String(record.ownerId), "care.service", JSON.stringify({ message: `\u270F\uFE0F ${String(shop.name)} anul\xF3 un registro del historial de tu ${label5} (${String(record.serviceId)}). Motivo: ${reason}. Tu plan se recalcula sin ese registro.` })]);
       return { message: `Registro anulado. Avisamos al due\xF1o del ${label5} con tu motivo.` };
     });
   }
   async editable(c, userId, role, id3) {
-    const [actor] = await rows53(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
+    const [actor] = await rows54(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
     if (String(actor?.role) !== role)
       throw new PlanOverrideError("FORBIDDEN");
-    const [record] = await rows53(c, "SELECT id, vehicleId, serviceId, km, doneAt, source, shopId, createdAt FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
+    const [record] = await rows54(c, "SELECT id, vehicleId, serviceId, km, doneAt, source, shopId, createdAt FROM `VehicleServiceRecord` WHERE id = ?", [id3]);
     if (!record)
       throw new PlanOverrideError("NOT_FOUND");
-    const [vehicle] = await rows53(c, "SELECT id, userId, currentKm FROM `Vehicle` WHERE id=? AND deletedAt IS NULL", [record.vehicleId]);
+    const [vehicle] = await rows54(c, "SELECT id, userId, currentKm FROM `Vehicle` WHERE id=? AND deletedAt IS NULL", [record.vehicleId]);
     if (!vehicle)
       throw new PlanOverrideError("NOT_FOUND");
     let shopId = null;
     if (role === "taller") {
-      const [shop] = await rows53(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
+      const [shop] = await rows54(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
       shopId = shop ? String(shop.id) : null;
     }
     if (!canEditRecord(record, { userId, role, shopId, ownerId: String(vehicle.userId) }))
@@ -156896,10 +157270,10 @@ var VehiclePlanOverrideStore = class {
     if (!custom2 && !names.includes(input.serviceId) || custom2 && (!input.customName?.trim() || input.customName.trim().length > 100) || input.nota.length > 200 || input.intervalKm !== null && (!Number.isInteger(input.intervalKm) || input.intervalKm < 500 || input.intervalKm > 1e5) || input.intervalMonths !== null && (!Number.isInteger(input.intervalMonths) || input.intervalMonths < 1 || input.intervalMonths > 60) || !input.disabled && input.intervalKm === null && input.intervalMonths === null)
       throw new PlanOverrideError("INVALID_OVERRIDE");
     await this.run(async (c) => {
-      const [actor] = await rows53(c, "SELECT role FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
+      const [actor] = await rows54(c, "SELECT role FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
       if (String(actor?.role) !== role)
         throw new PlanOverrideError("FORBIDDEN");
-      const [vehicle] = await rows53(c, "SELECT v.id,v.userId FROM `Vehicle` v WHERE v.id = ? AND v.deletedAt IS NULL", [input.vehicleId]);
+      const [vehicle] = await rows54(c, "SELECT v.id,v.userId FROM `Vehicle` v WHERE v.id = ? AND v.deletedAt IS NULL", [input.vehicleId]);
       if (!vehicle)
         throw new PlanOverrideError("NOT_FOUND");
       let shopId = null;
@@ -156907,7 +157281,7 @@ var VehiclePlanOverrideStore = class {
         if (String(vehicle.userId) !== userId)
           throw new PlanOverrideError("FORBIDDEN");
       } else {
-        const [shop] = await rows53(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
+        const [shop] = await rows54(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
         if (!shop)
           throw new PlanOverrideError("FORBIDDEN");
         shopId = String(shop.id);
@@ -156915,37 +157289,37 @@ var VehiclePlanOverrideStore = class {
         if (!rel)
           throw new PlanOverrideError("FORBIDDEN");
       }
-      const [old] = await rows53(c, "SELECT id,intervalKm,intervalMonths,disabled,nota,actorUserId,actorRole,shopId FROM `VehiclePlanOverride` WHERE vehicleId = ? AND serviceId = ?", [input.vehicleId, input.serviceId]);
-      const id3 = String(old?.id ?? randomUUID57());
+      const [old] = await rows54(c, "SELECT id,intervalKm,intervalMonths,disabled,nota,actorUserId,actorRole,shopId FROM `VehiclePlanOverride` WHERE vehicleId = ? AND serviceId = ?", [input.vehicleId, input.serviceId]);
+      const id3 = String(old?.id ?? randomUUID58());
       const after = { ...input, actorUserId: userId, actorRole: role, shopId };
       await c.query("INSERT INTO `VehiclePlanOverride` (id,vehicleId,serviceId,intervalKm,intervalMonths,disabled,customName,nota,actorUserId,actorRole,shopId,createdAt,updatedAt) VALUES (?,?,?,?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3),UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE intervalKm=VALUES(intervalKm),intervalMonths=VALUES(intervalMonths),disabled=VALUES(disabled),customName=VALUES(customName),nota=VALUES(nota),actorUserId=VALUES(actorUserId),actorRole=VALUES(actorRole),shopId=VALUES(shopId),updatedAt=UTC_TIMESTAMP(3)", [id3, input.vehicleId, input.serviceId, input.intervalKm, input.intervalMonths, input.disabled ? 1 : 0, input.customName?.trim() || null, input.nota || null, userId, role, shopId]);
-      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), input.vehicleId, input.serviceId, old ? JSON.stringify(old) : null, JSON.stringify(after), userId, role, shopId]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.plan.override", userId, role, "Vehicle", input.vehicleId, old ? JSON.stringify({ serviceId: input.serviceId, ...old }) : null, JSON.stringify(after)]);
+      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), input.vehicleId, input.serviceId, old ? JSON.stringify(old) : null, JSON.stringify(after), userId, role, shopId]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.plan.override", userId, role, "Vehicle", input.vehicleId, old ? JSON.stringify({ serviceId: input.serviceId, ...old }) : null, JSON.stringify(after)]);
       if (role === "taller" && (String(old?.intervalKm ?? "") !== String(input.intervalKm ?? "") || String(old?.intervalMonths ?? "") !== String(input.intervalMonths ?? ""))) {
         const serviceName5 = input.customName || serviceTaxonomy.categories.flatMap((cat) => cat.subservices).find((s) => s.id === input.serviceId)?.name || input.serviceId;
-        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID57(), `plan-interval:${input.vehicleId}:${input.serviceId}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `El taller ajust\xF3 el intervalo de ${serviceName5} de tu veh\xEDculo. Nuevo intervalo: ${input.intervalKm ? `${input.intervalKm.toLocaleString("es-EC")} km` : "sin intervalo por km"}${input.intervalMonths ? ` / ${input.intervalMonths} meses` : ""}.` })]);
+        await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE id=id", [randomUUID58(), `plan-interval:${input.vehicleId}:${input.serviceId}:${Date.now()}`.slice(0, 191), String(vehicle.userId), "vehicle.plan.interval", JSON.stringify({ message: `El taller ajust\xF3 el intervalo de ${serviceName5} de tu veh\xEDculo. Nuevo intervalo: ${input.intervalKm ? `${input.intervalKm.toLocaleString("es-EC")} km` : "sin intervalo por km"}${input.intervalMonths ? ` / ${input.intervalMonths} meses` : ""}.` })]);
       }
     });
   }
   async reset(userId, role, vehicleId, serviceId) {
     await this.run(async (c) => {
-      const [old] = await rows53(c, "SELECT * FROM `VehiclePlanOverride` WHERE vehicleId=? AND serviceId=?", [vehicleId, serviceId]);
+      const [old] = await rows54(c, "SELECT * FROM `VehiclePlanOverride` WHERE vehicleId=? AND serviceId=?", [vehicleId, serviceId]);
       if (!old)
         return;
-      const [actor] = await rows53(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
+      const [actor] = await rows54(c, "SELECT role FROM `User` WHERE id=? AND deletedAt IS NULL", [userId]);
       if (String(actor?.role) !== role)
         throw new PlanOverrideError("FORBIDDEN");
       if (role === "dueno") {
-        const [v] = await rows53(c, "SELECT id FROM `Vehicle` WHERE id=? AND userId=? AND deletedAt IS NULL", [vehicleId, userId]);
+        const [v] = await rows54(c, "SELECT id FROM `Vehicle` WHERE id=? AND userId=? AND deletedAt IS NULL", [vehicleId, userId]);
         if (!v)
           throw new PlanOverrideError("FORBIDDEN");
       } else {
-        const [shop] = await rows53(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
+        const [shop] = await rows54(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
         const v = shop?.id ? await shopCanAccessVehicle(c, String(shop?.id), vehicleId) : false;
         if (!shop || !v)
           throw new PlanOverrideError("FORBIDDEN");
       }
-      const [vrow] = await rows53(c, "SELECT v.id,v.userId FROM `Vehicle` v WHERE v.id=? AND v.deletedAt IS NULL", [vehicleId]);
+      const [vrow] = await rows54(c, "SELECT v.id,v.userId FROM `Vehicle` v WHERE v.id=? AND v.deletedAt IS NULL", [vehicleId]);
       if (!vrow)
         throw new PlanOverrideError("NOT_FOUND");
       let shopId = null;
@@ -156953,14 +157327,14 @@ var VehiclePlanOverrideStore = class {
         if (String(vrow.userId) !== userId)
           throw new PlanOverrideError("FORBIDDEN");
       } else {
-        const [shop] = await rows53(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
+        const [shop] = await rows54(c, "SELECT id FROM `Shop` WHERE userId=? UNION SELECT shopId AS id FROM `ShopMember` WHERE userId=? AND status='active' LIMIT 1", [userId, userId]);
         shopId = shop ? String(shop.id) : null;
         const rel = shopId ? await shopCanAccessVehicle(c, String(shopId), vehicleId) : false;
         if (!shop || !rel)
           throw new PlanOverrideError("FORBIDDEN");
       }
-      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), vehicleId, serviceId, JSON.stringify(old), JSON.stringify({ factory: true }), userId, role, shopId]);
-      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID57(), "vehicle.plan.override.reset", userId, role, "Vehicle", vehicleId, JSON.stringify({ serviceId, ...old }), JSON.stringify({ serviceId, factory: true })]);
+      await c.query("INSERT INTO `VehiclePlanOverrideLog` (id,vehicleId,serviceId,`before`,`after`,actorUserId,actorRole,shopId,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), vehicleId, serviceId, JSON.stringify(old), JSON.stringify({ factory: true }), userId, role, shopId]);
+      await c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,actorRole,entityType,entityId,`before`,`after`,createdAt) VALUES (?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))", [randomUUID58(), "vehicle.plan.override.reset", userId, role, "Vehicle", vehicleId, JSON.stringify({ serviceId, ...old }), JSON.stringify({ serviceId, factory: true })]);
       await c.query("UPDATE `VehiclePlanOverride` SET intervalKm=NULL,intervalMonths=NULL,disabled=1,nota='Restaurado a f\xE1brica',actorUserId=?,actorRole=?,shopId=?,updatedAt=UTC_TIMESTAMP(3) WHERE vehicleId=? AND serviceId=?", [userId, role, shopId, vehicleId, serviceId]);
     });
   }
@@ -156970,13 +157344,13 @@ var VehiclePlanOverrideStore = class {
 init_catalogs();
 init_ficha();
 init_vehiculos_asset();
-var rows54 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+var rows55 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var serviceTitle = (id3, custom2) => custom2 ? String(custom2) : serviceTaxonomy.categories.flatMap((c) => c.subservices).find((x) => x.id === id3)?.name ?? id3;
 var ref3 = (prefix, id3) => `${prefix}-${String(id3).replace(/-/g, "").slice(0, 6).toUpperCase()}`;
-var PROPOSED_VISIT = "Visita propuesta por el taller";
-function checklistView(vehicle, plan2, last) {
+var PROPOSED_VISIT2 = "Visita propuesta por el taller";
+function checklistView(vehicle, plan2, last, maker = []) {
   const lastStatus = new Map((last?.areas ?? []).flatMap((a) => a.items.map((i) => [i.code, i.status])));
-  return { areas: INSPECTION_AREAS, items: checklistFor(vehicle).map((i) => {
+  return { areas: INSPECTION_AREAS, items: withMakerLimits(checklistFor(vehicle), makerLimitsOf(maker)).map((i) => {
     const svc = i.serviceId ? plan2.find((p) => p.serviceId === i.serviceId) : void 0;
     return { code: i.code, area: i.area, name: i.name, hint: i.hint, unit: i.unit ?? null, auto: Boolean(i.thresholds), plan: svc?.state ?? null, serviceName: svc?.serviceName ?? null, last: lastStatus.get(i.code) ?? null };
   }) };
@@ -157021,11 +157395,11 @@ function alertValue(item2, currentKm, now = /* @__PURE__ */ new Date()) {
 }
 var REMINDER_STATES = ["urgente", "pronto", "sin_dato"];
 async function shopRating(conn, ownerUserId) {
-  const [sum] = await rows54(conn, "SELECT COUNT(*) AS n, AVG(score) AS avg FROM `Rating` WHERE toId = ? AND hiddenAt IS NULL", [ownerUserId]);
+  const [sum] = await rows55(conn, "SELECT COUNT(*) AS n, AVG(score) AS avg FROM `Rating` WHERE toId = ? AND hiddenAt IS NULL", [ownerUserId]);
   const count3 = Number(sum?.n ?? 0);
   if (!count3)
     return null;
-  const recent = await rows54(conn, "SELECT score, comment, createdAt FROM `Rating` WHERE toId = ? AND hiddenAt IS NULL AND comment IS NOT NULL AND comment <> '' ORDER BY createdAt DESC LIMIT 3", [ownerUserId]);
+  const recent = await rows55(conn, "SELECT score, comment, createdAt FROM `Rating` WHERE toId = ? AND hiddenAt IS NULL AND comment IS NOT NULL AND comment <> '' ORDER BY createdAt DESC LIMIT 3", [ownerUserId]);
   return { average: Math.round(Number(sum?.avg) * 10) / 10, count: count3, comments: recent.map((r) => ({ score: Number(r.score), comment: String(r.comment), at: new Date(r.createdAt).toISOString() })) };
 }
 var PilotPanelStore = class {
@@ -157033,8 +157407,20 @@ var PilotPanelStore = class {
   care = new VehicleCareStore();
   cards = new VehicleCardStore();
   planOverrides = new VehiclePlanOverrideStore();
+  appointmentEdits;
   constructor(connect = openConnection) {
     this.connect = connect;
+    this.appointmentEdits = new AppointmentEditStore({ connect, planOptions: async (conn, vehicle) => {
+      const planned = await this.care.planVehicle(conn, vehicle);
+      return planItemsFor(planned, await vehicleLevel(conn, vehicle)).map((i) => ({ serviceId: i.serviceId, name: i.serviceName }));
+    } });
+  }
+  /** Cita: lo que incluye, con lo que quien mira puede cambiar (dueño o taller de esa cita). */
+  appointmentDetail(userId, role, ref4) {
+    return this.appointmentEdits.detail(userId, role, ref4);
+  }
+  editAppointment(userId, role, ref4, input) {
+    return this.appointmentEdits.edit(userId, role, ref4, input);
   }
   async run(fn) {
     const conn = await this.connect();
@@ -157046,7 +157432,7 @@ var PilotPanelStore = class {
   }
   async panel(userId, vehicleId) {
     return this.run(async (conn) => {
-      const [user] = await rows54(conn, "SELECT id, role FROM `User` WHERE id = ? AND deletedAt IS NULL AND consentAt IS NOT NULL", [userId]);
+      const [user] = await rows55(conn, "SELECT id, role FROM `User` WHERE id = ? AND deletedAt IS NULL AND consentAt IS NOT NULL", [userId]);
       const role = String(user?.role ?? "");
       if (role === "dueno")
         return withPartMoney(conn, userId, role, await this.owner(conn, userId, vehicleId));
@@ -157059,7 +157445,7 @@ var PilotPanelStore = class {
   }
   /** Ficha de ingreso desde el panel: misma operación que el comando de chat, con los datos por zona. */
   async registerIntake(userId, role, input) {
-    const damaged = Object.entries(input.damages).map(([zone, text19]) => `${zone}: ${text19}`).join("; ");
+    const damaged = Object.entries(input.damages).map(([zone, text20]) => `${zone}: ${text20}`).join("; ");
     return this.run(async (conn) => {
       await conn.query("START TRANSACTION");
       try {
@@ -157108,12 +157494,12 @@ var PilotPanelStore = class {
   async photoOrder(conn, userId, role, number2) {
     if (role === "taller") {
       const shop = await this.care.actingShop(conn, userId, role, { openOrders: true });
-      const [order] = await rows54(conn, "SELECT id FROM `WorkOrder` WHERE number = ? AND shopId = ?", [number2, shop.id]);
+      const [order] = await rows55(conn, "SELECT id FROM `WorkOrder` WHERE number = ? AND shopId = ?", [number2, shop.id]);
       if (order)
         return String(order.id);
     } else if (role === "dueno") {
       const scope = await decisionScope(conn, userId);
-      const [order] = await rows54(conn, "SELECT w.id FROM `WorkOrder` w WHERE w.number = ? AND " + scope.where("w"), [number2, ...scope.args]);
+      const [order] = await rows55(conn, "SELECT w.id FROM `WorkOrder` w WHERE w.number = ? AND " + scope.where("w"), [number2, ...scope.args]);
       if (order)
         return String(order.id);
     }
@@ -157213,13 +157599,13 @@ var PilotPanelStore = class {
   async orderPhotos(userId, role, number2) {
     return this.run(async (conn) => {
       const orderId = await this.photoOrder(conn, userId, role, number2);
-      return (await rows54(conn, "SELECT id, kind FROM `WorkOrderPhoto` WHERE workOrderId = ? ORDER BY createdAt", [orderId])).map((p) => ({ id: String(p.id), kind: String(p.kind) }));
+      return (await rows55(conn, "SELECT id, kind FROM `WorkOrderPhoto` WHERE workOrderId = ? ORDER BY createdAt", [orderId])).map((p) => ({ id: String(p.id), kind: String(p.kind) }));
     });
   }
   async orderPhoto(userId, role, number2, photoId) {
     return this.run(async (conn) => {
       const orderId = await this.photoOrder(conn, userId, role, number2);
-      const [photo] = await rows54(conn, "SELECT mime, data FROM `WorkOrderPhoto` WHERE id = ? AND workOrderId = ?", [photoId, orderId]);
+      const [photo] = await rows55(conn, "SELECT mime, data FROM `WorkOrderPhoto` WHERE id = ? AND workOrderId = ?", [photoId, orderId]);
       if (!photo)
         throw new BrokerError("NOT_FOUND");
       return { mime: String(photo.mime), data: photo.data };
@@ -157250,7 +157636,7 @@ var PilotPanelStore = class {
       const shop = await this.care.actingShop(conn, userId, role, { openOrders: true });
       const r = await saveReport(conn, shop, userId, number2, input);
       if (r.first)
-        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.order', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID58(), `report:${r.code}:${shop.id}`, r.ownerId, JSON.stringify({ message: `\u{1F4CB} ${shop.name} dej\xF3 el informe t\xE9cnico de ${r.code} de tu ${r.label}: hallazgos, mediciones, lo hecho y lo pendiente. M\xEDralo en tu perfil: ${accountLink("ordenes")}` })]);
+        await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.order', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID59(), `report:${r.code}:${shop.id}`, r.ownerId, JSON.stringify({ message: `\u{1F4CB} ${shop.name} dej\xF3 el informe t\xE9cnico de ${r.code} de tu ${r.label}: hallazgos, mediciones, lo hecho y lo pendiente. M\xEDralo en tu perfil: ${accountLink("ordenes")}` })]);
       return { message: r.message };
     });
   }
@@ -157367,15 +157753,16 @@ var PilotPanelStore = class {
     const recommendations = chosen ? await this.planSummary(conn, chosen) : null;
     const alerts = chosen && recommendations ? await this.vehicleAlerts(conn, chosen, recommendations) : [];
     const ids = list7.map((v) => String(v.id));
-    const orders = ids.length ? await rows54(conn, "SELECT w.id, w.number, w.status, w.intakeKm, w.total, w.updatedAt, w.vehicleId, w.diagnosisOutcome, s.name AS shopName, v.make, v.model, v.year, v.plate FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.vehicleId IN (?) AND (w.status NOT IN ('cerrada','cancelada') OR (w.status = 'cerrada' AND EXISTS (SELECT 1 FROM `WorkOrderPhoto` fp WHERE fp.workOrderId = w.id AND fp.kind = 'factura' AND fp.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY))) OR (w.status = 'cancelada' AND w.updatedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND EXISTS (SELECT 1 FROM `WorkOrderPayment` rp WHERE rp.workOrderId = w.id AND rp.status IN ('pagado','reembolso_informado'))) OR (w.status = 'cerrada' AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 3 DAY)) OR (w.status = 'cerrada' AND w.warrantyDays > 0 AND DATE_ADD(w.closedAt, INTERVAL w.warrantyDays DAY) > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY))) ORDER BY w.status = 'cerrada', w.number DESC LIMIT 8", [ids]) : [];
+    const orders = ids.length ? await rows55(conn, "SELECT w.id, w.number, w.status, w.intakeKm, w.total, w.updatedAt, w.vehicleId, w.diagnosisOutcome, s.name AS shopName, v.make, v.model, v.year, v.plate FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.vehicleId IN (?) AND (w.status NOT IN ('cerrada','cancelada') OR (w.status = 'cerrada' AND EXISTS (SELECT 1 FROM `WorkOrderPhoto` fp WHERE fp.workOrderId = w.id AND fp.kind = 'factura' AND fp.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY))) OR (w.status = 'cancelada' AND w.updatedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND EXISTS (SELECT 1 FROM `WorkOrderPayment` rp WHERE rp.workOrderId = w.id AND rp.status IN ('pagado','reembolso_informado'))) OR (w.status = 'cerrada' AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 3 DAY)) OR (w.status = 'cerrada' AND w.warrantyDays > 0 AND DATE_ADD(w.closedAt, INTERVAL w.warrantyDays DAY) > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY))) ORDER BY w.status = 'cerrada', w.number DESC LIMIT 8", [ids]) : [];
     orders.push(...await ordersWithActiveClaim(conn, "vehicle", ids, orders.map((o) => String(o.id))));
     await hideOrdersBeforeTransfer(conn, orders);
-    const upcoming = ids.length ? await rows54(conn, "SELECT a.id, a.status, a.scheduledAt, a.vehicleId, a.summary, s.name AS shopName, v.make, v.model, v.year, v.plate FROM `Appointment` a JOIN `Shop` s ON s.id = a.shopId JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.vehicleId IN (?) AND a.status IN ('pending','confirmed') AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY) AND NOT EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id) ORDER BY a.scheduledAt LIMIT 5", [ids]) : [];
+    const upcoming = ids.length ? await rows55(conn, "SELECT a.id, a.status, a.scheduledAt, a.vehicleId, a.summary, s.name AS shopName, v.make, v.model, v.year, v.plate FROM `Appointment` a JOIN `Shop` s ON s.id = a.shopId JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.vehicleId IN (?) AND a.status IN ('pending','confirmed') AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY) AND NOT EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id) ORDER BY a.scheduledAt LIMIT 5", [ids]) : [];
+    const apptExtra = await appointmentExtrasOf(conn, upcoming.map((a) => String(a.id)));
     const orderIds = orders.map((o) => String(o.id));
-    const changes = orderIds.length ? await rows54(conn, "SELECT id, workOrderId, kind, description, total FROM `WorkOrderChange` WHERE workOrderId IN (?) AND status = 'pending' AND kind IN ('novedad','entrega') ORDER BY createdAt", [orderIds]) : [];
-    const answered = orderIds.length ? await rows54(conn, "SELECT DISTINCT entityId FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId IN (?) AND eventType IN ('care.checkin.confirmed','care.checkin.observed')", [orderIds]) : [];
-    const rated = orderIds.length ? await rows54(conn, "SELECT workOrderId FROM `Rating` WHERE fromId = ? AND workOrderId IN (?)", [userId, orderIds]) : [];
-    const history = chosen ? await rows54(conn, "SELECT r.serviceId, r.km, r.doneAt, s.name AS shopName, o.customName FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId LEFT JOIN `VehiclePlanOverride` o ON o.vehicleId = r.vehicleId AND o.serviceId = r.serviceId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 15", [chosen.id]) : [];
+    const changes = orderIds.length ? await rows55(conn, "SELECT id, workOrderId, kind, description, total FROM `WorkOrderChange` WHERE workOrderId IN (?) AND status = 'pending' AND kind IN ('novedad','entrega') ORDER BY createdAt", [orderIds]) : [];
+    const answered = orderIds.length ? await rows55(conn, "SELECT DISTINCT entityId FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId IN (?) AND eventType IN ('care.checkin.confirmed','care.checkin.observed')", [orderIds]) : [];
+    const rated = orderIds.length ? await rows55(conn, "SELECT workOrderId FROM `Rating` WHERE fromId = ? AND workOrderId IN (?)", [userId, orderIds]) : [];
+    const history = chosen ? await rows55(conn, "SELECT r.serviceId, r.km, r.doneAt, s.name AS shopName, o.customName FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId LEFT JOIN `VehiclePlanOverride` o ON o.vehicleId = r.vehicleId AND o.serviceId = r.serviceId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 15", [chosen.id]) : [];
     const parts = chosen ? await compatibleParts(conn, chosen).catch(() => []) : [];
     const sheet = chosen ? await this.sheetOf(conn, chosen, chosen.access === "driver" ? "conductor" : "dueno", { userId, shopId: null }) : null;
     const order = { owner: 0, admin: 1, supervisor: 2, conductor: 3 };
@@ -157428,8 +157815,25 @@ var PilotPanelStore = class {
         canDecide: !driven.has(String(o.vehicleId))
       })),
       appointments: upcoming.map((a) => {
-        const proposed = a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT);
-        return { ref: ref3("C", a.id), shopName: String(a.shopName), vehicle: vehicleLabel2(a), scheduledAt: a.scheduledAt, statusText: a.status === "confirmed" ? "Confirmada" : proposed ? "El taller propone esta fecha" : "Por confirmar", proposed, canDecide: !driven.has(String(a.vehicleId)) };
+        const proposed = a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT2);
+        const x = apptExtra.get(String(a.id));
+        return {
+          ref: ref3("C", a.id),
+          shopName: String(a.shopName),
+          vehicle: vehicleLabel2(a),
+          scheduledAt: a.scheduledAt,
+          statusText: a.status === "confirmed" ? "Confirmada" : proposed ? "El taller propone esta fecha" : "Por confirmar",
+          proposed,
+          canDecide: !driven.has(String(a.vehicleId)),
+          services: x?.services ?? [],
+          planPicked: serviceNames2(x?.planIds ?? []),
+          shareSheet: x?.shareSheet ?? null,
+          sharePlan: x?.sharePlan ?? null,
+          pickupNote: x?.pickupNote ?? null,
+          ownerNote: x?.ownerNote ?? null,
+          shopNote: x?.shopNote ?? null,
+          canEdit: !driven.has(String(a.vehicleId)) && !proposed
+        };
       }),
       partOrders: await this.ownerPartOrders(conn, userId),
       history: history.map((r) => ({ serviceName: serviceTitle(String(r.serviceId), r.customName), km: Number(r.km) || 0, doneAt: r.doneAt, by: r.shopName ? String(r.shopName) : "Anotado por ti" })),
@@ -157442,11 +157846,11 @@ var PilotPanelStore = class {
   /** Solicitudes abiertas del propio dueño (30 días, máx. 10) con sus ofertas reales por precio; sin tabla, lista vacía. */
   async ownerRequests(conn, userId) {
     try {
-      const list7 = await rows54(conn, "SELECT lr.id, lr.kind, lr.category, lr.description, lr.status, lr.createdAt, v.make, v.model, v.year FROM `LocalRequest` lr LEFT JOIN `Vehicle` v ON v.id = lr.vehicleId AND v.userId = lr.ownerId WHERE lr.ownerId = ? AND lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND lr.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
+      const list7 = await rows55(conn, "SELECT lr.id, lr.kind, lr.category, lr.description, lr.status, lr.createdAt, v.make, v.model, v.year FROM `LocalRequest` lr LEFT JOIN `Vehicle` v ON v.id = lr.vehicleId AND v.userId = lr.ownerId WHERE lr.ownerId = ? AND lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND lr.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
       if (!list7.length)
         return [];
       const ids = list7.map((r) => String(r.id));
-      const offers = await rows54(conn, "SELECT o.id, o.requestId, o.businessName, o.status, o.priceUsd, o.durationMin, o.proposedAt, o.notes, o.brand, o.quality, o.warrantyDays, o.createdAt, EXISTS (SELECT 1 FROM `Shop` b WHERE b.id = o.businessId AND b.verificationStatus = 'pending') AS inReview FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId WHERE lr.ownerId = ? AND o.requestId IN (?) AND o.status IN ('offered','chosen') ORDER BY o.priceUsd, o.id", [userId, ids]);
+      const offers = await rows55(conn, "SELECT o.id, o.requestId, o.businessName, o.status, o.priceUsd, o.durationMin, o.proposedAt, o.notes, o.brand, o.quality, o.warrantyDays, o.createdAt, EXISTS (SELECT 1 FROM `Shop` b WHERE b.id = o.businessId AND b.verificationStatus = 'pending') AS inReview FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId WHERE lr.ownerId = ? AND o.requestId IN (?) AND o.status IN ('offered','chosen') ORDER BY o.priceUsd, o.id", [userId, ids]);
       const offerVat = await vatById(conn, "LocalOffer", offers.map((o) => String(o.id)));
       return list7.map((r) => {
         const mine = offers.filter((o) => o.requestId === r.id && NUMBERED_OFFER_STATUSES.has(String(o.status)));
@@ -157473,7 +157877,7 @@ var PilotPanelStore = class {
   /** Repuestos que el dueño eligió y ya tienen stock confirmado (60 días, máx. 5): por recibir, o recibidos y sin calificar. */
   async ownerPartOrders(conn, userId) {
     try {
-      const list7 = await rows54(conn, "SELECT lr.id, lr.status, lr.category, lr.description, o.businessName, v.make, v.model, v.year, EXISTS (SELECT 1 FROM `Rating` r WHERE r.localRequestId = lr.id AND r.fromId = lr.ownerId) AS rated FROM `LocalRequest` lr JOIN `LocalOffer` o ON o.id = lr.chosenOfferId LEFT JOIN `Vehicle` v ON v.id = lr.vehicleId AND v.userId = lr.ownerId WHERE lr.ownerId = ? AND lr.kind = 'repuesto' AND lr.status IN ('accepted','delivered') AND o.stockStatus = 'confirmed' AND lr.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 60 DAY) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
+      const list7 = await rows55(conn, "SELECT lr.id, lr.status, lr.category, lr.description, o.businessName, v.make, v.model, v.year, EXISTS (SELECT 1 FROM `Rating` r WHERE r.localRequestId = lr.id AND r.fromId = lr.ownerId) AS rated FROM `LocalRequest` lr JOIN `LocalOffer` o ON o.id = lr.chosenOfferId LEFT JOIN `Vehicle` v ON v.id = lr.vehicleId AND v.userId = lr.ownerId WHERE lr.ownerId = ? AND lr.kind = 'repuesto' AND lr.status IN ('accepted','delivered') AND o.stockStatus = 'confirmed' AND lr.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 60 DAY) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
       return list7.filter((r) => r.status === "accepted" || Number(r.rated) !== 1).slice(0, 5).map((r) => ({
         ref: ref3("S", r.id),
         category: String(r.category),
@@ -157489,7 +157893,7 @@ var PilotPanelStore = class {
     }
   }
   async requests(conn, userId) {
-    const list7 = await rows54(conn, "SELECT lr.id, lr.kind, lr.category, lr.description, lr.city, lr.zone, lr.expiresAt, lr.vehicleId, o.status, v.make, v.model, v.year, v.fuel, v.vehicleClass, v.currentKm, v.usageProfile FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND o.status NOT IN ('no_stock','discarded') AND lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
+    const list7 = await rows55(conn, "SELECT lr.id, lr.kind, lr.category, lr.description, lr.city, lr.zone, lr.expiresAt, lr.vehicleId, o.status, v.make, v.model, v.year, v.fuel, v.vehicleClass, v.currentKm, v.usageProfile FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND o.status NOT IN ('no_stock','discarded') AND lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) ORDER BY lr.createdAt DESC, lr.id LIMIT 10", [userId]);
     const out = [];
     for (const r of list7) {
       const planBrief = r.kind === "servicio" ? await this.care.planBrief(conn, { id: r.vehicleId, make: r.make, model: r.model, year: r.year, fuel: r.fuel, vehicleClass: r.vehicleClass, currentKm: r.currentKm, usageProfile: r.usageProfile }) : null;
@@ -157532,10 +157936,10 @@ var PilotPanelStore = class {
       const scheduled = await activeAlerts(conn, (extra) => `SELECT label, dueKm, dueAt, source FROM \`Alert\` WHERE vehicleId = ? AND triggeredAt IS NULL${extra} ORDER BY createdAt DESC`, [chosen.id]);
       for (const a of scheduled)
         alerts.push({ kind: "programada", title: String(a.label), detail: a.dueKm !== null ? `A los ${Number(a.dueKm).toLocaleString("es-EC")} km` : a.dueAt ? `${a.source === "pendiente" ? "Te lo recordamos el" : "El"} ${new Date(String(a.dueAt)).toLocaleDateString("es-EC", { timeZone: "America/Guayaquil" })}` : "", state: a.dueAt && new Date(String(a.dueAt)).getTime() <= Date.now() + 864e5 ? "urgente" : "pronto", when: String(a.dueAt ?? a.dueKm ?? "") });
-      const symptoms = await rows54(conn, "SELECT `system`, risk, description FROM `VehicleSymptom` WHERE vehicleId = ? AND resolvedAt IS NULL ORDER BY createdAt DESC LIMIT 3", [chosen.id]);
+      const symptoms = await rows55(conn, "SELECT `system`, risk, description FROM `VehicleSymptom` WHERE vehicleId = ? AND resolvedAt IS NULL ORDER BY createdAt DESC LIMIT 3", [chosen.id]);
       for (const x of symptoms)
         alerts.push({ kind: "sintoma", title: `S\xEDntoma: revisar ${String(x.system)}`, detail: String(x.description), state: x.risk === "seguir_con_cuidado" ? "pronto" : "urgente", when: "" });
-      const repairing = await rows54(conn, "SELECT w.number, w.status, s.name AS shopName FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.vehicleId = ? AND w.status IN ('en_ejecucion','esperando_repuesto') ORDER BY w.number DESC", [chosen.id]);
+      const repairing = await rows55(conn, "SELECT w.number, w.status, s.name AS shopName FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.vehicleId = ? AND w.status IN ('en_ejecucion','esperando_repuesto') ORDER BY w.number DESC", [chosen.id]);
       for (const o of repairing)
         alerts.push({ kind: "reparacion", title: `OT-${String(o.number).padStart(5, "0")} en taller`, detail: String(o.shopName), state: "urgente", when: String(o.number) });
       const due = recommendations?.items.filter((i) => i.state === "urgente" || i.state === "pronto") ?? [];
@@ -157549,11 +157953,11 @@ var PilotPanelStore = class {
   /** Ficha completa: el dueño, o el taller y sus técnicos si tienen una cita u orden con ese vehículo. */
   async vehicleSheet(userId, vehicleId) {
     return this.run(async (conn) => {
-      const [user] = await rows54(conn, "SELECT role FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
+      const [user] = await rows55(conn, "SELECT role FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
       const role = String(user?.role ?? "");
       if (role !== "dueno" && role !== "taller")
         throw new BrokerError("FORBIDDEN");
-      const [vehicle] = await rows54(conn, "SELECT v.*, u.city AS city, u.name AS ownerName FROM `Vehicle` v JOIN `User` u ON u.id = v.userId WHERE v.id = ? AND v.deletedAt IS NULL", [vehicleId]);
+      const [vehicle] = await rows55(conn, "SELECT v.*, u.city AS city, u.name AS ownerName FROM `Vehicle` v JOIN `User` u ON u.id = v.userId WHERE v.id = ? AND v.deletedAt IS NULL", [vehicleId]);
       if (!vehicle)
         throw new BrokerError("VEHICLE_NOT_FOUND");
       if (role === "dueno") {
@@ -157579,7 +157983,11 @@ var PilotPanelStore = class {
     const items = planItemsFor(planned, level);
     const recommendations = buildRecommendations(items, await this.inspectionFindings(conn, vehicle));
     const structuredPlan = buildStructuredPlan(items, recommendations.items, planSourcesFor(planned));
-    const maker = (planned.makerItems ?? []).map((m) => !shopId && m.guide ? { ...m, guide: withoutTorque(m.guide) } : m);
+    const viewGuide = (g) => {
+      const base = shopId ? g : withoutTorque(g);
+      return level === "avanzado" ? base : withoutReliability(base);
+    };
+    const maker = (planned.makerItems ?? []).map((m) => m.guide ? { ...m, guide: viewGuide(m.guide) } : m);
     const named = new Map(maker.map((m) => [m.serviceId, m]));
     for (const group of structuredPlan.systems)
       for (const entry2 of group.entries) {
@@ -157588,7 +157996,7 @@ var PilotPanelStore = class {
           continue;
         entry2.cite = m.cite;
         if (m.guide)
-          entry2.guide = shopId ? m.guide : withoutTorque(m.guide);
+          entry2.guide = m.guide;
         if (m.systemName)
           entry2.element = m.name;
         if (m.code)
@@ -157617,11 +158025,11 @@ var PilotPanelStore = class {
   async inspectionFindings(conn, vehicle) {
     const findings = /* @__PURE__ */ new Map();
     try {
-      const [last] = await rows54(conn, "SELECT id, createdAt FROM `VehicleInspection` WHERE vehicleId = ? ORDER BY createdAt DESC, id DESC LIMIT 1", [vehicle.id]);
+      const [last] = await rows55(conn, "SELECT id, createdAt FROM `VehicleInspection` WHERE vehicleId = ? ORDER BY createdAt DESC, id DESC LIMIT 1", [vehicle.id]);
       if (!last)
         return findings;
-      const found = await rows54(conn, "SELECT code, status FROM `VehicleInspectionItem` WHERE inspectionId = ? AND status IN ('cambiar','observar')", [last.id]);
-      const later = new Set((await rows54(conn, "SELECT DISTINCT serviceId FROM `VehicleServiceRecord` WHERE vehicleId = ? AND createdAt > DATE_ADD(?, INTERVAL 60 SECOND)", [vehicle.id, last.createdAt])).map((r) => String(r.serviceId)));
+      const found = await rows55(conn, "SELECT code, status FROM `VehicleInspectionItem` WHERE inspectionId = ? AND status IN ('cambiar','observar')", [last.id]);
+      const later = new Set((await rows55(conn, "SELECT DISTINCT serviceId FROM `VehicleServiceRecord` WHERE vehicleId = ? AND createdAt > DATE_ADD(?, INTERVAL 60 SECOND)", [vehicle.id, last.createdAt])).map((r) => String(r.serviceId)));
       for (const r of found) {
         const serviceId = INSPECTION_ITEMS.find((i) => i.code === r.code)?.serviceId;
         if (!serviceId || later.has(serviceId))
@@ -157678,7 +158086,7 @@ var PilotPanelStore = class {
       critical,
       records: await listPlanRecords(conn, String(vehicle.id), { userId: viewer.userId, role: editor, shopId: viewer.shopId, ownerId: String(vehicle.userId) }),
       shopAppointments: viewer.shopId ? await shopAppointmentsFor(conn, viewer.shopId, String(vehicle.id)) : [],
-      checklist: editor === "taller" ? checklistView(vehicle, recommendations.items, inspection) : null
+      checklist: editor === "taller" ? checklistView(vehicle, recommendations.items, inspection, maker) : null
     };
   }
   /** Agrega al panel del taller el técnico de cada orden, las órdenes propias y la productividad de la semana. */
@@ -157688,7 +158096,7 @@ var PilotPanelStore = class {
     panel2.isShopOwner = shop.isOwner;
     if (shop.isOwner || shop.isAdmin) {
       const number2 = await publicNumber2(conn);
-      const list7 = await rows54(conn, "SELECT id, name, role, status FROM `ShopMember` WHERE shopId = ? AND status <> 'removed' ORDER BY status, name LIMIT 30", [shop.id]);
+      const list7 = await rows55(conn, "SELECT id, name, role, status FROM `ShopMember` WHERE shopId = ? AND status <> 'removed' ORDER BY status, name LIMIT 30", [shop.id]);
       panel2.members = list7.map((m) => {
         const code6 = ref3("T", m.id);
         const invite = `T\xE9cnico ${code6} | ${String(m.name)} | ACEPTO`;
@@ -157704,35 +158112,36 @@ var PilotPanelStore = class {
     const shop = await this.care.actingShop(conn, userId, "taller", { openOrders: true });
     const start = ecDayStart(now);
     const end = new Date(start.getTime() + 864e5);
-    const count3 = async (sql, args) => Number((await rows54(conn, sql, args))[0]?.n ?? 0);
-    const today = await rows54(conn, "SELECT a.id, a.scheduledAt, a.status, v.make, v.model, v.year, v.plate FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt >= ? AND a.scheduledAt < ? ORDER BY a.scheduledAt LIMIT 20", [shop.id, start, end]);
-    const upcoming = await rows54(conn, "SELECT a.id AS appointmentId, a.scheduledAt, a.status, a.summary, v.*, EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') AS hasOrder FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY) AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = v.id AND b.shopId = a.shopId) ORDER BY a.scheduledAt LIMIT 15", [shop.id]);
+    const count3 = async (sql, args) => Number((await rows55(conn, sql, args))[0]?.n ?? 0);
+    const today = await rows55(conn, "SELECT a.id, a.scheduledAt, a.status, v.make, v.model, v.year, v.plate FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt >= ? AND a.scheduledAt < ? ORDER BY a.scheduledAt LIMIT 20", [shop.id, start, end]);
+    const upcoming = await rows55(conn, "SELECT a.id AS appointmentId, a.scheduledAt, a.status, a.summary, v.*, EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') AS hasOrder FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 1 DAY) AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = v.id AND b.shopId = a.shopId) ORDER BY a.scheduledAt LIMIT 15", [shop.id]);
     const appointments = [];
+    const apptExtra = await appointmentExtrasOf(conn, upcoming.map((a) => String(a.appointmentId)));
     for (const a of upcoming) {
       const asked = await requestOf(conn, shop.id, String(a.appointmentId), String(a.id), String(a.userId), a.plate ? String(a.plate) : null);
       const withPlan = asked.sharePlan !== false;
-      appointments.push({ ref: ref3("C", a.appointmentId), time: a.scheduledAt, vehicle: vehicleLabel2(a), vehicleId: String(a.id), status: String(a.status), proposed: a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT), hasOrder: Number(a.hasOrder) === 1, planBrief: withPlan ? await this.care.planBrief(conn, a) : null, planPicked: withPlan ? serviceNames2(await pickedOf(conn, [String(a.appointmentId)]).then((m) => m.get(String(a.appointmentId)) ?? [])) : [], services: asked.services, sheetAttached: asked.shareSheet === true, pastOrders: asked.pastOrders, knownClient: asked.knownClient, pendingCard: asked.pendingCard });
+      appointments.push({ ref: ref3("C", a.appointmentId), time: a.scheduledAt, vehicle: vehicleLabel2(a), vehicleId: String(a.id), status: String(a.status), proposed: a.status === "pending" && String(a.summary ?? "").startsWith(PROPOSED_VISIT2), hasOrder: Number(a.hasOrder) === 1, planBrief: withPlan ? await this.care.planBrief(conn, a) : null, planPicked: withPlan ? serviceNames2(await pickedOf(conn, [String(a.appointmentId)]).then((m) => m.get(String(a.appointmentId)) ?? [])) : [], services: asked.services, sheetAttached: asked.shareSheet === true, pastOrders: asked.pastOrders, knownClient: asked.knownClient, pendingCard: asked.pendingCard, ownerNote: apptExtra.get(String(a.appointmentId))?.ownerNote ?? null, shopNote: apptExtra.get(String(a.appointmentId))?.shopNote ?? null, pickupNote: apptExtra.get(String(a.appointmentId))?.pickupNote ?? null, canEdit: Number(a.hasOrder) !== 1 });
     }
     const appointmentsToday = await count3("SELECT COUNT(*) AS n FROM `Appointment` WHERE shopId = ? AND status IN ('pending','confirmed') AND scheduledAt >= ? AND scheduledAt < ?", [shop.id, start, end]);
     const openOrders = await count3("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND status NOT IN ('cerrada','cancelada')", [shop.id]);
     const budgetsWaiting = await count3("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE shopId = ? AND status = 'presupuesto_enviado'", [shop.id]);
-    const open2 = await rows54(conn, "SELECT w.id, w.number, w.status, w.total, w.rejectionReason, w.appointmentId, w.createdAt, v.make, v.model, v.year, v.plate, EXISTS (SELECT 1 FROM `WorkOrderChange` c WHERE c.workOrderId = w.id AND c.status = 'pending') AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status NOT IN ('cerrada','cancelada') ORDER BY w.number DESC LIMIT 20", [shop.id]);
-    const claimed = await rows54(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND EXISTS (SELECT 1 FROM `WorkOrderWarranty` g WHERE g.workOrderId = w.id AND g.status = 'abierta') ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
+    const open2 = await rows55(conn, "SELECT w.id, w.number, w.status, w.total, w.rejectionReason, w.appointmentId, w.createdAt, v.make, v.model, v.year, v.plate, EXISTS (SELECT 1 FROM `WorkOrderChange` c WHERE c.workOrderId = w.id AND c.status = 'pending') AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status NOT IN ('cerrada','cancelada') ORDER BY w.number DESC LIMIT 20", [shop.id]);
+    const claimed = await rows55(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND EXISTS (SELECT 1 FROM `WorkOrderWarranty` g WHERE g.workOrderId = w.id AND g.status = 'abierta') ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
       if (err4.code === "ER_NO_SUCH_TABLE")
         return [];
       throw err4;
     });
-    const unpaid = await rows54(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND w.total > 0 AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND w.total > COALESCE((SELECT SUM(p.amount) FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status = 'pagado'), 0) ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
+    const unpaid = await rows55(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND w.total > 0 AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND w.total > COALESCE((SELECT SUM(p.amount) FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status = 'pagado'), 0) ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
       if (err4.code === "ER_NO_SUCH_TABLE")
         return [];
       throw err4;
     });
-    const toRefund = await rows54(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cancelada' AND w.updatedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND EXISTS (SELECT 1 FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status = 'pagado') ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
+    const toRefund = await rows55(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cancelada' AND w.updatedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 DAY) AND EXISTS (SELECT 1 FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status = 'pagado') ORDER BY w.number DESC LIMIT 10", [shop.id]).catch((err4) => {
       if (err4.code === "ER_NO_SUCH_TABLE")
         return [];
       throw err4;
     });
-    const recentClosed = await rows54(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) ORDER BY w.number DESC LIMIT 10", [shop.id]);
+    const recentClosed = await rows55(conn, "SELECT w.id, w.number, w.status, w.total, v.make, v.model, v.year, v.plate, 0 AS waiting FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND w.status = 'cerrada' AND w.closedAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) ORDER BY w.number DESC LIMIT 10", [shop.id]);
     const orders = [...claimed, ...open2];
     const shopVat = await vatById(conn, "WorkOrder", orders.map((o) => String(o.id)));
     const askedByAppointment = await pickedOf(conn, open2.map((o) => String(o.appointmentId ?? "")).filter(Boolean));
@@ -157741,7 +158150,7 @@ var PilotPanelStore = class {
         orders.push(o);
     orders.push(...await ordersWithActiveClaim(conn, "shop", [shop.id], orders.map((o) => String(o.id))));
     if (!shop.isOwner && !shop.isAdmin && orders.length) {
-      const assigned = await rows54(conn, "SELECT workOrderId, memberUserId FROM `WorkOrderAssignment` WHERE workOrderId IN (?)", [orders.map((o) => String(o.id))]).catch((err4) => {
+      const assigned = await rows55(conn, "SELECT workOrderId, memberUserId FROM `WorkOrderAssignment` WHERE workOrderId IN (?)", [orders.map((o) => String(o.id))]).catch((err4) => {
         if (err4.code === "ER_NO_SUCH_TABLE")
           return [];
         throw err4;
@@ -157753,7 +158162,7 @@ var PilotPanelStore = class {
           orders.splice(i, 1);
       }
     }
-    const clients = await rows54(conn, "SELECT a.id AS appointmentId, a.vehicleId, u.name AS ownerName, v.* FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `User` u ON u.id = a.ownerId WHERE a.shopId = ? AND a.status <> 'cancelled' AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 365 DAY) AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = v.id AND b.shopId = a.shopId) AND a.scheduledAt = (SELECT MAX(a2.scheduledAt) FROM `Appointment` a2 WHERE a2.shopId = a.shopId AND a2.vehicleId = a.vehicleId AND a2.status <> 'cancelled') ORDER BY a.scheduledAt DESC LIMIT 60", [shop.id]);
+    const clients = await rows55(conn, "SELECT a.id AS appointmentId, a.vehicleId, u.name AS ownerName, v.* FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `User` u ON u.id = a.ownerId WHERE a.shopId = ? AND a.status <> 'cancelled' AND a.scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 365 DAY) AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = v.id AND b.shopId = a.shopId) AND a.scheduledAt = (SELECT MAX(a2.scheduledAt) FROM `Appointment` a2 WHERE a2.shopId = a.shopId AND a2.vehicleId = a.vehicleId AND a2.status <> 'cancelled') ORDER BY a.scheduledAt DESC LIMIT 60", [shop.id]);
     const reminders = [];
     for (const c of clients) {
       const items = planItemsFor(await this.care.planVehicle(conn, c));
@@ -157774,9 +158183,9 @@ var PilotPanelStore = class {
     }
     const rank = { urgente: 0, pronto: 1, sin_dato: 2, al_dia: 3 };
     reminders.sort((a, b) => rank[a.state] - rank[b.state]);
-    const vehicles = await rows54(conn, "SELECT DISTINCT v.* FROM `Appointment` a JOIN `Vehicle` v ON v.id=a.vehicleId WHERE a.shopId=? AND a.status<>'cancelled' AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId=v.id AND b.shopId=a.shopId) UNION SELECT DISTINCT v.* FROM `WorkOrder` w JOIN `Vehicle` v ON v.id=w.vehicleId WHERE w.shopId=? AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId=v.id AND b.shopId=w.shopId) ORDER BY make,model LIMIT 60", [shop.id, shop.id]);
+    const vehicles = await rows55(conn, "SELECT DISTINCT v.* FROM `Appointment` a JOIN `Vehicle` v ON v.id=a.vehicleId WHERE a.shopId=? AND a.status<>'cancelled' AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId=v.id AND b.shopId=a.shopId) UNION SELECT DISTINCT v.* FROM `WorkOrder` w JOIN `Vehicle` v ON v.id=w.vehicleId WHERE w.shopId=? AND v.deletedAt IS NULL AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId=v.id AND b.shopId=w.shopId) ORDER BY make,model LIMIT 60", [shop.id, shop.id]);
     const shopRecords = await orderRecords(conn, orders.map((o) => String(o.id)));
-    const vehicleOf3 = new Map((orders.length ? await rows54(conn, "SELECT id, vehicleId FROM `WorkOrder` WHERE id IN (?)", [orders.map((o) => String(o.id))]) : []).map((w) => [String(w.id), String(w.vehicleId)]));
+    const vehicleOf4 = new Map((orders.length ? await rows55(conn, "SELECT id, vehicleId FROM `WorkOrder` WHERE id IN (?)", [orders.map((o) => String(o.id))]) : []).map((w) => [String(w.id), String(w.vehicleId)]));
     const shopReady = await readyStates(conn, orders.map((o) => String(o.id)));
     const shopReview = await reviewStates(conn, orders.map((o) => String(o.id)));
     const shopReports = await orderReports(conn, orders.map((o) => String(o.id)));
@@ -157786,7 +158195,7 @@ var PilotPanelStore = class {
       role: "taller",
       shopName: shop.name,
       canManage: shop.isOwner || shop.isAdmin,
-      verificationStatus: String((await rows54(conn, "SELECT verificationStatus FROM `Shop` WHERE id = ?", [shop.id]))[0]?.verificationStatus ?? "") || null,
+      verificationStatus: String((await rows55(conn, "SELECT verificationStatus FROM `Shop` WHERE id = ?", [shop.id]))[0]?.verificationStatus ?? "") || null,
       rating: shop.isOwner || shop.isAdmin ? await shopRating(conn, shop.ownerUserId) : null,
       kpis: { appointmentsToday, openOrders, budgetsWaiting, clientsDue: reminders.length },
       appointments,
@@ -157795,7 +158204,7 @@ var PilotPanelStore = class {
       supplies: await shopSupplies(conn, shop.id),
       walkIns: await this.cards.walkIns(conn, shop.id),
       today: today.map((a) => ({ ref: ref3("C", a.id), time: a.scheduledAt, vehicle: vehicleLabel2(a), plate: a.plate ? String(a.plate) : null, status: String(a.status) })),
-      orders: orders.map((o) => ({ report: shopReports.get(String(o.id)) ?? null, pace: shopPace.get(String(o.id)) ?? null, review: shopReview.get(String(o.id)) ?? null, ready: shopReady.get(String(o.id))?.state ?? null, inPerson: shopInPerson.get(String(o.id)) ?? null, vatUsd: shopVat.get(String(o.id)) ?? 0, records: shopRecords.get(String(o.id)), vehicleId: vehicleOf3.get(String(o.id)), code: orderCode(o.number), status: String(o.status), statusText: SHOP_STATUS_TEXT[String(o.status)] ?? String(o.status), vehicle: vehicleLabel2(o), plate: o.plate ? String(o.plate) : null, totalUsd: Number(o.total ?? 0), waiting: Number(o.waiting) === 1, negotiation: String(o.status) === "rechazado" && o.rejectionReason ? String(o.rejectionReason) : null, asked: serviceNames2(askedByAppointment.get(String(o.appointmentId ?? "")) ?? []) })),
+      orders: orders.map((o) => ({ report: shopReports.get(String(o.id)) ?? null, pace: shopPace.get(String(o.id)) ?? null, review: shopReview.get(String(o.id)) ?? null, ready: shopReady.get(String(o.id))?.state ?? null, inPerson: shopInPerson.get(String(o.id)) ?? null, vatUsd: shopVat.get(String(o.id)) ?? 0, records: shopRecords.get(String(o.id)), vehicleId: vehicleOf4.get(String(o.id)), code: orderCode(o.number), status: String(o.status), statusText: SHOP_STATUS_TEXT[String(o.status)] ?? String(o.status), vehicle: vehicleLabel2(o), plate: o.plate ? String(o.plate) : null, totalUsd: Number(o.total ?? 0), waiting: Number(o.waiting) === 1, negotiation: String(o.status) === "rechazado" && o.rejectionReason ? String(o.rejectionReason) : null, asked: serviceNames2(askedByAppointment.get(String(o.appointmentId ?? "")) ?? []) })),
       reminders: reminders.slice(0, 8),
       requests: await this.requests(conn, userId),
       partRequests: shop.isOwner || shop.isAdmin ? (await this.ownerRequests(conn, shop.ownerUserId)).map((r) => ({ ...r, vehicle: "" })) : [],
@@ -157804,10 +158213,10 @@ var PilotPanelStore = class {
     };
   }
   async lastInspection(conn, vehicle) {
-    const [last] = await rows54(conn, "SELECT i.id, i.km, i.note, i.createdAt, s.name AS shopName FROM `VehicleInspection` i JOIN `Shop` s ON s.id = i.shopId WHERE i.vehicleId = ? ORDER BY i.createdAt DESC, i.id DESC LIMIT 1", [vehicle.id]);
+    const [last] = await rows55(conn, "SELECT i.id, i.km, i.note, i.createdAt, s.name AS shopName FROM `VehicleInspection` i JOIN `Shop` s ON s.id = i.shopId WHERE i.vehicleId = ? ORDER BY i.createdAt DESC, i.id DESC LIMIT 1", [vehicle.id]);
     if (!last)
       return null;
-    const entries = (await rows54(conn, "SELECT code, status, measure, unit FROM `VehicleInspectionItem` WHERE inspectionId = ?", [last.id])).map((r) => ({ code: String(r.code), status: r.status, measure: r.measure === null ? null : Number(r.measure), unit: r.unit === null ? null : String(r.unit) }));
+    const entries = (await rows55(conn, "SELECT code, status, measure, unit FROM `VehicleInspectionItem` WHERE inspectionId = ?", [last.id])).map((r) => ({ code: String(r.code), status: r.status, measure: r.measure === null ? null : Number(r.measure), unit: r.unit === null ? null : String(r.unit) }));
     const items = checklistFor(vehicle);
     return {
       date: new Date(last.createdAt).toISOString(),
@@ -157820,7 +158229,7 @@ var PilotPanelStore = class {
   async planServices(conn, vehicle) {
     const planned = await this.care.planVehicle(conn, vehicle);
     const items = planItemsFor(planned);
-    const overrides = await rows54(conn, "SELECT o.*,s.name AS shopName FROM `VehiclePlanOverride` o LEFT JOIN `Shop` s ON s.id=o.shopId WHERE o.vehicleId=?", [vehicle.id]);
+    const overrides = await rows55(conn, "SELECT o.*,s.name AS shopName FROM `VehiclePlanOverride` o LEFT JOIN `Shop` s ON s.id=o.shopId WHERE o.vehicleId=?", [vehicle.id]);
     const byId = new Map(overrides.map((o) => [String(o.serviceId), o]));
     const visible = new Set(items.map((i) => i.serviceId));
     const result = items.map((i) => ({ serviceId: i.serviceId, serviceName: i.serviceName, intervalKm: i.intervalKm ?? null, intervalMonths: i.intervalMonths === null || i.intervalMonths === void 0 ? null : Math.round(i.intervalMonths), reason: i.reason, override: byId.get(i.serviceId) ?? null }));
@@ -157836,11 +158245,11 @@ var PilotPanelStore = class {
     return result;
   }
   async store(conn, userId) {
-    const [store] = await rows54(conn, "SELECT id, name, verificationStatus, zone, categories, ratingAvg, ratingCount FROM `Store` WHERE userId = ? LIMIT 1", [userId]);
-    const [count3] = await rows54(conn, "SELECT COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'invited'), 0) AS toOffer, COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'offered'), 0) AS offered, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus IS NULL), 0) AS toConfirm, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus = 'confirmed'), 0) AS toDeliver, COALESCE(SUM(lr.status = 'delivered' AND lr.chosenOfferId = o.id), 0) AS delivered FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId WHERE o.businessUserId = ?", [userId]);
-    const orders = await rows54(conn, "SELECT lr.id, lr.category, lr.description, o.priceUsd, o.stockStatus, o.deliveryDate, o.proposedAt, v.make, v.model, v.year FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId AND lr.chosenOfferId = o.id JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND lr.status = 'accepted' ORDER BY lr.createdAt, lr.id LIMIT 10", [userId]);
+    const [store] = await rows55(conn, "SELECT id, name, verificationStatus, zone, categories, ratingAvg, ratingCount FROM `Store` WHERE userId = ? LIMIT 1", [userId]);
+    const [count3] = await rows55(conn, "SELECT COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'invited'), 0) AS toOffer, COALESCE(SUM(lr.status = 'open' AND lr.expiresAt > UTC_TIMESTAMP(3) AND o.status = 'offered'), 0) AS offered, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus IS NULL), 0) AS toConfirm, COALESCE(SUM(lr.status = 'accepted' AND lr.chosenOfferId = o.id AND o.stockStatus = 'confirmed'), 0) AS toDeliver, COALESCE(SUM(lr.status = 'delivered' AND lr.chosenOfferId = o.id), 0) AS delivered FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId WHERE o.businessUserId = ?", [userId]);
+    const orders = await rows55(conn, "SELECT lr.id, lr.category, lr.description, o.priceUsd, o.stockStatus, o.deliveryDate, o.proposedAt, v.make, v.model, v.year FROM `LocalOffer` o JOIN `LocalRequest` lr ON lr.id = o.requestId AND lr.chosenOfferId = o.id JOIN `Vehicle` v ON v.id = lr.vehicleId WHERE o.businessUserId = ? AND lr.status = 'accepted' ORDER BY lr.createdAt, lr.id LIMIT 10", [userId]);
     const status = store ? String(store.verificationStatus) : null;
-    const [rejected] = store && status === "rejected" ? await rows54(conn, "SELECT reason FROM `AuditLog` WHERE eventType = 'admin.verification.rejected' AND reason LIKE ? ORDER BY createdAt DESC LIMIT 1", [`%${String(store.id)}: %`]) : [];
+    const [rejected] = store && status === "rejected" ? await rows55(conn, "SELECT reason FROM `AuditLog` WHERE eventType = 'admin.verification.rejected' AND reason LIKE ? ORDER BY createdAt DESC LIMIT 1", [`%${String(store.id)}: %`]) : [];
     const toOffer2 = Number(count3?.toOffer ?? 0), offered = Number(count3?.offered ?? 0);
     return {
       role: "almacen",
@@ -157860,8 +158269,8 @@ async function requestOf(conn, shopId, appointmentId, vehicleId, ownerId, plate2
       throw err4;
     return [];
   };
-  const [base] = await rows54(conn, "SELECT services FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
-  const [flags] = await rows54(conn, "SELECT shareSheet, sharePlan FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
+  const [base] = await rows55(conn, "SELECT services FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
+  const [flags] = await rows55(conn, "SELECT shareSheet, sharePlan FROM `Appointment` WHERE id = ?", [appointmentId]).catch(missing7);
   let services = [];
   try {
     const list7 = typeof base?.services === "string" ? JSON.parse(base.services) : base?.services;
@@ -157869,9 +158278,9 @@ async function requestOf(conn, shopId, appointmentId, vehicleId, ownerId, plate2
       services = list7.map(String);
   } catch {
   }
-  const [orders] = await rows54(conn, "SELECT COUNT(*) AS n FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND v.userId = ? AND w.status <> 'cancelada' AND (w.appointmentId IS NULL OR w.appointmentId <> ?)", [shopId, ownerId, appointmentId]).catch(missing7);
-  const [records] = await rows54(conn, "SELECT COUNT(*) AS n FROM `VehicleServiceRecord` WHERE shopId = ? AND vehicleId = ?", [shopId, vehicleId]).catch(missing7);
-  const [card2] = plate2 ? await rows54(conn, "SELECT COUNT(*) AS n FROM `VehicleCard` WHERE shopId = ? AND status = 'pending' AND REPLACE(plate, '-', '') = ?", [shopId, plateKey(plate2)]).catch(missing7) : [];
+  const [orders] = await rows55(conn, "SELECT COUNT(*) AS n FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.shopId = ? AND v.userId = ? AND w.status <> 'cancelada' AND (w.appointmentId IS NULL OR w.appointmentId <> ?)", [shopId, ownerId, appointmentId]).catch(missing7);
+  const [records] = await rows55(conn, "SELECT COUNT(*) AS n FROM `VehicleServiceRecord` WHERE shopId = ? AND vehicleId = ?", [shopId, vehicleId]).catch(missing7);
+  const [card2] = plate2 ? await rows55(conn, "SELECT COUNT(*) AS n FROM `VehicleCard` WHERE shopId = ? AND status = 'pending' AND REPLACE(plate, '-', '') = ?", [shopId, plateKey(plate2)]).catch(missing7) : [];
   const pastOrders = Number(orders?.n ?? 0);
   const flag = (value2) => value2 === null || value2 === void 0 ? null : Number(value2) === 1;
   return { services, shareSheet: flag(flags?.shareSheet), sharePlan: flag(flags?.sharePlan), pastOrders, knownClient: pastOrders > 0 || Number(records?.n ?? 0) > 0, pendingCard: Number(card2?.n ?? 0) > 0 };
@@ -157880,19 +158289,50 @@ async function showsOwnerName(conn, shopId) {
   if (!shopId)
     return false;
   try {
-    return Number((await rows54(conn, "SELECT showOwnerName FROM `Shop` WHERE id = ?", [shopId]))[0]?.showOwnerName ?? 0) === 1;
+    return Number((await rows55(conn, "SELECT showOwnerName FROM `Shop` WHERE id = ?", [shopId]))[0]?.showOwnerName ?? 0) === 1;
   } catch (err4) {
     if (err4.code !== "ER_BAD_FIELD_ERROR")
       throw err4;
     return false;
   }
 }
+async function appointmentExtrasOf(conn, ids) {
+  const out = /* @__PURE__ */ new Map();
+  if (!ids.length)
+    return out;
+  const list7 = (v) => {
+    try {
+      const l = typeof v === "string" ? JSON.parse(v) : v;
+      return Array.isArray(l) ? l.map(String) : [];
+    } catch {
+      return [];
+    }
+  };
+  const flag = (v) => v === null || v === void 0 ? null : Number(v) === 1;
+  const attempts = [
+    "SELECT id, services, planServiceIds, shareSheet, sharePlan, pickupNote, ownerNote, shopNote FROM `Appointment` WHERE id IN (?)",
+    "SELECT id, services, planServiceIds, shareSheet, sharePlan, pickupNote FROM `Appointment` WHERE id IN (?)",
+    "SELECT id, services FROM `Appointment` WHERE id IN (?)"
+  ];
+  for (const [i, sql] of attempts.entries()) {
+    try {
+      for (const r of await rows55(conn, sql, [ids])) {
+        out.set(String(r.id), { services: list7(r.services), planIds: list7(r.planServiceIds), shareSheet: flag(r.shareSheet), sharePlan: flag(r.sharePlan), pickupNote: r.pickupNote ? String(r.pickupNote) : null, ownerNote: r.ownerNote ? String(r.ownerNote) : null, shopNote: r.shopNote ? String(r.shopNote) : null });
+      }
+      return out;
+    } catch (err4) {
+      if (err4.code !== "ER_BAD_FIELD_ERROR" || i === attempts.length - 1)
+        throw err4;
+    }
+  }
+  return out;
+}
 async function pickedOf(conn, ids) {
   const out = /* @__PURE__ */ new Map();
   if (!ids.length)
     return out;
   try {
-    for (const r of await rows54(conn, "SELECT id, planServiceIds FROM `Appointment` WHERE id IN (?)", [ids])) {
+    for (const r of await rows55(conn, "SELECT id, planServiceIds FROM `Appointment` WHERE id IN (?)", [ids])) {
       try {
         const list7 = typeof r.planServiceIds === "string" ? JSON.parse(r.planServiceIds) : r.planServiceIds;
         if (Array.isArray(list7))
@@ -157911,12 +158351,12 @@ function serviceNames2(ids) {
   return ids.map((id3) => SERVICE_NAMES.get(id3)).filter((n3) => Boolean(n3));
 }
 async function shopAppointmentsFor(conn, shopId, vehicleId) {
-  const list7 = await rows54(conn, "SELECT id, scheduledAt FROM `Appointment` WHERE shopId = ? AND vehicleId = ? AND status IN ('pending','confirmed','completed') AND scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) ORDER BY scheduledAt DESC LIMIT 5", [shopId, vehicleId]);
+  const list7 = await rows55(conn, "SELECT id, scheduledAt FROM `Appointment` WHERE shopId = ? AND vehicleId = ? AND status IN ('pending','confirmed','completed') AND scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) ORDER BY scheduledAt DESC LIMIT 5", [shopId, vehicleId]);
   const picked = await pickedOf(conn, list7.map((a) => String(a.id)));
   return list7.map((a) => ({ id: String(a.id), ref: `C-${String(a.id).replace(/-/g, "").slice(0, 6).toUpperCase()}`, scheduledAt: a.scheduledAt, planServiceIds: picked.get(String(a.id)) ?? [] }));
 }
 async function publicNumber2(conn) {
-  const [setting] = await rows54(conn, "SELECT value FROM `AppSetting` WHERE name = ?", [WHATSAPP_NUMBER_KEY]);
+  const [setting] = await rows55(conn, "SELECT value FROM `AppSetting` WHERE name = ?", [WHATSAPP_NUMBER_KEY]);
   return normalizeWhatsappNumber(String(setting?.value ?? process.env.WA_PUBLIC_NUMBER ?? ""));
 }
 
@@ -157953,8 +158393,8 @@ async function localAgentRoutes(app2, options = {}) {
         const [insert] = await conn.query("INSERT IGNORE INTO `PilotIdempotencyReceipt` (userId,idempotencyKey,requestHash,response,expiresAt) VALUES (?,?,?,JSON_OBJECT(),DATE_ADD(UTC_TIMESTAMP(3),INTERVAL 30 DAY))", [owner, idempotencyKey, hash3]);
         if (Number(insert.affectedRows) === 1)
           return { status: "new" };
-        const [rows75] = await conn.query("SELECT requestHash,response FROM `PilotIdempotencyReceipt` WHERE userId=? AND idempotencyKey=?", [owner, idempotencyKey]);
-        const receipt = Array.isArray(rows75) ? rows75[0] : void 0;
+        const [rows76] = await conn.query("SELECT requestHash,response FROM `PilotIdempotencyReceipt` WHERE userId=? AND idempotencyKey=?", [owner, idempotencyKey]);
+        const receipt = Array.isArray(rows76) ? rows76[0] : void 0;
         if (!receipt || receipt.requestHash !== hash3)
           return { status: "conflict" };
         const response = typeof receipt.response === "string" ? JSON.parse(receipt.response) : receipt.response;
@@ -158080,8 +158520,8 @@ async function localAgentRoutes(app2, options = {}) {
       try {
         const conn = await (await Promise.resolve().then(() => (init_apply(), apply_exports))).openConnection();
         try {
-          const [rows75] = await conn.query("SELECT verificationStatus,motivo,documento IS NOT NULL AS hasDocument FROM `ExpertProfile` WHERE userId=? LIMIT 1", [request.userId]);
-          const profile = Array.isArray(rows75) ? rows75[0] : void 0;
+          const [rows76] = await conn.query("SELECT verificationStatus,motivo,documento IS NOT NULL AS hasDocument FROM `ExpertProfile` WHERE userId=? LIMIT 1", [request.userId]);
+          const profile = Array.isArray(rows76) ? rows76[0] : void 0;
           isVerifiedExpert2 = profile?.verificationStatus === "verificado";
           if (profile)
             expertProfile = { status: String(profile.verificationStatus), reason: profile.motivo ? String(profile.motivo) : null, hasDocument: Boolean(profile.hasDocument) };
@@ -158206,6 +158646,46 @@ async function localAgentRoutes(app2, options = {}) {
         return reply.code(code6 === "FORBIDDEN" ? 403 : code6 === "NOT_FOUND" ? 404 : code6 === "IDEMPOTENCY_CONFLICT" || code6 === "IDEMPOTENCY_IN_PROGRESS" ? 409 : 422).send({ data: null, error: { code: code6 } });
       }
       throw err4;
+    }
+  });
+  const appointmentRef = external_exports.object({ ref: external_exports.string().regex(/^C-[0-9A-Fa-f]{6}$/) }).strict();
+  app2.get("/pilot/appointments/:ref/detail", { preHandler: [pilot, authenticate] }, async (request, reply) => {
+    if (request.userRole !== "dueno" && request.userRole !== "taller")
+      return reply.code(403).send({ data: null, error: { code: "FORBIDDEN" } });
+    const params2 = appointmentRef.safeParse(request.params);
+    if (!params2.success)
+      return reply.code(404).send({ data: null, error: { code: "NOT_FOUND", message: chatErrorMessage("NOT_FOUND") } });
+    try {
+      return { data: await panel2.appointmentDetail(request.userId, request.userRole, params2.data.ref), error: null };
+    } catch (err4) {
+      return recordError(err4, reply);
+    }
+  });
+  app2.post("/pilot/appointments/:ref/edit", { preHandler: [pilot, authenticate] }, async (request, reply) => {
+    if (request.userRole !== "dueno" && request.userRole !== "taller")
+      return reply.code(403).send({ data: null, error: { code: "FORBIDDEN" } });
+    const params2 = appointmentRef.safeParse(request.params);
+    const body = external_exports.object({
+      date: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      time: external_exports.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+      services: external_exports.array(external_exports.string().max(60)).min(1).max(8).optional(),
+      planServiceIds: external_exports.array(external_exports.string().max(100)).max(80).optional(),
+      shareSheet: external_exports.boolean().optional(),
+      sharePlan: external_exports.boolean().optional(),
+      pickupNote: external_exports.string().max(160).nullable().optional(),
+      ownerNote: external_exports.string().max(300).nullable().optional(),
+      shopNote: external_exports.string().max(300).nullable().optional()
+    }).strict().safeParse(request.body);
+    if (!params2.success || !body.success)
+      return reply.code(422).send({ data: null, error: { code: "INVALID_APPOINTMENT_EDIT", message: chatErrorMessage("INVALID_APPOINTMENT_EDIT") } });
+    try {
+      return { data: await idempotent(request.userId, request.headers["idempotency-key"], { ref: params2.data.ref, ...body.data }, () => panel2.editAppointment(request.userId, request.userRole, params2.data.ref, body.data)), error: null };
+    } catch (err4) {
+      if (err4 instanceof Error && "suggestions" in err4) {
+        const c = err4;
+        return reply.code(409).send({ data: null, error: { code: c.code, message: chatErrorMessage(c.code, { date: c.date, suggestions: c.suggestions }) } });
+      }
+      return recordError(err4, reply);
     }
   });
   app2.post("/pilot/plan-last-service", { preHandler: [pilot, authenticate] }, async (request, reply) => {
@@ -158721,7 +159201,10 @@ async function localAgentRoutes(app2, options = {}) {
 }
 var recordFields = {
   detail: external_exports.string().max(500).nullable().optional(),
-  parts: external_exports.array(external_exports.object({ name: external_exports.string().min(1).max(80), brand: external_exports.string().max(60).nullable().optional(), code: external_exports.string().max(40).nullable().optional(), qty: external_exports.number().int().min(1).max(99).optional() }).strict()).max(12).nullable().optional(),
+  parts: external_exports.array(external_exports.object({ name: external_exports.string().min(1).max(80), brand: external_exports.string().max(60).nullable().optional(), code: external_exports.string().max(40).nullable().optional(), qty: external_exports.number().positive().max(999).optional(), unit: external_exports.string().max(8).nullable().optional(), spec: external_exports.string().max(120).nullable().optional(), kind: external_exports.enum(["fluido", "repuesto", "consumible"]).nullable().optional() }).strict()).max(12).nullable().optional(),
+  tools: external_exports.string().max(300).nullable().optional(),
+  timeMin: external_exports.number().int().min(1).max(1440).nullable().optional(),
+  torque: external_exports.string().max(300).nullable().optional(),
   costUsd: external_exports.number().min(0).max(1e5).nullable().optional(),
   shopName: external_exports.string().max(120).nullable().optional(),
   technician: external_exports.string().max(80).nullable().optional(),
@@ -158750,12 +159233,12 @@ init_operator_key_store();
 init_registration_store();
 init_outbox_delivery_store();
 init_founder_store();
-import { randomUUID as randomUUID62 } from "node:crypto";
+import { randomUUID as randomUUID63 } from "node:crypto";
 
 // packages/api/dist/infrastructure/founders/founder-profile-notice.js
 init_login_codes();
 init_apply();
-import { randomUUID as randomUUID60 } from "node:crypto";
+import { randomUUID as randomUUID61 } from "node:crypto";
 var founderProfileMessage = (shop, link) => `Hola, ${shop}. Tu perfil de taller fundador en AutoMantPro ya est\xE1 publicado. Rev\xEDsalo y compl\xE9talo (direcci\xF3n, horario, servicios y fotos) con tu acceso directo, de un solo uso y v\xE1lido 3 d\xEDas: ${link}
 Incluye Premium sin costo para tus clientes. Si necesitas ayuda, responde este mensaje. Para no recibir mensajes, responde BAJA.`;
 async function sendFounderProfileNotice(input, connect = openConnection, createLink = (phone, hours2, createdBy) => loginLinks.create(phone, hours2, createdBy)) {
@@ -158779,7 +159262,7 @@ async function sendFounderProfileNotice(input, connect = openConnection, createL
       }
       if (!input.dryRun) {
         const token2 = await createLink(phone, LOGIN_LINK_HOURS, input.createdBy);
-        await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID60(), dedup, phone, JSON.stringify({ message: founderProfileMessage(shop, `${site3}/cuenta#enlace=${token2}`) })]);
+        await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID61(), dedup, phone, JSON.stringify({ message: founderProfileMessage(shop, `${site3}/cuenta#enlace=${token2}`) })]);
       }
       result.recipients.push({ shop, phoneEnd: `\u2026${phone.slice(-4)}` });
     }
@@ -158801,7 +159284,7 @@ var maskPhone = (value2) => {
   const d = String(value2 ?? "").replace(/\D/g, "");
   return d ? `\u2026${d.slice(-4)}` : null;
 };
-var text12 = (value2, max) => typeof value2 === "string" ? value2.trim().slice(0, max) : "";
+var text13 = (value2, max) => typeof value2 === "string" ? value2.trim().slice(0, max) : "";
 async function operatorRoutes(app2, deps = {}) {
   const connect = () => openConnection();
   const keys = deps.keys ?? new MysqlOperatorKeyStore(connect);
@@ -158830,13 +159313,13 @@ async function operatorRoutes(app2, deps = {}) {
     request.operatorKey = key2;
   };
   const audit8 = (request, event, entityType, entityId, reason) => keys.audit(request.operatorKey, event, entityType, entityId, reason).catch(() => app2.log.warn("operator audit failed"));
-  const fail27 = (reply, status, code6) => reply.code(status).send({ data: null, error: { code: code6 } });
+  const fail28 = (reply, status, code6) => reply.code(status).send({ data: null, error: { code: code6 } });
   app2.post("/operator/component-plans", { preHandler: auth("planes"), bodyLimit: IMPORT_LIMITS.maxBytes * 2 }, async (request, reply) => {
     const body = request.body ?? {};
     const csv = typeof body.csv === "string" ? body.csv : "";
     const action = body.action === "save" ? "save" : "preview";
     if (!csv.trim())
-      return fail27(reply, 422, "EMPTY_FILE");
+      return fail28(reply, 422, "EMPTY_FILE");
     const preview = previewImport(csv, await components.list());
     const lines = preview.lines.filter((l) => l.status === "error").slice(0, 50).map((l) => ({ line: l.line, errors: l.errors }));
     const summary = {
@@ -158865,18 +159348,18 @@ async function operatorRoutes(app2, deps = {}) {
     const { kind, id: id3 } = request.params;
     const body = request.body ?? {};
     if (kind !== "shop" && kind !== "store" || !UUID.test(id3))
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     const decision = body.decision === "verified" ? "verified" : body.decision === "rejected" ? "rejected" : null;
-    const reason = text12(body.reason, 500);
+    const reason = text13(body.reason, 500);
     if (!decision)
-      return fail27(reply, 400, "DECISION_REQUIRED");
+      return fail28(reply, 400, "DECISION_REQUIRED");
     if (decision === "rejected" && reason.length < 5)
-      return fail27(reply, 400, "REASON_REQUIRED");
+      return fail28(reply, 400, "REASON_REQUIRED");
     const business = (await registrations.pendingVerifications()).find((item2) => item2.kind === kind && item2.id === id3);
     if (!business)
-      return fail27(reply, 404, "NOT_PENDING");
+      return fail28(reply, 404, "NOT_PENDING");
     if (!await registrations.setVerification(kind, id3, decision))
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     const notified = await notices.enqueueVerification(business.userId, id3, decision, reason).then(() => true, () => false);
     await audit8(request, `verification.${decision}`, kind === "shop" ? "Shop" : "Store", id3, `${business.name}: ${reason || "sin observaciones"}`);
     return { data: { id: id3, decision, notified }, error: null };
@@ -158893,14 +159376,14 @@ async function operatorRoutes(app2, deps = {}) {
   app2.post("/operator/subscriptions/:id/verify", { preHandler: auth("pagos") }, async (request, reply) => {
     const { id: id3 } = request.params;
     if (!UUID.test(id3))
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     const body = request.body ?? {};
     const sub = await plans.get(id3);
     if (!sub)
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     const months2 = Number.isInteger(body.months) && body.months >= 1 && body.months <= 36 ? body.months : sub.months;
     if (!await plans.verify(id3, months2, request.operatorKey.createdByUserId))
-      return fail27(reply, 409, "ALREADY_DECIDED");
+      return fail28(reply, 409, "ALREADY_DECIDED");
     await audit8(request, "plan.verified", "Subscription", id3, `${subscriptionCode(sub.number)} verificada: ${planName(sub.plan)}`);
     const notified = await billing.notify(sub.userId, `planok:${sub.id}`, `\u2705 Recibimos tu pago de ${subscriptionCode(sub.number)}. Tu plan ${planName(sub.plan)} ya est\xE1 activo. Para ver el detalle: Mi suscripci\xF3n`).then(() => true, () => false);
     return { data: { id: id3, code: subscriptionCode(sub.number), status: "activa", notified }, error: null };
@@ -158908,15 +159391,15 @@ async function operatorRoutes(app2, deps = {}) {
   app2.post("/operator/subscriptions/:id/reject", { preHandler: auth("pagos") }, async (request, reply) => {
     const { id: id3 } = request.params;
     if (!UUID.test(id3))
-      return fail27(reply, 404, "NOT_FOUND");
-    const reason = text12((request.body ?? {}).reason, 191);
+      return fail28(reply, 404, "NOT_FOUND");
+    const reason = text13((request.body ?? {}).reason, 191);
     if (reason.length < 5)
-      return fail27(reply, 400, "REASON_REQUIRED");
+      return fail28(reply, 400, "REASON_REQUIRED");
     const sub = await plans.get(id3);
     if (!sub)
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     if (!await plans.reject(id3, reason, request.operatorKey.createdByUserId))
-      return fail27(reply, 409, "ALREADY_DECIDED");
+      return fail28(reply, 409, "ALREADY_DECIDED");
     await audit8(request, "plan.rejected", "Subscription", id3, `${subscriptionCode(sub.number)} rechazada: ${reason}`);
     const code6 = subscriptionCode(sub.number);
     const notified = await billing.notify(sub.userId, `planno:${sub.id}`, `No pudimos verificar el pago de ${code6}: ${reason}. Si ya transferiste, responde con el n\xFAmero de comprobante correcto: Pago ${code6} | n\xFAmero`).then(() => true, () => false);
@@ -158942,7 +159425,7 @@ async function operatorRoutes(app2, deps = {}) {
     const body = request.body ?? {};
     const since = new Date(String(body.since ?? ""));
     if (Number.isNaN(since.getTime()) || Date.now() - since.getTime() > 7 * 864e5)
-      return fail27(reply, 400, "INVALID_SINCE");
+      return fail28(reply, 400, "INVALID_SINCE");
     const dryRun = body.dryRun !== false;
     const site3 = (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
     const template = (link) => `Hola. Te pedimos disculpas: el c\xF3digo de acceso a AutoMantPro no te funcion\xF3 bien. Ya lo corregimos. Entra con este enlace seguro, sin escribir c\xF3digo (vale 24 horas y un solo uso): ${link}`;
@@ -158958,7 +159441,7 @@ async function operatorRoutes(app2, deps = {}) {
         const createdBy = request.operatorKey.createdByUserId;
         for (const phone of phones) {
           const token2 = await loginLinks.create(phone, LOGIN_LINK_HOURS, createdBy);
-          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID62(), `login-apology:${phone}:${since.toISOString().slice(0, 10)}`, phone, JSON.stringify({ message: template(`${site3}/cuenta#enlace=${token2}`) })]);
+          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_link', ?)", [randomUUID63(), `login-apology:${phone}:${since.toISOString().slice(0, 10)}`, phone, JSON.stringify({ message: template(`${site3}/cuenta#enlace=${token2}`) })]);
         }
         await audit8(request, "auth.login_link.apology", null, null, `enlaces de disculpa (${phones.length})`);
       }
@@ -158969,9 +159452,9 @@ async function operatorRoutes(app2, deps = {}) {
   });
   app2.get("/operator/founders-campaign", { preHandler: auth("lectura") }, async () => ({ data: await new FounderStore().campaignStatus(founderCampaignConfig(process.env)), error: null }));
   app2.get("/operator/users", { preHandler: auth("lectura") }, async (request, reply) => {
-    const q = text12((request.query ?? {}).q, 80);
+    const q = text13((request.query ?? {}).q, 80);
     if (q.length < 3)
-      return fail27(reply, 400, "QUERY_TOO_SHORT");
+      return fail28(reply, 400, "QUERY_TOO_SHORT");
     const { items } = await registrations.searchUsers(q, 1);
     await audit8(request, "users.search", null, null, `b\xFAsqueda (${q.length} caracteres)`);
     return { data: items.slice(0, 25).map((u) => ({ id: String(u.id), name: u.name ?? null, role: u.role ?? null, city: u.city ?? null, phone: maskPhone(u.phone) })), error: null };
@@ -158981,15 +159464,15 @@ async function operatorRoutes(app2, deps = {}) {
     const { id: id3 } = request.params;
     const active = (request.body ?? {}).active;
     if (!UUID.test(id3))
-      return fail27(reply, 404, "NOT_FOUND");
+      return fail28(reply, 404, "NOT_FOUND");
     if (typeof active !== "boolean")
-      return fail27(reply, 400, "ACTIVE_REQUIRED");
+      return fail28(reply, 400, "ACTIVE_REQUIRED");
     try {
       if (!await qaProfiles.setEnabled(id3, active, "operator", { onlyTestNames: true }))
-        return fail27(reply, 404, "NOT_A_TEST_ACCOUNT");
+        return fail28(reply, 404, "NOT_A_TEST_ACCOUNT");
     } catch (err4) {
       if (err4.code === "ER_BAD_FIELD_ERROR")
-        return fail27(reply, 409, "FEATURE_UPDATE_PENDING");
+        return fail28(reply, 409, "FEATURE_UPDATE_PENDING");
       throw err4;
     }
     await audit8(request, "users.qa_profiles", "User", id3, active ? "perfiles de prueba activados" : "perfiles de prueba quitados");
@@ -158998,11 +159481,11 @@ async function operatorRoutes(app2, deps = {}) {
   app2.post("/operator/users/:id/notice", { preHandler: auth("soporte") }, async (request, reply) => {
     const { id: id3 } = request.params;
     if (!UUID.test(id3))
-      return fail27(reply, 404, "NOT_FOUND");
-    const message2 = text12((request.body ?? {}).text, 1e3);
+      return fail28(reply, 404, "NOT_FOUND");
+    const message2 = text13((request.body ?? {}).text, 1e3);
     if (message2.length < 5)
-      return fail27(reply, 400, "TEXT_REQUIRED");
-    await billing.notify(id3, `operator:${randomUUID62()}`, message2);
+      return fail28(reply, 400, "TEXT_REQUIRED");
+    await billing.notify(id3, `operator:${randomUUID63()}`, message2);
     await audit8(request, "support.notice", "User", id3, `aviso de soporte (${message2.length} caracteres)`);
     return { data: { userId: id3, queued: true }, error: null };
   });
@@ -159194,34 +159677,34 @@ init_plan_text();
 var ownedVehicle = external_exports.object({ vehicleId: external_exports.string().min(1).max(100) });
 var shopsQuery = external_exports.object({ city: external_exports.string().trim().min(1).max(100) });
 var partsQuery = external_exports.object({ query: external_exports.string().trim().min(1).max(120), vehicleId: external_exports.string().min(1).max(100).optional() });
-var fail26 = (toolName, error) => ({ toolName, success: false, data: null, error });
+var fail27 = (toolName, error) => ({ toolName, success: false, data: null, error });
 function registerRealReadTools(agent, userId) {
   agent.registerTool("get_maintenance_plan", async (args) => {
     const parsed = ownedVehicle.safeParse(args);
     if (!parsed.success)
-      return fail26("get_maintenance_plan", "Selecciona un veh\xEDculo registrado antes de consultar su plan.");
+      return fail27("get_maintenance_plan", "Selecciona un veh\xEDculo registrado antes de consultar su plan.");
     const vehicle = await prisma.vehicle.findFirst({ where: { id: parsed.data.vehicleId, userId, deletedAt: null } });
     if (!vehicle)
-      return fail26("get_maintenance_plan", "Veh\xEDculo no disponible para este usuario.");
-    const text19 = planTextFor(vehicle);
-    if (!text19)
-      return fail26("get_maintenance_plan", "Completa clase y combustible del veh\xEDculo con el equipo de AutoMantPro para generar el plan.");
-    return { toolName: "get_maintenance_plan", success: true, data: { vehicleId: vehicle.id, text: text19, source: "maintenance_catalog", manufacturerSpecific: false } };
+      return fail27("get_maintenance_plan", "Veh\xEDculo no disponible para este usuario.");
+    const text20 = planTextFor(vehicle);
+    if (!text20)
+      return fail27("get_maintenance_plan", "Completa clase y combustible del veh\xEDculo con el equipo de AutoMantPro para generar el plan.");
+    return { toolName: "get_maintenance_plan", success: true, data: { vehicleId: vehicle.id, text: text20, source: "maintenance_catalog", manufacturerSpecific: false } };
   });
   agent.registerTool("get_alerts", async (args) => {
     const parsed = ownedVehicle.safeParse(args);
     if (!parsed.success)
-      return fail26("get_alerts", "Selecciona un veh\xEDculo registrado.");
+      return fail27("get_alerts", "Selecciona un veh\xEDculo registrado.");
     const vehicle = await prisma.vehicle.findFirst({ where: { id: parsed.data.vehicleId, userId, deletedAt: null }, select: { id: true } });
     if (!vehicle)
-      return fail26("get_alerts", "Veh\xEDculo no disponible para este usuario.");
+      return fail27("get_alerts", "Veh\xEDculo no disponible para este usuario.");
     const alerts = await prisma.alert.findMany({ where: { vehicleId: vehicle.id }, take: 20, orderBy: { createdAt: "desc" }, select: { id: true, label: true, dueKm: true, dueAt: true } });
     return { toolName: "get_alerts", success: true, data: { alerts } };
   });
   agent.registerTool("search_shops", async (args) => {
     const parsed = shopsQuery.safeParse(args);
     if (!parsed.success)
-      return fail26("search_shops", "Indica una ciudad v\xE1lida.");
+      return fail27("search_shops", "Indica una ciudad v\xE1lida.");
     const shops = await prisma.shop.findMany({
       where: { city: { equals: parsed.data.city }, verificationStatus: "verified", user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds(userId)] } } },
       take: 20,
@@ -159233,10 +159716,10 @@ function registerRealReadTools(agent, userId) {
   agent.registerTool("search_parts", async (args) => {
     const parsed = partsQuery.safeParse(args);
     if (!parsed.success)
-      return fail26("search_parts", "Indica el repuesto que buscas.");
+      return fail27("search_parts", "Indica el repuesto que buscas.");
     const { query, vehicleId } = parsed.data;
     if (vehicleId && !await prisma.vehicle.findFirst({ where: { id: vehicleId, userId, deletedAt: null }, select: { id: true } })) {
-      return fail26("search_parts", "Veh\xEDculo no disponible para este usuario.");
+      return fail27("search_parts", "Veh\xEDculo no disponible para este usuario.");
     }
     const parts = await prisma.product.findMany({
       where: { name: { contains: query }, id: { notIn: await inactiveProductIds() }, store: { verificationStatus: "verified", user: { deletedAt: null, id: { notIn: [...await searchBlockedUserIds(), ...await hiddenTestUserIds(userId)] } } }, ...vehicleId ? { compat: { some: { vehicleId } } } : {} },
@@ -159330,9 +159813,9 @@ var AgentStateError = class extends Error {
 // packages/api/dist/infrastructure/agent/turn-store.js
 init_user_lock();
 init_apply();
-import { createHash as createHash18, randomUUID as randomUUID63 } from "node:crypto";
-var digest3 = (text19) => createHash18("sha256").update(text19).digest("hex");
-var rows57 = (result) => result[0];
+import { createHash as createHash18, randomUUID as randomUUID64 } from "node:crypto";
+var digest3 = (text20) => createHash18("sha256").update(text20).digest("hex");
+var rows58 = (result) => result[0];
 var json2 = (value2) => typeof value2 === "string" ? JSON.parse(value2) : value2;
 var missing6 = () => new AgentStateError("NOT_FOUND", 404, "Propuesta no disponible.");
 var MysqlAgentTurnStore = class {
@@ -159345,10 +159828,10 @@ var MysqlAgentTurnStore = class {
     const lock = agentUserLock(userId);
     let acquired = false;
     try {
-      acquired = Number(rows57(await conn.query("SELECT GET_LOCK(?, 0) AS acquired", [lock]))[0]?.acquired) === 1;
+      acquired = Number(rows58(await conn.query("SELECT GET_LOCK(?, 0) AS acquired", [lock]))[0]?.acquired) === 1;
       if (!acquired)
         throw new AgentStateError("AGENT_BUSY", 409, "Hay una solicitud en curso. Reintenta con el mismo identificador.");
-      const user = rows57(await conn.query("SELECT id FROM `User` WHERE id = ? AND role = 'dueno' AND deletedAt IS NULL AND consentAt IS NOT NULL AND consentVersion IS NOT NULL", [userId]))[0];
+      const user = rows58(await conn.query("SELECT id FROM `User` WHERE id = ? AND role = 'dueno' AND deletedAt IS NULL AND consentAt IS NOT NULL AND consentVersion IS NOT NULL", [userId]))[0];
       if (!user)
         throw new AgentStateError("CONSENT_REQUIRED", 403, "Se requiere una cuenta activa de due\xF1o con consentimiento registrado.");
       return await fn(conn);
@@ -159370,16 +159853,16 @@ var MysqlAgentTurnStore = class {
     };
   }
   async readProposal(conn, userId, id3) {
-    const row2 = rows57(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE id = ? AND userId = ? AND kind = 'register_vehicle'", [id3, userId]))[0];
+    const row2 = rows58(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE id = ? AND userId = ? AND kind = 'register_vehicle'", [id3, userId]))[0];
     if (!row2)
       throw missing6();
     return row2;
   }
   async appendMessages(conn, conversationId, userId, messages) {
-    const next = rows57(await conn.query("SELECT GREATEST(UTC_TIMESTAMP(3), DATE_ADD(COALESCE(MAX(createdAt), UTC_TIMESTAMP(3)), INTERVAL 1000 MICROSECOND)) AS nextAt FROM `Message` WHERE conversationId = ?", [conversationId]))[0]?.nextAt;
+    const next = rows58(await conn.query("SELECT GREATEST(UTC_TIMESTAMP(3), DATE_ADD(COALESCE(MAX(createdAt), UTC_TIMESTAMP(3)), INTERVAL 1000 MICROSECOND)) AS nextAt FROM `Message` WHERE conversationId = ?", [conversationId]))[0]?.nextAt;
     const start = new Date(next).getTime();
     for (const [index, message2] of messages.entries()) {
-      await conn.query("INSERT INTO `Message` (id, conversationId, `from`, direction, type, body, createdAt) VALUES (?, ?, ?, ?, 'text', ?, ?)", [randomUUID63(), conversationId, message2.role === "user" ? userId : "automantpro-agent", message2.role === "user" ? "incoming" : "outgoing", message2.content, new Date(start + index)]);
+      await conn.query("INSERT INTO `Message` (id, conversationId, `from`, direction, type, body, createdAt) VALUES (?, ?, ?, ?, 'text', ?, ?)", [randomUUID64(), conversationId, message2.role === "user" ? userId : "automantpro-agent", message2.role === "user" ? "incoming" : "outgoing", message2.content, new Date(start + index)]);
     }
     await conn.query("UPDATE `Conversation` SET turnCount = turnCount + ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [messages.length, conversationId]);
   }
@@ -159388,9 +159871,9 @@ var MysqlAgentTurnStore = class {
   }
   async getState(userId) {
     return this.withUser(userId, async (conn) => {
-      const conversation = rows57(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY updatedAt DESC, id DESC LIMIT 1", [userId]))[0];
-      const history = conversation ? rows57(await conn.query("SELECT direction, body FROM `Message` WHERE conversationId = ? AND type = 'text' ORDER BY createdAt DESC, id DESC LIMIT 20", [conversation.id])).reverse().map((row2) => ({ role: row2.direction === "incoming" ? "user" : "assistant", content: String(row2.body ?? "") })) : [];
-      const actions = rows57(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE userId = ? AND kind = 'register_vehicle' ORDER BY createdAt DESC, id DESC LIMIT 20", [userId]));
+      const conversation = rows58(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY updatedAt DESC, id DESC LIMIT 1", [userId]))[0];
+      const history = conversation ? rows58(await conn.query("SELECT direction, body FROM `Message` WHERE conversationId = ? AND type = 'text' ORDER BY createdAt DESC, id DESC LIMIT 20", [conversation.id])).reverse().map((row2) => ({ role: row2.direction === "incoming" ? "user" : "assistant", content: String(row2.body ?? "") })) : [];
+      const actions = rows58(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE userId = ? AND kind = 'register_vehicle' ORDER BY createdAt DESC, id DESC LIMIT 20", [userId]));
       return { history, proposals: actions.map((row2) => this.proposal(row2)) };
     });
   }
@@ -159398,19 +159881,19 @@ var MysqlAgentTurnStore = class {
     return this.withUser(userId, async (conn) => {
       const turnId = digest3(`${userId}:${requestId}`);
       const fingerprint = digest3(message2);
-      const prior = rows57(await conn.query("SELECT fingerprint, response FROM `AgentTurn` WHERE id = ? AND userId = ?", [turnId, userId]))[0];
+      const prior = rows58(await conn.query("SELECT fingerprint, response FROM `AgentTurn` WHERE id = ? AND userId = ?", [turnId, userId]))[0];
       if (prior && prior.fingerprint !== fingerprint)
         throw new AgentStateError("IDEMPOTENCY_CONFLICT", 409, "Ese identificador ya se us\xF3 con otro mensaje.");
       if (prior?.response)
         return json2(prior.response);
       if (!prior)
         await conn.query("INSERT INTO `AgentTurn` (id, userId, fingerprint) VALUES (?, ?, ?)", [turnId, userId, fingerprint]);
-      let conversationId = rows57(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0]?.id;
+      let conversationId = rows58(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0]?.id;
       if (!conversationId) {
-        conversationId = randomUUID63();
+        conversationId = randomUUID64();
         await conn.query("INSERT INTO `Conversation` (id, userAId, agent, turnCount, createdAt, updatedAt) VALUES (?, ?, 1, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [conversationId, userId]);
       }
-      const historyRows = rows57(await conn.query("SELECT direction, body FROM `Message` WHERE conversationId = ? AND type = 'text' ORDER BY createdAt DESC, id DESC LIMIT 20", [conversationId]));
+      const historyRows = rows58(await conn.query("SELECT direction, body FROM `Message` WHERE conversationId = ? AND type = 'text' ORDER BY createdAt DESC, id DESC LIMIT 20", [conversationId]));
       const history = historyRows.reverse().map((row2) => ({ role: row2.direction === "incoming" ? "user" : "assistant", content: String(row2.body ?? "") }));
       const reply = await respond({ history, proposeVehicle: async (args) => {
         const parsed = proposedVehicleSchema.safeParse(args);
@@ -159421,7 +159904,7 @@ var MysqlAgentTurnStore = class {
         await conn.query("INSERT IGNORE INTO `AgentAction` (id, userId, turnId, kind, args, expiresAt) VALUES (?, ?, ?, 'register_vehicle', ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 15 MINUTE))", [id3, userId, turnId, encoded]);
         return this.proposal(await this.readProposal(conn, userId, id3));
       } });
-      const actions = rows57(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE userId = ? AND turnId = ? ORDER BY createdAt, id", [userId, turnId]));
+      const actions = rows58(await conn.query("SELECT *, expiresAt <= UTC_TIMESTAMP(3) AS expired FROM `AgentAction` WHERE userId = ? AND turnId = ? ORDER BY createdAt, id", [userId, turnId]));
       const response = { reply, proposals: actions.map((row2) => this.proposal(row2)) };
       await conn.query("START TRANSACTION");
       try {
@@ -159439,7 +159922,7 @@ var MysqlAgentTurnStore = class {
     return this.withUser(userId, async (conn) => {
       await conn.query("START TRANSACTION");
       try {
-        const user = rows57(await conn.query("SELECT id FROM `User` WHERE id = ? AND role = 'dueno' AND deletedAt IS NULL AND consentAt IS NOT NULL AND consentVersion IS NOT NULL FOR UPDATE", [userId]))[0];
+        const user = rows58(await conn.query("SELECT id FROM `User` WHERE id = ? AND role = 'dueno' AND deletedAt IS NULL AND consentAt IS NOT NULL AND consentVersion IS NOT NULL FOR UPDATE", [userId]))[0];
         if (!user)
           throw new AgentStateError("CONSENT_REQUIRED", 403, "La cuenta no est\xE1 habilitada para esta operaci\xF3n.");
         const row2 = await this.readProposal(conn, userId, id3);
@@ -159450,12 +159933,12 @@ var MysqlAgentTurnStore = class {
         if (Number(row2.expired))
           throw new AgentStateError("PROPOSAL_EXPIRED", 410, "La propuesta caduc\xF3; solicita una nueva.");
         const vehicle = json2(row2.args);
-        const vehicleId = randomUUID63();
+        const vehicleId = randomUUID64();
         await conn.query("INSERT INTO `Vehicle` (id, userId, make, model, year, currentKm, vehicleClass, fuel, plate, usageProfile, remindersOptIn, createdAt, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))", [vehicleId, userId, vehicle.brand, vehicle.model, vehicle.year, vehicle.mileage, vehicle.vehicleClass, vehicle.fuel, vehicle.plate, vehicle.usageProfile]);
         const result = JSON.stringify({ vehicleId });
         await conn.query("UPDATE `AgentAction` SET result = ? WHERE id = ? AND userId = ?", [result, id3, userId]);
-        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'agent.vehicle.confirmed', ?, 'dueno', 'Vehicle', ?, ?, UTC_TIMESTAMP(3))", [randomUUID63(), userId, vehicleId, JSON.stringify({ actionId: id3 })]);
-        const conversation = rows57(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0];
+        await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, 'agent.vehicle.confirmed', ?, 'dueno', 'Vehicle', ?, ?, UTC_TIMESTAMP(3))", [randomUUID64(), userId, vehicleId, JSON.stringify({ actionId: id3 })]);
+        const conversation = rows58(await conn.query("SELECT id FROM `Conversation` WHERE userAId = ? AND agent = 1 ORDER BY createdAt DESC LIMIT 1", [userId]))[0];
         if (conversation)
           await this.appendMessages(conn, String(conversation.id), userId, [{ role: "assistant", content: `Registro confirmado por el usuario. Veh\xEDculo: ${vehicle.brand} ${vehicle.model} ${vehicle.year}. ID: ${vehicleId}.` }]);
         await conn.query("COMMIT");
@@ -159639,8 +160122,8 @@ init_entry();
 
 // packages/api/dist/application/content/catalog.js
 init_maintenance();
-function slugify(text19) {
-  return text19.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function slugify(text20) {
+  return text20.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 var money3 = (value2) => `US$ ${value2.toFixed(0)}`;
 function buildServicePages() {
@@ -160113,21 +160596,21 @@ var findLanding = (slug) => LANDING_PAGES.find((p) => p.slug === slug) ?? null;
 var SUBSERVICE_NAMES = new Map(serviceTaxonomy.categories.flatMap((category) => category.subservices.map((sub) => [sub.id, sub.name])));
 function kmTable(fuelId) {
   const seen = /* @__PURE__ */ new Set();
-  const rows75 = [];
+  const rows76 = [];
   for (const rule of resolveRules("liviano", fuelId)) {
     if (seen.has(rule.serviceId))
       continue;
     seen.add(rule.serviceId);
     const km10 = typeof rule.intervalKm === "number" ? rule.intervalKm : null;
     const factor = typeof rule.severeFactor === "number" ? rule.severeFactor : null;
-    rows75.push({
+    rows76.push({
       name: SUBSERVICE_NAMES.get(rule.serviceId) ?? rule.serviceId,
       km: km10,
       months: typeof rule.intervalMonths === "number" ? rule.intervalMonths : null,
       severeKm: km10 !== null && factor !== null ? Math.round(km10 * factor / 500) * 500 : null
     });
   }
-  return rows75.sort((a, b) => (a.km ?? Number.MAX_SAFE_INTEGER) - (b.km ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "es"));
+  return rows76.sort((a, b) => (a.km ?? Number.MAX_SAFE_INTEGER) - (b.km ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "es"));
 }
 
 // packages/api/dist/interfaces/seo/index.js
@@ -161026,8 +161509,8 @@ var km5 = (value2) => value2 === null ? "\u2014" : value2.toLocaleString("es-EC"
 var months = (value2) => value2 === null ? "\u2014" : value2 % 12 === 0 ? `${value2 / 12} ${value2 === 12 ? "a\xF1o" : "a\xF1os"}` : `${value2} m`;
 function blockHtml(block) {
   const parts = [];
-  for (const text19 of block.text ?? [])
-    parts.push(`<p class="texto">${escapeHtml(text19)}</p>`);
+  for (const text20 of block.text ?? [])
+    parts.push(`<p class="texto">${escapeHtml(text20)}</p>`);
   if (block.list?.length)
     parts.push(`<ul class="puntos">${block.list.map((item2) => `<li>${escapeHtml(item2)}</li>`).join("")}</ul>`);
   if (block.steps?.length)
@@ -162518,11 +163001,11 @@ var WhatsAppCloudSender = class {
   async send(message2) {
     if (!message2.allowedOutsideHours && outsideDeliveryHours(/* @__PURE__ */ new Date(), this.env))
       return { ok: false, code: "OUTSIDE_HOURS", retryAfter: 300 };
-    const text19 = await this.post(message2.phone, { type: "text", text: { preview_url: false, body: message2.message } });
-    if (text19.ok || text19.code !== "TEMPLATE_REQUIRED")
-      return text19;
+    const text20 = await this.post(message2.phone, { type: "text", text: { preview_url: false, body: message2.message } });
+    if (text20.ok || text20.code !== "TEMPLATE_REQUIRED")
+      return text20;
     const template = this.template(message2);
-    return template ? this.post(message2.phone, template) : text19;
+    return template ? this.post(message2.phone, template) : text20;
   }
   /** Plantilla aprobada para el aviso, o null si aún no se configuró su nombre. */
   template(message2) {
@@ -162540,8 +163023,8 @@ var WhatsAppCloudSender = class {
     const name = this.env.WA_TEMPLATE_NOTICE;
     if (!name)
       return null;
-    const text19 = message2.message.replace(/\s*[\r\n\t]+\s*/g, " | ").replace(/ {2,}/g, " ").trim().slice(0, 900);
-    return text19 ? { type: "template", template: { name, language, components: [{ type: "body", parameters: [{ type: "text", text: text19 }] }] } } : null;
+    const text20 = message2.message.replace(/\s*[\r\n\t]+\s*/g, " | ").replace(/ {2,}/g, " ").trim().slice(0, 900);
+    return text20 ? { type: "template", template: { name, language, components: [{ type: "body", parameters: [{ type: "text", text: text20 }] }] } } : null;
   }
   async post(to, content) {
     const controller = new AbortController();
@@ -162607,13 +163090,13 @@ init_plan_text();
 init_catalogs();
 init_entitlements();
 init_catalog_store();
-import { randomUUID as randomUUID65 } from "node:crypto";
+import { randomUUID as randomUUID66 } from "node:crypto";
 
 // packages/api/dist/infrastructure/plans/renewal-notices.js
 init_catalog();
 init_plans();
-import { randomUUID as randomUUID64 } from "node:crypto";
-var rows59 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+import { randomUUID as randomUUID65 } from "node:crypto";
+var rows60 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 function ecDate(value2) {
   return new Intl.DateTimeFormat("es-EC", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "America/Guayaquil" }).format(value2);
 }
@@ -162626,14 +163109,14 @@ function expiryText(plan2, code6) {
 Para volver a ${plan2}: Renovar ${code6}`;
 }
 async function notify4(conn, userId, dedup, message2) {
-  const [result] = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID64(), dedup.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
+  const [result] = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'plan.notice', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID65(), dedup.slice(0, 191), userId, JSON.stringify({ message: message2 })]);
   return Number(result.affectedRows ?? 0) === 1;
 }
 async function subscriptionNotices(conn, catalog, now = /* @__PURE__ */ new Date()) {
   let renewals = 0;
   let expired = 0;
   const soon = new Date(now.getTime() + RENEWAL_NOTICE_DAYS * 864e5);
-  const ending = await rows59(conn, "SELECT s.id, s.userId, s.plan, s.number, s.expiresAt FROM `Subscription` s JOIN `User` u ON u.id = s.userId WHERE s.status = 'activa' AND s.renewalNoticeAt IS NULL AND s.expiresAt > ? AND s.expiresAt <= ? AND u.deletedAt IS NULL AND COALESCE(s.source, '') <> 'taller' AND NOT EXISTS (SELECT 1 FROM `Subscription` n WHERE n.userId = s.userId AND n.plan = s.plan AND n.id <> s.id AND (n.status IN ('solicitada','pendiente') OR (n.status = 'activa' AND n.expiresAt > s.expiresAt))) LIMIT 500", [now, soon]);
+  const ending = await rows60(conn, "SELECT s.id, s.userId, s.plan, s.number, s.expiresAt FROM `Subscription` s JOIN `User` u ON u.id = s.userId WHERE s.status = 'activa' AND s.renewalNoticeAt IS NULL AND s.expiresAt > ? AND s.expiresAt <= ? AND u.deletedAt IS NULL AND COALESCE(s.source, '') <> 'taller' AND NOT EXISTS (SELECT 1 FROM `Subscription` n WHERE n.userId = s.userId AND n.plan = s.plan AND n.id <> s.id AND (n.status IN ('solicitada','pendiente') OR (n.status = 'activa' AND n.expiresAt > s.expiresAt))) LIMIT 500", [now, soon]);
   for (const sub of ending) {
     const code6 = subscriptionCode(Number(sub.number ?? 0));
     if (await notify4(conn, String(sub.userId), `plan-renewal:${String(sub.id)}`, renewalText(planName(String(sub.plan), catalog), code6, new Date(String(sub.expiresAt)))))
@@ -162641,9 +163124,9 @@ async function subscriptionNotices(conn, catalog, now = /* @__PURE__ */ new Date
     await conn.query("UPDATE `Subscription` SET renewalNoticeAt = ? WHERE id = ?", [now, sub.id]);
   }
   await conn.query("UPDATE `Subscription` SET status = 'vencida', active = 0, updatedAt = CURRENT_TIMESTAMP(3) WHERE status = 'activa' AND expiresAt IS NOT NULL AND expiresAt <= ?", [now]);
-  const lapsed = await rows59(conn, "SELECT s.id, s.userId, s.plan, s.number FROM `Subscription` s JOIN `User` u ON u.id = s.userId WHERE s.status = 'vencida' AND s.expiryNoticeAt IS NULL AND s.expiresAt > DATE_SUB(?, INTERVAL 7 DAY) AND u.deletedAt IS NULL LIMIT 500", [now]);
+  const lapsed = await rows60(conn, "SELECT s.id, s.userId, s.plan, s.number FROM `Subscription` s JOIN `User` u ON u.id = s.userId WHERE s.status = 'vencida' AND s.expiryNoticeAt IS NULL AND s.expiresAt > DATE_SUB(?, INTERVAL 7 DAY) AND u.deletedAt IS NULL LIMIT 500", [now]);
   for (const sub of lapsed) {
-    const [still] = await rows59(conn, "SELECT 1 AS x FROM `Subscription` WHERE userId = ? AND status = 'activa' AND expiresAt > ? LIMIT 1", [sub.userId, now]);
+    const [still] = await rows60(conn, "SELECT 1 AS x FROM `Subscription` WHERE userId = ? AND status = 'activa' AND expiresAt > ? LIMIT 1", [sub.userId, now]);
     if (!still) {
       const code6 = subscriptionCode(Number(sub.number ?? 0));
       if (await notify4(conn, String(sub.userId), `plan-expired:${String(sub.id)}`, expiryText(planName(String(sub.plan), catalog), code6)))
@@ -162661,7 +163144,7 @@ init_fleet_store();
 init_workshop_map();
 init_reminder_done();
 init_rtv_calendar();
-var rows60 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+var rows61 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var km6 = (n3, vehicleClass2) => `${Math.round(n3).toLocaleString("es-EC")} ${usageUnitOf(String(vehicleClass2 ?? ""))}`;
 var VehicleReminders = class {
   connect;
@@ -162688,7 +163171,7 @@ var VehicleReminders = class {
         await subscriptionNotices(conn, await loadCatalog(conn), now);
       } catch {
       }
-      const vehicles = await rows60(conn, "SELECT v.*, u.city AS ownerCity FROM `Vehicle` v JOIN `User` u ON u.id = v.userId JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE v.remindersOptIn = TRUE AND v.deletedAt IS NULL AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL ORDER BY v.id LIMIT 1000");
+      const vehicles = await rows61(conn, "SELECT v.*, u.city AS ownerCity FROM `Vehicle` v JOIN `User` u ON u.id = v.userId JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE v.remindersOptIn = TRUE AND v.deletedAt IS NULL AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL ORDER BY v.id LIMIT 1000");
       const levels = /* @__PURE__ */ new Map();
       for (const vehicle of vehicles) {
         const owner = String(vehicle.userId);
@@ -162735,7 +163218,7 @@ Para pedir talleres: Buscar servicio | categor\xEDa | ciudad | sector | descripc
         if (!created)
           continue;
         planReminders++;
-        const [shop] = await rows60(conn, "SELECT s.userId, a.id AS appointmentId FROM `Service` sv JOIN `Shop` s ON s.id = sv.shopId LEFT JOIN `Appointment` a ON a.shopId = s.id AND a.vehicleId = sv.vehicleId AND a.status <> 'cancelled' WHERE sv.vehicleId = ? AND sv.createdAt > DATE_SUB(?, INTERVAL 365 DAY) AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = sv.vehicleId AND b.shopId = s.id) ORDER BY sv.createdAt DESC, a.scheduledAt DESC LIMIT 1", [vehicle.id, now]);
+        const [shop] = await rows61(conn, "SELECT s.userId, a.id AS appointmentId FROM `Service` sv JOIN `Shop` s ON s.id = sv.shopId LEFT JOIN `Appointment` a ON a.shopId = s.id AND a.vehicleId = sv.vehicleId AND a.status <> 'cancelled' WHERE sv.vehicleId = ? AND sv.createdAt > DATE_SUB(?, INTERVAL 365 DAY) AND NOT EXISTS (SELECT 1 FROM `VehicleShopBlock` b WHERE b.vehicleId = sv.vehicleId AND b.shopId = s.id) ORDER BY sv.createdAt DESC, a.scheduledAt DESC LIMIT 1", [vehicle.id, now]);
         if (shop) {
           const ref4 = shop.appointmentId ? ` Puedes proponer la visita: Pr\xF3xima visita C-${String(shop.appointmentId).replace(/-/g, "").slice(0, 6).toUpperCase()} | AAAA-MM-DD | HH:mm` : "";
           await this.notify(conn, String(shop.userId), `reminder-shop:${String(vehicle.id)}:${key2}`.slice(0, 191), `\u{1F514} Tu cliente con ${label5} tiene mantenimiento pr\xF3ximo:
@@ -162759,7 +163242,7 @@ ${lines.join("\n")}${ref4}`);
         alerts++;
       }
       const week = Math.floor((now.getTime() - 5 * 36e5) / (7 * 864e5));
-      const silent = await rows60(conn, "SELECT a.vehicleId, m.userId, v.make, v.model, v.plate, v.unitCode FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Fleet` f ON f.id = a.fleetId WHERE a.endsAt IS NULL AND m.status = 'active' AND m.userId IS NOT NULL AND v.deletedAt IS NULL AND f.status = 'activa' AND a.startsAt < DATE_SUB(?, INTERVAL 14 DAY) AND NOT EXISTS (SELECT 1 FROM `VehicleOdometerReading` r WHERE r.vehicleId = a.vehicleId AND r.createdAt > DATE_SUB(?, INTERVAL 14 DAY)) LIMIT 500", [now, now]);
+      const silent = await rows61(conn, "SELECT a.vehicleId, m.userId, v.make, v.model, v.plate, v.unitCode FROM `FleetAssignment` a JOIN `FleetMember` m ON m.id = a.memberId JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Fleet` f ON f.id = a.fleetId WHERE a.endsAt IS NULL AND m.status = 'active' AND m.userId IS NOT NULL AND v.deletedAt IS NULL AND f.status = 'activa' AND a.startsAt < DATE_SUB(?, INTERVAL 14 DAY) AND NOT EXISTS (SELECT 1 FROM `VehicleOdometerReading` r WHERE r.vehicleId = a.vehicleId AND r.createdAt > DATE_SUB(?, INTERVAL 14 DAY)) LIMIT 500", [now, now]);
       for (const d of silent) {
         if (await this.notify(conn, String(d.userId), `kmask:${String(d.vehicleId)}:${week}`, `\u{1F4CF} \xBFCu\xE1ntos kil\xF3metros marca ${unitLabel(d)} ${d.make} ${d.model}? Responde: Kilometraje | km. Con ese dato sabemos cu\xE1ndo le toca mantenimiento.`))
           kmReminders++;
@@ -162768,23 +163251,23 @@ ${lines.join("\n")}${ref4}`);
       if (local.getUTCDate() === 1 && local.getUTCHours() >= 8) {
         const monthEnd = new Date(ecMonthStart(now).getTime() - 1);
         const label5 = new Intl.DateTimeFormat("es-EC", { month: "long", year: "numeric", timeZone: "America/Guayaquil" }).format(monthEnd);
-        const fleets = await rows60(conn, "SELECT f.id, f.name, f.ownerUserId FROM `Fleet` f JOIN `User` u ON u.id = f.ownerUserId WHERE f.status = 'activa' AND u.deletedAt IS NULL LIMIT 500");
+        const fleets = await rows61(conn, "SELECT f.id, f.name, f.ownerUserId FROM `Fleet` f JOIN `User` u ON u.id = f.ownerUserId WHERE f.status = 'activa' AND u.deletedAt IS NULL LIMIT 500");
         for (const f of fleets) {
-          const text19 = `\u{1F4CA} Reporte de ${label5}
+          const text20 = `\u{1F4CA} Reporte de ${label5}
 ${await fleetSummaryText(conn, String(f.id), String(f.name), monthEnd)}`;
-          const managers = await rows60(conn, "SELECT userId FROM `FleetMember` WHERE fleetId = ? AND role IN ('admin','supervisor') AND status = 'active' AND userId IS NOT NULL", [f.id]);
+          const managers = await rows61(conn, "SELECT userId FROM `FleetMember` WHERE fleetId = ? AND role IN ('admin','supervisor') AND status = 'active' AND userId IS NOT NULL", [f.id]);
           for (const recipient of /* @__PURE__ */ new Set([String(f.ownerUserId), ...managers.map((m) => String(m.userId))]))
-            if (await this.notify(conn, recipient, `fleetreport:${String(f.id)}:${local.toISOString().slice(0, 7)}:${recipient}`.slice(0, 191), text19))
+            if (await this.notify(conn, recipient, `fleetreport:${String(f.id)}:${local.toISOString().slice(0, 7)}:${recipient}`.slice(0, 191), text20))
               fleetReports++;
         }
       }
       const ecHour2 = (now.getUTCHours() + 19) % 24;
       if (ecHour2 >= 19) {
         const day6 = new Date(now.getTime() - 5 * 36e5).toISOString().slice(0, 10);
-        const shops = await rows60(conn, "SELECT s.id, s.name, s.userId FROM `Shop` s JOIN `User` u ON u.id = s.userId JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE s.verificationStatus IN ('verified','pending') AND u.deletedAt IS NULL AND EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.shopId = s.id AND (w.createdAt >= DATE_SUB(?, INTERVAL 1 DAY) OR w.status NOT IN ('cerrada','cancelada'))) LIMIT 500", [now]);
+        const shops = await rows61(conn, "SELECT s.id, s.name, s.userId FROM `Shop` s JOIN `User` u ON u.id = s.userId JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE s.verificationStatus IN ('verified','pending') AND u.deletedAt IS NULL AND EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.shopId = s.id AND (w.createdAt >= DATE_SUB(?, INTERVAL 1 DAY) OR w.status NOT IN ('cerrada','cancelada'))) LIMIT 500", [now]);
         for (const shop of shops) {
           const report = await shopReport(conn, String(shop.id), String(shop.name), "hoy", now);
-          const admins = await rows60(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND role = 'admin' AND status = 'active' AND userId IS NOT NULL", [shop.id]);
+          const admins = await rows61(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND role = 'admin' AND status = 'active' AND userId IS NOT NULL", [shop.id]);
           for (const recipient of /* @__PURE__ */ new Set([String(shop.userId), ...admins.map((a) => String(a.userId))]))
             await this.notify(conn, recipient, `shopreport:${String(shop.id)}:${day6}:${recipient}`.slice(0, 191), report);
           reports++;
@@ -162797,7 +163280,7 @@ ${await fleetSummaryText(conn, String(f.id), String(f.name), monthEnd)}`;
   }
   /** True when the reminder was new; the dedup key makes repeated runs harmless. */
   async notify(conn, recipient, dedup, message2, kind = "care.reminder") {
-    const [result] = await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?)", [randomUUID65(), dedup, recipient, kind, JSON.stringify({ message: message2 })]);
+    const [result] = await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?)", [randomUUID66(), dedup, recipient, kind, JSON.stringify({ message: message2 })]);
     return Number(result.affectedRows) === 1;
   }
   start(intervalMs = 36e5, onError = () => {
@@ -162824,7 +163307,7 @@ ${await fleetSummaryText(conn, String(f.id), String(f.name), monthEnd)}`;
 
 // packages/api/dist/infrastructure/messaging/deadline-notices.js
 init_apply();
-import { randomUUID as randomUUID66 } from "node:crypto";
+import { randomUUID as randomUUID67 } from "node:crypto";
 
 // packages/api/dist/application/deadlines/policy.js
 var DEADLINE_NOTICE_KIND = "plazo.aviso";
@@ -162862,15 +163345,15 @@ init_workflow();
 init_fleet_access();
 init_order_ready();
 init_account_links();
-var rows61 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+var rows62 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var HOUR = 36e5;
 var DAY3 = 24 * HOUR;
-var PROPOSED_VISIT2 = "Visita propuesta por el taller";
+var PROPOSED_VISIT3 = "Visita propuesta por el taller";
 var LIMIT = 200;
 var TOLERATED = /* @__PURE__ */ new Set(["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"]);
 var CASES = ["citaTaller24", "citaDueno48", "fechaPropuesta24", "ingreso24", "presupuesto24", "presupuestoTaller72", "entrega24", "cobro48", "solicitudVencida", "repuestoStock24", "citaPrevia24", "promesaVencida", "retiro"];
 var usd5 = (n3) => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(Number(n3));
-var vehicleOf2 = (r) => `${r.make} ${r.model} ${r.year}`;
+var vehicleOf3 = (r) => `${r.make} ${r.model} ${r.year}`;
 var HOW_TO_AGAIN = "Buscar servicio | categor\xEDa | ciudad | sector | descripci\xF3n";
 var window2 = (now, hours2) => ({ before: new Date(now.getTime() - hours2 * HOUR), after: new Date(now.getTime() - hours2 * HOUR - DEADLINES.ventanaMaximaDias * DAY3) });
 var DeadlineNotices = class {
@@ -162914,9 +163397,9 @@ var DeadlineNotices = class {
   /** Verdadero solo si el aviso era nuevo: la dedupKey hace inofensivas las repeticiones (mysql2 cuenta como «encontradas» las filas repetidas, por eso se consulta antes). */
   async notify(conn, recipient, dedup, message2, kind = DEADLINE_NOTICE_KIND) {
     const key2 = dedup.slice(0, 191);
-    if ((await rows61(conn, "SELECT 1 AS found FROM `NotificationOutbox` WHERE dedupKey = ?", [key2])).length)
+    if ((await rows62(conn, "SELECT 1 AS found FROM `NotificationOutbox` WHERE dedupKey = ?", [key2])).length)
       return false;
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID66(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID67(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
     return true;
   }
   /** Dueño del vehículo y, si es de flota, quienes lo administran (igual que los avisos de la orden). */
@@ -162929,12 +163412,12 @@ var DeadlineNotices = class {
   }
   /** Dueño del taller y administradores activos. */
   async toShop(conn, shopId, dedup, message2, kind = DEADLINE_NOTICE_KIND) {
-    const [shop] = await rows61(conn, "SELECT userId FROM `Shop` WHERE id = ?", [shopId]);
+    const [shop] = await rows62(conn, "SELECT userId FROM `Shop` WHERE id = ?", [shopId]);
     if (!shop)
       return false;
     const owner = String(shop.userId);
     const created = await this.notify(conn, owner, dedup, message2);
-    const admins = await rows61(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND role = 'admin' AND status = 'active' AND userId IS NOT NULL", [shopId]);
+    const admins = await rows62(conn, "SELECT userId FROM `ShopMember` WHERE shopId = ? AND role = 'admin' AND status = 'active' AND userId IS NOT NULL", [shopId]);
     for (const a of admins)
       if (String(a.userId) !== owner)
         await this.notify(conn, String(a.userId), `${dedup.slice(0, 150)}:${String(a.userId)}`, message2, kind);
@@ -162945,13 +163428,13 @@ var DeadlineNotices = class {
     const out = { citaTaller24: 0, citaDueno48: 0 };
     const base = "SELECT a.id, a.shopId, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'pending' AND (a.summary IS NULL OR a.summary NOT LIKE ?) AND a.scheduledAt > ? AND a.createdAt <= ? AND a.createdAt > ? ORDER BY a.createdAt LIMIT " + LIMIT;
     const w24 = window2(now, DEADLINES.citaTallerRecordatorioHoras);
-    for (const a of await rows61(conn, base, [`${PROPOSED_VISIT2}%`, now, w24.before, w24.after])) {
+    for (const a of await rows62(conn, base, [`${PROPOSED_VISIT3}%`, now, w24.before, w24.after])) {
       const code6 = shortCode("C", String(a.id));
-      if (await this.toShop(conn, String(a.shopId), `plazo:cita-taller-24:${String(a.id)}`, `\u23F0 Recordatorio: la cita ${code6} de un cliente con ${vehicleOf2(a)} para el ${formatEcDateTime(a.scheduledAt)} sigue sin tu respuesta. Responde: Confirmar ${code6} \xB7 Reprogramar cita ${code6} | AAAA-MM-DD | HH:mm \xB7 Rechazar cita ${code6} | motivo`))
+      if (await this.toShop(conn, String(a.shopId), `plazo:cita-taller-24:${String(a.id)}`, `\u23F0 Recordatorio: la cita ${code6} de un cliente con ${vehicleOf3(a)} para el ${formatEcDateTime(a.scheduledAt)} sigue sin tu respuesta. Responde: Confirmar ${code6} \xB7 Reprogramar cita ${code6} | AAAA-MM-DD | HH:mm \xB7 Rechazar cita ${code6} | motivo`))
         out.citaTaller24++;
     }
     const w48 = window2(now, DEADLINES.citaDuenoAvisoHoras);
-    for (const a of await rows61(conn, base, [`${PROPOSED_VISIT2}%`, now, w48.before, w48.after])) {
+    for (const a of await rows62(conn, base, [`${PROPOSED_VISIT3}%`, now, w48.before, w48.after])) {
       const code6 = shortCode("C", String(a.id));
       if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:cita-dueno-48:${String(a.id)}`, `\u{1F552} ${a.shopName} todav\xEDa no responde tu cita ${code6} para el ${formatEcDateTime(a.scheduledAt)}. Si no quieres seguir esperando, puedes cancelarla con: Cancelar cita ${code6} y buscar otro taller con: ${HOW_TO_AGAIN}`))
         out.citaDueno48++;
@@ -162962,9 +163445,9 @@ var DeadlineNotices = class {
   async fechasPropuestas(conn, now) {
     const w = window2(now, DEADLINES.fechaPropuestaHoras);
     let n3 = 0;
-    for (const a of await rows61(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'pending' AND a.summary LIKE ? AND a.scheduledAt > ? AND a.createdAt <= ? AND a.createdAt > ? ORDER BY a.createdAt LIMIT " + LIMIT, [`${PROPOSED_VISIT2}%`, now, w.before, w.after])) {
+    for (const a of await rows62(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'pending' AND a.summary LIKE ? AND a.scheduledAt > ? AND a.createdAt <= ? AND a.createdAt > ? ORDER BY a.createdAt LIMIT " + LIMIT, [`${PROPOSED_VISIT3}%`, now, w.before, w.after])) {
       const code6 = shortCode("C", String(a.id));
-      if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:fecha-propuesta-24:${String(a.id)}`, `\u23F0 ${a.shopName} te propuso el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf2(a)} y espera tu respuesta. Responde: Aceptar visita ${code6} \xB7 Rechazar visita ${code6}`))
+      if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:fecha-propuesta-24:${String(a.id)}`, `\u23F0 ${a.shopName} te propuso el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf3(a)} y espera tu respuesta. Responde: Aceptar visita ${code6} \xB7 Rechazar visita ${code6}`))
         n3++;
     }
     return { fechaPropuesta24: n3 };
@@ -162973,9 +163456,9 @@ var DeadlineNotices = class {
   async ingresos(conn, now) {
     const w = window2(now, DEADLINES.ingresoHoras);
     let n3 = 0;
-    for (const o of await rows61(conn, "SELECT w.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `VehicleIntake` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE i.ownerAnswer IS NULL AND w.status IN (?) AND i.receivedAt <= ? AND i.receivedAt > ? ORDER BY i.receivedAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
+    for (const o of await rows62(conn, "SELECT w.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `VehicleIntake` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE i.ownerAnswer IS NULL AND w.status IN (?) AND i.receivedAt <= ? AND i.receivedAt > ? ORDER BY i.receivedAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
       const code6 = workOrderCode(Number(o.number));
-      if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:ingreso-24:${String(o.id)}`, `\u23F0 ${o.shopName} registr\xF3 el ingreso de tu ${vehicleOf2(o)} (${code6}) y falta tu respuesta. Responde: Confirmo ingreso ${code6} \xB7 Observo ingreso ${code6} | qu\xE9 no coincide`, DEADLINE_ORDER_NOTICE_KIND))
+      if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:ingreso-24:${String(o.id)}`, `\u23F0 ${o.shopName} registr\xF3 el ingreso de tu ${vehicleOf3(o)} (${code6}) y falta tu respuesta. Responde: Confirmo ingreso ${code6} \xB7 Observo ingreso ${code6} | qu\xE9 no coincide`, DEADLINE_ORDER_NOTICE_KIND))
         n3++;
     }
     return { ingreso24: n3 };
@@ -162984,17 +163467,17 @@ var DeadlineNotices = class {
   async presupuestos(conn, now) {
     const out = { presupuesto24: 0, presupuestoTaller72: 0 };
     const query = "SELECT w.id, w.number, w.ownerId, w.shopId, w.vehicleId, w.total, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrder` w JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE w.status = 'presupuesto_enviado' AND w.updatedAt <= ? AND w.updatedAt > ? ORDER BY w.updatedAt LIMIT " + LIMIT;
-    const sendNo = async (id3) => Math.max(1, Number((await rows61(conn, "SELECT COUNT(*) AS n FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId = ? AND eventType = 'care.budget.sent'", [id3]))[0]?.n ?? 1));
+    const sendNo = async (id3) => Math.max(1, Number((await rows62(conn, "SELECT COUNT(*) AS n FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId = ? AND eventType = 'care.budget.sent'", [id3]))[0]?.n ?? 1));
     const w24 = window2(now, DEADLINES.presupuestoRecordatorioHoras);
-    for (const o of await rows61(conn, query, [w24.before, w24.after])) {
+    for (const o of await rows62(conn, query, [w24.before, w24.after])) {
       const code6 = workOrderCode(Number(o.number));
-      if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:presupuesto-24:${String(o.id)}:${await sendNo(o.id)}`, `\u23F0 ${o.shopName} te envi\xF3 el presupuesto ${code6} de tu ${vehicleOf2(o)} por ${usd5(o.total)} y espera tu respuesta. No har\xE1n ning\xFAn trabajo con costo sin tu aprobaci\xF3n. Responde: Aprobar ${code6} \xB7 Aprobar ${code6} | 1,3 \xB7 Rechazar ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
+      if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:presupuesto-24:${String(o.id)}:${await sendNo(o.id)}`, `\u23F0 ${o.shopName} te envi\xF3 el presupuesto ${code6} de tu ${vehicleOf3(o)} por ${usd5(o.total)} y espera tu respuesta. No har\xE1n ning\xFAn trabajo con costo sin tu aprobaci\xF3n. Responde: Aprobar ${code6} \xB7 Aprobar ${code6} | 1,3 \xB7 Rechazar ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
         out.presupuesto24++;
     }
     const w72 = window2(now, DEADLINES.presupuestoTallerHoras);
-    for (const o of await rows61(conn, query, [w72.before, w72.after])) {
+    for (const o of await rows62(conn, query, [w72.before, w72.after])) {
       const code6 = workOrderCode(Number(o.number));
-      if (await this.toShop(conn, String(o.shopId), `plazo:presupuesto-taller-72:${String(o.id)}:${await sendNo(o.id)}`, `\u{1F552} El cliente con ${vehicleOf2(o)} todav\xEDa no responde el presupuesto ${code6} (${usd5(o.total)}). Si ya no se har\xE1 el trabajo, puedes cancelar la orden con: Cancelar orden ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
+      if (await this.toShop(conn, String(o.shopId), `plazo:presupuesto-taller-72:${String(o.id)}:${await sendNo(o.id)}`, `\u{1F552} El cliente con ${vehicleOf3(o)} todav\xEDa no responde el presupuesto ${code6} (${usd5(o.total)}). Si ya no se har\xE1 el trabajo, puedes cancelar la orden con: Cancelar orden ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
         out.presupuestoTaller72++;
     }
     return out;
@@ -163003,9 +163486,9 @@ var DeadlineNotices = class {
   async entregas(conn, now) {
     const w = window2(now, DEADLINES.entregaHoras);
     let n3 = 0;
-    for (const c of await rows61(conn, "SELECT c.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderChange` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE c.kind = 'entrega' AND c.status = 'pending' AND w.status IN (?) AND c.createdAt <= ? AND c.createdAt > ? ORDER BY c.createdAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
+    for (const c of await rows62(conn, "SELECT c.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderChange` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE c.kind = 'entrega' AND c.status = 'pending' AND w.status IN (?) AND c.createdAt <= ? AND c.createdAt > ? ORDER BY c.createdAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
       const code6 = workOrderCode(Number(c.number));
-      if (await this.toOwner(conn, String(c.ownerId), String(c.vehicleId), `plazo:entrega-24:${String(c.id)}`, `\u23F0 Tu ${vehicleOf2(c)} est\xE1 listo en ${c.shopName} (${code6}) y falta tu respuesta sobre la entrega. Responde: Acepto entrega ${code6} \xB7 Rechazo entrega ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
+      if (await this.toOwner(conn, String(c.ownerId), String(c.vehicleId), `plazo:entrega-24:${String(c.id)}`, `\u23F0 Tu ${vehicleOf3(c)} est\xE1 listo en ${c.shopName} (${code6}) y falta tu respuesta sobre la entrega. Responde: Acepto entrega ${code6} \xB7 Rechazo entrega ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
         n3++;
     }
     return { entrega24: n3 };
@@ -163015,12 +163498,12 @@ var DeadlineNotices = class {
     let n3 = 0;
     for (const days2 of PICKUP_REMINDER_DAYS) {
       const w = window2(now, days2 * 24);
-      for (const o of await rows61(conn, "SELECT w.id, w.number, w.ownerId, w.shopId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderReady` r JOIN `WorkOrder` w ON w.id = r.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE r.qcAt IS NOT NULL AND r.readyAt IS NOT NULL AND w.status IN (?) AND r.qcAt <= ? AND r.qcAt > ? ORDER BY r.qcAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
+      for (const o of await rows62(conn, "SELECT w.id, w.number, w.ownerId, w.shopId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderReady` r JOIN `WorkOrder` w ON w.id = r.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE r.qcAt IS NOT NULL AND r.readyAt IS NOT NULL AND w.status IN (?) AND r.qcAt <= ? AND r.qcAt > ? ORDER BY r.qcAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
         const code6 = workOrderCode(Number(o.number));
-        if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:retiro-${days2}:${String(o.id)}`, `\u{1F697} Tu ${vehicleOf2(o)} est\xE1 listo en ${o.shopName} (${code6}) desde hace ${days2 === 1 ? "1 d\xEDa" : `${days2} d\xEDas`}. Coordina el retiro con el taller. M\xEDralo en tu perfil: ${accountLink("ordenes")}`, DEADLINE_ORDER_NOTICE_KIND))
+        if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:retiro-${days2}:${String(o.id)}`, `\u{1F697} Tu ${vehicleOf3(o)} est\xE1 listo en ${o.shopName} (${code6}) desde hace ${days2 === 1 ? "1 d\xEDa" : `${days2} d\xEDas`}. Coordina el retiro con el taller. M\xEDralo en tu perfil: ${accountLink("ordenes")}`, DEADLINE_ORDER_NOTICE_KIND))
           n3++;
         if (days2 === 7)
-          await this.toShop(conn, String(o.shopId), `plazo:retiro-taller-7:${String(o.id)}`, `\u{1F552} El ${vehicleOf2(o)} de la orden ${code6} lleva 7 d\xEDas listo y el cliente no lo retira. Comun\xEDcate con \xE9l para coordinar la entrega.`, DEADLINE_ORDER_NOTICE_KIND);
+          await this.toShop(conn, String(o.shopId), `plazo:retiro-taller-7:${String(o.id)}`, `\u{1F552} El ${vehicleOf3(o)} de la orden ${code6} lleva 7 d\xEDas listo y el cliente no lo retira. Comun\xEDcate con \xE9l para coordinar la entrega.`, DEADLINE_ORDER_NOTICE_KIND);
       }
     }
     return { retiro: n3 };
@@ -163029,7 +163512,7 @@ var DeadlineNotices = class {
   async cobros(conn, now) {
     const w = window2(now, DEADLINES.cobroHoras);
     let n3 = 0;
-    for (const p of await rows61(conn, "SELECT p.id, p.amount, w.number, w.ownerId, w.vehicleId, s.name AS shopName FROM `WorkOrderPayment` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE p.status = 'informado' AND w.status <> 'cancelada' AND p.createdAt <= ? AND p.createdAt > ? ORDER BY p.createdAt LIMIT " + LIMIT, [w.before, w.after])) {
+    for (const p of await rows62(conn, "SELECT p.id, p.amount, w.number, w.ownerId, w.vehicleId, s.name AS shopName FROM `WorkOrderPayment` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE p.status = 'informado' AND w.status <> 'cancelada' AND p.createdAt <= ? AND p.createdAt > ? ORDER BY p.createdAt LIMIT " + LIMIT, [w.before, w.after])) {
       const code6 = workOrderCode(Number(p.number));
       if (await this.toOwner(conn, String(p.ownerId), String(p.vehicleId), `plazo:cobro-48:${String(p.id)}`, `\u23F0 ${p.shopName} inform\xF3 un cobro de ${usd5(p.amount)} de la orden ${code6} y falta tu respuesta. Responde: Confirmo pago ${code6} \xB7 Observo pago ${code6} | qu\xE9 no coincide`, DEADLINE_ORDER_NOTICE_KIND))
         n3++;
@@ -163040,7 +163523,7 @@ var DeadlineNotices = class {
   async solicitudesVencidas(conn, now) {
     let n3 = 0;
     const since = new Date(now.getTime() - DEADLINES.ventanaMaximaDias * DAY3);
-    for (const r of await rows61(conn, "SELECT lr.id, lr.ownerId, lr.kind, lr.category, (SELECT COUNT(*) FROM `LocalOffer` o WHERE o.requestId = lr.id AND o.status <> 'invited') AS offers FROM `LocalRequest` lr WHERE lr.status = 'open' AND lr.expiresAt <= ? AND lr.expiresAt > ? ORDER BY lr.expiresAt LIMIT " + LIMIT, [now, since])) {
+    for (const r of await rows62(conn, "SELECT lr.id, lr.ownerId, lr.kind, lr.category, (SELECT COUNT(*) FROM `LocalOffer` o WHERE o.requestId = lr.id AND o.status <> 'invited') AS offers FROM `LocalRequest` lr WHERE lr.status = 'open' AND lr.expiresAt <= ? AND lr.expiresAt > ? ORDER BY lr.expiresAt LIMIT " + LIMIT, [now, since])) {
       const code6 = shortCode("S", String(r.id));
       const offers = Number(r.offers);
       const received = offers === 0 ? "No recibi\xF3 ofertas" : offers === 1 ? "Recibi\xF3 1 oferta" : `Recibi\xF3 ${offers} ofertas`;
@@ -163054,8 +163537,8 @@ var DeadlineNotices = class {
   async repuestosSinStock(conn, now) {
     const w = window2(now, DEADLINES.repuestoStockHoras);
     let n3 = 0;
-    for (const r of await rows61(conn, "SELECT lr.id, lr.ownerId, lr.chosenOfferId, o.businessName FROM `LocalRequest` lr JOIN `LocalOffer` o ON o.id = lr.chosenOfferId WHERE lr.kind = 'repuesto' AND lr.status = 'accepted' AND o.stockStatus IS NULL ORDER BY lr.createdAt LIMIT 1000")) {
-      const [accepted2] = await rows61(conn, "SELECT createdAt FROM `NotificationOutbox` WHERE dedupKey = ?", [`decision:${String(r.id)}:${String(r.chosenOfferId)}`]);
+    for (const r of await rows62(conn, "SELECT lr.id, lr.ownerId, lr.chosenOfferId, o.businessName FROM `LocalRequest` lr JOIN `LocalOffer` o ON o.id = lr.chosenOfferId WHERE lr.kind = 'repuesto' AND lr.status = 'accepted' AND o.stockStatus IS NULL ORDER BY lr.createdAt LIMIT 1000")) {
+      const [accepted2] = await rows62(conn, "SELECT createdAt FROM `NotificationOutbox` WHERE dedupKey = ?", [`decision:${String(r.id)}:${String(r.chosenOfferId)}`]);
       const at = accepted2 ? new Date(accepted2.createdAt) : null;
       if (!at || at > w.before || at <= w.after)
         continue;
@@ -163069,9 +163552,9 @@ var DeadlineNotices = class {
   async citasProximas(conn, now) {
     let n3 = 0;
     const until = new Date(now.getTime() + DEADLINES.citaPreviaHoras * HOUR);
-    for (const a of await rows61(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'confirmed' AND a.scheduledAt > ? AND a.scheduledAt <= ? AND NOT EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') ORDER BY a.scheduledAt LIMIT " + LIMIT, [now, until])) {
+    for (const a of await rows62(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'confirmed' AND a.scheduledAt > ? AND a.scheduledAt <= ? AND NOT EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') ORDER BY a.scheduledAt LIMIT " + LIMIT, [now, until])) {
       const code6 = shortCode("C", String(a.id));
-      if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:cita-previa-24:${String(a.id)}`, `\u{1F4C5} Recordatorio: tienes cita ${code6} en ${a.shopName} el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf2(a)}. Si no puedes ir, avisa con: Cancelar cita ${code6} | motivo`))
+      if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:cita-previa-24:${String(a.id)}`, `\u{1F4C5} Recordatorio: tienes cita ${code6} en ${a.shopName} el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf3(a)}. Si no puedes ir, avisa con: Cancelar cita ${code6} | motivo`))
         n3++;
     }
     return { citaPrevia24: n3 };
@@ -163082,10 +163565,10 @@ var DeadlineNotices = class {
     const lastDue = ecDay5(new Date(now.getTime() - DEADLINES.promesaVencidaDias * DAY3));
     const oldest = ecDay5(new Date(now.getTime() - (DEADLINES.promesaVencidaDias + DEADLINES.ventanaMaximaDias) * DAY3));
     let n3 = 0;
-    for (const p of await rows61(conn, "SELECT w.id, w.number, w.shopId, DATE_FORMAT(p.promisedDate, '%Y-%m-%d') AS promised, v.make, v.model, v.year FROM `WorkOrderPromise` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.status IN (?) AND p.promisedDate <= ? AND p.promisedDate > ? ORDER BY p.promisedDate LIMIT " + LIMIT, [OPEN_STATUSES, lastDue, oldest])) {
+    for (const p of await rows62(conn, "SELECT w.id, w.number, w.shopId, DATE_FORMAT(p.promisedDate, '%Y-%m-%d') AS promised, v.make, v.model, v.year FROM `WorkOrderPromise` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.status IN (?) AND p.promisedDate <= ? AND p.promisedDate > ? ORDER BY p.promisedDate LIMIT " + LIMIT, [OPEN_STATUSES, lastDue, oldest])) {
       const code6 = workOrderCode(Number(p.number));
       const [y, m, d] = String(p.promised).split("-");
-      if (await this.toShop(conn, String(p.shopId), `plazo:promesa-vencida:${String(p.id)}:${String(p.promised)}`, `\u26A0\uFE0F La fecha de entrega prometida para la orden ${code6} (${vehicleOf2(p)}) era el ${d}/${m}/${y} y la orden sigue abierta. Si necesitas m\xE1s tiempo, informa la nueva fecha al cliente con: Fecha entrega ${code6} | AAAA-MM-DD | motivo`, DEADLINE_ORDER_NOTICE_KIND))
+      if (await this.toShop(conn, String(p.shopId), `plazo:promesa-vencida:${String(p.id)}:${String(p.promised)}`, `\u26A0\uFE0F La fecha de entrega prometida para la orden ${code6} (${vehicleOf3(p)}) era el ${d}/${m}/${y} y la orden sigue abierta. Si necesitas m\xE1s tiempo, informa la nueva fecha al cliente con: Fecha entrega ${code6} | AAAA-MM-DD | motivo`, DEADLINE_ORDER_NOTICE_KIND))
         n3++;
     }
     return { promesaVencida: n3 };
@@ -163182,10 +163665,10 @@ var ClaimDeadlines = class {
 // packages/api/dist/infrastructure/messaging/verification-deadlines.js
 init_apply();
 init_admin_alerts();
-import { randomUUID as randomUUID67 } from "node:crypto";
+import { randomUUID as randomUUID68 } from "node:crypto";
 var VERIFICATION_HOURS = 72;
 var VERIFICATION_ADMIN_HOURS = 48;
-var rows62 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
+var rows63 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
 var KINDS = [
   { table: "Shop", label: "taller", event: "verification" },
   { table: "Store", label: "almac\xE9n", event: "verification" }
@@ -163203,20 +163686,20 @@ var VerificationDeadlines = class {
     try {
       for (const kind of KINDS) {
         const at = (hours2) => new Date(now.getTime() - hours2 * 36e5);
-        const pending = await rows62(conn, `SELECT b.id, b.userId, b.name, b.createdAt FROM \`${kind.table}\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'pending' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND b.createdAt <= ? ORDER BY b.createdAt LIMIT 100`, [at(VERIFICATION_ADMIN_HOURS)]);
+        const pending = await rows63(conn, `SELECT b.id, b.userId, b.name, b.createdAt FROM \`${kind.table}\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'pending' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND b.createdAt <= ? ORDER BY b.createdAt LIMIT 100`, [at(VERIFICATION_ADMIN_HOURS)]);
         for (const business of pending) {
           const id3 = String(business.id);
           const late2 = new Date(business.createdAt).getTime() <= at(VERIFICATION_HOURS).getTime();
           for (const step of late2 ? [48, 72] : [48]) {
             const event = `verification.overdue${step}`;
-            const [done] = await rows62(conn, "SELECT id FROM `AuditLog` WHERE eventType = ? AND entityId = ? LIMIT 1", [event, id3]);
+            const [done] = await rows63(conn, "SELECT id FROM `AuditLog` WHERE eventType = ? AND entityId = ? LIMIT 1", [event, id3]);
             if (done)
               continue;
-            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID67(), event, kind.table, id3, JSON.stringify({ hours: step })]);
+            await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID68(), event, kind.table, id3, JSON.stringify({ hours: step })]);
             adminAlerts++;
             if (step === 72) {
               const message2 = `Tu ${kind.label} ${String(business.name)} sigue en revisi\xF3n despu\xE9s de ${VERIFICATION_HOURS} horas. Ya avisamos al equipo de AutoMantPro para que lo revise cuanto antes. Si te falta alg\xFAn dato, rev\xEDsalo en automantpro.app/cuenta. Mientras tanto puedes ofertar cuando un cliente te invite, con el aviso de que est\xE1s en revisi\xF3n.`;
-              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'verification.overdue', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID67(), `verify-72:${id3}`, String(business.userId), JSON.stringify({ message: message2 })]);
+              await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'verification.overdue', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID68(), `verify-72:${id3}`, String(business.userId), JSON.stringify({ message: message2 })]);
               businessNotices++;
             }
           }
@@ -163262,13 +163745,13 @@ init_messages();
 init_admin_alerts();
 init_work_order_claims();
 init_deferred_work();
-import { randomUUID as randomUUID68 } from "node:crypto";
+import { randomUUID as randomUUID69 } from "node:crypto";
 var FINDING_REMIND_HOURS = 12;
 var FINDING_EXPIRE_HOURS = 24;
 var BALANCE_DAYS = [3, 7];
 var RETURN_HOURS = 48;
 var NEXT_VISIT_DAYS = 7;
-var rows63 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
+var rows64 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
 var MISSING13 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
 var skipMissing = (err4) => {
   if (MISSING13.includes(String(err4.code)))
@@ -163286,13 +163769,13 @@ var CareDeadlines = class {
   }
   /** Encola un aviso; devuelve true solo si es nuevo. */
   async once(conn, recipient, key2, kind, message2) {
-    if ((await rows63(conn, "SELECT id FROM `NotificationOutbox` WHERE dedupKey = ? LIMIT 1", [key2])).length)
+    if ((await rows64(conn, "SELECT id FROM `NotificationOutbox` WHERE dedupKey = ? LIMIT 1", [key2])).length)
       return false;
-    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID68(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
+    await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID69(), key2, recipient, kind, JSON.stringify({ message: message2 })]);
     return true;
   }
   async audit(conn, eventType, entityType, entityId, after) {
-    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID68(), eventType, entityType, entityId, JSON.stringify(after)]);
+    await conn.query("INSERT INTO `AuditLog` (id, eventType, actorRole, entityType, entityId, `after`, createdAt) VALUES (?, ?, NULL, ?, ?, ?, UTC_TIMESTAMP(3))", [randomUUID69(), eventType, entityType, entityId, JSON.stringify(after)]);
   }
   async run(now = /* @__PURE__ */ new Date()) {
     const conn = await this.connect();
@@ -163313,7 +163796,7 @@ var CareDeadlines = class {
   }
   // ---------- X3: novedad sin respuesta ----------
   async findings(conn, now, result) {
-    const pending = await rows63(conn, "SELECT c.id, c.createdAt, c.total, c.description, w.id AS orderId, w.number, w.ownerId, w.vehicleId, w.shopId, w.status AS orderStatus, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderChange` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.kind = 'novedad' AND c.status = 'pending' AND c.createdAt <= ? ORDER BY c.createdAt LIMIT 100", [hoursAgo(now, FINDING_REMIND_HOURS)]);
+    const pending = await rows64(conn, "SELECT c.id, c.createdAt, c.total, c.description, w.id AS orderId, w.number, w.ownerId, w.vehicleId, w.shopId, w.status AS orderStatus, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderChange` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.kind = 'novedad' AND c.status = 'pending' AND c.createdAt <= ? ORDER BY c.createdAt LIMIT 100", [hoursAgo(now, FINDING_REMIND_HOURS)]);
     for (const c of pending) {
       const ref4 = changeRef(c.id), code6 = workOrderCode(Number(c.number)), amount = formatUsd2(Number(c.total ?? 0));
       const created = new Date(c.createdAt).getTime();
@@ -163333,7 +163816,7 @@ var CareDeadlines = class {
   }
   // ---------- C1: saldo de la orden ----------
   async balances(conn, now, result) {
-    const due = await rows63(conn, "SELECT w.id, w.number, w.ownerId, w.total, w.closedAt, s.userId AS shopUserId, s.name AS shopName, COALESCE((SELECT SUM(p.amount) FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status IN ('pagado','informado')), 0) AS covered FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.status = 'cerrada' AND w.total > 0 AND w.closedAt <= ? AND w.closedAt > ? ORDER BY w.closedAt LIMIT 200", [hoursAgo(now, BALANCE_DAYS[0] * 24), hoursAgo(now, 30 * 24)]).catch(skipMissing);
+    const due = await rows64(conn, "SELECT w.id, w.number, w.ownerId, w.total, w.closedAt, s.userId AS shopUserId, s.name AS shopName, COALESCE((SELECT SUM(p.amount) FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status IN ('pagado','informado')), 0) AS covered FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.status = 'cerrada' AND w.total > 0 AND w.closedAt <= ? AND w.closedAt > ? ORDER BY w.closedAt LIMIT 200", [hoursAgo(now, BALANCE_DAYS[0] * 24), hoursAgo(now, 30 * 24)]).catch(skipMissing);
     for (const o of due) {
       const balance = Math.round((Number(o.total) - Number(o.covered)) * 100) / 100;
       if (balance <= 9e-3)
@@ -163351,7 +163834,7 @@ var CareDeadlines = class {
   }
   // ---------- R4: saldo del repuesto ----------
   async partBalances(conn, now, result) {
-    const due = await rows63(conn, "SELECT r.id, r.ownerId, r.category, o.priceUsd, o.businessName, o.businessUserId, (SELECT MIN(a.createdAt) FROM `AuditLog` a WHERE a.entityId = r.id AND a.eventType IN ('local.deliveredRef','local.receivedRef','local.delivered')) AS deliveredAt, COALESCE((SELECT SUM(p.amount) FROM `PartPayment` p WHERE p.requestId = r.id AND p.status IN ('pagado','informado')), 0) AS covered FROM `LocalRequest` r JOIN `LocalOffer` o ON o.id = r.chosenOfferId WHERE r.kind = 'repuesto' AND r.status = 'delivered' AND o.priceUsd > 0 AND r.createdAt > ? ORDER BY r.createdAt LIMIT 200", [hoursAgo(now, 60 * 24)]).catch(skipMissing);
+    const due = await rows64(conn, "SELECT r.id, r.ownerId, r.category, o.priceUsd, o.businessName, o.businessUserId, (SELECT MIN(a.createdAt) FROM `AuditLog` a WHERE a.entityId = r.id AND a.eventType IN ('local.deliveredRef','local.receivedRef','local.delivered')) AS deliveredAt, COALESCE((SELECT SUM(p.amount) FROM `PartPayment` p WHERE p.requestId = r.id AND p.status IN ('pagado','informado')), 0) AS covered FROM `LocalRequest` r JOIN `LocalOffer` o ON o.id = r.chosenOfferId WHERE r.kind = 'repuesto' AND r.status = 'delivered' AND o.priceUsd > 0 AND r.createdAt > ? ORDER BY r.createdAt LIMIT 200", [hoursAgo(now, 60 * 24)]).catch(skipMissing);
     for (const r of due) {
       if (!r.deliveredAt)
         continue;
@@ -163371,7 +163854,7 @@ var CareDeadlines = class {
   }
   // ---------- R2: devolución sin respuesta del almacén ----------
   async returns(conn, now, result) {
-    const due = await rows63(conn, "SELECT t.id, t.requestId, r.ownerId, o.businessUserId FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId WHERE t.status = 'solicitada' AND t.createdAt <= ? ORDER BY t.createdAt LIMIT 50", [hoursAgo(now, RETURN_HOURS)]).catch(skipMissing);
+    const due = await rows64(conn, "SELECT t.id, t.requestId, r.ownerId, o.businessUserId FROM `PartReturn` t JOIN `LocalRequest` r ON r.id = t.requestId JOIN `LocalOffer` o ON o.id = t.offerId WHERE t.status = 'solicitada' AND t.createdAt <= ? ORDER BY t.createdAt LIMIT 50", [hoursAgo(now, RETURN_HOURS)]).catch(skipMissing);
     let escalated = 0;
     for (const t of due) {
       const [changed2] = await conn.query("UPDATE `PartReturn` SET status = 'en_admin', escalatedAt = UTC_TIMESTAMP(3), escalationReason = 'El almac\xE9n no respondi\xF3 en 48 horas.' WHERE id = ? AND status = 'solicitada'", [t.id]).catch((err4) => {
@@ -163393,17 +163876,17 @@ var CareDeadlines = class {
   }
   // ---------- P3: próxima visita propuesta por el taller ----------
   async visits(conn, now, result) {
-    const soon = await rows63(conn, "SELECT a.id, a.ownerId, a.status, a.scheduledAt, s.name AS shopName FROM `Appointment` a JOIN `Shop` s ON s.id = a.shopId WHERE a.summary LIKE 'Visita propuesta por el taller%' AND a.status IN ('pending','confirmed') AND a.scheduledAt > ? AND a.scheduledAt <= ? AND a.createdAt <= ? ORDER BY a.scheduledAt LIMIT 200", [now, new Date(now.getTime() + NEXT_VISIT_DAYS * 864e5), hoursAgo(now, 24)]);
+    const soon = await rows64(conn, "SELECT a.id, a.ownerId, a.status, a.scheduledAt, s.name AS shopName FROM `Appointment` a JOIN `Shop` s ON s.id = a.shopId WHERE a.summary LIKE 'Visita propuesta por el taller%' AND a.status IN ('pending','confirmed') AND a.scheduledAt > ? AND a.scheduledAt <= ? AND a.createdAt <= ? ORDER BY a.scheduledAt LIMIT 200", [now, new Date(now.getTime() + NEXT_VISIT_DAYS * 864e5), hoursAgo(now, 24)]);
     for (const a of soon) {
       const code6 = shortCode("C", String(a.id)), when16 = formatEcDateTime(a.scheduledAt);
-      const text19 = a.status === "confirmed" ? `\u{1F4C5} Recordatorio: tu pr\xF3xima visita en ${String(a.shopName)} es el ${when16} (${code6}). Si no puedes ir, av\xEDsale al taller.` : `\u{1F4C5} ${String(a.shopName)} te propuso la pr\xF3xima visita para el ${when16} y todav\xEDa no respondes. Responde: Aceptar visita ${code6} \xB7 Rechazar visita ${code6}`;
-      if (await this.once(conn, String(a.ownerId), `nextvisit-7d:${String(a.id)}`, "care.visit", text19))
+      const text20 = a.status === "confirmed" ? `\u{1F4C5} Recordatorio: tu pr\xF3xima visita en ${String(a.shopName)} es el ${when16} (${code6}). Si no puedes ir, av\xEDsale al taller.` : `\u{1F4C5} ${String(a.shopName)} te propuso la pr\xF3xima visita para el ${when16} y todav\xEDa no respondes. Responde: Aceptar visita ${code6} \xB7 Rechazar visita ${code6}`;
+      if (await this.once(conn, String(a.ownerId), `nextvisit-7d:${String(a.id)}`, "care.visit", text20))
         result.visitReminders++;
     }
   }
   // ---------- F3: reembolso decidido en un reclamo y sin registrar ----------
   async compensations(conn, now, result) {
-    const due = await rows63(conn, "SELECT c.id, c.compensationUsd, w.number, w.ownerId, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderClaim` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.compensationKind = 'reembolso' AND c.resolvedAt <= ? AND NOT EXISTS (SELECT 1 FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status IN ('reembolso_informado','reembolso_confirmado') AND p.createdAt >= c.resolvedAt) ORDER BY c.resolvedAt LIMIT 100", [hoursAgo(now, COMPENSATION_DAYS * 24)]).catch(skipMissing);
+    const due = await rows64(conn, "SELECT c.id, c.compensationUsd, w.number, w.ownerId, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderClaim` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE c.compensationKind = 'reembolso' AND c.resolvedAt <= ? AND NOT EXISTS (SELECT 1 FROM `WorkOrderPayment` p WHERE p.workOrderId = w.id AND p.status IN ('reembolso_informado','reembolso_confirmado') AND p.createdAt >= c.resolvedAt) ORDER BY c.resolvedAt LIMIT 100", [hoursAgo(now, COMPENSATION_DAYS * 24)]).catch(skipMissing);
     for (const c of due) {
       const code6 = workOrderCode(Number(c.number)), amount = formatUsd2(Number(c.compensationUsd ?? 0));
       if (!await this.once(conn, String(c.shopUserId), `claim-comp:${String(c.id)}`, "care.claim", `\u23F0 Pasaron ${COMPENSATION_DAYS} d\xEDas desde que AutoMantPro decidi\xF3 el reclamo de ${code6} con un reembolso de ${amount} y todav\xEDa no est\xE1 registrado. Cuando lo devuelvas, escribe: Reembolso ${code6} | ${Number(c.compensationUsd ?? 0)} | forma (| referencia)`))
@@ -163414,7 +163897,7 @@ var CareDeadlines = class {
   }
   // ---------- R1: pedido de repuesto de una orden sin ofertas ----------
   async quietPartRequests(conn, now, result) {
-    const quiet = await rows63(conn, "SELECT r.id, r.ownerId, r.category, w.number FROM `LocalRequest` r JOIN `WorkOrder` w ON w.id = r.workOrderId WHERE r.kind = 'repuesto' AND r.status = 'open' AND r.createdAt <= ? AND r.expiresAt > ? AND NOT EXISTS (SELECT 1 FROM `LocalOffer` o WHERE o.requestId = r.id AND o.status <> 'invited') ORDER BY r.createdAt LIMIT 100", [hoursAgo(now, 24), now]).catch(skipMissing);
+    const quiet = await rows64(conn, "SELECT r.id, r.ownerId, r.category, w.number FROM `LocalRequest` r JOIN `WorkOrder` w ON w.id = r.workOrderId WHERE r.kind = 'repuesto' AND r.status = 'open' AND r.createdAt <= ? AND r.expiresAt > ? AND NOT EXISTS (SELECT 1 FROM `LocalOffer` o WHERE o.requestId = r.id AND o.status <> 'invited') ORDER BY r.createdAt LIMIT 100", [hoursAgo(now, 24), now]).catch(skipMissing);
     for (const r of quiet) {
       const ref4 = shortCode("S", String(r.id)), code6 = workOrderCode(Number(r.number));
       if (await this.once(conn, String(r.ownerId), `part-quiet:${String(r.id)}`, "local.request", `\u23F3 El pedido de repuesto ${ref4} (${String(r.category)}) para ${code6} lleva 24 horas sin ofertas. Puedes esperar a que venza o pedirlo de nuevo con m\xE1s detalle (marca, c\xF3digo o foto): Repuesto ${code6} | categor\xEDa | descripci\xF3n`))
@@ -163424,7 +163907,7 @@ var CareDeadlines = class {
   // ---------- X4: fecha prometida vencida ----------
   async promises(conn, now, result) {
     const today = new Date(now.getTime() - 5 * 36e5).toISOString().slice(0, 10);
-    const due = await rows63(conn, "SELECT p.workOrderId, DATE_FORMAT(p.promisedDate, '%Y-%m-%d') AS promised, w.number, w.ownerId, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderPromise` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE p.promisedDate < ? AND w.status NOT IN ('cerrada','cancelada') ORDER BY p.promisedDate LIMIT 200", [today]).catch(skipMissing);
+    const due = await rows64(conn, "SELECT p.workOrderId, DATE_FORMAT(p.promisedDate, '%Y-%m-%d') AS promised, w.number, w.ownerId, s.userId AS shopUserId, s.name AS shopName FROM `WorkOrderPromise` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE p.promisedDate < ? AND w.status NOT IN ('cerrada','cancelada') ORDER BY p.promisedDate LIMIT 200", [today]).catch(skipMissing);
     for (const p of due) {
       const code6 = workOrderCode(Number(p.number)), key2 = `${String(p.workOrderId)}:${String(p.promised)}`;
       if (await this.once(conn, String(p.shopUserId), `promise-overdue:${key2}`, "care.promise", `\u23F0 Venci\xF3 la fecha de entrega prometida (${String(p.promised)}) de ${code6} y la orden sigue abierta. Fija la nueva fecha con: Fecha entrega ${code6} | AAAA-MM-DD | motivo`)) {
@@ -163499,8 +163982,8 @@ function createJobScheduler(jobs2, options = {}) {
 init_apply();
 init_account_links();
 init_ads();
-import { randomUUID as randomUUID69 } from "node:crypto";
-var rows64 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+import { randomUUID as randomUUID70 } from "node:crypto";
+var rows65 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var isMissingSchema3 = (err4) => ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(err4.code ?? "");
 var AD_CAMPAIGN_KIND = "ad.campaign";
 var AdCampaignSender = class {
@@ -163515,7 +163998,7 @@ var AdCampaignSender = class {
     const conn = await this.connect();
     try {
       const dayStart = /* @__PURE__ */ new Date(`${ecuadorDate(now)}T05:00:00.000Z`);
-      const [count3] = await rows64(conn, "SELECT COUNT(*) AS n FROM `NotificationOutbox` WHERE kind = ? AND createdAt >= ? AND (lastError IS NULL OR lastError <> 'NO_PRIOR_CHAT')", [AD_CAMPAIGN_KIND, dayStart]);
+      const [count3] = await rows65(conn, "SELECT COUNT(*) AS n FROM `NotificationOutbox` WHERE kind = ? AND createdAt >= ? AND (lastError IS NULL OR lastError <> 'NO_PRIOR_CHAT')", [AD_CAMPAIGN_KIND, dayStart]);
       const queuedToday = Number(count3?.n ?? 0);
       const hour2 = ecuadorHour2(now);
       if (hour2 < AD_CAMPAIGN_HOURS.from || hour2 >= AD_CAMPAIGN_HOURS.to)
@@ -163523,11 +164006,11 @@ var AdCampaignSender = class {
       const batch = campaignBatchSize(cap, queuedToday, hour2);
       if (batch <= 0)
         return { queued: 0, cap, queuedToday, skipped: "cupo_lleno" };
-      const [backlog] = await rows64(conn, "SELECT COUNT(*) AS n FROM `NotificationOutbox` o WHERE o.kind <> ? AND o.status IN ('pending','sending') AND o.attempts < 5 AND (o.nextAttemptAt IS NULL OR o.nextAttemptAt <= UTC_TIMESTAMP(3)) AND (o.lastError IS NULL OR o.lastError <> 'NO_PRIOR_CHAT') AND (o.recipientPhone IS NOT NULL OR EXISTS (SELECT 1 FROM `WhatsAppIdentity` i WHERE i.userId = o.recipientUserId))", [AD_CAMPAIGN_KIND]);
+      const [backlog] = await rows65(conn, "SELECT COUNT(*) AS n FROM `NotificationOutbox` o WHERE o.kind <> ? AND o.status IN ('pending','sending') AND o.attempts < 5 AND (o.nextAttemptAt IS NULL OR o.nextAttemptAt <= UTC_TIMESTAMP(3)) AND (o.lastError IS NULL OR o.lastError <> 'NO_PRIOR_CHAT') AND (o.recipientPhone IS NOT NULL OR EXISTS (SELECT 1 FROM `WhatsAppIdentity` i WHERE i.userId = o.recipientUserId))", [AD_CAMPAIGN_KIND]);
       if (Number(backlog?.n ?? 0) > campaignBacklogLimit(this.env))
         return { queued: 0, cap, queuedToday, skipped: "cola_ocupada" };
       const today = ecuadorDate(now);
-      const ads = await rows64(conn, "SELECT id, businessName, title, body, city, zone FROM `AdCampaign` WHERE status IN ('aprobado','activo') AND startDate <= ? AND endDate >= ? AND FIND_IN_SET('whatsapp', formats) > 0 ORDER BY submittedAt, id LIMIT 20", [today, today]);
+      const ads = await rows65(conn, "SELECT id, businessName, title, body, city, zone FROM `AdCampaign` WHERE status IN ('aprobado','activo') AND startDate <= ? AND endDate >= ? AND FIND_IN_SET('whatsapp', formats) > 0 ORDER BY submittedAt, id LIMIT 20", [today, today]);
       if (!ads.length)
         return { queued: 0, cap, queuedToday, skipped: "sin_campanas" };
       const link = accountLink("promociones", this.env.PUBLIC_SITE_URL);
@@ -163547,7 +164030,7 @@ var AdCampaignSender = class {
           progressed = true;
           const at = new Date(now.getTime() + queued * spacingMs);
           const message2 = campaignMessage({ title: String(ad.title), body: String(ad.body), businessName: String(ad.businessName) }, link);
-          const result = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, nextAttemptAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID69(), `ad:${String(ad.id)}:${String(next.id)}`, String(next.id), AD_CAMPAIGN_KIND, JSON.stringify({ message: message2 }), at]);
+          const result = await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload, nextAttemptAt) VALUES (?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID70(), `ad:${String(ad.id)}:${String(next.id)}`, String(next.id), AD_CAMPAIGN_KIND, JSON.stringify({ message: message2 }), at]);
           if (Number(result[0]?.affectedRows ?? 0) === 1)
             queued++;
         }
@@ -163570,7 +164053,7 @@ var AdCampaignSender = class {
    */
   recipients(conn, ad, limit) {
     const zone = ad.zone ? " AND LOWER(TRIM(u.zone)) = LOWER(TRIM(?))" : "";
-    return rows64(conn, "SELECT u.id FROM `User` u JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE u.role = 'dueno' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.whatsappOptOutAt IS NULL AND u.adsOptInAt IS NOT NULL AND EXISTS (SELECT 1 FROM `InboundWebhook` w WHERE w.phone = i.phone) AND LOWER(TRIM(u.city)) = LOWER(TRIM(?))" + zone + " AND NOT EXISTS (SELECT 1 FROM `NotificationOutbox` o WHERE o.dedupKey = CONCAT('ad:', ?, ':', u.id)) ORDER BY u.createdAt, u.id LIMIT ?", ad.zone ? [ad.city, ad.zone, ad.id, limit] : [ad.city, ad.id, limit]);
+    return rows65(conn, "SELECT u.id FROM `User` u JOIN `WhatsAppIdentity` i ON i.userId = u.id WHERE u.role = 'dueno' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.whatsappOptOutAt IS NULL AND u.adsOptInAt IS NOT NULL AND EXISTS (SELECT 1 FROM `InboundWebhook` w WHERE w.phone = i.phone) AND LOWER(TRIM(u.city)) = LOWER(TRIM(?))" + zone + " AND NOT EXISTS (SELECT 1 FROM `NotificationOutbox` o WHERE o.dedupKey = CONCAT('ad:', ?, ':', u.id)) ORDER BY u.createdAt, u.id LIMIT ?", ad.zone ? [ad.city, ad.zone, ad.id, limit] : [ad.city, ad.id, limit]);
   }
 };
 
@@ -163634,14 +164117,14 @@ function soatSection(vehicles, now) {
 }
 
 // packages/api/dist/interfaces/fleet-panel/index.js
-var rows65 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+var rows66 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km7 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
 var token = external_exports.string().regex(/^[A-Za-z0-9_-]{32}$/);
 async function loadFleetPanel(value2, connect = openConnection) {
   const conn = await connect();
   try {
-    const [link] = await rows65(conn, "SELECT t.fleetId, t.userId, f.name, f.city FROM `FleetPanelToken` t JOIN `Fleet` f ON f.id = t.fleetId WHERE t.tokenHash = ? AND t.expiresAt > UTC_TIMESTAMP(3) AND f.status = 'activa'", [secretHash(value2)]);
+    const [link] = await rows66(conn, "SELECT t.fleetId, t.userId, f.name, f.city FROM `FleetPanelToken` t JOIN `Fleet` f ON f.id = t.fleetId WHERE t.tokenHash = ? AND t.expiresAt > UTC_TIMESTAMP(3) AND f.status = 'activa'", [secretHash(value2)]);
     if (!link)
       return null;
     const roles = await fleetRoles(conn, String(link.userId));
@@ -163649,9 +164132,9 @@ async function loadFleetPanel(value2, connect = openConnection) {
       return null;
     const fleetId = String(link.fleetId);
     const vehicles = await fleetSnapshot(conn, fleetId, /* @__PURE__ */ new Date(), String(link.city));
-    const months2 = (await rows65(conn, "SELECT DATE_FORMAT(DATE_SUB(spentAt, INTERVAL 5 HOUR), '%Y-%m') AS month, SUM(amountUsd) AS total FROM `VehicleExpense` WHERE fleetId = ? AND spentAt >= DATE_SUB(?, INTERVAL 5 MONTH) GROUP BY month ORDER BY month", [fleetId, ecMonthStart()])).map((m) => ({ month: String(m.month), total: Number(m.total) }));
-    const members = await rows65(conn, "SELECT m.id, m.name, m.role, m.status FROM `FleetMember` m WHERE m.fleetId = ? AND m.status <> 'removed' ORDER BY m.role, m.name", [fleetId]);
-    const agreements = await rows65(conn, "SELECT fs.id, fs.status, s.name, s.city, s.ratingAvg FROM `FleetShop` fs JOIN `Shop` s ON s.id = fs.shopId WHERE fs.fleetId = ? AND fs.status = 'activo' ORDER BY s.name", [fleetId]);
+    const months2 = (await rows66(conn, "SELECT DATE_FORMAT(DATE_SUB(spentAt, INTERVAL 5 HOUR), '%Y-%m') AS month, SUM(amountUsd) AS total FROM `VehicleExpense` WHERE fleetId = ? AND spentAt >= DATE_SUB(?, INTERVAL 5 MONTH) GROUP BY month ORDER BY month", [fleetId, ecMonthStart()])).map((m) => ({ month: String(m.month), total: Number(m.total) }));
+    const members = await rows66(conn, "SELECT m.id, m.name, m.role, m.status FROM `FleetMember` m WHERE m.fleetId = ? AND m.status <> 'removed' ORDER BY m.role, m.name", [fleetId]);
+    const agreements = await rows66(conn, "SELECT fs.id, fs.status, s.name, s.city, s.ratingAvg FROM `FleetShop` fs JOIN `Shop` s ON s.id = fs.shopId WHERE fs.fleetId = ? AND fs.status = 'activo' ORDER BY s.name", [fleetId]);
     return { fleet: { name: String(link.name), city: String(link.city) }, vehicles, months: months2, members, agreements, generatedAt: /* @__PURE__ */ new Date(), retiredCost: await retiredMonthCost(conn, fleetId, ecMonthStart()), systemCosts: await maintenanceCostBySystem(conn, fleetId, new Date(Date.now() - 365 * 864e5)) };
   } finally {
     await conn.end().catch(() => void 0);
@@ -164029,15 +164512,15 @@ async function courseWebRoutes(app2, options = {}) {
   const send = (reply, request, title, body, status = 200) => reply.code(status).type("text/html; charset=utf-8").header("Cache-Control", "no-store").send(page2(title, body, nonce(request)));
   app2.get("/cursos", async (req2, reply) => {
     const q = req2.query;
-    let rows75 = [];
+    let rows76 = [];
     try {
       if (!options.store && missingDbEnv().length)
         return send(reply, req2, "Cursos", "<h1>Cursos</h1><p>Cat\xE1logo no disponible por el momento.</p>", 503);
-      rows75 = await store.listPublished({ especialidad: q.esp, nivel: q.nivel });
+      rows76 = await store.listPublished({ especialidad: q.esp, nivel: q.nivel });
     } catch {
       return send(reply, req2, "Cursos", "<h1>Cursos</h1><p>Cat\xE1logo no disponible por el momento.</p>", 503);
     }
-    const cards = rows75.map((c) => `<article><h2><a href="/cursos/${e3(c.slug)}">${e3(c.titulo)}</a></h2><p>${e3(c.especialidad)} \xB7 ${e3(c.nivel)} \xB7 ${e3(c.horas)} horas \xB7 ${c.precioUsd == null || c.precioUsd === 0 ? "Gratis" : `$${e3(c.precioUsd)} USD`}</p><p>Experto: ${e3(c.expertName)}</p>${c.altoVoltajeGas ? `<p class="notice">${e3(HIGH_VOLTAGE_GAS_NOTICE)}</p>` : ""}</article>`).join("");
+    const cards = rows76.map((c) => `<article><h2><a href="/cursos/${e3(c.slug)}">${e3(c.titulo)}</a></h2><p>${e3(c.especialidad)} \xB7 ${e3(c.nivel)} \xB7 ${e3(c.horas)} horas \xB7 ${c.precioUsd == null || c.precioUsd === 0 ? "Gratis" : `$${e3(c.precioUsd)} USD`}</p><p>Experto: ${e3(c.expertName)}</p>${c.altoVoltajeGas ? `<p class="notice">${e3(HIGH_VOLTAGE_GAS_NOTICE)}</p>` : ""}</article>`).join("");
     return send(reply, req2, "Cursos", `<h1>Cursos publicados</h1><form method="get"><label>Especialidad <input name="esp" value="${e3(q.esp ?? "")}"></label><label>Nivel <input name="nivel" value="${e3(q.nivel ?? "")}"></label><button>Filtrar</button></form>${cards || "<p>No hay cursos para estos filtros.</p>"}`);
   });
   app2.get("/cursos/:slug", async (req2, reply) => {
@@ -164120,9 +164603,9 @@ async function courseWebRoutes(app2, options = {}) {
     if (!s)
       return reply;
     try {
-      const rows75 = await store.studentCourses(s.userId);
+      const rows76 = await store.studentCourses(s.userId);
       const cards = [];
-      for (const r of rows75) {
+      for (const r of rows76) {
         const id3 = String(r.enrollmentId), lessons = await store.lessonRecords(String(r.courseId), id3), questions = await store.questionRecords(String(r.courseId));
         const qs = /* @__PURE__ */ new Map();
         for (const q of questions) {
@@ -164235,8 +164718,8 @@ async function expertRoutes(app2, options = {}) {
   const verified = async (request, reply) => {
     const conn = await openConnection();
     try {
-      const [rows75] = await conn.query("SELECT userId FROM `ExpertProfile` WHERE userId=? AND verificationStatus='verificado' LIMIT 1", [request.userId]);
-      if (!Array.isArray(rows75) || !rows75.length)
+      const [rows76] = await conn.query("SELECT userId FROM `ExpertProfile` WHERE userId=? AND verificationStatus='verificado' LIMIT 1", [request.userId]);
+      if (!Array.isArray(rows76) || !rows76.length)
         return reply.code(403).send({ data: null, error: { code: "EXPERT_NOT_VERIFIED" } });
     } finally {
       await conn.end().catch(() => void 0);
