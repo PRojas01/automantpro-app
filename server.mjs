@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='686fd53ed79d61033a1f8ed0b538e89431767e81'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='56e19fb71f9c75efe020ec0c81628ed3267098b9'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -37072,7 +37072,7 @@ var init_appointment_store = __esm({
       }
       listAppointments(filter, page3, now = /* @__PURE__ */ new Date()) {
         return this.run(async (conn) => {
-          const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE;
+          const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE;
           let result;
           if (filter === "hoy") {
             const { start, end } = ecDayRange(now);
@@ -41157,7 +41157,7 @@ var init_schemas2 = __esm({
     shopSchema = external_exports.object({
       ...commonFields,
       ...businessFields,
-      services: external_exports.preprocess((v) => v === void 0 || v === null ? [] : Array.isArray(v) ? v : [v], external_exports.array(external_exports.string())).refine((list7) => list7.length > 0, "Elige al menos un servicio que ofrece el taller").refine((list7) => list7.every((id3) => categoryIds.includes(id3)), "Servicio no v\xE1lido")
+      services: external_exports.preprocess((v) => v === void 0 || v === null ? [] : Array.isArray(v) ? v : [v], external_exports.array(external_exports.string().max(80)).max(60)).refine((list7) => list7.length > 0, "Elige al menos un servicio que ofrece el taller").refine((list7) => list7.every((id3) => categoryIds.includes(id3)), "Servicio no v\xE1lido")
     });
     storeSchema = external_exports.object({
       ...commonFields,
@@ -118541,7 +118541,7 @@ var init_registration_store = __esm({
           const like = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
           const digits = q.replace(/\D/g, "");
           const likePhone = digits ? `%${digits}%` : like;
-          const items = rows37(await conn.query("SELECT id, name, role, phone, city, createdAt FROM `User` WHERE deletedAt IS NULL AND role <> 'admin' AND (? = '' OR name LIKE ? OR phone LIKE ?) ORDER BY createdAt DESC LIMIT ? OFFSET ?", [q, like, likePhone, PAGE_SIZE2, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE2]));
+          const items = rows37(await conn.query("SELECT id, name, role, phone, city, createdAt FROM `User` WHERE deletedAt IS NULL AND role <> 'admin' AND (? = '' OR name LIKE ? OR phone LIKE ?) ORDER BY createdAt DESC LIMIT ? OFFSET ?", [q, like, likePhone, PAGE_SIZE2, (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE2]));
           return { items, page: page3, pageSize: PAGE_SIZE2 };
         });
       }
@@ -119192,7 +119192,7 @@ var init_escaner = __esm({
 .escaner .auto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .escaner .mascara{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat;mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat}
 .escaner .haz{position:absolute;top:0;bottom:0;left:-16%;width:16%;background:linear-gradient(90deg,transparent,rgba(64,200,208,.10) 30%,rgba(64,200,208,.38) 88%,rgba(220,255,255,.75) 98%,transparent);border-right:2px solid rgba(220,255,255,.8);opacity:0}
-.escaner .pt{position:absolute;height:22px;margin:-11px 0 0 -18px;padding:0 6px 0 4px;border-radius:11px;display:flex;align-items:center;gap:2px;font:700 12px/1 var(--c-font);color:var(--c-surface);background:var(--c-muted);border:2px solid var(--c-surface);opacity:.55}
+.escaner .pt{position:absolute;height:24px;min-width:24px;margin:-12px 0 0 -18px;padding:0 6px 0 4px;border-radius:12px;display:flex;align-items:center;gap:2px;font:700 12px/1 var(--c-font);color:var(--c-surface);background:var(--c-muted);border:2px solid var(--c-surface);opacity:.55}
 .escaner .pt .tg{width:13px;height:13px;flex:none}
 .escaner .leyenda .tg{flex:none;width:16px;height:16px;color:var(--c-ok)}
 .escaner .leyenda .e-observar .tg{color:var(--c-warn)}.escaner .leyenda .e-cambiar .tg{color:var(--c-bad)}
@@ -121253,7 +121253,7 @@ var init_data_store = __esm({
         const found = DATASETS.find((d) => d.key === dataset);
         if (!found)
           return Promise.resolve([]);
-        const cap = Math.min(Math.max(1, Math.floor(limit)), MAX_ROWS);
+        const cap = Math.min(Math.max(1, Math.floor(limit) || 1), MAX_ROWS);
         return this.run(async (conn) => rows38(await conn.query(`${found.sql} LIMIT ${cap}`)));
       }
       createRequest(input) {
@@ -121266,12 +121266,12 @@ var init_data_store = __esm({
         });
       }
       listRequests(status, page3) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE3;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE3;
         return this.run(async (conn) => {
           const where = status === "todas" ? "" : "WHERE d.status = ?";
           const params2 = status === "todas" ? [] : [status];
           const items = rows38(await conn.query(`${SELECT_REQUESTS} ${where} ORDER BY d.dueAt ASC LIMIT ${PAGE_SIZE3} OFFSET ${offset2}`, params2)).map(toRequest);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE3 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE3 };
         });
       }
       getRequest(id3) {
@@ -130752,7 +130752,7 @@ var init_plan_store = __esm({
         });
       }
       list(filter, page3, soonDays = 7) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE5;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE5;
         return this.run(async (conn) => {
           let where = "";
           const params2 = [];
@@ -130768,7 +130768,7 @@ var init_plan_store = __esm({
           } else if (filter === "vencida")
             where = "WHERE s.status = 'vencida' OR (s.status = 'activa' AND s.expiresAt IS NOT NULL AND s.expiresAt <= UTC_TIMESTAMP(3))";
           const items = rows56(await conn.query(`${SELECT} ${where} ORDER BY s.status = 'pendiente' DESC, s.status = 'solicitada' DESC, s.createdAt DESC LIMIT ${PAGE_SIZE5} OFFSET ${offset2}`, params2)).map(toRow2);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE5 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE5 };
         });
       }
       get(id3) {
@@ -133030,7 +133030,7 @@ var init_visit_store = __esm({
         });
       }
       list(page3) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE6;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE6;
         return this.run(async (conn) => {
           const items = rows59(await conn.query(`SELECT v.code, v.ref, v.profile, v.phone, v.userId, v.claimedAt, v.linkedAt, v.createdAt, u.name AS userName FROM \`Visit\` v LEFT JOIN \`User\` u ON u.id = v.userId ORDER BY v.createdAt DESC LIMIT ${PAGE_SIZE6} OFFSET ${offset2}`)).map((row2) => ({
             code: String(row2.code),
@@ -133043,7 +133043,7 @@ var init_visit_store = __esm({
             linkedAt: row2.linkedAt ?? null,
             createdAt: row2.createdAt
           }));
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE6 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE6 };
         });
       }
       stats(days2) {
@@ -136515,7 +136515,7 @@ function grouped(list7) {
   return out;
 }
 function offset(page3) {
-  return (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE7;
+  return (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE7;
 }
 var PAGE_SIZE7, MysqlAdminStore;
 var init_admin_store = __esm({
@@ -141242,7 +141242,7 @@ var init_service_request_store = __esm({
         });
       }
       list(filter, page3) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE8;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE8;
         return this.run(async (conn) => {
           let where = "";
           if (filter === "abiertas")
@@ -141252,7 +141252,7 @@ var init_service_request_store = __esm({
           else if (filter === "cerradas")
             where = "WHERE r.status IN ('cerrada', 'cancelada')";
           const items = rows69(await conn.query(`${SELECT_REQUESTS2} ${where} ORDER BY r.createdAt DESC LIMIT ${PAGE_SIZE8} OFFSET ${offset2}`)).map(toRequest2);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE8 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE8 };
         });
       }
       get(id3) {
@@ -141349,7 +141349,7 @@ var init_rating_store = __esm({
         });
       }
       forUser(userId, limit = 20) {
-        const cap = Math.min(Math.max(1, Math.floor(limit)), 100);
+        const cap = Math.min(Math.max(1, Math.floor(limit) || 1), 100);
         return this.run(async (conn) => rows70(await conn.query(`${SELECT3} WHERE r.toId = ? ORDER BY r.createdAt DESC LIMIT ${cap}`, [userId])).map(toRow4));
       }
       forWorkOrder(workOrderId) {
@@ -141493,7 +141493,7 @@ var init_relation_store = __esm({
         });
       }
       list(filter, page3, waitingHours2 = 24) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE9;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE9;
         return this.run(async (conn) => {
           let where = "";
           const params2 = [];
@@ -141509,7 +141509,7 @@ var init_relation_store = __esm({
             where = "WHERE r.status IN ('cerrada', 'bloqueada')";
           }
           const items = rows71(await conn.query(`${SELECT_RELATION} ${where} ORDER BY r.waitingSince IS NULL, r.waitingSince ASC, r.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toRelation);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE9 };
         });
       }
       get(id3) {
@@ -141590,12 +141590,12 @@ var init_relation_store = __esm({
         });
       }
       listDisputes(status, page3) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE9;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE9;
         return this.run(async (conn) => {
           const where = status === "todas" ? "" : "WHERE d.status = ?";
           const params2 = status === "todas" ? [] : [status];
           const items = rows71(await conn.query(`SELECT d.*, r.\`number\` AS relationNumber, c.name AS claimantName, a.name AS againstName FROM \`Dispute\` d LEFT JOIN \`Relationship\` r ON r.id = d.relationshipId LEFT JOIN \`User\` c ON c.id = d.claimantUserId LEFT JOIN \`User\` a ON a.id = d.againstUserId ${where} ORDER BY d.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`, params2)).map(toDispute);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE9 };
         });
       }
       getDispute(id3) {
@@ -141624,10 +141624,10 @@ var init_relation_store = __esm({
         });
       }
       listSanctions(page3) {
-        const offset2 = (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE9;
+        const offset2 = (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE9;
         return this.run(async (conn) => {
           const items = rows71(await conn.query(`SELECT s.*, u.name AS userName FROM \`Sanction\` s JOIN \`User\` u ON u.id = s.userId ORDER BY s.createdAt DESC LIMIT ${PAGE_SIZE9} OFFSET ${offset2}`)).map(toSanction);
-          return { items, page: Math.max(1, Math.floor(page3)), pageSize: PAGE_SIZE9 };
+          return { items, page: Math.min(1e5, Math.max(1, Math.floor(page3) || 1)), pageSize: PAGE_SIZE9 };
         });
       }
       sanctionsForUser(userId) {
@@ -146340,7 +146340,7 @@ var init_quote_store = __esm({
       listRequests(filter, page3) {
         return this.run(async (conn) => {
           const sql = filter === "abiertas" ? LIST_OPEN : filter === "con_pedido" ? LIST_ORDERED : LIST_ALL2;
-          const items = rows73(await conn.query(sql, [PAGE_SIZE10, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE10])).map(toRequest3);
+          const items = rows73(await conn.query(sql, [PAGE_SIZE10, (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE10])).map(toRequest3);
           return { items, page: page3, pageSize: PAGE_SIZE10 };
         });
       }
@@ -146964,7 +146964,7 @@ var init_work_order_store = __esm({
       }
       list(filter, page3) {
         return this.run(async (conn) => {
-          const params2 = [PAGE_SIZE11, (Math.max(1, Math.floor(page3)) - 1) * PAGE_SIZE11];
+          const params2 = [PAGE_SIZE11, (Math.min(1e5, Math.max(1, Math.floor(page3) || 1)) - 1) * PAGE_SIZE11];
           const sql = filter === "abiertas" ? LIST_OPEN2 : filter === "por_aprobar" ? LIST_TO_APPROVE : filter === "en_taller" ? LIST_IN_SHOP : filter === "cerradas" ? LIST_CLOSED : LIST_ALL3;
           return { items: rows75(await conn.query(sql, params2)).map(toOrder2), page: page3, pageSize: PAGE_SIZE11 };
         });
@@ -147704,20 +147704,71 @@ var init_admin = __esm({
   }
 });
 
+// packages/api/dist/middleware/body-guard.js
+var MAX_ARRAY_ITEMS = 1e3;
+var MAX_DEPTH = 32;
+function hasOversizedArray(value2, limit = MAX_ARRAY_ITEMS) {
+  const stack = [{ v: value2, d: 0 }];
+  let visited = 0;
+  while (stack.length) {
+    const { v, d } = stack.pop();
+    if (v === null || typeof v !== "object")
+      continue;
+    if (d > MAX_DEPTH || ++visited > 5e4)
+      return true;
+    if (Array.isArray(v)) {
+      if (v.length > limit)
+        return true;
+      for (const item2 of v)
+        if (item2 !== null && typeof item2 === "object")
+          stack.push({ v: item2, d: d + 1 });
+    } else {
+      for (const item2 of Object.values(v))
+        if (item2 !== null && typeof item2 === "object")
+          stack.push({ v: item2, d: d + 1 });
+    }
+  }
+  return false;
+}
+async function rejectOversizedArrays(request, reply) {
+  if (request.body && typeof request.body === "object" && !Buffer.isBuffer(request.body) && hasOversizedArray(request.body)) {
+    return reply.code(413).send({ data: null, error: { code: "PAYLOAD_TOO_LARGE", message: "La solicitud trae demasiados elementos." } });
+  }
+}
+function installBodyGuard(app2) {
+  app2.addHook("preValidation", rejectOversizedArrays);
+}
+
 // packages/api/dist/middleware/log-redaction.js
-function redactTicketUrl(url) {
-  if (!url || !url.includes("/pilot/print"))
+var SECRET_PATHS = /^(\/(?:api\/v1\/)?(?:flota|fundador|experto\/registro))\/[^/?#]+/;
+var PRIVATE_QUERY = /* @__PURE__ */ new Set(["q", "t", "phone", "telefono", "email", "correo", "code", "codigo", "token", "name", "nombre", "plate", "placa"]);
+function redactLogUrl(url) {
+  if (!url)
     return url;
-  return url.replace(/([?&]t=)[^&#]*/g, "$1[REDACTED]");
+  const hashAt = url.indexOf("#");
+  const clean6 = hashAt >= 0 ? url.slice(0, hashAt) : url;
+  const queryAt = clean6.indexOf("?");
+  const path = (queryAt >= 0 ? clean6.slice(0, queryAt) : clean6).replace(SECRET_PATHS, "$1/[REDACTED]");
+  if (queryAt < 0)
+    return path;
+  const query = clean6.slice(queryAt + 1).split("&").map((pair) => {
+    const eq = pair.indexOf("=");
+    const key2 = eq >= 0 ? pair.slice(0, eq) : pair;
+    let name = key2;
+    try {
+      name = decodeURIComponent(key2);
+    } catch {
+    }
+    return eq >= 0 && PRIVATE_QUERY.has(name.toLowerCase()) ? `${key2}=[REDACTED]` : pair;
+  }).join("&");
+  return `${path}?${query}`;
 }
 function requestLogSerializer(request) {
   return {
     method: request.method,
-    url: redactTicketUrl(request.url),
+    url: redactLogUrl(request.url),
     version: [request.headers?.["accept-version"]].flat()[0],
-    host: request.host,
-    remoteAddress: request.ip,
-    remotePort: request.socket?.remotePort
+    host: request.host
   };
 }
 
@@ -148212,7 +148263,7 @@ var webSignupSchema = external_exports.object({
   address: external_exports.string().optional(),
   zone: external_exports.string().optional(),
   hours: external_exports.string().optional(),
-  services: external_exports.union([external_exports.string(), external_exports.array(external_exports.string())]).optional(),
+  services: external_exports.union([external_exports.string().max(2e3), external_exports.array(external_exports.string().max(80)).max(60)]).optional(),
   categories: external_exports.string().optional(),
   delivery: external_exports.unknown().optional()
 });
@@ -149454,14 +149505,14 @@ var createProductSchema = external_exports.object({
   price: external_exports.number().positive().max(9999999999e-2),
   stock: external_exports.number().int().min(0).max(1e6).optional(),
   image: external_exports.string().url().optional(),
-  vehicleIds: external_exports.array(external_exports.string().uuid()).optional()
+  vehicleIds: external_exports.array(external_exports.string().uuid()).max(500).optional()
 });
 var updateProductSchema = external_exports.object({
   name: external_exports.string().min(1).max(191).optional(),
   price: external_exports.number().positive().max(9999999999e-2).optional(),
   stock: external_exports.number().int().min(0).max(1e6).optional(),
   image: external_exports.string().url().optional(),
-  vehicleIds: external_exports.array(external_exports.string().uuid()).optional()
+  vehicleIds: external_exports.array(external_exports.string().uuid()).max(500).optional()
 });
 var productFilterSchema = external_exports.object({
   vehicleId: external_exports.string().uuid().optional(),
@@ -151705,7 +151756,7 @@ var PANEL_STYLES = `
 .ficha .sec-fic{border-top:1px solid var(--c-line);padding-top:10px}
 .board.ficha .ficha-auto{background:none;padding:0;gap:6px;margin:0}
 .board.ficha .ficha-auto .auto{max-width:560px}
-.board.ficha .ficha-auto .pt{min-height:0;min-width:0;width:auto;height:22px;margin:-11px 0 0 -18px;padding:0 6px 0 4px;cursor:pointer;opacity:1;border-radius:11px!important}
+.board.ficha .ficha-auto .pt{min-height:0;min-width:24px;width:auto;height:24px;margin:-12px 0 0 -18px;padding:0 6px 0 4px;cursor:pointer;opacity:1;border-radius:12px!important}
 .insumos{list-style:none;margin:0;padding:0;display:grid;gap:6px}.insumos li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border:1px solid var(--c-line);border-radius:8px;font-size:12px;line-height:1.35;overflow-wrap:anywhere}.insumos b{font-size:13px}.insumos .cod{font-family:var(--c-mono);color:var(--c-muted)}
 .board.ficha .ficha-auto .pt .tg{width:13px;height:13px;flex:none;pointer-events:none}.tg-sprite{position:absolute;width:0;height:0;overflow:hidden}
 .board.ficha .ficha-auto .pt.e-sd{background:var(--c-muted)}
@@ -153131,10 +153182,10 @@ function pickupBody(f){const x=pickupFields.get(f);return x&&x.on.checked&&x.not
 
 // packages/api/dist/interfaces/pilot-page.js
 init_catalogs();
-var SW_CACHE = "automantpro-static-v7";
-var OFFLINE_STYLE = suavizarColores("body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6f7f8;color:#1c1c1e;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}main{background:#fff;border-radius:12px;padding:24px;max-width:420px;text-align:center}h1{font-size:18px;color:#1f3a5f;margin:12px 0 8px}p{margin:0 0 16px;color:#3a3a3c}a{display:inline-block;background:#1f3a5f;color:#fff;border-radius:3px;padding:12px 18px;text-decoration:none;font-weight:600}svg{color:#1f3a5f}");
-var OFFLINE_HTML = `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sin conexi\xF3n \xB7 AutoMantPro</title><style>${OFFLINE_STYLE}</style></head><body><main><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.4-2M15.4 10.6A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><h1>Est\xE1s sin conexi\xF3n</h1><p>Esta p\xE1gina necesita internet. Tu cuenta y tus veh\xEDculos guardados se pueden ver sin conexi\xF3n.</p><a href="/cuenta">Abrir mi cuenta</a></main></body></html>`;
-var OFFLINE_CSP = `default-src 'none'; style-src 'sha256-${createHash12("sha256").update(OFFLINE_STYLE).digest("base64")}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+var SW_CACHE = "automantpro-static-v8";
+var OFFLINE_STYLE = suavizarColores('@font-face{font-family:"Inter";src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}body{margin:0;font:15px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0c0d0f;color:#f2f2f2;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}main{background:#15181d;border:1px solid rgba(245,176,28,.16);border-radius:14px;padding:24px;max-width:420px;text-align:center}img{display:block;height:40px;width:auto;margin:0 auto 16px}h1{font-size:18px;color:#ffffff;margin:12px 0 8px}p{margin:0 0 16px;color:#b8bcc4}a{display:inline-flex;align-items:center;min-height:44px;background:#f5b01c;color:#111111;border-radius:10px;padding:0 18px;text-decoration:none;font-weight:600}svg{color:#f5b01c}');
+var OFFLINE_HTML = `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sin conexi\xF3n \xB7 AutoMantPro</title><style>${OFFLINE_STYLE}</style></head><body><main><img src="/logo.webp" alt="AutoMantPro"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.4-2M15.4 10.6A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><h1>Est\xE1s sin conexi\xF3n</h1><p>Esta p\xE1gina necesita internet. Tu cuenta y tus veh\xEDculos guardados se pueden ver sin conexi\xF3n.</p><a href="/cuenta">Abrir mi cuenta</a></main></body></html>`;
+var OFFLINE_CSP = `default-src 'none'; style-src 'sha256-${createHash12("sha256").update(OFFLINE_STYLE).digest("base64")}'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 var SIGNUP_CLASSES = vehicleClasses.classes.map((c) => `['${c.id}',${JSON.stringify(c.name)}]`).join(",");
 var SIGNUP_SERVICES = JSON.stringify(serviceTaxonomy.categories.map((c) => [c.id, c.name]));
 var connectText = (code6) => `Hola AutoMantPro, quiero entrar. C\xF3digo: ${code6}`;
@@ -153298,7 +153349,7 @@ ${PANEL_MOVIL_SCRIPT}</script></html>`;
 }
 async function pilotPageRoutes(app2, options = {}) {
   const config = options.config ?? new LocalAgentConfig();
-  app2.get("/sw.js", async (_request, reply) => reply.header("Cache-Control", "no-store").header("Service-Worker-Allowed", "/").header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; worker-src 'self'").type("application/javascript; charset=utf-8").send(`const CACHE='${SW_CACHE}';const STATIC=['/site.webmanifest','/favicon.ico','/favicon.svg','/apple-touch-icon.png','/icon-512.png','/logo.webp','/logo-claro.webp','/sin-conexion'];self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){}e.waitUntil(self.registration.showNotification(d.title||'AutoMantPro',{body:d.body||'Tienes un aviso nuevo en tu cuenta.',tag:d.tag,icon:'/apple-touch-icon.png',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();const raw=(e.notification.data&&e.notification.data.url)||'/cuenta';const url=raw.indexOf('/cuenta')===0?raw:'/cuenta';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const w=list.find(c=>new URL(c.url).pathname==='/cuenta');return w?w.focus().then(f=>f.navigate?f.navigate(url).catch(()=>undefined):undefined):self.clients.openWindow(url)}))});self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'&&u.pathname==='/cuenta'){e.respondWith(fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/sin-conexion'))));return;}if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/sin-conexion')));return;}if(e.request.method==='GET'&&(u.pathname==='/site.webmanifest'||u.pathname.startsWith('/assets/')||/\\.(?:css|js|png|svg|ico|woff2?)$/.test(u.pathname))){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;})));}});self.addEventListener('sync',e=>{if(e.tag==='automantpro-outbox')e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({type:'SYNC_OUTBOX'}))));});`));
+  app2.get("/sw.js", async (_request, reply) => reply.header("Cache-Control", "no-store").header("Service-Worker-Allowed", "/").header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; worker-src 'self'").type("application/javascript; charset=utf-8").send(`const CACHE='${SW_CACHE}';const STATIC=['/site.webmanifest','/favicon.ico','/favicon.svg','/apple-touch-icon.png','/icon-512.png','/logo.webp','/logo-claro.webp','/fonts/inter.woff2','/sin-conexion'];self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){}e.waitUntil(self.registration.showNotification(d.title||'AutoMantPro',{body:d.body||'Tienes un aviso nuevo en tu cuenta.',tag:d.tag,icon:'/apple-touch-icon.png',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();const raw=(e.notification.data&&e.notification.data.url)||'/cuenta';const url=raw.indexOf('/cuenta')===0?raw:'/cuenta';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const w=list.find(c=>new URL(c.url).pathname==='/cuenta');return w?w.focus().then(f=>f.navigate?f.navigate(url).catch(()=>undefined):undefined):self.clients.openWindow(url)}))});self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'&&u.pathname==='/cuenta'){e.respondWith(fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/sin-conexion'))));return;}if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/sin-conexion')));return;}if(e.request.method==='GET'&&(u.pathname==='/site.webmanifest'||u.pathname.startsWith('/assets/')||/\\.(?:css|js|png|svg|ico|woff2?)$/.test(u.pathname))){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;})));}});self.addEventListener('sync',e=>{if(e.tag==='automantpro-outbox')e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({type:'SYNC_OUTBOX'}))));});`));
   app2.get("/sin-conexion", async (_request, reply) => reply.header("Cache-Control", "no-cache").header("Content-Security-Policy", OFFLINE_CSP).header("X-Robots-Tag", "noindex").header("X-Content-Type-Options", "nosniff").type("text/html; charset=utf-8").send(OFFLINE_HTML));
   app2.get("/registro", async (_request, reply) => reply.redirect("/cuenta#crear", 301));
   app2.get("/login", async (_request, reply) => reply.redirect("/cuenta#entrar", 301));
@@ -154268,7 +154319,7 @@ var CatalogStore = class {
   list(userId, page3 = 1) {
     return this.run(async (conn) => {
       const store = await this.myStore(conn, userId);
-      const current = Math.max(1, Math.floor(page3));
+      const current = Math.min(1e5, Math.max(1, Math.floor(page3) || 1));
       const [count3] = await rows43(conn, "SELECT COUNT(*) AS n FROM `Product` WHERE storeId = ?", [store.id]);
       const total = Number(count3?.n ?? 0);
       let updatePending = false;
@@ -161754,7 +161805,7 @@ main{max-width:640px}
 .card>.titulo{background:var(--c-accent)!important;color:var(--c-on-accent)!important;font:600 14px/1.3 var(--c-font)!important;letter-spacing:0!important;text-transform:none!important;border:0!important;padding:8px 12px!important;margin:-16px -16px 12px!important;border-radius:3px 3px 0 0}
 header{margin-bottom:12px}
 h1{font-size:21px;margin:10px 0 8px}
-.migas{font:500 13px/1.4 var(--c-font);color:var(--c-muted);margin:0 0 6px}
+.migas{font:500 13px/1.4 var(--c-font);color:var(--c-muted);margin:0 0 6px}.migas a{display:inline-block;padding:4px 0;min-height:24px;box-sizing:border-box}
 .migas a{color:var(--c-accent);text-decoration:underline;text-underline-offset:2px}
 .lead{margin:0 0 16px}
 .card{padding:16px}
@@ -163011,7 +163062,7 @@ main{max-width:760px}
 @media (min-width:900px){main{max-width:1240px}}
 header{margin-bottom:12px}
 h1{font-size:21px;margin:10px 0 8px}
-.migas{font:500 13px/1.4 var(--c-font);color:var(--c-muted);margin:0 0 6px}
+.migas{font:500 13px/1.4 var(--c-font);color:var(--c-muted);margin:0 0 6px}.migas a{display:inline-block;padding:4px 0;min-height:24px;box-sizing:border-box}
 .migas a,.mas a,.vacio a,.acciones a{color:var(--c-link);text-decoration:underline;text-decoration-color:var(--c-link-line);text-underline-offset:2px;font-weight:600}
 .lead{margin:0 0 14px}
 .titulo{font:700 16px/1.25 var(--c-font);color:var(--c-ink);margin:16px 0 10px}
@@ -165551,6 +165602,7 @@ var app = (0, import_fastify.default)({
 });
 installSecurity(app, process.env.NODE_ENV === "production" ? {} : { rules: scaledRules(Number(process.env.RATE_LIMIT_SCALE)) });
 installPaletas(app);
+installBodyGuard(app);
 app.addHook("onSend", sessionMenuOnSend);
 registrarFuentes(app);
 await app.register(import_cors.default, {
