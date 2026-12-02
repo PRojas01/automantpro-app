@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5d7392129fbd1468e6698b6b707e04d2d747b0b9'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='f078760a0755300c31128515065d52b77bd589f4'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -9150,24 +9150,24 @@ var require_umd = __commonJS({
         var INT_CACHE = {};
         var UINT_CACHE = {};
         function fromInt(value2, unsigned) {
-          var obj, cachedObj, cache;
+          var obj, cachedObj, cache2;
           if (unsigned) {
             value2 >>>= 0;
-            if (cache = 0 <= value2 && value2 < 256) {
+            if (cache2 = 0 <= value2 && value2 < 256) {
               cachedObj = UINT_CACHE[value2];
               if (cachedObj) return cachedObj;
             }
             obj = fromBits(value2, 0, true);
-            if (cache) UINT_CACHE[value2] = obj;
+            if (cache2) UINT_CACHE[value2] = obj;
             return obj;
           } else {
             value2 |= 0;
-            if (cache = -128 <= value2 && value2 < 128) {
+            if (cache2 = -128 <= value2 && value2 < 128) {
               cachedObj = INT_CACHE[value2];
               if (cachedObj) return cachedObj;
             }
             obj = fromBits(value2, value2 < 0 ? -1 : 0, false);
-            if (cache) INT_CACHE[value2] = obj;
+            if (cache2) INT_CACHE[value2] = obj;
             return obj;
           }
         }
@@ -21688,9 +21688,9 @@ var require_tls_session_cache = __commonJS({
         this.key = `${host}:${port}:${Boolean(rejectUnauthorized)}:${Boolean(verifyIdentity)}`;
       }
       _sessions() {
-        const cache = caches.get(this.ssl);
-        if (cache !== void 0 && sameMaterial(cache.material, this.material)) {
-          return cache.sessions;
+        const cache2 = caches.get(this.ssl);
+        if (cache2 !== void 0 && sameMaterial(cache2.material, this.material)) {
+          return cache2.sessions;
         }
         return void 0;
       }
@@ -21845,15 +21845,15 @@ var require_named_placeholders = __commonJS({
         config.placeholder = "?";
       }
       let ncache = 100;
-      let cache;
+      let cache2;
       if (typeof config.cache === "number") {
         ncache = config.cache;
       }
       if (typeof config.cache === "object") {
-        cache = config.cache;
+        cache2 = config.cache;
       }
-      if (config.cache !== false && !cache) {
-        cache = require_lib2().createLRU({ max: ncache });
+      if (config.cache !== false && !cache2) {
+        cache2 = require_lib2().createLRU({ max: ncache });
       }
       function toArrayParams(tree, params2) {
         const arr = [];
@@ -21899,12 +21899,12 @@ var require_named_placeholders = __commonJS({
       }
       function compile(query, paramsObj) {
         let tree;
-        if (cache && (tree = cache.get(query))) {
+        if (cache2 && (tree = cache2.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
         tree = join2(parse2(query));
-        if (cache) {
-          cache.set(query, tree);
+        if (cache2) {
+          cache2.set(query, tree);
         }
         return toArrayParams(tree, paramsObj);
       }
@@ -50241,7 +50241,7 @@ var require_queue = __commonJS({
       if (!(_concurrency >= 1)) {
         throw new Error("fastqueue concurrency must be equal to or greater than 1");
       }
-      var cache = reusify(Task);
+      var cache2 = reusify(Task);
       var queueHead = null;
       var queueTail = null;
       var _running = 0;
@@ -50320,7 +50320,7 @@ var require_queue = __commonJS({
         return _running === 0 && self2.length() === 0;
       }
       function push(value2, done) {
-        var current = cache.get();
+        var current = cache2.get();
         current.context = context;
         current.release = release;
         current.value = value2;
@@ -50341,7 +50341,7 @@ var require_queue = __commonJS({
         }
       }
       function unshift(value2, done) {
-        var current = cache.get();
+        var current = cache2.get();
         current.context = context;
         current.release = release;
         current.value = value2;
@@ -50363,7 +50363,7 @@ var require_queue = __commonJS({
       }
       function release(holder) {
         if (holder) {
-          cache.release(holder);
+          cache2.release(holder);
         }
         var next = queueHead;
         if (next && _running <= _concurrency) {
@@ -50413,7 +50413,7 @@ var require_queue = __commonJS({
             errorHandler2(new Error("abort"), val);
           }
           callback.call(context2, new Error("abort"));
-          cache.release(current);
+          cache2.release(current);
           current = next;
         }
         self2.drain = noop;
@@ -54337,7 +54337,7 @@ var require_content_type = __commonJS({
     var quotedPairReg = /\\([\t\u0020-\u00ff])/gu;
     var typeNameReg = /^[\w!#$%&'*+.^`|~-]+$/;
     var subtypeNameReg = /^[\w!#$%&'*+.^`|~-]+\s*$/;
-    var cache = new Fifo(100);
+    var cache2 = new Fifo(100);
     var ContentType = class _ContentType {
       #valid = false;
       #empty = true;
@@ -54351,7 +54351,7 @@ var require_content_type = __commonJS({
        * @type {Fifo<ContentType>}
        */
       static get cache() {
-        return cache;
+        return cache2;
       }
       /**
        * Create a ContentType instance from a header value. If the value has been
@@ -54360,10 +54360,10 @@ var require_content_type = __commonJS({
        * @returns {ContentType | undefined}
        */
       static from(headerValue) {
-        let contentType = cache.get(headerValue);
+        let contentType = cache2.get(headerValue);
         if (contentType !== void 0) return contentType;
         contentType = new _ContentType(headerValue);
-        cache.set(headerValue, contentType);
+        cache2.set(headerValue, contentType);
         return contentType;
       }
       constructor(headerValue) {
@@ -59326,12 +59326,12 @@ var require_levels = __commonJS({
     function genLsCache(instance) {
       const formatter = instance[formattersSym].level;
       const { labels: labels2 } = instance.levels;
-      const cache = {};
+      const cache2 = {};
       for (const label5 in labels2) {
         const level = formatter(labels2[label5], Number(label5));
-        cache[label5] = JSON.stringify(level).slice(0, -1);
+        cache2[label5] = JSON.stringify(level).slice(0, -1);
       }
-      instance[lsCacheSym] = cache;
+      instance[lsCacheSym] = cache2;
       return instance;
     }
     function isStandardLevel(level, useOnlyCustomLevels) {
@@ -86535,7 +86535,7 @@ var require_range = __commonJS({
         range = range.replace(BUILDSTRIPRE, "");
         const memoOpts = (this.options.includePrerelease && FLAG_INCLUDE_PRERELEASE) | (this.options.loose && FLAG_LOOSE);
         const memoKey = memoOpts + ":" + range;
-        const cached = cache.get(memoKey);
+        const cached = cache2.get(memoKey);
         if (cached) {
           return cached;
         }
@@ -86569,7 +86569,7 @@ var require_range = __commonJS({
           rangeMap.delete("");
         }
         const result = [...rangeMap.values()];
-        cache.set(memoKey, result);
+        cache2.set(memoKey, result);
         return result;
       }
       intersects(range, options) {
@@ -86608,7 +86608,7 @@ var require_range = __commonJS({
     };
     module.exports = Range;
     var LRU = require_lrucache();
-    var cache = new LRU();
+    var cache2 = new LRU();
     var parseOptions = require_parse_options();
     var Comparator = require_comparator();
     var debug = require_debug2();
@@ -87558,12 +87558,12 @@ var require_plugin_utils = __commonJS({
       if (display) {
         return display;
       }
-      const cache = __require.cache;
-      if (cache) {
-        const keys = Object.keys(cache);
+      const cache2 = __require.cache;
+      if (cache2) {
+        const keys = Object.keys(cache2);
         for (let i = 0; i < keys.length; i++) {
           const key2 = keys[i];
-          if (cache[key2].exports === func) {
+          if (cache2[key2].exports === func) {
             return key2;
           }
         }
@@ -89021,19 +89021,19 @@ var require_sets_lookup = __commonJS({
     var Sets = __importStar(require_sets());
     var types_1 = require_types6();
     function setToLookup(tokens2) {
-      let lookup = {};
+      let lookup2 = {};
       let len = 0;
       for (const token2 of tokens2) {
         if (token2.type === types_1.types.CHAR) {
-          lookup[token2.value] = true;
+          lookup2[token2.value] = true;
         }
         if (token2.type === types_1.types.RANGE) {
-          lookup[`${token2.from}-${token2.to}`] = true;
+          lookup2[`${token2.from}-${token2.to}`] = true;
         }
         len += 1;
       }
       return {
-        lookup: () => Object.assign({}, lookup),
+        lookup: () => Object.assign({}, lookup2),
         len
       };
     }
@@ -89079,11 +89079,11 @@ var require_write_set_tokens = __commonJS({
       return charCode === 94 ? "\\^" : charCode === 92 ? "\\\\" : charCode === 93 ? "\\]" : charCode === 45 ? "\\-" : String.fromCharCode(charCode);
     }
     exports.setChar = setChar;
-    function isSameSet(set, { lookup, len }) {
+    function isSameSet(set, { lookup: lookup2, len }) {
       if (len !== set.length) {
         return false;
       }
-      const map = lookup();
+      const map = lookup2();
       for (const elem of set) {
         if (elem.type === types_1.types.SET) {
           return false;
@@ -90654,7 +90654,7 @@ var require_find_my_way = __commonJS({
       const newRoutes = this.routes.filter(predicate);
       this._rebuild(newRoutes);
     };
-    Router.prototype.lookup = function lookup(req2, res, ctx, done) {
+    Router.prototype.lookup = function lookup2(req2, res, ctx, done) {
       if (typeof ctx === "function") {
         done = ctx;
         ctx = void 0;
@@ -95557,11 +95557,11 @@ var require_lru_cache = __commonJS({
         Keys = null;
         Values = null;
       }
-      var cache = new LRUCache(Keys, Values, capacity);
+      var cache2 = new LRUCache(Keys, Values, capacity);
       forEach(iterable, function(value2, key2) {
-        cache.set(key2, value2);
+        cache2.set(key2, value2);
       });
-      return cache;
+      return cache2;
     };
     module.exports = LRUCache;
   }
@@ -100235,8 +100235,8 @@ var require_crypto = __commonJS({
         throw new TokenError(TokenError.codes.invalidKey, "The key cannot be an empty string or buffer.");
       }
     }
-    function cacheSet(cache, key2, value2, error) {
-      cache.set(key2, [value2, error]);
+    function cacheSet(cache2, key2, value2, error) {
+      cache2.set(key2, [value2, error]);
       return value2 || error;
     }
     function isAsymmetricJwk(candidate) {
@@ -100635,7 +100635,7 @@ var require_verifier = __commonJS({
       return size > 0 ? new Cache(size) : null;
     }
     function cacheSet({
-      cache,
+      cache: cache2,
       token: token2,
       cacheTTL,
       payload,
@@ -100647,14 +100647,14 @@ var require_verifier = __commonJS({
       errorCacheTTL,
       cacheKeyBuilder
     }, value2) {
-      if (!cache) {
+      if (!cache2) {
         return value2;
       }
       const cacheValue = [value2, 0, 0];
       if (value2 instanceof TokenError) {
         const ttl = typeof errorCacheTTL === "function" ? errorCacheTTL(value2) : errorCacheTTL;
         cacheValue[2] = clockTimestamp + clockTolerance + ttl;
-        cache.set(cacheKeyBuilder(token2), cacheValue);
+        cache2.set(cacheKeyBuilder(token2), cacheValue);
         return value2;
       }
       cacheValue[1] = !ignoreNotBefore && typeof payload.nbf === "number" ? payload.nbf * 1e3 - clockTolerance : 0;
@@ -100666,7 +100666,7 @@ var require_verifier = __commonJS({
         expiresAt = Math.min(expiresAt, payload.iat * 1e3 + maxAge);
       }
       cacheValue[2] = expiresAt;
-      cache.set(cacheKeyBuilder(token2), cacheValue);
+      cache2.set(cacheKeyBuilder(token2), cacheValue);
       return value2;
     }
     function handleCachedResult(cached, callback, promise) {
@@ -100806,7 +100806,7 @@ var require_verifier = __commonJS({
       isAsync: isAsync2,
       validators,
       decode,
-      cache,
+      cache: cache2,
       requiredClaims,
       allowedCritHeaders,
       errorCacheTTL,
@@ -100821,8 +100821,8 @@ var require_verifier = __commonJS({
         }
         throw error;
       }
-      if (cache) {
-        const [value2, min, max] = cache.get(cacheKeyBuilder(token2)) || [void 0, 0, 0];
+      if (cache2) {
+        const [value2, min, max] = cache2.get(cacheKeyBuilder(token2)) || [void 0, 0, 0];
         const now = clockTimestamp || Date.now();
         if (
           /* istanbul ignore next */
@@ -100843,7 +100843,7 @@ var require_verifier = __commonJS({
       }
       const { header, payload, signature, input } = decoded;
       const cacheContext = {
-        cache,
+        cache: cache2,
         token: token2,
         cacheTTL,
         errorCacheTTL,
@@ -100985,8 +100985,8 @@ var require_verifier = __commonJS({
         throw new TokenError(TokenError.codes.invalidOption, "The allowedCritHeaders option must be an array of strings.");
       }
       const allowedCritHeadersSet = new Set(allowedCritHeaders || []);
-      const cache = createCache(cacheSize);
-      if (cache && options?.cacheKeyBuilder) {
+      const cache2 = createCache(cacheSize);
+      if (cache2 && options?.cacheKeyBuilder) {
         process.emitWarning(
           "A custom cacheKeyBuilder is in use with caching enabled. Cache key collisions can lead to identity/authorization bypass. Make sure your cacheKeyBuilder generates unique keys for different tokens. See https://github.com/nearform/fast-jwt/security/advisories/GHSA-rp9m-7r4c-75qg",
           { code: "FAST_JWT_CACHE_KEY_BUILDER_SECURITY_RISK" }
@@ -101046,7 +101046,7 @@ var require_verifier = __commonJS({
         isAsync: keyType === "function",
         validators,
         decode: createDecoder({ complete: true }),
-        cache,
+        cache: cache2,
         requiredClaims,
         allowedCritHeaders: allowedCritHeadersSet,
         cacheKeyBuilder
@@ -148090,12 +148090,56 @@ var updateProfileSchema = external_exports.object({
 }).strict().refine((value2) => Object.keys(value2).length > 0, "Provide at least one profile change");
 
 // packages/api/dist/middleware/auth.js
+init_apply();
+var CACHE_MS = 15e3;
+var CACHE_MAX = 5e3;
+var cache = /* @__PURE__ */ new Map();
+async function lookupFromDatabase(userId, connect = openConnection) {
+  if (!process.env.DATABASE_URL?.trim() && !process.env.DB_HOST?.trim())
+    return null;
+  const conn = await connect();
+  try {
+    const [rows76] = await conn.query("SELECT deletedAt, sessionsValidFrom FROM `User` WHERE id = ?", [userId]);
+    const row2 = rows76[0];
+    if (!row2)
+      return null;
+    const from = row2.sessionsValidFrom ? Math.floor(new Date(row2.sessionsValidFrom).getTime() / 1e3) : null;
+    return { deleted: row2.deletedAt !== null && row2.deletedAt !== void 0, sessionsValidFrom: Number.isFinite(from) ? from : null };
+  } finally {
+    await conn.end().catch(() => void 0);
+  }
+}
+var lookup = (userId) => lookupFromDatabase(userId);
+async function accountAllows(userId, issuedAt) {
+  const now = Date.now();
+  let hit = cache.get(userId);
+  if (!hit || now - hit.at > CACHE_MS) {
+    let state;
+    try {
+      state = await lookup(userId);
+    } catch {
+      return true;
+    }
+    if (cache.size >= CACHE_MAX)
+      cache.clear();
+    hit = { at: now, state };
+    cache.set(userId, hit);
+  }
+  const s = hit.state;
+  if (!s)
+    return true;
+  if (s.deleted)
+    return false;
+  return s.sessionsValidFrom === null || (issuedAt ?? 0) >= s.sessionsValidFrom;
+}
 async function authenticate(request, reply) {
   try {
     const decoded = await request.jwtVerify();
     if (decoded.tokenUse !== "access" || !decoded.sub || !["dueno", "taller", "almacen", "admin"].includes(decoded.role)) {
       throw new Error("Invalid access token");
     }
+    if (!await accountAllows(decoded.sub, decoded.iat))
+      throw new Error("Account closed or session revoked");
     request.userId = decoded.sub;
     request.userRole = decoded.role;
   } catch {
@@ -158928,6 +158972,8 @@ async function localAgentRoutes(app2, options = {}) {
     if (err4?.code === "RATE_LIMITED")
       return reply.header("Retry-After", "60").code(429).send({ data: null, error: { code: "RATE_LIMITED", message: "Hiciste muchas acciones seguidas. Espera un minuto e int\xE9ntalo de nuevo." } });
     const repeated = err4?.code;
+    if (repeated === "INVALID_IDEMPOTENCY_KEY")
+      return reply.code(422).send({ data: null, error: { code: repeated, message: "Vuelve a abrir el formulario e int\xE9ntalo de nuevo." } });
     if (repeated === "IDEMPOTENCY_CONFLICT" || repeated === "IDEMPOTENCY_IN_PROGRESS")
       return reply.code(409).send({ data: null, error: { code: repeated, message: "Esa solicitud ya se est\xE1 procesando. Vuelve a abrir el formulario e int\xE9ntalo de nuevo." } });
     if (!(err4 instanceof BrokerError) && !(err4 instanceof LocalMarketplaceError) && !(err4 instanceof ChatAccountError) && !(err4 instanceof VehicleCareError) && !(err4 instanceof FleetAccessError) && !(err4 instanceof ProfileEditError) && !(err4 instanceof AppointmentCapacityError))
@@ -163051,7 +163097,7 @@ mapa.fitBounds(cerc.concat([o]),{padding:[30,30],maxZoom:15});
 })();`;
 async function mapRoutes(app2, options = {}) {
   const ttl = (options.cacheSeconds ?? 60) * 1e3;
-  let cache = null;
+  let cache2 = null;
   let storeCache = null;
   async function storeRecords() {
     if (!options.loadStores)
@@ -163070,15 +163116,15 @@ async function mapRoutes(app2, options = {}) {
   async function records() {
     if (!options.load)
       return [];
-    if (cache && Date.now() - cache.at < ttl)
-      return cache.records;
+    if (cache2 && Date.now() - cache2.at < ttl)
+      return cache2.records;
     try {
       const loaded = await options.load();
-      cache = { at: Date.now(), records: loaded };
+      cache2 = { at: Date.now(), records: loaded };
       return loaded;
     } catch (err4) {
       app2.log.error({ err: err4 }, "mapa: no se pudo leer la lista de talleres");
-      return cache?.records ?? [];
+      return cache2?.records ?? [];
     }
   }
   async function number2() {
