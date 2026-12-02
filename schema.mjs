@@ -23312,6 +23312,8 @@ var PLAN_RECORD_STATEMENTS = [
   // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
   { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
+  // Con qué plan se hizo (P6, 02/12/2026): fuente, edición y fecha de verificación del manual.
+  { kind: "addColumn", target: "VehicleServiceRecord.planRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `planRef` VARCHAR(240) NULL" },
   { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
   { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
   // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.

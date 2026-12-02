@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='caf23e12e60278719dea03e73dc44eeacb6fcd2f'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4389db97715c4c954100289f47de75e9fdd55133'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -3473,6 +3473,8 @@ var init_plan_record_statements = __esm({
       // Motivo del trabajo (EN 13306 y VMRS), garantía y código de falla (02/12/2026).
       { kind: "addColumn", target: "VehicleServiceRecord.reason", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `reason` VARCHAR(20) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.warranty", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `warranty` VARCHAR(40) NULL" },
+      // Con qué plan se hizo (P6, 02/12/2026): fuente, edición y fecha de verificación del manual.
+      { kind: "addColumn", target: "VehicleServiceRecord.planRef", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `planRef` VARCHAR(240) NULL" },
       { kind: "addColumn", target: "VehicleServiceRecord.dtc", sql: "ALTER TABLE `VehicleServiceRecord` ADD COLUMN `dtc` VARCHAR(60) NULL" },
       { kind: "addColumn", target: "Appointment.planServiceIds", sql: "ALTER TABLE `Appointment` ADD COLUMN `planServiceIds` JSON NULL" },
       // Lo que el dueño adjuntó al pedir la cita (29/11/2026). NULL: cita anterior o pedida por chat.
@@ -24840,7 +24842,12 @@ function parseTools(value2) {
   return text20.split(/[;\n]/).map((x) => x.split("|").map((y) => y.trim())).filter(([n3]) => clean(n3, 80)).slice(0, 12).map(([n3 = "", c = ""]) => ({ name: clean(n3, 80), code: clean(c, 40) || null }));
 }
 function guideErrors(extra) {
-  const out = [...parseTorque(extra.torque).errors, ...parseClearances(extra.holguras).errors];
+  const out = [];
+  if (clean(extra.vmrs, 20) && !VMRS.test(clean(extra.vmrs, 20)))
+    out.push("VMRS: c\xF3digo de 3 d\xEDgitos por nivel, como 013-001-002");
+  if (String(extra.seguridad ?? "").trim().length > 300)
+    out.push("seguridad: resume la advertencia en 300 caracteres o menos");
+  out.push(...parseTorque(extra.torque).errors, ...parseClearances(extra.holguras).errors);
   if (pressureText(extra.presion_kpa) === "bad")
     out.push("presi\xF3n: usa delantera/trasera en kPa (230/250) o con carga (230/250/250/280)");
   if (clean(extra.severo_condiciones, 40) && !parseSevereConditions(extra.severo_condiciones).length)
@@ -24921,6 +24928,8 @@ function planGuide(extra) {
     pares: parseTorque(extra.torque).items,
     holguras: parseClearances(extra.holguras).items,
     herramientasLista: parseTools(extra.herramientas),
+    seguridad: clean(extra.seguridad, 300),
+    vmrs: VMRS.test(clean(extra.vmrs, 11)) ? clean(extra.vmrs, 11) : "",
     indicador: clean(extra.indicador, 160),
     horas: whole(extra.horas) ?? 0,
     reinicio: clean(extra.reinicio_indicador, 300),
@@ -24931,9 +24940,9 @@ function planGuide(extra) {
   return guide.operacion || guide.refProcedimiento || guide.repuestos.length || Object.keys(found).length ? { ...guide, ...found } : null;
 }
 function guideLine(guide) {
-  return [guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento ? `${guide.codigoProcedimiento} \xB7 ` : ""}${guide.refProcedimiento}` : guide.codigoProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
+  return [guide.seguridad ? `\u26A0 Seguridad: ${guide.seguridad}` : "", guide.accion, guide.operacion, guide.revisar ? `Revisar: ${guide.revisar.toLowerCase()}` : "", guide.especificacion ? `Especificaci\xF3n: ${guide.especificacion}` : "", guide.refProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento ? `${guide.codigoProcedimiento} \xB7 ` : ""}${guide.refProcedimiento}` : guide.codigoProcedimiento ? `Procedimiento: ${guide.codigoProcedimiento}` : "", guide.repuestos.length ? `Repuestos: ${guidePartsText(guide.repuestos)}` : ""].filter(Boolean).join(" \xB7 ");
 }
-var SEVERE_CONDITIONS, ACTION_CODES, PSI_PER_KPA, TORQUE_UNITS, nm, GUIDE_LIMITS, CRITICIDADES, clean, whole, withoutTorque, withoutReliability, guidePartsText;
+var SEVERE_CONDITIONS, VMRS, ACTION_CODES, PSI_PER_KPA, TORQUE_UNITS, nm, GUIDE_LIMITS, CRITICIDADES, clean, whole, withoutTorque, withoutReliability, guidePartsText;
 var init_plan_guide = __esm({
   "packages/api/dist/domain/maintenance/plan-guide.js"() {
     "use strict";
@@ -24945,6 +24954,7 @@ var init_plan_guide = __esm({
       E: "Remolque, carga pesada o monta\xF1a frecuente",
       F: "Calor ambiente alto o tr\xE1fico pesado con temperatura alta"
     };
+    VMRS = /^\d{3}(-\d{3}){0,2}$/;
     ACTION_CODES = { I: "Inspeccionar y corregir o reemplazar si hace falta", A: "Ajustar", R: "Reemplazar", T: "Apretar al par especificado", L: "Lubricar", C: "Limpiar" };
     PSI_PER_KPA = 0.1450377;
     TORQUE_UNITS = [[/^n\s*[·.\-]?\s*m$/i, 1], [/^kgf?\s*[·.\-]?\s*m$/i, 9.80665], [/^(lbf?\s*[·.\-]?\s*ft|ft\s*[·.\-]?\s*lbf?|lb\s*ft)$/i, 1.355818], [/^(lbf?\s*[·.\-]?\s*in|in\s*[·.\-]?\s*lbf?)$/i, 0.1129848]];
@@ -26901,7 +26911,7 @@ var init_component_import = __esm({
       fecha: "fecha",
       fecha_verificacion: "fecha"
     };
-    GUIDE_ALIASES = { operaciones: "operacion", pasos: "operacion", referencia_procedimiento: "ref_procedimiento", procedimiento: "ref_procedimiento", ref_manual: "ref_procedimiento", partes: "repuestos", piezas: "repuestos", revision_km: "inspeccion_km", revision_meses: "inspeccion_meses", uso_severo_km: "severo_km", uso_severo_meses: "severo_meses", especificaciones: "especificacion", par_apriete: "torque", presion: "presion_kpa", presion_llantas: "presion_kpa", juego_libre: "holguras", holgura: "holguras", condiciones_severo: "severo_condiciones", horas_motor: "horas", luz_indicadora: "indicador", reinicio: "reinicio_indicador" };
+    GUIDE_ALIASES = { operaciones: "operacion", pasos: "operacion", referencia_procedimiento: "ref_procedimiento", procedimiento: "ref_procedimiento", ref_manual: "ref_procedimiento", partes: "repuestos", piezas: "repuestos", revision_km: "inspeccion_km", revision_meses: "inspeccion_meses", uso_severo_km: "severo_km", uso_severo_meses: "severo_meses", especificaciones: "especificacion", par_apriete: "torque", presion: "presion_kpa", presion_llantas: "presion_kpa", juego_libre: "holguras", holgura: "holguras", condiciones_severo: "severo_condiciones", horas_motor: "horas", luz_indicadora: "indicador", reinicio: "reinicio_indicador", advertencia_seguridad: "seguridad", precaucion: "seguridad", codigo_vmrs: "vmrs" };
     LONG_COLUMNS = /* @__PURE__ */ new Set(["operacion", "repuestos", "torque", "holguras", "herramientas"]);
     extraKey = (h) => GUIDE_ALIASES[key(h)] ?? key(h).slice(0, 40);
     legacyImportKey = (r) => importKey({ ...r, extra: null });
@@ -151924,8 +151934,8 @@ async function recordPhotos(s,e,r,area){area.replaceChildren(h('p',{class:'note'
 // Insumos y repuestos de una operaci\xF3n: cada uno con su especificaci\xF3n, cantidad y c\xF3digo del fabricante.
 function insumos(list){return h('ul',{class:'insumos','aria-label':'Insumos y repuestos'},...list.map(p=>h('li',{},h('b',{text:p.kind?p.name+' \xB7 '+p.kind:p.name}),(p.unit||p.qty>1||p.spec||p.required||p.kit)?h('span',{text:[p.unit?p.qty+' '+p.unit+(p.tol?' \xB1 '+p.tol:''):p.qty>1?p.qty+' unidades':null,p.spec,p.required?'Reemplazo obligatorio':null,p.kit?'Kit: '+p.kit:null].filter(Boolean).join(' \xB7 ')}):null,h('span',{class:'cod',text:p.code?'C\xF3digo '+p.code:'Sin c\xF3digo del fabricante'}),p.alt?h('span',{text:'Equivalentes: '+p.alt}):null,p.page?h('span',{class:'cod',text:'Manual p\xE1g. '+p.page}):null)));}
 function entryHistory(s,e,reload){const recs=(s.records||[]).filter(r=>r.serviceId===e.serviceId);const box=h('div',{class:'hist'});
- const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientasLista&&g.herramientasLista.length?'Herramientas: '+g.herramientasLista.map(t=>t.name+(t.code?' ('+t.code+')':'')).join('; '):g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.codigoProcedimiento?'C\xF3digo de procedimiento: '+g.codigoProcedimiento+(g.gama?' \xB7 gama '+g.gama:''):null,g.variante?'Gama: '+g.variante:null,g.primerCambio?'Primer cambio: '+g.primerCambio:null,g.horas?'Con hor\xF3metro: cada '+g.horas+' horas de motor':null,g.indicador?'Tambi\xE9n cuando: '+g.indicador:null,g.severoCondiciones&&g.severoCondiciones.length?'Uso severo si: '+g.severoCondiciones.map(c=>c+') '+(SEVERE_TXT[c]||'')).join(' \xB7 '):null,g.presion?'Presi\xF3n de llantas: '+g.presion:null,...(g.holguras||[]).map(c=>'Holgura \xB7 '+c.parametro+': '+(c.min!==null&&c.max!==null?c.min+'\u2013'+c.max:c.min!==null?'m\xEDn. '+c.min:'m\xE1x. '+c.max)+' '+c.unidad),g.reinicio?'Reiniciar el indicador de servicio: '+g.reinicio:null,g.rodaje?'Rodaje: '+g.rodaje:null,g.criticidad?'Criticidad: '+g.criticidad:null,g.condicion?'Se adelanta si: '+g.condicion:null,g.limite?'L\xEDmite: '+g.limite:null,g.advertencias?'Advertencias: '+g.advertencias:null,g.verificacion?'Al terminar, comprobar: '+g.verificacion:null,g.edicion?'Edici\xF3n del manual: '+g.edicion:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.pares&&g.pares.length)for(const t of g.pares)box.append(h('p',{class:'note',text:'Par de apriete \xB7 '+t.elemento+': '+t.nm+' N\xB7m'+(t.minNm!==undefined?' ('+t.minNm+'\u2013'+t.maxNm+')':'')+(t.angulo?' + '+t.angulo:'')+(t.original?' [manual: '+t.original+']':'')+(t.secuencia?' \xB7 secuencia: '+t.secuencia:'')}));else if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
- for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' \xD7':null,p.name,p.spec?'('+p.spec+')':null,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,r.tools?h('small',{text:'Herramientas: '+r.tools}):null,r.torque?h('small',{text:'Par de apriete: '+r.torque}):null,r.timeMin?h('small',{text:'Tiempo: '+r.timeMin+' min'}):null,r.reason?h('small',{text:'Motivo: '+(REASON_TXT[r.reason]||r.reason)}):null,r.dtc?h('small',{text:'C\xF3digos de falla: '+r.dtc}):null,r.warranty&&r.warranty.length?h('small',{text:'Garant\xEDa: '+r.warranty.map(w=>WARRANTY_TXT[w]||w).join(' y ').toLowerCase()}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
+ const g=e.guide;if(g){box.append(h('p',{class:'sub',text:'Seg\xFAn el manual'+(g.accion?' \xB7 '+g.accion:'')}));if(g.seguridad)box.append(h('p',{class:'note',role:'alert',text:'\u26A0 Seguridad: '+g.seguridad}));for(const t of [g.revisar?'Revisar: '+g.revisar:null,g.especificacion?'Especificaci\xF3n: '+g.especificacion:null,g.operacion?'Operaci\xF3n: '+g.operacion:null,g.herramientasLista&&g.herramientasLista.length?'Herramientas: '+g.herramientasLista.map(t=>t.name+(t.code?' ('+t.code+')':'')).join('; '):g.herramientas?'Herramientas: '+g.herramientas:null,g.tiempoMin?'Tiempo estimado: '+g.tiempoMin+' min':null,g.codigoProcedimiento?'C\xF3digo de procedimiento: '+g.codigoProcedimiento+(g.gama?' \xB7 gama '+g.gama:''):null,g.variante?'Gama: '+g.variante:null,g.primerCambio?'Primer cambio: '+g.primerCambio:null,g.horas?'Con hor\xF3metro: cada '+g.horas+' horas de motor':null,g.indicador?'Tambi\xE9n cuando: '+g.indicador:null,g.severoCondiciones&&g.severoCondiciones.length?'Uso severo si: '+g.severoCondiciones.map(c=>c+') '+(SEVERE_TXT[c]||'')).join(' \xB7 '):null,g.presion?'Presi\xF3n de llantas: '+g.presion:null,...(g.holguras||[]).map(c=>'Holgura \xB7 '+c.parametro+': '+(c.min!==null&&c.max!==null?c.min+'\u2013'+c.max:c.min!==null?'m\xEDn. '+c.min:'m\xE1x. '+c.max)+' '+c.unidad),g.reinicio?'Reiniciar el indicador de servicio: '+g.reinicio:null,g.rodaje?'Rodaje: '+g.rodaje:null,g.criticidad?'Criticidad: '+g.criticidad:null,g.condicion?'Se adelanta si: '+g.condicion:null,g.limite?'L\xEDmite: '+g.limite:null,g.advertencias?'Advertencias: '+g.advertencias:null,g.verificacion?'Al terminar, comprobar: '+g.verificacion:null,g.edicion?'Edici\xF3n del manual: '+g.edicion:null,g.vmrs?'C\xF3digo VMRS (flotas): '+g.vmrs:null,g.refProcedimiento?'Procedimiento: '+g.refProcedimiento:null])if(t)box.append(h('p',{class:'note',text:t}));if(g.repuestos.length)box.append(insumos(g.repuestos));if(g.pares&&g.pares.length)for(const t of g.pares)box.append(h('p',{class:'note',text:'Par de apriete \xB7 '+t.elemento+': '+t.nm+' N\xB7m'+(t.minNm!==undefined?' ('+t.minNm+'\u2013'+t.maxNm+')':'')+(t.angulo?' + '+t.angulo:'')+(t.original?' [manual: '+t.original+']':'')+(t.secuencia?' \xB7 secuencia: '+t.secuencia:'')}));else if(g.torque)box.append(h('p',{class:'note',text:'Par de apriete: '+g.torque}));}
+ for(const r of recs){const line=h('div',{class:'hist-it'},h('b',{text:recLine(r)}),r.operation?h('small',{text:'Operaci\xF3n: '+r.operation}):null,r.procedureRef?h('small',{text:'Procedimiento: '+r.procedureRef}):null,r.detail?h('small',{text:r.detail}):null,r.parts.length?h('small',{text:'Repuestos: '+r.parts.map(p=>[p.unit?p.qty+' '+p.unit:p.qty>1?p.qty+' \xD7':null,p.name,p.spec?'('+p.spec+')':null,p.brand,p.code].filter(Boolean).join(' ')).join('; ')}):null,r.tools?h('small',{text:'Herramientas: '+r.tools}):null,r.torque?h('small',{text:'Par de apriete: '+r.torque}):null,r.timeMin?h('small',{text:'Tiempo: '+r.timeMin+' min'}):null,r.reason?h('small',{text:'Motivo: '+(REASON_TXT[r.reason]||r.reason)}):null,r.dtc?h('small',{text:'C\xF3digos de falla: '+r.dtc}):null,r.planRef?h('small',{text:'Plan usado: '+r.planRef}):null,r.warranty&&r.warranty.length?h('small',{text:'Garant\xEDa: '+r.warranty.map(w=>WARRANTY_TXT[w]||w).join(' y ').toLowerCase()}):null,(r.nextDueAt||r.nextDueKm!==null)?h('small',{text:'Pr\xF3ximo: '+[recDate(r.nextDueAt),r.nextDueKm!==null?km(r.nextDueKm):null].filter(Boolean).join(' o ')}):null,r.appointment?h('small',{class:'mono',text:'Cita '+r.appointment}):null);
   const area=h('div',{class:'chips'});const acts=h('div',{class:'acts'});acts.append(btn('Fotos','ghost',()=>recordPhotos(s,e,r,area)));
   if(r.canEdit)acts.append(btn('Corregir','ghost',()=>{line.replaceWith(recordForm(s,e,r,reload));}),btn('Quitar','ghost',async()=>{if(!window.confirm('\xBFQuitar este registro del historial? El plan se recalcula sin \xE9l.'))return;try{const x=await api('/pilot/plan-records/remove',{method:'POST',body:JSON.stringify({id:r.id})});status(x.message);reload();}catch(err){status(err.message);}}));
   if(r.canVoid)acts.append(reasonBtn('Anular con motivo',async(why)=>{if(!window.confirm('\xBFAnular este registro? Ya pas\xF3 el plazo para corregirlo: sale del historial y del plan, y avisamos al due\xF1o con tu motivo.'))return;try{const x=await api('/pilot/plan-records/void',{method:'POST',body:JSON.stringify({id:r.id,reason:why})});status(x.message);reload();}catch(err){status(err.message);}}));
@@ -154545,6 +154555,28 @@ init_local_agent_broker();
 init_fleet_access();
 init_vehicle_care_store();
 init_work_order_records();
+
+// packages/api/dist/infrastructure/plans/maker-refs.js
+init_component_sources2();
+init_maker_plan();
+init_component_source_store();
+var planRefText = (m) => [m.cite.fuente, m.guide?.edicion ? `edici\xF3n ${m.guide.edicion}` : "", m.cite.verifiedAt ? `verificado ${m.cite.verifiedAt}` : ""].filter(Boolean).join(" \xB7 ").slice(0, 240);
+async function makerRefs(conn, vehicleId) {
+  const out = /* @__PURE__ */ new Map();
+  try {
+    const [found] = await conn.query("SELECT * FROM `Vehicle` WHERE id = ?", [vehicleId]);
+    const vehicle = found[0];
+    if (!vehicle)
+      return out;
+    const imported = [...await verifiedComponentRows(conn, String(vehicle.make ?? "")).catch(() => []), ...COMPONENT_SOURCES];
+    for (const m of makerItems(vehicle, imported))
+      out.set(m.serviceId, { planRef: planRefText(m), vmrs: m.guide?.vmrs ?? null });
+  } catch {
+  }
+  return out;
+}
+
+// packages/api/dist/infrastructure/messaging/receipt-store.js
 var rows44 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var whenTableMissing6 = (value2) => (err4) => {
   if (err4.code === "ER_NO_SUCH_TABLE")
@@ -154647,13 +154679,19 @@ async function vehicleHistory(conn, userId, role, vehicleId) {
   if (role !== "dueno")
     throw new BrokerError("FORBIDDEN");
   const vehicle = await historyVehicle(conn, userId, vehicleId);
-  const services = await rows44(conn, "SELECT r.serviceId, r.km, r.doneAt, r.source, s.name AS shopName, o.customName FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId LEFT JOIN `VehiclePlanOverride` o ON o.vehicleId = r.vehicleId AND o.serviceId = r.serviceId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200", [vehicleId]);
+  const servicesSql = (cols) => `SELECT r.serviceId, r.km, r.doneAt, r.source, ${cols}s.name AS shopName, o.customName FROM \`VehicleServiceRecord\` r LEFT JOIN \`Shop\` s ON s.id = r.shopId LEFT JOIN \`VehiclePlanOverride\` o ON o.vehicleId = r.vehicleId AND o.serviceId = r.serviceId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200`;
+  const services = await rows44(conn, servicesSql("r.reason, r.planRef, "), [vehicleId]).catch((err4) => {
+    if (err4.code !== "ER_BAD_FIELD_ERROR")
+      throw err4;
+    return rows44(conn, servicesSql(""), [vehicleId]);
+  });
+  const refs = await makerRefs(conn, vehicleId);
   const inspections = await rows44(conn, "SELECT i.id, i.km, i.note, i.createdAt, s.name AS shopName FROM `VehicleInspection` i JOIN `Shop` s ON s.id = i.shopId WHERE i.vehicleId = ? ORDER BY i.createdAt DESC, i.id DESC LIMIT 20", [vehicleId]).catch(whenTableMissing6([]));
   const items = inspections.length ? await rows44(conn, "SELECT inspectionId, code, status FROM `VehicleInspectionItem` WHERE inspectionId IN (?)", [inspections.map((i) => String(i.id))]).catch(whenTableMissing6([])) : [];
   const odometer2 = await rows44(conn, "SELECT km, source, createdAt FROM `VehicleOdometerReading` WHERE vehicleId = ? ORDER BY createdAt DESC, id DESC LIMIT 60", [vehicleId]).catch(whenTableMissing6([]));
   return {
     vehicle: { label: [vehicle.make, vehicle.model, vehicle.year].filter(Boolean).join(" "), plate: vehicle.plate ? String(vehicle.plate) : null, currentKm: Number(vehicle.currentKm) || 0 },
-    services: services.map((r) => ({ name: r.customName ? String(r.customName) : serviceName3(String(r.serviceId)), km: Number(r.km) || 0, doneAt: iso3(r.doneAt), by: r.shopName ? String(r.shopName) : "Anotado por el propietario" })),
+    services: services.map((r) => ({ name: r.customName ? String(r.customName) : serviceName3(String(r.serviceId)), km: Number(r.km) || 0, doneAt: iso3(r.doneAt), by: r.shopName ? String(r.shopName) : "Anotado por el propietario", reason: r.reason ? String(r.reason) : null, vmrs: refs.get(String(r.serviceId))?.vmrs ?? null, planRef: r.planRef ? String(r.planRef) : null })),
     inspections: inspections.map((i) => {
       const mine = items.filter((x) => x.inspectionId === i.id);
       const flagged = mine.filter((x) => x.status === "observar" || x.status === "cambiar").map((x) => `${INSPECTION_ITEMS.find((d) => d.code === x.code)?.name ?? String(x.code)} (${x.status === "cambiar" ? "cambiar" : "observar"})`);
@@ -154932,6 +154970,7 @@ ${inspection("entrega")}${sign2("Conformidad del cliente con la entrega")}${sign
 <p class="muted">Generado el ${escapeHtml(when2((/* @__PURE__ */ new Date()).toISOString(), true))} por AutoMantPro a partir de los datos de la orden. No es una factura ni un documento tributario autorizado por el SRI.</p>`;
   return shell(`Orden ${r.code} \xB7 AutoMantPro`, nonce2, body);
 }
+var REASON_CSV = { preventivo: "Preventivo programado", condicion: "Por condici\xF3n o inspecci\xF3n", correctivo: "Correctivo o falla", campana: "Campa\xF1a del fabricante", accidente: "Accidente" };
 function renderHistoryCsv(h) {
   const cell3 = (v) => {
     const s = v === null || v === void 0 ? "" : String(v);
@@ -154939,9 +154978,9 @@ function renderHistoryCsv(h) {
     return /[";\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
   const line2 = (cols) => cols.map(cell3).join(";");
-  const out = [line2(["Veh\xEDculo", h.vehicle.label, "Placa", h.vehicle.plate ?? "", "Km actual", h.vehicle.currentKm]), "", line2(["Tipo", "Fecha", "Detalle", "Km", "Qui\xE9n"])];
+  const out = [line2(["Veh\xEDculo", h.vehicle.label, "Placa", h.vehicle.plate ?? "", "Km actual", h.vehicle.currentKm]), "", line2(["Tipo", "Fecha", "Detalle", "Km", "Qui\xE9n", "Motivo", "VMRS", "Plan usado"])];
   for (const s of h.services)
-    out.push(line2(["Servicio", s.doneAt ? s.doneAt.slice(0, 10) : "", s.name, s.km, s.by]));
+    out.push(line2(["Servicio", s.doneAt ? s.doneAt.slice(0, 10) : "", s.name, s.km, s.by, s.reason ? REASON_CSV[s.reason] ?? s.reason : "", s.vmrs ?? "", s.planRef ?? ""]));
   for (const i of h.inspections)
     out.push(line2(["Revisi\xF3n", i.date ? i.date.slice(0, 10) : "", `${i.ok} bien, ${i.observe} observar, ${i.change} cambiar${i.flagged.length ? ` (${i.flagged.join(", ")})` : ""}${i.note ? ` \xB7 ${i.note}` : ""}`, i.km ?? "", i.shopName]));
   for (const o of h.odometer)
@@ -156978,6 +157017,7 @@ var parseParts = (v) => {
 };
 async function listPlanRecords(conn, vehicleId, viewer) {
   const queries = [
+    "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, r.reason, r.warranty, r.dtc, r.planRef, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, r.reason, r.warranty, r.dtc, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, r.operation, r.procedureRef, r.tools, r.timeMin, r.torque, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
     "SELECT r.id, r.serviceId, r.km, r.doneAt, r.source, r.shopId, r.createdAt, r.detail, r.parts, r.costUsd, r.shopName, r.technician, r.finding, r.nextDueAt, r.nextDueKm, r.appointmentId, r.updatedAt, s.name AS realShop FROM `VehicleServiceRecord` r LEFT JOIN `Shop` s ON s.id = r.shopId WHERE r.vehicleId = ? ORDER BY r.doneAt DESC, r.createdAt DESC LIMIT 200",
@@ -157019,6 +157059,7 @@ async function listPlanRecords(conn, vehicleId, viewer) {
     reason: r.reason ? String(r.reason) : null,
     warranty: r.warranty ? String(r.warranty).split(",").filter(Boolean) : [],
     dtc: r.dtc ? String(r.dtc) : null,
+    planRef: r.planRef ? String(r.planRef) : null,
     canVoid: viewer.role === "taller" && !!viewer.shopId && String(r.shopId ?? "") === viewer.shopId && !canEditRecord(r, viewer)
   }));
 }
@@ -157509,6 +157550,12 @@ var VehiclePlanOverrideStore = class {
           await this.saveGuideFields(c, id3, fields, role);
         if (fields.reason || fields.warranty.length || fields.dtc)
           await this.saveReasonFields(c, id3, fields);
+        const ref4 = (await makerRefs(c, input.vehicleId)).get(input.serviceId);
+        if (ref4)
+          await c.query("UPDATE `VehicleServiceRecord` SET planRef=? WHERE id=?", [ref4.planRef, id3]).catch((err4) => {
+            if (err4.code !== "ER_BAD_FIELD_ERROR")
+              throw err4;
+          });
       } catch (err4) {
         if (err4.code !== "ER_BAD_FIELD_ERROR")
           throw err4;
