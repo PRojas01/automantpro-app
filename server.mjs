@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='0b35801e58b3a3b40db7a0b2e046d56eaadec0e7'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fcd22c46aee05aaa50de3f0a1a69a5ee12e458d1'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -38077,6 +38077,8 @@ Tu solicitud queda abierta 48 horas.`;
           case "requestPart":
             return this.requestPart(conn, userId, role, command);
           case "listMine":
+            if (!command.requestRef && (role === "taller" || role === "almacen"))
+              return this.canonical(conn, userId, role, { action: "invitations" });
             return { action: "list", requestId: await this.ownRequest(conn, userId, role, command.requestRef, false) };
           case "cancelMine":
             return { action: "cancel", requestId: await this.ownRequest(conn, userId, role, command.requestRef, true) };
@@ -38144,10 +38146,16 @@ Para ofertar: Ofertar S-XXXXXX | precio USD | minutos | AAAA-MM-DD | HH:mm | not
             const shop = await this.care.actingShop(conn, userId, role);
             const list7 = await rows15(conn, "SELECT a.id, a.status, a.scheduledAt, a.localOfferId, a.summary, lr.category FROM `Appointment` a LEFT JOIN `LocalOffer` f ON f.id = a.localOfferId LEFT JOIN `LocalRequest` lr ON lr.id = f.requestId WHERE a.shopId = ? AND a.status IN ('pending','confirmed') ORDER BY a.scheduledAt, a.id LIMIT 20", [shop.id]);
             const proposed = (a) => a.status === "pending" && String(a.summary ?? "").startsWith("Visita propuesta por el taller");
-            const lines = list7.map((a) => `${shortCode("C", String(a.id))}: ${a.category ?? "visita"}, ${formatEcDateTime(a.scheduledAt)}. ${proposed(a) ? "Espera la respuesta del due\xF1o" : a.status === "pending" ? "Por confirmar" : "Confirmada"}.`);
-            const toConfirm = shop.isOwner && list7.some((a) => a.status === "pending" && !proposed(a));
-            return { requestId: "", message: lines.length ? `Citas de ${shop.name}:
-${lines.join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXXXX" : ""}` : `${shop.name} no tiene citas por atender.` };
+            const line2 = (a) => `${shortCode("C", String(a.id))}: ${a.category ?? "visita"}, ${formatEcDateTime(a.scheduledAt)}. ${proposed(a) ? "Espera la respuesta del due\xF1o" : a.status === "pending" ? "Por confirmar" : "Confirmada"}.`;
+            const past = (a) => new Date(a.scheduledAt).getTime() < Date.now();
+            const coming = list7.filter((a) => !past(a)), overdue = list7.filter(past);
+            const toConfirm = shop.isOwner && coming.some((a) => a.status === "pending" && !proposed(a));
+            const parts = [
+              coming.length ? `Pr\xF3ximas citas de ${shop.name}:
+${coming.map(line2).join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXXXX" : ""}` : `${shop.name} no tiene citas pr\xF3ximas.`,
+              overdue.length ? `Pasadas sin cerrar (${overdue.length}): ${overdue.map((a) => shortCode("C", String(a.id))).join(", ")}. Reg\xEDstralas como atendidas o canceladas en tu panel: https://automantpro.app/cuenta#citas` : ""
+            ].filter(Boolean);
+            return { requestId: "", message: list7.length ? parts.join("\n\n") : `${shop.name} no tiene citas por atender.` };
           }
           case "confirmRef": {
             if (role !== "taller")
@@ -44679,7 +44687,7 @@ function text4(value2, min, max) {
     fail10("INVALID_EDIT_VALUE");
   return v;
 }
-var CATEGORY_NAME, rows26, ProfileEditError, fail10, PROFILE_ACTIONS, fold15, PROFILE_FIELDS, VEHICLE_FIELDS, BUSINESS_FIELDS, REVIEWED_BUSINESS_FIELDS, SHOP_ONLY_FIELDS, WITH_ARTICLE, PLATE2, shown, ProfileEditStore;
+var CATEGORY_NAME, rows26, PANEL_BUSINESS, ProfileEditError, fail10, PROFILE_ACTIONS, fold15, PROFILE_FIELDS, VEHICLE_FIELDS, BUSINESS_FIELDS, REVIEWED_BUSINESS_FIELDS, SHOP_ONLY_FIELDS, WITH_ARTICLE, PLATE2, shown, ProfileEditStore;
 var init_profile_edit_store = __esm({
   "packages/api/dist/infrastructure/messaging/profile-edit-store.js"() {
     "use strict";
@@ -44696,6 +44704,7 @@ var init_profile_edit_store = __esm({
     init_maintenance();
     CATEGORY_NAME = new Map(serviceTaxonomy.categories.map((c) => [c.id, c.name]));
     rows26 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
+    PANEL_BUSINESS = "Completa o edita tu ficha en el panel web: https://automantpro.app/cuenta\n1) Entra con tu n\xFAmero. 2) Abre \xABMis datos\xBB \u2192 \xABDatos del negocio\xBB. 3) Completa lo que falte (horario, correo, experiencia, descripci\xF3n) y guarda.";
     ProfileEditError = class extends Error {
       code;
       constructor(code6) {
@@ -44936,7 +44945,8 @@ Los datos del negocio los cambia su due\xF1o.` };
           `Cobra IVA: ${business.chargesVat ? "s\xED (el sistema lo suma a tus precios)" : "no"}`,
           ...isShop ? [`A\xF1os de experiencia: ${shown(business.experienceYears)} \xB7 Sobre el taller: ${shown(business.description)}`] : [],
           `Editar: ${isShop ? "Editar taller" : "Editar almac\xE9n"} | nombre, RUC, horario, direcci\xF3n, sector, ciudad, ${isShop ? "servicios, experiencia, descripci\xF3n" : "categor\xEDas, entregas"}, IVA (s\xED o no), contacto o correo | valor`,
-          "Si cambias el RUC, el nombre, la direcci\xF3n o la ciudad, el equipo revisa el cambio."
+          "Si cambias el RUC, el nombre, la direcci\xF3n o la ciudad, el equipo revisa el cambio.",
+          PANEL_BUSINESS
         ];
         return { userId, message: lines.join("\n"), data: business };
       }
