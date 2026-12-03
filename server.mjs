@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3f38347d5a53a42581d27aaf7ed00a1d7102d755'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='c2688fe0c831361a232b7a8d65763ea675acc1a9'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -117742,7 +117742,7 @@ ${P}.menu-sitio a.ingresar{background:var(--c-ink)!important;color:var(--c-bg)!i
 ${P}.menu-sitio a.ingresar *{color:inherit!important}
 /* Controles del mapa (Leaflet): el mapa siempre es claro, as\xED que van en tinta oscura sobre blanco en los dos modos. */
 ${P}:is(.leaflet-control-zoom a,.leaflet-control-attribution,.leaflet-control-attribution a){color:#111111!important;background-color:#ffffff!important}
-${P}a.saltar:focus{background:var(--c-ink)!important;color:var(--c-bg)!important}
+${P}a.saltar:focus,a.saltar:focus-visible{background:#0c0d0f!important;color:#fff!important;outline:2px solid #f5b01c!important;outline-offset:2px}
 `;
   }
 });
@@ -117989,6 +117989,8 @@ body>.cabecera-sitio,body>.pie-sitio{padding-left:16px;padding-right:16px;max-wi
 .pie-sitio .redes{justify-content:flex-start}
 .saltar{position:absolute;left:-9999px;top:8px;z-index:1000;padding:10px 14px;border-radius:10px;background:var(--c-ink);color:var(--c-bg);font-weight:600}
 .saltar:focus{left:max(8px,env(safe-area-inset-left))}
+/* A11Y-01: colores fijos de la marca al enfocarlo; con las variables de cada p\xE1gina quedaba blanco sobre blanco. */
+html a.saltar:focus,html a.saltar:focus-visible{background:#0c0d0f!important;color:#fff!important;outline:2px solid #f5b01c!important;outline-offset:2px}
 .pie-sitio a,a.mas{display:inline-block;padding-block:5px;min-height:24px}
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-bottom:env(safe-area-inset-bottom)}
 body>.cabecera-sitio{padding-top:max(8px,env(safe-area-inset-top))}
@@ -143725,7 +143727,7 @@ function usersListView(input) {
   const prev = input.page.page > 1 ? `<a href="/admin/users?q=${q}&amp;page=${input.page.page - 1}">\u2190 Anterior</a>` : "";
   const next = input.page.items.length === input.page.pageSize ? `<a href="/admin/users?q=${q}&amp;page=${input.page.page + 1}">Siguiente \u2192</a>` : "";
   return `<div class="row between"><h1>Usuarios</h1><a class="button" href="/admin/users/new">+ Nuevo registro</a></div>
-  <form method="get" action="/admin/users" class="row"><input name="q" value="${e7(input.query)}" placeholder="Buscar por nombre o tel\xE9fono" maxlength="60"><button type="submit">Buscar</button></form>
+  <form method="get" action="/admin/users" class="row"><input name="q" aria-label="Buscar por nombre o tel\xE9fono" value="${e7(input.query)}" placeholder="Buscar por nombre o tel\xE9fono" maxlength="60"><button type="submit">Buscar</button></form>
   <div class="scroll"><table><thead><tr><th>Nombre</th><th>Perfil</th><th>Tel\xE9fono</th><th>Ciudad</th><th>Alta</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
   <div class="pager">${prev}${next}</div>`;
 }
@@ -151935,7 +151937,7 @@ var PANEL_STYLES = `
 .sys-fold>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:600 14px/1.2 var(--c-font);color:var(--c-ink)}
 .sys-fold>summary .when{font-weight:400;font-size:.82rem;color:var(--c-muted)}
 .niveles-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.niveles-tabs button{margin:0;min-height:40px}.plan-lock{opacity:.78}.plan-lock .lock{flex:none}.plan-it .hist-link{display:block;margin-top:4px;font-size:.82rem;font-weight:700;color:var(--c-accent);text-decoration:underline}
-.plan-it details[open] .hist-link{text-decoration:none}.plan-it summary>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pick{flex:none;padding-top:1px}.pick{padding:0 2px}.pick input{width:22px;height:22px;min-height:0;margin:0}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}.tag-sd{border-style:dashed}.hist{display:grid;gap:8px;margin:8px 0 4px;padding-left:16px;border-left:2px solid var(--c-line)}.hist-it{display:flex;flex-direction:column;gap:2px;min-width:0}.hist-it>*{min-width:0;overflow-wrap:anywhere}.hist-it .acts{display:flex;flex-wrap:wrap;gap:6px}.hist-it small{color:var(--c-muted)}.rec-form{margin-top:8px}
+.plan-it details[open] .hist-link{text-decoration:none}.plan-it summary>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pick{flex:none;padding-top:1px}.pick{padding:0 2px;display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;cursor:pointer}.pick input{width:22px;height:22px;min-height:0;margin:0}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}.tag-sd{border-style:dashed}.hist{display:grid;gap:8px;margin:8px 0 4px;padding-left:16px;border-left:2px solid var(--c-line)}.hist-it{display:flex;flex-direction:column;gap:2px;min-width:0}.hist-it>*{min-width:0;overflow-wrap:anywhere}.hist-it .acts{display:flex;flex-wrap:wrap;gap:6px}.hist-it small{color:var(--c-muted)}.rec-form{margin-top:8px}
 .ficha .pill{flex:none;white-space:nowrap}
 .ficha .sec-fic>h2{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .ficha .ins-form{display:grid;gap:8px;margin-top:8px}
@@ -165239,7 +165241,7 @@ function defaultSession(request, reply, required = true) {
   return null;
 }
 function page2(title, body, nonce2) {
-  return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${e3(title)} \xB7 AutoMantPro</title><style nonce="${e3(nonce2)}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body>.cabecera-sitio,body>.pie-sitio{padding-left:0!important;padding-right:0!important}@media (min-width:760px){form[method=get]{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}form[method=get] button{margin:0}}body{max-width:1272px;margin:0 auto;padding:16px;background:var(--c-bg);color:var(--c-ink);font:15px/1.55 var(--c-font)}a{color:var(--c-accent);overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}article,section{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-r);padding:clamp(14px,3vw,22px);margin:12px 0;min-width:0}h1,h2,h3{overflow-wrap:anywhere}.notice{background:var(--c-warn-bg);color:var(--c-warn);border-left:4px solid var(--c-warn);padding:12px}form{margin:12px 0}label{display:block;margin:10px 0;overflow-wrap:anywhere}input,textarea,button{max-width:100%;font:inherit}input,textarea{width:100%;padding:10px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-ink)}input[type=checkbox],input[type=radio]{width:auto}button{padding:10px 16px;border:0;border-radius:var(--c-pill);background:var(--c-promo);color:var(--c-on-promo);cursor:pointer}.locked{color:var(--c-muted)}ol{padding-left:24px}li{overflow-wrap:anywhere}${SISTEMA}body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body>.cabecera-sitio,body>.pie-sitio{padding-left:0;padding-right:0}`)}</style></head><body>${cabeceraSitio(nonce2)}<nav aria-label="Capacitaci\xF3n"><a href="/cursos">Cursos</a><a href="/mis-cursos">Mis cursos</a></nav><main id="contenido">${body}</main>${pieSitio()}</body></html>`;
+  return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${e3(title)} \xB7 AutoMantPro</title><style nonce="${e3(nonce2)}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body>.cabecera-sitio,body>.pie-sitio{padding-left:0!important;padding-right:0!important}@media (min-width:760px){form[method=get]{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}form[method=get] button{margin:0}}body{max-width:1272px;margin:0 auto;padding:16px;background:var(--c-bg);color:var(--c-ink);font:15px/1.55 var(--c-font)}a{color:var(--c-accent);overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}nav a{display:inline-flex;align-items:center;min-height:24px;padding:4px 0}article,section{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-r);padding:clamp(14px,3vw,22px);margin:12px 0;min-width:0}h1,h2,h3{overflow-wrap:anywhere}.notice{background:var(--c-warn-bg);color:var(--c-warn);border-left:4px solid var(--c-warn);padding:12px}form{margin:12px 0}label{display:block;margin:10px 0;overflow-wrap:anywhere}input,textarea,button{max-width:100%;font:inherit}input,textarea{width:100%;padding:10px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-ink)}input[type=checkbox],input[type=radio]{width:auto}button{padding:10px 16px;border:0;border-radius:var(--c-pill);background:var(--c-promo);color:var(--c-on-promo);cursor:pointer}.locked{color:var(--c-muted)}ol{padding-left:24px}li{overflow-wrap:anywhere}${SISTEMA}body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body>.cabecera-sitio,body>.pie-sitio{padding-left:0;padding-right:0}`)}</style></head><body>${cabeceraSitio(nonce2)}<nav aria-label="Capacitaci\xF3n"><a href="/cursos">Cursos</a><a href="/mis-cursos">Mis cursos</a></nav><main id="contenido">${body}</main>${pieSitio()}</body></html>`;
 }
 function nonce(request) {
   return String(request.cspNonce ?? randomBytes26(16).toString("base64"));
