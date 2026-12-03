@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='c2688fe0c831361a232b7a8d65763ea675acc1a9'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='8e29d5a373601e56d1ca180408b4cac3dcb4eae3'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -102117,6 +102117,14 @@ var require_jwt = __commonJS({
         return cb(null, secret3);
       };
     }
+    function wrapSecretCallback(callback) {
+      let called = false;
+      return function(err4, result) {
+        if (called) return;
+        called = true;
+        return callback(err4, result);
+      };
+    }
     function convertToMs(time3, optionName) {
       let milliseconds;
       if (typeof time3 === "number") {
@@ -102215,11 +102223,13 @@ var require_jwt = __commonJS({
       } else {
         secretOrPrivateKey = secretOrPublicKey = secret3;
       }
+      let hasStaticPrivateKey = false;
       let hasStaticPublicKey = false;
       let secretCallbackSign = secretOrPrivateKey;
       let secretCallbackVerify = secretOrPublicKey;
       if (typeof secretCallbackSign !== "function") {
         secretCallbackSign = wrapStaticSecretInCallback(secretCallbackSign);
+        hasStaticPrivateKey = true;
       }
       if (typeof secretCallbackVerify !== "function") {
         secretCallbackVerify = wrapStaticSecretInCallback(secretCallbackVerify);
@@ -102341,7 +102351,7 @@ var require_jwt = __commonJS({
           }
         } else if (request.headers.authorization && !onlyCookie && /^Bearer\s/i.test(request.headers.authorization)) {
           const parts = request.headers.authorization.split(" ");
-          if (parts.length === 2) {
+          if (parts.length === 2 && parts[1]) {
             token2 = parts[1];
           } else {
             throw new BadRequestError();
@@ -102441,11 +102451,11 @@ var require_jwt = __commonJS({
         if (typeof options2 === "function") {
           next2 = options2;
           options2 = {};
-          useLocalSigner = false;
+          useLocalSigner = !hasStaticPrivateKey;
         }
         if (!options2) {
           options2 = {};
-          useLocalSigner = false;
+          useLocalSigner = !hasStaticPrivateKey;
         }
         const reply = this;
         if (next2 === void 0) {
@@ -102473,9 +102483,10 @@ var require_jwt = __commonJS({
         }
         steed.waterfall([
           function getSecret(callback) {
-            const signResult = secretCallbackSign(reply.request, payload, callback);
+            const complete = wrapSecretCallback(callback);
+            const signResult = secretCallbackSign(reply.request, payload, complete);
             if (signResult && typeof signResult.then === "function") {
-              signResult.then((result) => callback(null, result), callback);
+              signResult.then((result) => complete(null, result), complete);
             }
           },
           function sign3(secretOrPrivateKey2, callback) {
@@ -102560,9 +102571,10 @@ var require_jwt = __commonJS({
         }
         steed.waterfall([
           function getSecret(callback) {
-            const verifyResult = secretCallbackVerify(request, decodedToken, callback);
+            const complete = wrapSecretCallback(callback);
+            const verifyResult = secretCallbackVerify(request, decodedToken, complete);
             if (verifyResult && typeof verifyResult.then === "function") {
-              verifyResult.then((result) => callback(null, result), callback);
+              verifyResult.then((result) => complete(null, result), complete);
             }
           },
           function verify2(secretOrPublicKey2, callback) {
@@ -153333,7 +153345,7 @@ function pickupBody(f){const x=pickupFields.get(f);return x&&x.on.checked&&x.not
 
 // packages/api/dist/interfaces/pilot-page.js
 init_catalogs();
-var SW_CACHE = "automantpro-static-v8";
+var SW_CACHE = "automantpro-static-v9";
 var OFFLINE_STYLE = suavizarColores('@font-face{font-family:"Inter";src:url(/fonts/inter.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}body{margin:0;font:15px/1.5 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0c0d0f;color:#f2f2f2;display:grid;place-items:center;min-height:100vh;padding:16px;box-sizing:border-box}main{background:#15181d;border:1px solid rgba(245,176,28,.16);border-radius:14px;padding:24px;max-width:420px;text-align:center}img{display:block;height:40px;width:auto;margin:0 auto 16px}h1{font-size:18px;color:#ffffff;margin:12px 0 8px}p{margin:0 0 16px;color:#b8bcc4}a{display:inline-flex;align-items:center;min-height:44px;background:#f5b01c;color:#111111;border-radius:10px;padding:0 18px;text-decoration:none;font-weight:600}svg{color:#f5b01c}');
 var OFFLINE_HTML = `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Sin conexi\xF3n \xB7 AutoMantPro</title><style>${OFFLINE_STYLE}</style></head><body><main><img src="/logo.webp" alt="AutoMantPro"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 4.2-2.6M10.7 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.4-2M15.4 10.6A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><h1>Est\xE1s sin conexi\xF3n</h1><p>Esta p\xE1gina necesita internet. Tu cuenta y tus veh\xEDculos guardados se pueden ver sin conexi\xF3n.</p><a href="/cuenta">Abrir mi cuenta</a></main></body></html>`;
 var OFFLINE_CSP = `default-src 'none'; style-src 'sha256-${createHash12("sha256").update(OFFLINE_STYLE).digest("base64")}'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
@@ -153500,7 +153512,7 @@ ${PANEL_MOVIL_SCRIPT}</script></html>`;
 }
 async function pilotPageRoutes(app2, options = {}) {
   const config = options.config ?? new LocalAgentConfig();
-  app2.get("/sw.js", async (_request, reply) => reply.header("Cache-Control", "no-store").header("Service-Worker-Allowed", "/").header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; worker-src 'self'").type("application/javascript; charset=utf-8").send(`const CACHE='${SW_CACHE}';const STATIC=['/site.webmanifest','/favicon.ico','/favicon.svg','/apple-touch-icon.png','/icon-512.png','/logo.webp','/logo-claro.webp','/fonts/inter.woff2','/sin-conexion'];self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){}e.waitUntil(self.registration.showNotification(d.title||'AutoMantPro',{body:d.body||'Tienes un aviso nuevo en tu cuenta.',tag:d.tag,icon:'/apple-touch-icon.png',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();const raw=(e.notification.data&&e.notification.data.url)||'/cuenta';const url=raw.indexOf('/cuenta')===0?raw:'/cuenta';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const w=list.find(c=>new URL(c.url).pathname==='/cuenta');return w?w.focus().then(f=>f.navigate?f.navigate(url).catch(()=>undefined):undefined):self.clients.openWindow(url)}))});self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'&&u.pathname==='/cuenta'){e.respondWith(fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/sin-conexion'))));return;}if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/sin-conexion')));return;}if(e.request.method==='GET'&&(u.pathname==='/site.webmanifest'||u.pathname.startsWith('/assets/')||/\\.(?:css|js|png|svg|ico|woff2?)$/.test(u.pathname))){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(c=>c.put(e.request,r.clone()));return r;})));}});self.addEventListener('sync',e=>{if(e.tag==='automantpro-outbox')e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({type:'SYNC_OUTBOX'}))));});`));
+  app2.get("/sw.js", async (_request, reply) => reply.header("Cache-Control", "no-store").header("Service-Worker-Allowed", "/").header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; worker-src 'self'").type("application/javascript; charset=utf-8").send(`const CACHE='${SW_CACHE}';const STATIC=['/site.webmanifest','/favicon.ico','/favicon.svg','/apple-touch-icon.png','/icon-512.png','/logo.webp','/logo-claro.webp','/fonts/inter.woff2','/sin-conexion'];self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){}e.waitUntil(self.registration.showNotification(d.title||'AutoMantPro',{body:d.body||'Tienes un aviso nuevo en tu cuenta.',tag:d.tag,icon:'/apple-touch-icon.png',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();const raw=(e.notification.data&&e.notification.data.url)||'/cuenta';const url=raw.indexOf('/cuenta')===0?raw:'/cuenta';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const w=list.find(c=>new URL(c.url).pathname==='/cuenta');return w?w.focus().then(f=>f.navigate?f.navigate(url).catch(()=>undefined):undefined):self.clients.openWindow(url)}))});self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'&&u.pathname==='/cuenta'){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>undefined);}return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/sin-conexion'))));return;}if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/sin-conexion')));return;}if(e.request.method==='GET'&&(u.pathname==='/site.webmanifest'||u.pathname.startsWith('/assets/')||/\\.(?:css|js|png|svg|ico|woff2?)$/.test(u.pathname))){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>undefined);}return r;})));}});self.addEventListener('sync',e=>{if(e.tag==='automantpro-outbox')e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({type:'SYNC_OUTBOX'}))));});`));
   app2.get("/sin-conexion", async (_request, reply) => reply.header("Cache-Control", "no-cache").header("Content-Security-Policy", OFFLINE_CSP).header("X-Robots-Tag", "noindex").header("X-Content-Type-Options", "nosniff").type("text/html; charset=utf-8").send(OFFLINE_HTML));
   app2.get("/registro", async (_request, reply) => reply.redirect("/cuenta#crear", 301));
   app2.get("/login", async (_request, reply) => reply.redirect("/cuenta#entrar", 301));
