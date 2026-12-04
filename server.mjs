@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6a06f5396ec5a39f6cb3112f302f7354e6c66ae7'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fa556ad28481bc09675019a998c83398ba842ee9'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -37269,6 +37269,21 @@ function categoryKey(text20) {
   const n3 = normalize(String(text20 ?? ""));
   return CATEGORY_KEYS.get(n3) ?? n3;
 }
+function sectorLabel(zone) {
+  const z = String(zone ?? "").trim();
+  return /^sector\b/i.test(z) ? z : `sector ${z}`;
+}
+function nearbyOrCity(candidates, city, zone, category) {
+  const inSector = nearbyCandidates(candidates, city, zone, category);
+  if (inSector.length)
+    return { list: inSector, wide: false };
+  return { list: nearbyCandidates(candidates.map((c) => ({ ...c, zone })), city, zone, category), wide: true };
+}
+function vehicleNamedIn(text20, vehicles) {
+  const t = ` ${normalize(String(text20 ?? "")).replace(/[^a-z0-9]+/g, " ")} `;
+  const hits = vehicles.filter((v) => `${normalize(v.make)} ${normalize(v.model)}`.split(/[^a-z0-9]+/).some((w) => w.length >= 3 && t.includes(` ${w} `)));
+  return hits.length === 1 ? hits[0].id : null;
+}
 function nearbyCandidates(candidates, city, zone, category) {
   const wanted = categoryKey(category);
   return candidates.filter((c) => normalize(c.city) === normalize(city) && c.zone && normalize(c.zone) === normalize(zone) && c.categories.some((x) => categoryKey(x) === wanted)).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).slice(0, 5);
@@ -37984,7 +37999,7 @@ function fail4(code6) {
 function positions(offers) {
   return new Map([...offers].filter((o) => NUMBERED_OFFER_STATUSES.has(String(o.status))).sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() || String(a.id).localeCompare(String(b.id))).map((o, i) => [String(o.id), i + 1]));
 }
-var rows15, list, NUMBERED_OFFER_STATUSES, READ_ONLY, ACCEPT_RECEIPT_MATCH, IN_REVIEW_NOTICE, SHOP_MANAGER_ACTIONS, MysqlLocalMarketplaceStore;
+var capitalize, rows15, list, NUMBERED_OFFER_STATUSES, READ_ONLY, ACCEPT_RECEIPT_MATCH, IN_REVIEW_NOTICE, SHOP_MANAGER_ACTIONS, MysqlLocalMarketplaceStore;
 var init_local_marketplace_store = __esm({
   "packages/api/dist/infrastructure/messaging/local-marketplace-store.js"() {
     "use strict";
@@ -37998,6 +38013,7 @@ var init_local_marketplace_store = __esm({
     init_vehicle_care_store();
     init_appointment_capacity();
     init_part_order_records();
+    capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     rows15 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
     list = (value2) => {
       if (Array.isArray(value2))
@@ -38082,7 +38098,7 @@ var init_local_marketplace_store = __esm({
         const business = kind === "servicio" ? "Taller" : "Almac\xE9n";
         const reply = `${business} ${code6}`;
         const ours = number2 ? `https://wa.me/${number2}?text=${encodeURIComponent(reply)}` : `el WhatsApp de AutoMantPro con el texto "${reply}"`;
-        const forward = `Hola, soy cliente y necesito ${kind === "servicio" ? "un servicio" : "un repuesto"} de ${category} para mi ${vehicle} en el sector ${zone}. Lo coordino por AutoMantPro: si quieres atenderme, escr\xEDbeles aqu\xED (el registro es gratis y tu primer cliente no tiene costo): ${ours}`;
+        const forward = `Hola, soy cliente y necesito ${kind === "servicio" ? "un servicio" : "un repuesto"} de ${category} para mi ${vehicle} en el ${sectorLabel(zone)}. Lo coordino por AutoMantPro: si quieres atenderme, escr\xEDbeles aqu\xED (el registro es gratis y tu primer cliente no tiene costo): ${ours}`;
         return `Solicitud ${code6} registrada. Todav\xEDa no tenemos ${kind === "servicio" ? "talleres" : "almacenes"} revisados de ${category} en tu sector. Si tienes uno de confianza, reenv\xEDale este mensaje desde tu WhatsApp:
 
 ${forward}
@@ -38110,9 +38126,11 @@ Tu solicitud queda abierta 48 horas.`;
           case "requestMine": {
             if (role !== "dueno")
               fail4("FORBIDDEN");
-            const vehicle = await activeVehicle(conn, userId).catch((err4) => fail4(err4 instanceof VehicleCareError ? err4.code : "VEHICLE_NOT_FOUND"));
+            const own2 = await rows15(conn, "SELECT id, make, model FROM `Vehicle` WHERE userId = ? AND deletedAt IS NULL", [userId]);
+            const named = own2.length > 1 ? vehicleNamedIn(command.description, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? "") }))) : null;
+            const vehicleId = named ?? String((await activeVehicle(conn, userId).catch((err4) => fail4(err4 instanceof VehicleCareError ? err4.code : "VEHICLE_NOT_FOUND"))).id);
             const { action: _action, ...rest } = command;
-            return { ...rest, action: "request", vehicleId: String(vehicle.id) };
+            return { ...rest, action: "request", vehicleId };
           }
           case "requestPart":
             return this.requestPart(conn, userId, role, command);
@@ -38279,7 +38297,7 @@ ${coming.map(line2).join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXX
         const ref4 = shortCode("S", requestId);
         for (const store of invited) {
           await conn.query("INSERT INTO `LocalOffer` (id, requestId, businessId, businessUserId, businessName) VALUES (?, ?, ?, ?, ?)", [randomUUID11(), requestId, store.id, store.userId, store.name]);
-          await this.notify(conn, store.userId, `invite:${requestId}:${store.id}`, "local.invitation", `Solicitud ${ref4} de ${shop.name}: repuesto, ${command.category}. Sector ${zone}, ${city}. Veh\xEDculo: ${vehicle}. Necesidad: ${command.description}. Ofrece costo total USD, plazo y fecha/hora disponible. La solicitud vence en 48 horas. Responde: Ofertar ${ref4} | precio USD | minutos | AAAA-MM-DD | HH:mm | notas | marca | original/alterno/usado | garant\xEDa en d\xEDas`);
+          await this.notify(conn, store.userId, `invite:${requestId}:${store.id}`, "local.invitation", `Solicitud ${ref4} de ${shop.name}: repuesto, ${command.category}. ${capitalize(sectorLabel(zone))}, ${city}. Veh\xEDculo: ${vehicle}. Necesidad: ${command.description}. Ofrece costo total USD, plazo y fecha/hora disponible. La solicitud vence en 48 horas. Responde: Ofertar ${ref4} | precio USD | minutos | AAAA-MM-DD | HH:mm | notas | marca | original/alterno/usado | garant\xEDa en d\xEDas`);
         }
         if (!shop.isOwner)
           await this.notify(conn, shop.ownerUserId, `partasked:${requestId}`, "local.part", `${shop.actor} pidi\xF3 un repuesto para ${code6} (${vehicle}): ${command.description}. Solicitud ${ref4}; las ofertas te llegar\xE1n a ti.`);
@@ -38324,17 +38342,17 @@ ${coming.map(line2).join("\n")}${toConfirm ? "\nPara confirmar: Confirmar C-XXXX
           const table3 = command.kind === "servicio" ? "Shop" : "Store";
           const categoryField = command.kind === "servicio" ? "specialties" : "categories";
           const candidates = await rows15(conn, `SELECT b.id, b.userId, b.name, b.city, b.zone, b.${categoryField} AS categories FROM \`${table3}\` b JOIN \`User\` u ON u.id = b.userId WHERE b.verificationStatus = 'verified' AND u.deletedAt IS NULL AND u.consentAt IS NOT NULL AND u.role = ? AND LOWER(TRIM(b.city)) = LOWER(TRIM(?)) ${HIDE_TEST_BUSINESS_FOR("b")}${NOT_SANCTIONED("b")} ORDER BY b.id`, [command.kind === "servicio" ? "taller" : "almacen", command.city, userId]);
-          const nearby = nearbyCandidates(candidates.map((c) => ({ ...c, categories: list(c.categories) })), command.city, command.zone, command.category);
+          const { list: nearby, wide } = nearbyOrCity(candidates.map((c) => ({ ...c, categories: list(c.categories) })), command.city, command.zone, command.category);
           const requestId = randomUUID11();
           const brief2 = command.kind === "servicio" ? await this.care.planBrief(conn, vehicle) : null;
           await conn.query("INSERT INTO `LocalRequest` (id, ownerId, vehicleId, kind, category, description, city, zone, expiresAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 48 HOUR))", [requestId, userId, command.vehicleId, command.kind, command.category, command.description, command.city, command.zone]);
           for (const business of nearby) {
             await conn.query("INSERT INTO `LocalOffer` (id, requestId, businessId, businessUserId, businessName) VALUES (?, ?, ?, ?, ?)", [randomUUID11(), requestId, business.id, business.userId, business.name]);
-            await this.notify(conn, business.userId, `invite:${requestId}:${business.id}`, "local.invitation", `Solicitud ${shortCode("S", requestId)}: ${command.kind}, ${command.category}. Sector ${command.zone}, ${command.city}. Veh\xEDculo: ${vehicle.make} ${vehicle.model} ${vehicle.year}. Necesidad: ${command.description}.${brief2 ? ` ${brief2}` : ""} Ofrece costo total USD, duraci\xF3n o plazo y fecha/hora disponible. La solicitud vence en 48 horas. Responde: Ofertar ${shortCode("S", requestId)} | precio USD | minutos | AAAA-MM-DD | HH:mm | notas`);
+            await this.notify(conn, business.userId, `invite:${requestId}:${business.id}`, "local.invitation", `Solicitud ${shortCode("S", requestId)}: ${command.kind}, ${command.category}. ${capitalize(sectorLabel(command.zone))}, ${command.city}. Veh\xEDculo: ${vehicle.make} ${vehicle.model} ${vehicle.year}. Necesidad: ${command.description}.${brief2 ? ` ${brief2}` : ""} Ofrece costo total USD, duraci\xF3n o plazo y fecha/hora disponible. La solicitud vence en 48 horas. Responde: Ofertar ${shortCode("S", requestId)} | precio USD | minutos | AAAA-MM-DD | HH:mm | notas`);
           }
           if (!nearby.length)
             return { requestId, invitations: 0, message: await this.inviteMessage(conn, requestId, command.kind, command.category, `${vehicle.make} ${vehicle.model} ${vehicle.year}`, command.zone) };
-          return { requestId, invitations: nearby.length, message: `Solicitud ${shortCode("S", requestId)} registrada. Avisamos a ${nearby.length} ${nearby.length === 1 ? "negocio" : "negocios"} del sector; recibir\xE1s sus ofertas cuando respondan.` };
+          return { requestId, invitations: nearby.length, message: `Solicitud ${shortCode("S", requestId)} registrada. Avisamos a ${nearby.length} ${nearby.length === 1 ? "negocio" : "negocios"} ${wide ? `de ${command.city} (no hay en tu sector)` : "del sector"}; recibir\xE1s sus ofertas cuando respondan.` };
         }
         const request = (await rows15(conn, "SELECT *, expiresAt > UTC_TIMESTAMP(3) AS live FROM `LocalRequest` WHERE id = ? FOR UPDATE", [command.requestId]))[0];
         if (!request)
