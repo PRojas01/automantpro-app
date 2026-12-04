@@ -21333,7 +21333,7 @@ async function borrowConnection() {
 }
 
 // packages/api/src/infrastructure/schema-setup/local-agent-statements.ts
-var LOCAL_AGENT_TABLES = ["LocalAgentReply", "WhatsAppIdentity", "WhatsAppLinkCode", "PilotIdempotencyReceipt", "LocalAgentTask", "AgentInstruction"];
+var LOCAL_AGENT_TABLES = ["LocalAgentReply", "WhatsAppIdentity", "WhatsAppLinkCode", "PilotIdempotencyReceipt", "LocalAgentTask", "AgentInstruction", "AgentDraft"];
 var LOCAL_AGENT_STATEMENTS = [
   { kind: "createTable", target: "LocalAgentReply", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentReply` (wamid VARCHAR(191) COLLATE utf8mb4_bin PRIMARY KEY, userId VARCHAR(191) NOT NULL, leaseToken VARCHAR(36) NOT NULL, message TEXT NOT NULL, channel VARCHAR(20) NOT NULL, executedCommand BOOLEAN NOT NULL DEFAULT false, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX LocalAgentReply_user_idx(userId,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
   { kind: "createTable", target: "LocalAgentTask", sql: "CREATE TABLE IF NOT EXISTS `LocalAgentTask` (id VARCHAR(191) PRIMARY KEY, type ENUM('responder_consulta','clasificar_mensaje','enviar_aviso_whatsapp','correr_pruebas','tomar_capturas','revisar_diff','reporte_estado') NOT NULL, status ENUM('queued','processing','done','failed') NOT NULL DEFAULT 'queued', payload JSON NULL, result TEXT NULL, errorCode VARCHAR(64) NULL, idempotencyKey VARCHAR(191) NOT NULL UNIQUE, createdBy VARCHAR(191) NOT NULL, leaseToken VARCHAR(64) NULL, leaseUntil DATETIME(3) NULL, attempts INT NOT NULL DEFAULT 0, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), completedAt DATETIME(3) NULL, INDEX LocalAgentTask_status_created_idx(status,createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
@@ -21343,7 +21343,9 @@ var LOCAL_AGENT_STATEMENTS = [
   { kind: "createTable", target: "PilotIdempotencyReceipt", sql: "CREATE TABLE IF NOT EXISTS `PilotIdempotencyReceipt` (userId VARCHAR(191) NOT NULL, idempotencyKey VARCHAR(120) COLLATE utf8mb4_bin NOT NULL, requestHash CHAR(64) NOT NULL, response JSON NOT NULL, expiresAt DATETIME(3) NOT NULL, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), PRIMARY KEY(userId,idempotencyKey), INDEX PilotIdempotencyReceipt_expiry_idx(expiresAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" },
   // Replies to contacts that do not have an account yet carry no userId.
   { kind: "modifyColumn", target: "LocalAgentReply.userId", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `userId` VARCHAR(191) NULL" },
-  { kind: "modifyColumn", target: "LocalAgentReply.wamid", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" }
+  { kind: "modifyColumn", target: "LocalAgentReply.wamid", sql: "ALTER TABLE `LocalAgentReply` MODIFY COLUMN `wamid` VARCHAR(191) COLLATE utf8mb4_bin NOT NULL" },
+  // Bandeja de conversaciones (fase 1, 04/12/2026): borrador del agente local frente a lo que se envió, para revisar y mejorar.
+  { kind: "createTable", target: "AgentDraft", sql: "CREATE TABLE IF NOT EXISTS `AgentDraft` (wamid VARCHAR(191) COLLATE utf8mb4_bin PRIMARY KEY, userId VARCHAR(191) NULL, phone VARCHAR(32) NOT NULL, role VARCHAR(20) NOT NULL, channel VARCHAR(20) NOT NULL, message TEXT NOT NULL, draft TEXT NOT NULL, finalText TEXT NOT NULL, skill VARCHAR(60) NOT NULL, proposedCommand VARCHAR(2000) NULL, risk VARCHAR(10) NULL, drafter VARCHAR(40) NULL, decision VARCHAR(12) NOT NULL, executed BOOLEAN NOT NULL DEFAULT false, edited BOOLEAN NOT NULL DEFAULT false, createdAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), INDEX AgentDraft_created_idx(createdAt), INDEX AgentDraft_user_idx(userId, createdAt), INDEX AgentDraft_filter_idx(decision, skill, createdAt)) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
 ];
 
 // packages/api/src/infrastructure/schema-setup/local-marketplace-statements.ts
