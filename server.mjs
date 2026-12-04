@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e9bcdfb25b6d049159c29c8cc0a796cb9025b580'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2bf8afc6eebca5ea0c52ded2ffc07503d617e785'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -37265,15 +37265,21 @@ function shortCode(prefix, uuid) {
 function codePrefix(code6) {
   return code6.slice(2).toLowerCase();
 }
-function nearbyCandidates(candidates, city, zone, category) {
-  return candidates.filter((c) => normalize(c.city) === normalize(city) && c.zone && normalize(c.zone) === normalize(zone) && c.categories.some((x) => normalize(x) === normalize(category))).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).slice(0, 5);
+function categoryKey(text20) {
+  const n3 = normalize(String(text20 ?? ""));
+  return CATEGORY_KEYS.get(n3) ?? n3;
 }
-var id, short, ref, localCommandSchema, normalize, LocalMarketplaceError;
+function nearbyCandidates(candidates, city, zone, category) {
+  const wanted = categoryKey(category);
+  return candidates.filter((c) => normalize(c.city) === normalize(city) && c.zone && normalize(c.zone) === normalize(zone) && c.categories.some((x) => categoryKey(x) === wanted)).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id)).slice(0, 5);
+}
+var id, short, ref, localCommandSchema, normalize, SYNONYMS, CATEGORY_KEYS, LocalMarketplaceError;
 var init_contracts = __esm({
   "packages/api/dist/application/local-marketplace/contracts.js"() {
     "use strict";
     init_zod();
     init_record_options();
+    init_maintenance();
     id = external_exports.string().uuid();
     short = external_exports.string().trim().min(1).max(120);
     ref = external_exports.string().regex(/^[SC]-[0-9A-F]{6}$/);
@@ -37310,6 +37316,40 @@ var init_contracts = __esm({
       external_exports.object({ action: external_exports.literal("partReturnEscalate"), requestRef: ref, reason: external_exports.string().trim().min(3).max(300) }).strict()
     ]);
     normalize = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    SYNONYMS = {
+      aceite: "lubricacion",
+      "cambio de aceite": "lubricacion",
+      lubricantes: "lubricacion",
+      llantas: "neumaticos",
+      llanta: "neumaticos",
+      alineacion: "neumaticos",
+      balanceo: "neumaticos",
+      "alineacion y balanceo": "neumaticos",
+      bateria: "electrico",
+      baterias: "electrico",
+      embrague: "transmision",
+      direccion: "suspension",
+      pastillas: "frenos",
+      freno: "frenos",
+      escaner: "electronica",
+      scanner: "electronica",
+      "aire acondicionado": "climatizacion",
+      pintura: "carroceria",
+      latoneria: "carroceria",
+      enderezada: "carroceria",
+      mantenimiento: "prevencion",
+      "mantenimiento preventivo": "prevencion"
+    };
+    CATEGORY_KEYS = /* @__PURE__ */ new Map();
+    for (const c of serviceTaxonomy.categories) {
+      CATEGORY_KEYS.set(normalize(c.id), c.id);
+      CATEGORY_KEYS.set(normalize(c.name), c.id);
+      for (const part of c.name.split(/\s*\/\s*|\s+y\s+/))
+        if (part.trim().length >= 4)
+          CATEGORY_KEYS.set(normalize(part), c.id);
+    }
+    for (const [word, key2] of Object.entries(SYNONYMS))
+      CATEGORY_KEYS.set(word, key2);
     LocalMarketplaceError = class extends Error {
       code;
       constructor(code6) {
@@ -48501,7 +48541,7 @@ function matchService(text20) {
   const exact = SERVICES2.find((s) => s.id === f || fold22(s.name) === f);
   if (exact)
     return exact.id;
-  for (const [pattern, id3] of SYNONYMS)
+  for (const [pattern, id3] of SYNONYMS2)
     if (pattern.test(f))
       return id3;
   return SERVICES2.find((s) => fold22(s.name).includes(f) && f.length >= 5)?.id ?? null;
@@ -48558,7 +48598,7 @@ async function activeVehicle(conn, userId, includeAssigned = false) {
     fail17("VEHICLE_REQUIRED");
   return list7[0];
 }
-var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold22, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
+var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold22, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS2, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
 var init_vehicle_care_store = __esm({
   "packages/api/dist/infrastructure/messaging/vehicle-care-store.js"() {
     "use strict";
@@ -48614,7 +48654,7 @@ var init_vehicle_care_store = __esm({
     prefixOf3 = (code6) => `${code6.slice(2).toLowerCase()}%`;
     CARD_ACTIONS = ["createCard", "cardPreview", "claimCard", "declineCard", "listCards", "cancelCard", "revokeShop"];
     FLEET_ACTIONS = ["registerFleet", "fleetVehicle", "retireVehicle", "fleetInvite", "joinFleet", "removeFleetMember", "assignVehicle", "unassignVehicle", "fleetSummary", "fleetMembers", "fleetOverdue", "expense", "fuel", "ownerCosts", "costs", "proposeAgreement", "agreementAnswer", "endAgreement", "agreements", "scheduleVisit", "fleetLimit", "leaveFleet", "panelLink"];
-    SYNONYMS = [
+    SYNONYMS2 = [
       [/^(cambio de )?aceite|filtro de aceite/, "aceite_motor"],
       [/liquido de frenos/, "freno_liquido"],
       [/discos|rectificacion/, "freno_discos"],
