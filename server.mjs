@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='44a7e2d110dd18e5c0507809f01130929501c8c1'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='24c978cf503a9a6204d863a660f479827458bace'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -43707,9 +43707,9 @@ Para mandar uno a un taller con convenio: Agendar PLACA | K-XXXXXX | AAAA-MM-DD 
         const branches = await rows21(conn, "SELECT s.id, s.name, s.city, s.zone, s.userId, s.verificationStatus FROM `Shop` s JOIN `User` u ON u.id = s.userId WHERE s.ruc = ? AND u.deletedAt IS NULL ORDER BY s.city, s.name LIMIT 10", [ruc2]);
         if (!branches.length)
           fail7("SHOP_NOT_FOUND");
-        const fold27 = (v) => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
-        const wanted = branch ? fold27(branch) : "";
-        const matches = wanted ? branches.filter((b) => [b.city, b.zone, b.name].some((v) => fold27(v).includes(wanted))) : branches;
+        const fold28 = (v) => String(v ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+        const wanted = branch ? fold28(branch) : "";
+        const matches = wanted ? branches.filter((b) => [b.city, b.zone, b.name].some((v) => fold28(v).includes(wanted))) : branches;
         if (matches.length !== 1) {
           const list7 = (matches.length ? matches : branches).map((b) => `\u2022 ${b.name} (${b.city}${b.zone ? `, ${b.zone}` : ""})`).join("\n");
           return { userId, message: `${matches.length ? `El RUC ${ruc2} tiene ${matches.length} sucursales` : `Ninguna sucursal del RUC ${ruc2} coincide con \xAB${branch}\xBB`}:
@@ -47603,6 +47603,28 @@ Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, 
   }
 });
 
+// packages/api/dist/application/chat-account/named-vehicle.js
+function acceptsPlate(command) {
+  return VERBS2.includes(fold21(command.split("|")[0] ?? ""));
+}
+function withNamedVehicle(command, message2, vehicles) {
+  if (vehicles.length < 2 || !acceptsPlate(command))
+    return command;
+  const [head, ...rest] = command.split("|");
+  const id3 = vehicleNamedIn(message2, vehicles);
+  const plate2 = vehicles.find((v) => v.id === id3)?.plate;
+  return plate2 ? [`${head.trim()} ${plate2}`, ...rest.map((p) => p.trim())].join(" | ") : command;
+}
+var VERBS2, fold21;
+var init_named_vehicle = __esm({
+  "packages/api/dist/application/chat-account/named-vehicle.js"() {
+    "use strict";
+    init_contracts();
+    VERBS2 = ["ultimo servicio", "kilometraje", "sintoma", "alerta", "plan completo", "plan", "historial"];
+    fold21 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+  }
+});
+
 // packages/api/dist/infrastructure/messaging/local-agent-broker.js
 import { createHash as createHash8, randomBytes as randomBytes6 } from "node:crypto";
 function recognizedCommand(text20) {
@@ -47654,6 +47676,7 @@ var init_local_agent_broker = __esm({
     init_founder_store();
     init_auto_reply();
     init_confirmation();
+    init_named_vehicle();
     PROPOSED_ACTION = "HACER ESTO";
     data = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     digest2 = (s) => createHash8("sha256").update(s).digest("hex");
@@ -48165,7 +48188,12 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
               fail16("ACCOUNT_UNAVAILABLE");
             if (payload.orderThread)
               executeCommand = false;
-            const proposed = executeCommand && command !== null && command.trim() !== payload.message.trim() ? command.trim() : null;
+            let proposed = executeCommand && command !== null && command.trim() !== payload.message.trim() ? command.trim() : null;
+            if (proposed && user && acceptsPlate(proposed)) {
+              const found = await data(conn, "SELECT id, make, model, plate FROM `Vehicle` WHERE userId = ? AND deletedAt IS NULL", [String(user.id)]);
+              const own2 = Array.isArray(found) ? found : [];
+              proposed = withNamedVehicle(proposed, payload.message, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? ""), plate: v.plate ? String(v.plate) : null })));
+            }
             if (proposed && !(recognizedCommand(proposed) && (readOnlyCommand(proposed) || this.options.confirmWhatsApp && payload.channel === "whatsapp" && user)))
               fail16("COMMAND_MISMATCH");
             let commandText = proposed ?? payload.message;
@@ -48434,10 +48462,10 @@ function doneHint2(items) {
 function pickDone(open2, query, matchedId = null) {
   if (!open2.length)
     return { kind: "none" };
-  const q = query ? fold21(query) : "";
+  const q = query ? fold22(query) : "";
   if (!q)
     return open2.length === 1 ? { kind: "one", item: open2[0] } : { kind: "choose", items: [...open2] };
-  const found = open2.filter((i) => i.serviceId === matchedId || fold21(i.serviceName) === q || q.length >= 4 && fold21(i.serviceName).includes(q));
+  const found = open2.filter((i) => i.serviceId === matchedId || fold22(i.serviceName) === q || q.length >= 4 && fold22(i.serviceName).includes(q));
   if (found.length === 1)
     return { kind: "one", item: found[0] };
   if (found.length > 1)
@@ -48453,13 +48481,13 @@ function nextMilestone(item2) {
   const byDate = (item2.intervalMonths ?? null) !== null ? `en ${formatMonth(new Date(item2.dueDate))}` : null;
   return [byKm, byDate].filter(Boolean).join(" o ") || "sin fecha calculada";
 }
-var km3, fold21;
+var km3, fold22;
 var init_reminder_done = __esm({
   "packages/api/dist/application/panel/reminder-done.js"() {
     "use strict";
     init_recommendations();
     km3 = (n3, unit = "km") => `${Math.round(n3).toLocaleString("es-EC")} ${unit ?? "km"}`;
-    fold21 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold22 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   }
 });
 
@@ -48569,14 +48597,14 @@ var init_deferred_work = __esm({
 // packages/api/dist/infrastructure/messaging/vehicle-care-store.js
 import { createHash as createHash9, randomUUID as randomUUID28 } from "node:crypto";
 function matchService(text20) {
-  const f = fold22(text20);
-  const exact = SERVICES2.find((s) => s.id === f || fold22(s.name) === f);
+  const f = fold23(text20);
+  const exact = SERVICES2.find((s) => s.id === f || fold23(s.name) === f);
   if (exact)
     return exact.id;
   for (const [pattern, id3] of SYNONYMS2)
     if (pattern.test(f))
       return id3;
-  return SERVICES2.find((s) => fold22(s.name).includes(f) && f.length >= 5)?.id ?? null;
+  return SERVICES2.find((s) => fold23(s.name).includes(f) && f.length >= 5)?.id ?? null;
 }
 async function shopReport(conn, shopId, shopName, period, now = /* @__PURE__ */ new Date()) {
   const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 5));
@@ -48630,7 +48658,7 @@ async function activeVehicle(conn, userId, includeAssigned = false) {
     fail17("VEHICLE_REQUIRED");
   return list7[0];
 }
-var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold22, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS2, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
+var DIAGNOSIS_LINE, rows34, VehicleCareError, fail17, fold23, createHashLike, short4, prefixOf3, CARD_ACTIONS, FLEET_ACTIONS, SYNONYMS2, SERVICES2, serviceName2, ORDER_STATUS, SHOP_ORDER_STATUS, SHOP_ORDER_NEXT, repairNoticeKey, VehicleCareStore;
 var init_vehicle_care_store = __esm({
   "packages/api/dist/infrastructure/messaging/vehicle-care-store.js"() {
     "use strict";
@@ -48680,7 +48708,7 @@ var init_vehicle_care_store = __esm({
     fail17 = (code6) => {
       throw new VehicleCareError(code6);
     };
-    fold22 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
+    fold23 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     createHashLike = (text20) => createHash9("sha256").update(text20).digest("hex").slice(0, 12);
     short4 = (prefix, id3) => `${prefix}-${id3.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     prefixOf3 = (code6) => `${code6.slice(2).toLowerCase()}%`;
@@ -49322,7 +49350,7 @@ Lo agregu\xE9 a la atenci\xF3n de ${label5} y avisamos a los responsables de ${S
           }
           return { userId, message: `${diagnosis.message}
 
-Lo agregu\xE9 a la atenci\xF3n de tu ${label5}. Si quieres que un taller lo revise: Buscar servicio | ${fold22(diagnosis.systemLabel)} | ciudad | sector | ${command.description.slice(0, 60)}` };
+Lo agregu\xE9 a la atenci\xF3n de tu ${label5}. Si quieres que un taller lo revise: Buscar servicio | ${fold23(diagnosis.systemLabel)} | ciudad | sector | ${command.description.slice(0, 60)}` };
         }
         if (command.action === "reminders") {
           await conn.query("UPDATE `Vehicle` SET remindersOptIn = ?, updatedAt = CURRENT_TIMESTAMP(3) WHERE userId = ? AND fleetId IS NULL AND deletedAt IS NULL", [command.on, userId]);
@@ -49858,7 +49886,7 @@ ${summary ?? ""}`.trim());
           return { userId, message: `Propuesta enviada al due\xF1o: visita ${code6} para ${formatEcDateTime(at)}. Te avisaremos cuando responda.` };
         }
         await this.insertAlert(conn, String(vehicle.id), command.label, command.dueAt, command.dueKm, userId, shop.id);
-        await this.notifyOwner(conn, owner, String(vehicle.id), `shopalert:${String(vehicle.id)}:${fold22(command.label)}:${command.dueAt ?? command.dueKm}`, "care.alert", `\u{1F514} ${shop.name} program\xF3 un recordatorio para tu ${label5}: "${command.label}" ${command.dueAt ? `el ${(/* @__PURE__ */ new Date(`${command.dueAt}T12:00:00Z`)).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : `a los ${Number(command.dueKm).toLocaleString("es-EC")} km`}.`);
+        await this.notifyOwner(conn, owner, String(vehicle.id), `shopalert:${String(vehicle.id)}:${fold23(command.label)}:${command.dueAt ?? command.dueKm}`, "care.alert", `\u{1F514} ${shop.name} program\xF3 un recordatorio para tu ${label5}: "${command.label}" ${command.dueAt ? `el ${(/* @__PURE__ */ new Date(`${command.dueAt}T12:00:00Z`)).toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}` : `a los ${Number(command.dueKm).toLocaleString("es-EC")} km`}.`);
         return { userId, message: `Alerta creada para el ${label5}. El due\xF1o y tu taller la recibir\xE1n por WhatsApp cuando llegue el momento.` };
       }
       async budget(conn, userId, shop, command) {
@@ -116729,7 +116757,7 @@ function modelsForMake(make) {
 function vehicleSuggestions() {
   return initial;
 }
-var SRI_MODELS, OUTSIDE_SRI, fold23, MAKE_ALIASES2, makeKey, byMake, initial;
+var SRI_MODELS, OUTSIDE_SRI, fold24, MAKE_ALIASES2, makeKey, byMake, initial;
 var init_sri_vehicle_models2 = __esm({
   "packages/api/dist/domain/maintenance/sri-vehicle-models.js"() {
     "use strict";
@@ -116741,9 +116769,9 @@ var init_sri_vehicle_models2 = __esm({
       ["JAC", "JS2"],
       ["JAC", "JS3"]
     ];
-    fold23 = (v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase().replace(/\s+/g, " ");
+    fold24 = (v) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toUpperCase().replace(/\s+/g, " ");
     MAKE_ALIASES2 = { GWM: "GREAT WALL", VW: "VOLKSWAGEN" };
-    makeKey = (make) => MAKE_ALIASES2[fold23(make)] ?? fold23(make);
+    makeKey = (make) => MAKE_ALIASES2[fold24(make)] ?? fold24(make);
     byMake = /* @__PURE__ */ new Map();
     for (const m of SRI_MODELS) {
       const key2 = makeKey(m.make);
@@ -118371,7 +118399,7 @@ var init_navegacion = __esm({
 });
 
 // packages/api/dist/application/auth/code-request.js
-var phoneDigits, fold24, isCodeRequest, isHomeEntry, isSiteEntry;
+var phoneDigits, fold25, isCodeRequest, isHomeEntry, isSiteEntry;
 var init_code_request = __esm({
   "packages/api/dist/application/auth/code-request.js"() {
     "use strict";
@@ -118379,10 +118407,10 @@ var init_code_request = __esm({
       const d = phone.replace(/\D/g, "");
       return /^0\d{9}$/.test(d) ? `593${d.slice(1)}` : d;
     };
-    fold24 = (text20) => text20.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    isCodeRequest = (text20) => text20.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold24(text20)) && /automantpro/.test(fold24(text20));
-    isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold24(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold24(text20));
-    isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold24(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold24(text20)));
+    fold25 = (text20) => text20.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+    isCodeRequest = (text20) => text20.length <= 80 && /codigo de acceso|quiero entrar|conectar/.test(fold25(text20)) && /automantpro/.test(fold25(text20));
+    isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold25(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold25(text20));
+    isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold25(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold25(text20)));
   }
 });
 
@@ -125335,7 +125363,7 @@ function parseDirectoryImport(raw) {
   });
   return { items, errors };
 }
-var rows40, fold25, MAX_DIRECTORY_IMPORT, text7, entry, CONTACT, DirectoryStore;
+var rows40, fold26, MAX_DIRECTORY_IMPORT, text7, entry, CONTACT, DirectoryStore;
 var init_directory_store = __esm({
   "packages/api/dist/infrastructure/directory/directory-store.js"() {
     "use strict";
@@ -125343,7 +125371,7 @@ var init_directory_store = __esm({
     init_zod();
     init_apply();
     rows40 = async (c, sql, args = []) => (await c.query(sql, args))[0];
-    fold25 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+    fold26 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     MAX_DIRECTORY_IMPORT = 200;
     text7 = (min, max) => external_exports.string().trim().min(min).max(max);
     entry = external_exports.object({
@@ -125400,9 +125428,9 @@ var init_directory_store = __esm({
           return [];
         try {
           const list7 = await this.run(async (c) => (await rows40(c, "SELECT id,name,city,zone,services,source,active FROM `DirectoryShop` WHERE active=true AND city=? ORDER BY name LIMIT 500", [city])).map(_DirectoryStore.view));
-          const taken = new Set(registeredNames.map(fold25));
-          const z = fold25(zone);
-          return list7.filter((s) => !taken.has(fold25(s.name)) && (!opts.service || categoriesOf(s.services).includes(opts.service))).map((s) => ({ ...s, sameZone: Boolean(z) && fold25(s.zone ?? "") === z })).sort((x, y) => Number(y.sameZone) - Number(x.sameZone) || x.name.localeCompare(y.name, "es")).slice(0, limit);
+          const taken = new Set(registeredNames.map(fold26));
+          const z = fold26(zone);
+          return list7.filter((s) => !taken.has(fold26(s.name)) && (!opts.service || categoriesOf(s.services).includes(opts.service))).map((s) => ({ ...s, sameZone: Boolean(z) && fold26(s.zone ?? "") === z })).sort((x, y) => Number(y.sameZone) - Number(x.sameZone) || x.name.localeCompare(y.name, "es")).slice(0, limit);
         } catch (err4) {
           if (err4.code === "ER_NO_SUCH_TABLE")
             return [];
@@ -154718,8 +154746,8 @@ init_system_components();
 var CSV_MAX_ROWS = 500;
 var CSV_MAX_CHARS = 2e5;
 var clean3 = (v) => v.replace(/\s+/g, " ").trim();
-var fold26 = (v) => clean3(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-var COMPONENT_IDS2 = new Map(COMPONENT_SYSTEMS.flatMap((s) => s.components.flatMap((c) => [[c.id, c.id], [fold26(c.name), c.id]])));
+var fold27 = (v) => clean3(v).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+var COMPONENT_IDS2 = new Map(COMPONENT_SYSTEMS.flatMap((s) => s.components.flatMap((c) => [[c.id, c.id], [fold27(c.name), c.id]])));
 function splitLine(line2, sep) {
   const out = [];
   let cur = "", quoted2 = false;
@@ -154792,7 +154820,7 @@ function parseCatalogCsv(text20) {
       return void bad2("La marca debe tener de 2 a 60 caracteres.");
     if (model.length > 60)
       return void bad2("El modelo puede tener hasta 60 caracteres.");
-    const componentId = component ? COMPONENT_IDS2.get(fold26(component)) : void 0;
+    const componentId = component ? COMPONENT_IDS2.get(fold27(component)) : void 0;
     if (component && !componentId)
       return void bad2("El componente no est\xE1 en el plan. Escr\xEDbelo como en el plan, por ejemplo: Pastillas.");
     if ([partBrand, partCode, oemCode].some((v) => v.length > 60))
