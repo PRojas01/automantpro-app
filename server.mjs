@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9c9de2cefbcc4e55293622e109c3734eeda17905'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cbbd26fb5c85691f8cf0efbe3c3ef1b1274b9492'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -47599,6 +47599,7 @@ Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, 
       /** Comando que propuso el asistente a partir de lo que escribió la persona (cambia sus datos). */
       proposed: (command) => `Todav\xEDa no se hizo nada. Entend\xED que quieres: \xAB${command.trim()}\xBB.
 Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, o NO para dejarlo.`,
+      onVehicle: (vehicle) => `Se har\xE1 en tu ${vehicle}, que pasa a ser tu veh\xEDculo activo.`,
       cancelled: (command) => `Listo: no se hizo \xAB${command.trim()}\xBB.`,
       expired: (command) => `Pasaron m\xE1s de ${CONFIRMATION_MINUTES} minutos y no se hizo \xAB${command.trim()}\xBB. Si a\xFAn lo quieres, escr\xEDbelo de nuevo.`
     };
@@ -47612,13 +47613,17 @@ function acceptsPlate(command) {
 function namesAnyVehicle(text20, vehicles) {
   return vehicles.some((v) => vehicleNamedIn(text20, [v]) !== null);
 }
-function withNamedVehicle(command, message2, vehicles, previous = null) {
+function namedTarget(command, message2, vehicles, previous = null) {
   if (vehicles.length < 2 || !acceptsPlate(command))
-    return command;
+    return { command, select: null };
   const [head, ...rest] = command.split("|");
   const id3 = vehicleNamedIn(message2, vehicles) ?? (previous && !namesAnyVehicle(message2, vehicles) ? vehicleNamedIn(previous, vehicles) : null);
-  const plate2 = vehicles.find((v) => v.id === id3)?.plate;
-  return plate2 ? [`${head.trim()} ${plate2}`, ...rest.map((p) => p.trim())].join(" | ") : command;
+  const named = vehicles.find((v) => v.id === id3) ?? null;
+  if (!named)
+    return { command, select: null };
+  if (!named.plate)
+    return { command, select: named };
+  return { command: [`${head.trim()} ${named.plate}`, ...rest.map((p) => p.trim())].join(" | "), select: null };
 }
 var VERBS2, fold21;
 var init_named_vehicle = __esm({
@@ -48194,12 +48199,13 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             if (payload.orderThread)
               executeCommand = false;
             let proposed = executeCommand && command !== null && command.trim() !== payload.message.trim() ? command.trim() : null;
+            let select2 = null;
             if (proposed && user && acceptsPlate(proposed)) {
               const found = await data(conn, "SELECT id, make, model, plate FROM `Vehicle` WHERE userId = ? AND deletedAt IS NULL", [String(user.id)]);
               const own2 = Array.isArray(found) ? found : [];
               const prior2 = own2.length > 1 ? await data(conn, "SELECT q.payload FROM `LocalAgentReply` r JOIN `InboundWebhook` q ON q.wamid = r.wamid WHERE r.userId = ? AND r.wamid <> ? AND q.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 60 MINUTE) ORDER BY q.createdAt DESC LIMIT 1", [String(user.id), wamid]) : [];
               const priorPayload = Array.isArray(prior2) && prior2[0] ? typeof prior2[0].payload === "string" ? JSON.parse(prior2[0].payload) : prior2[0].payload : null;
-              proposed = withNamedVehicle(proposed, payload.message, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? ""), plate: v.plate ? String(v.plate) : null })), priorPayload?.message ? String(priorPayload.message) : null);
+              ({ command: proposed, select: select2 } = namedTarget(proposed, payload.message, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? ""), plate: v.plate ? String(v.plate) : null })), priorPayload?.message ? String(priorPayload.message) : null));
             }
             if (proposed && !(recognizedCommand(proposed) && (readOnlyCommand(proposed) || this.options.confirmWhatsApp && payload.channel === "whatsapp" && user)))
               fail16("COMMAND_MISMATCH");
@@ -48210,6 +48216,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
               if (!original || original.confirm?.state !== "pendiente" || original.confirm.userId !== user?.id)
                 fail16("NOT_FOUND");
               commandText = original.confirm.command ?? original.message;
+              if (original.confirm.vehicleId)
+                await conn.query("UPDATE `Vehicle` SET selectedAt = UTC_TIMESTAMP(3) WHERE id = ? AND userId = ? AND deletedAt IS NULL", [original.confirm.vehicleId, String(user.id)]);
               await conn.query("UPDATE `InboundWebhook` SET payload = JSON_SET(payload, '$.confirm.state', 'hecha') WHERE wamid = ?", [confirmedWamid]);
             }
             const action = this.options.confirmWhatsApp && !confirmedWamid && executeCommand && user && payload.channel === "whatsapp" && recognizedCommand(commandText) ? actionToConfirm(commandText) ?? (proposed && !readOnlyCommand(proposed) ? PROPOSED_ACTION : null) : null;
@@ -48229,7 +48237,11 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             }
             if (action) {
               message2 = action === PROPOSED_ACTION ? CONFIRMATION_MESSAGES.proposed(commandText) : CONFIRMATION_MESSAGES.ask(action, commandText);
-              const confirm = { userId: String(user.id), askedAt: Date.now(), state: "pendiente", ...proposed ? { command: proposed } : {} };
+              if (select2) {
+                const [head, ...tail] = message2.split("\n");
+                message2 = [head, CONFIRMATION_MESSAGES.onVehicle(`${select2.make} ${select2.model}`.trim()), ...tail].join("\n");
+              }
+              const confirm = { userId: String(user.id), askedAt: Date.now(), state: "pendiente", ...proposed ? { command: proposed } : {}, ...select2 ? { vehicleId: select2.id } : {} };
               await conn.query("UPDATE `InboundWebhook` SET payload = ? WHERE wamid = ?", [JSON.stringify({ ...payload, confirm }), wamid]);
             } else if (executed) {
             } else if (accountCommand?.action === "attachPhoto" && user && payload.channel === "whatsapp") {
