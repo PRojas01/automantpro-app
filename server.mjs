@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6a72ea017b9276f05845ac2102195bfb891803a4'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3a029951ed527cb36f3596c235a96d28235af2b8'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -47609,11 +47609,14 @@ Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, 
 function acceptsPlate(command) {
   return VERBS2.includes(fold21(command.split("|")[0] ?? ""));
 }
-function withNamedVehicle(command, message2, vehicles) {
+function namesAnyVehicle(text20, vehicles) {
+  return vehicles.some((v) => vehicleNamedIn(text20, [v]) !== null);
+}
+function withNamedVehicle(command, message2, vehicles, previous = null) {
   if (vehicles.length < 2 || !acceptsPlate(command))
     return command;
   const [head, ...rest] = command.split("|");
-  const id3 = vehicleNamedIn(message2, vehicles);
+  const id3 = vehicleNamedIn(message2, vehicles) ?? (previous && !namesAnyVehicle(message2, vehicles) ? vehicleNamedIn(previous, vehicles) : null);
   const plate2 = vehicles.find((v) => v.id === id3)?.plate;
   return plate2 ? [`${head.trim()} ${plate2}`, ...rest.map((p) => p.trim())].join(" | ") : command;
 }
@@ -48194,7 +48197,9 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
             if (proposed && user && acceptsPlate(proposed)) {
               const found = await data(conn, "SELECT id, make, model, plate FROM `Vehicle` WHERE userId = ? AND deletedAt IS NULL", [String(user.id)]);
               const own2 = Array.isArray(found) ? found : [];
-              proposed = withNamedVehicle(proposed, payload.message, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? ""), plate: v.plate ? String(v.plate) : null })));
+              const prior2 = own2.length > 1 ? await data(conn, "SELECT q.payload FROM `LocalAgentReply` r JOIN `InboundWebhook` q ON q.wamid = r.wamid WHERE r.userId = ? AND r.wamid <> ? AND r.createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 60 MINUTE) ORDER BY r.createdAt DESC LIMIT 1", [String(user.id), wamid]) : [];
+              const priorPayload = Array.isArray(prior2) && prior2[0] ? typeof prior2[0].payload === "string" ? JSON.parse(prior2[0].payload) : prior2[0].payload : null;
+              proposed = withNamedVehicle(proposed, payload.message, own2.map((v) => ({ id: String(v.id), make: String(v.make ?? ""), model: String(v.model ?? ""), plate: v.plate ? String(v.plate) : null })), priorPayload?.message ? String(priorPayload.message) : null);
             }
             if (proposed && !(recognizedCommand(proposed) && (readOnlyCommand(proposed) || this.options.confirmWhatsApp && payload.channel === "whatsapp" && user)))
               fail16("COMMAND_MISMATCH");
@@ -133803,7 +133808,7 @@ var init_readiness = __esm({
       LocalOffer: ["proposedAt", "businessUserId", "status"],
       NotificationOutbox: ["status", "attempts", "leaseToken", "lockedAt", "nextAttemptAt", "sentAt"]
     };
-    OPTIONAL_FLOW_TABLES = ["ShopRecontact", "AppointmentWaitlist"];
+    OPTIONAL_FLOW_TABLES = ["ShopRecontact", "AppointmentWaitlist", "AgentDraft"];
   }
 });
 
