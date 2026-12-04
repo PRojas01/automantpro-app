@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fa556ad28481bc09675019a998c83398ba842ee9'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4204a5f6465ffe3df9d9a147d74a1c11d7bce7a6'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -47557,10 +47557,20 @@ function actionToConfirm(command) {
   return ACTIONS.find(([pattern]) => pattern.test(text20))?.[1] ?? null;
 }
 function confirmationAnswer(message2) {
-  const text20 = fold20(String(message2 ?? "").slice(0, 20)).replace(/[.!¡¿?]+/g, "").trim();
-  return text20 === "si" || text20 === "no" ? text20 : null;
+  const raw = String(message2 ?? "");
+  if (raw.length > 40)
+    return null;
+  const words = fold20(raw).replace(/[^a-z0-9\s]+/g, " ").trim().split(/\s+/).filter(Boolean);
+  if (!words.length)
+    return null;
+  const all = (set) => words.every((w) => set.has(w));
+  if (words.some((w) => YES_LEAD.has(w)) && all(YES_WORDS) && !words.includes("no"))
+    return "si";
+  if (words.some((w) => NO_LEAD.has(w)) && all(NO_WORDS) && !words.includes("si"))
+    return "no";
+  return null;
 }
-var CONFIRMATION_MINUTES, fold20, ACTIONS, CONFIRMATION_MESSAGES;
+var CONFIRMATION_MINUTES, fold20, ACTIONS, YES_WORDS, YES_LEAD, NO_WORDS, NO_LEAD, CONFIRMATION_MESSAGES;
 var init_confirmation = __esm({
   "packages/api/dist/application/chat-account/confirmation.js"() {
     "use strict";
@@ -47577,6 +47587,10 @@ var init_confirmation = __esm({
       [/^(aceptar|acepto)\b/, "ACEPTAR"],
       [/^fecha entrega\b/, "CAMBIAR LA FECHA DE ENTREGA"]
     ];
+    YES_WORDS = /* @__PURE__ */ new Set(["si", "dale", "claro", "hazlo", "adelante", "confirmo", "listo", "perfecto", "porfa", "por", "favor", "gracias", "de", "acuerdo", "ok", "va", "esta", "bien", "hagalo", "procede", "que"]);
+    YES_LEAD = /* @__PURE__ */ new Set(["si", "dale", "claro", "hazlo", "adelante", "confirmo", "hagalo", "procede"]);
+    NO_WORDS = /* @__PURE__ */ new Set(["no", "gracias", "mejor", "cancela", "cancelar", "dejalo", "lo", "hagas", "haga", "por", "favor", "ya", "necesito", "nada"]);
+    NO_LEAD = /* @__PURE__ */ new Set(["no", "cancela", "cancelar", "dejalo"]);
     CONFIRMATION_MESSAGES = {
       ask: (action, command) => `Todav\xEDa no se hizo nada. Vas a ${action}: \xAB${command.trim()}\xBB. La otra parte lo ver\xE1.
 Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, o NO para dejarlo.`,
