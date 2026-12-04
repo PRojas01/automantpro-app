@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fcd22c46aee05aaa50de3f0a1a69a5ee12e458d1'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e9bcdfb25b6d049159c29c8cc0a796cb9025b580'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -47522,6 +47522,9 @@ var init_confirmation = __esm({
     CONFIRMATION_MESSAGES = {
       ask: (action, command) => `Todav\xEDa no se hizo nada. Vas a ${action}: \xAB${command.trim()}\xBB. La otra parte lo ver\xE1.
 Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, o NO para dejarlo.`,
+      /** Comando que propuso el asistente a partir de lo que escribió la persona (cambia sus datos). */
+      proposed: (command) => `Todav\xEDa no se hizo nada. Entend\xED que quieres: \xAB${command.trim()}\xBB.
+Responde S\xCD en los pr\xF3ximos ${CONFIRMATION_MINUTES} minutos para hacerlo, o NO para dejarlo.`,
       cancelled: (command) => `Listo: no se hizo \xAB${command.trim()}\xBB.`,
       expired: (command) => `Pasaron m\xE1s de ${CONFIRMATION_MINUTES} minutos y no se hizo \xAB${command.trim()}\xBB. Si a\xFAn lo quieres, escr\xEDbelo de nuevo.`
     };
@@ -47543,6 +47546,10 @@ function recognizedCommand(text20) {
     return false;
   }
 }
+function readOnlyCommand(text20) {
+  const folded = text20.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim().replace(/\s+/g, " ");
+  return /^(plan( completo)?( [a-z0-9-]{4,10})?|citas|invitaciones|ofertas|mis alertas|alertas|historial|mi taller|mi almacen|mis vehiculos|mis datos|ayuda|menu)$/.test(folded);
+}
 function welcomesNewContact(message2) {
   return !recognizedCommand(message2);
 }
@@ -47552,7 +47559,7 @@ function fail16(code6) {
 function signupLinks(site3 = (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/$/, "")) {
   return [`\u{1F697} Due\xF1o de veh\xEDculo: ${site3}/cuenta?perfil=dueno#crear`, `\u{1F527} Taller: ${site3}/cuenta?perfil=taller#crear`, `\u{1F4E6} Almac\xE9n de repuestos: ${site3}/cuenta?perfil=almacen#crear`].join("\n");
 }
-var data, digest2, BrokerError, SIGNUP_LINKS, WELCOME_MESSAGES, MysqlLocalAgentBroker;
+var PROPOSED_ACTION, data, digest2, BrokerError, SIGNUP_LINKS, WELCOME_MESSAGES, MysqlLocalAgentBroker;
 var init_local_agent_broker = __esm({
   "packages/api/dist/infrastructure/messaging/local-agent-broker.js"() {
     "use strict";
@@ -47575,6 +47582,7 @@ var init_local_agent_broker = __esm({
     init_founder_store();
     init_auto_reply();
     init_confirmation();
+    PROPOSED_ACTION = "HACER ESTO";
     data = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     digest2 = (s) => createHash8("sha256").update(s).digest("hex");
     BrokerError = class extends Error {
@@ -47918,8 +47926,10 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
         try {
           if (!expired && answer === "si")
             await this.complete(job.wamid, job.leaseToken, "", true, null, "local-agent.confirmed", String(asked.wamid));
-          else
-            await this.closeConfirmation(job, String(asked.wamid), expired ? "vencida" : "anulada", expired ? CONFIRMATION_MESSAGES.expired(original.message) : CONFIRMATION_MESSAGES.cancelled(original.message));
+          else {
+            const asked2 = original.confirm.command ?? original.message;
+            await this.closeConfirmation(job, String(asked.wamid), expired ? "vencida" : "anulada", expired ? CONFIRMATION_MESSAGES.expired(asked2) : CONFIRMATION_MESSAGES.cancelled(asked2));
+          }
         } catch (err4) {
           const code6 = err4?.code;
           if (typeof code6 === "string" && chatErrorCodes.includes(code6) && err4 instanceof Error)
@@ -48083,18 +48093,19 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
               fail16("ACCOUNT_UNAVAILABLE");
             if (payload.orderThread)
               executeCommand = false;
-            if (executeCommand && command !== null && command.trim() !== payload.message.trim())
+            const proposed = executeCommand && command !== null && command.trim() !== payload.message.trim() ? command.trim() : null;
+            if (proposed && !(recognizedCommand(proposed) && (readOnlyCommand(proposed) || this.options.confirmWhatsApp && payload.channel === "whatsapp" && user)))
               fail16("COMMAND_MISMATCH");
-            let commandText = payload.message;
+            let commandText = proposed ?? payload.message;
             if (confirmedWamid) {
               const [asked] = await data(conn, "SELECT payload FROM `InboundWebhook` WHERE wamid = ? AND phone = ? FOR UPDATE", [confirmedWamid, incoming.phone]);
               const original = typeof asked?.payload === "string" ? JSON.parse(asked.payload) : asked?.payload;
               if (!original || original.confirm?.state !== "pendiente" || original.confirm.userId !== user?.id)
                 fail16("NOT_FOUND");
-              commandText = original.message;
+              commandText = original.confirm.command ?? original.message;
               await conn.query("UPDATE `InboundWebhook` SET payload = JSON_SET(payload, '$.confirm.state', 'hecha') WHERE wamid = ?", [confirmedWamid]);
             }
-            const action = this.options.confirmWhatsApp && !confirmedWamid && executeCommand && user && payload.channel === "whatsapp" && recognizedCommand(commandText) ? actionToConfirm(commandText) : null;
+            const action = this.options.confirmWhatsApp && !confirmedWamid && executeCommand && user && payload.channel === "whatsapp" && recognizedCommand(commandText) ? actionToConfirm(commandText) ?? (proposed && !readOnlyCommand(proposed) ? PROPOSED_ACTION : null) : null;
             const execute = executeCommand && !action;
             const accountCommand = execute ? parseAccountCommand(commandText) : null;
             if (isInvalidAccountCommand(accountCommand))
@@ -48110,8 +48121,8 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
               }
             }
             if (action) {
-              message2 = CONFIRMATION_MESSAGES.ask(action, commandText);
-              const confirm = { userId: String(user.id), askedAt: Date.now(), state: "pendiente" };
+              message2 = action === PROPOSED_ACTION ? CONFIRMATION_MESSAGES.proposed(commandText) : CONFIRMATION_MESSAGES.ask(action, commandText);
+              const confirm = { userId: String(user.id), askedAt: Date.now(), state: "pendiente", ...proposed ? { command: proposed } : {} };
               await conn.query("UPDATE `InboundWebhook` SET payload = ? WHERE wamid = ?", [JSON.stringify({ ...payload, confirm }), wamid]);
             } else if (executed) {
             } else if (accountCommand?.action === "attachPhoto" && user && payload.channel === "whatsapp") {
