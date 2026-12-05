@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='30467462b28b8c5141500b457bc56cfcd9665cb7'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='241779c147340ef14b0283dda0d03b21ce42f0be'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -120072,7 +120072,7 @@ ${oscuro4(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
 }
 @media (max-width:480px){${PESO2} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO2} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
 @keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
-@keyframes amp-tope{0%{stroke-dasharray:0 277}45%{stroke-dasharray:207.3 277}100%{stroke-dasharray:161.7 277}}
+@keyframes amp-tope{0%{stroke-dasharray:.01 277}45%{stroke-dasharray:199.3 277}100%{stroke-dasharray:153.7 277}}
 @keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
 @keyframes amp-destello{0%{background-position:160% 0,0 0}35%,100%{background-position:-60% 0,0 0}}
 @keyframes amp-luz{0%,100%{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) brightness(1)}50%{filter:drop-shadow(0 16px 18px rgba(0,0,0,.45)) brightness(1.1)}}
@@ -120801,7 +120801,7 @@ header .acciones a.pill:hover{transform:translateY(-1px)}
 @keyframes amp-brillo{0%,82%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
 @keyframes amp-flujo{0%,100%{opacity:.35;transform:none}50%{opacity:1;transform:translateX(2px)}}
 @keyframes amp-barra{from{transform:scaleY(0)}}
-@keyframes amp-arco{from{stroke-dasharray:0 277}}
+@keyframes amp-arco{from{stroke-dasharray:.01 277}}
 @keyframes amp-barrido{0%{transform:translateY(-100%);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(100%);opacity:0}}
 @keyframes amp-enciende{0%{opacity:.25;filter:grayscale(1)}45%{opacity:1;filter:none}60%{opacity:.55}100%{opacity:1}}
 @keyframes amp-latido{0%,100%{box-shadow:0 0 0 3px var(--st-bg)}50%{box-shadow:0 0 0 6px var(--st-bg)}}
@@ -120968,11 +120968,12 @@ main details.gestionar>.menu{margin-top:8px}
   <p class="cap"><span>As\xED se ve el informe de tu veh\xEDculo</span><b>Ejemplo</b></p>
   <div class="estado">
   <svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="Puntaje del plan: 78 de 100">
-    <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-sunk)" stroke-width="8" stroke-dasharray="207.3 277" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    <circle cx="52" cy="52" r="44" fill="none" class="arco" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="161.7 277" transform="rotate(135 52 52)" stroke-linecap="round"/>
+    <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-ink)" stroke-opacity=".16" stroke-width="8" stroke-dasharray="199.3 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
+    <circle cx="52" cy="52" r="44" fill="none" class="arco" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="153.7 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
     ${tableroGauge(78)}
     <text class="valor" x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">78</text>
     <text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">de 100</text>
+    <text x="21" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">0</text><text x="83" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">100</text>
   </svg>
   <div><small>Estado del veh\xEDculo</small><b class="word">Atenci\xF3n</b><small>1 urgente \xB7 1 pronto \xB7 1 al d\xEDa</small></div>
   </div>
@@ -152692,14 +152693,15 @@ function svcCode(it){const plain=x=>String(x||'').normalize('NFD').replace(/[\u0
  let code=words.slice(0,3).map(w=>w.charAt(0)).join('');const last=words[words.length-1]||'gen';let i=1;while(code.length<3&&i<last.length)code+=last.charAt(i++);return c+'-'+(code||'GEN').toUpperCase();}
 function gauge(r){const total=r.items.length;const known=total-r.counts.sin_dato;const pct=Number.isFinite(r.score)?r.score:(known?Math.round(100*r.counts.al_dia/known):null);
  const worst=r.counts.urgente?'urgente':r.counts.pronto?'pronto':r.counts.sin_dato?'sin_dato':'al_dia';const color={urgente:'var(--c-bad)',pronto:'var(--c-warn)',al_dia:'var(--c-ok)',sin_dato:'var(--c-muted)'}[worst];
- const arc=207.3,val=pct===null?0:arc*pct/100;const g=h('span',{class:'gauge'});
+ const arc=207.3,val=pct===null||pct<=0?0:Math.max(.01,arc*Math.min(100,pct)/100-8);const g=h('span',{class:'gauge'});
  const NS='http://www.w3.org/2000/svg';const sv=(tag,attrs,txt)=>{const n=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=txt;return n;};
  const svg=sv('svg',{viewBox:'0 0 104 104',width:104,height:104,role:'img','aria-label':pct===null?'Sin datos':(Number.isFinite(r.score)?'Puntaje del plan: '+pct+' de 100':pct+' % de servicios al d\xEDa')});
  const ring={cx:52,cy:52,r:44,fill:'none','stroke-width':8,transform:'rotate(135 52 52)','stroke-linecap':'round'};
- svg.append(sv('circle',{...ring,stroke:'var(--c-sunk)','stroke-dasharray':arc+' 277'}));
- if(val>0)svg.append(sv('circle',{...ring,stroke:color,'stroke-dasharray':val.toFixed(1)+' 277'}));
+ svg.append(sv('circle',{...ring,stroke:'var(--c-ink)','stroke-opacity':.16,'stroke-dasharray':(arc-8)+' 277','stroke-dashoffset':-4}));
+ if(val>0)svg.append(sv('circle',{...ring,stroke:color,'stroke-dasharray':val.toFixed(2)+' 277','stroke-dashoffset':-4}));
  svg.append(sv('text',{x:52,y:58,'text-anchor':'middle','font-family':'ui-monospace,Menlo,Consolas,monospace','font-size':22,'font-weight':700,fill:'var(--c-ink)'},pct===null?'--':(Number.isFinite(r.score)?String(pct):pct+'%')));
  svg.append(sv('text',{x:52,y:76,'text-anchor':'middle','font-size':10,fill:'var(--c-muted)'},Number.isFinite(r.score)?'de 100':'al d\xEDa'));
+ svg.append(sv('text',{x:21,y:99,'text-anchor':'middle','font-size':8,fill:'var(--c-muted)'},'0'),sv('text',{x:83,y:99,'text-anchor':'middle','font-size':8,fill:'var(--c-muted)'},'100'));
  g.append(svg);
  const word={urgente:'Atenci\xF3n',pronto:'Pronto',al_dia:'Al d\xEDa',sin_dato:'Sin historial'}[worst];
  return h('div',{class:'scan'},g,h('div',{},h('small',{text:'Estado del plan'}),h('div',{class:'word',text:word}),h('small',{text:r.counts.urgente+' urgente \xB7 '+r.counts.pronto+' pronto \xB7 '+r.counts.al_dia+' al d\xEDa \xB7 '+r.counts.sin_dato+' sin dato'})));}
@@ -165246,9 +165248,9 @@ function serviceCode(name) {
 }
 function fleetGauge(okPct, cls) {
   const arc = 207.3;
-  const val = okPct === null ? 0 : arc * okPct / 100;
+  const val = okPct === null || okPct <= 0 ? 0 : Math.max(0.01, arc * Math.min(100, okPct) / 100 - 8);
   const color = cls === "bad" ? "var(--c-bad)" : cls === "warn" ? "var(--c-warn)" : "var(--c-ok)";
-  return `<svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="${okPct === null ? "Sin veh\xEDculos" : `${okPct} % de veh\xEDculos al d\xEDa`}"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-sunk)" stroke-width="8" stroke-dasharray="${arc} 277" transform="rotate(135 52 52)" stroke-linecap="round"/>${val > 0 ? `<circle cx="52" cy="52" r="44" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${val.toFixed(1)} 277" transform="rotate(135 52 52)" stroke-linecap="round"/>` : ""}<text x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">${okPct === null ? "--" : `${okPct}%`}</text><text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">al d\xEDa</text></svg>`;
+  return `<svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="${okPct === null ? "Sin veh\xEDculos" : `${okPct} % de veh\xEDculos al d\xEDa`}"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-ink)" stroke-opacity=".16" stroke-width="8" stroke-dasharray="${arc - 8} 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>${val > 0 ? `<circle cx="52" cy="52" r="44" fill="none" stroke="${color}" stroke-width="8" stroke-dasharray="${val.toFixed(2)} 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>` : ""}<text x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">${okPct === null ? "--" : `${okPct}%`}</text><text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">al d\xEDa</text><text x="21" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">0</text><text x="83" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">100</text></svg>`;
 }
 var PLAN_STATE = { urgente: "bad", pronto: "warn", sin_dato: "warn", al_dia: "ok" };
 function planSection2(list7) {
