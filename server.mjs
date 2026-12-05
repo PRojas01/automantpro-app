@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cbbd26fb5c85691f8cf0efbe3c3ef1b1274b9492'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='30467462b28b8c5141500b457bc56cfcd9665cb7'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -43248,33 +43248,7 @@ function parseSoatDate(value2, now = /* @__PURE__ */ new Date()) {
   const year3 = Number(m[1]);
   return year3 >= 2e3 && year3 <= ecMonthYear(now).year + 15 ? text20 : null;
 }
-function soatDaysLeft(expiresAt, now) {
-  const date2 = expiresAt === null || expiresAt === void 0 || expiresAt === "" ? null : parseSoatDate(expiresAt, now);
-  if (!date2)
-    return null;
-  const today = new Date(now.getTime() - 5 * 36e5).toISOString().slice(0, 10);
-  return { date: date2, daysLeft: Math.round((Date.parse(`${date2}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5) };
-}
-function soatNotice(vehicle, now, label5) {
-  if (!vehicle.remindersOptIn)
-    return null;
-  const left = soatDaysLeft(vehicle.soatExpiresAt, now);
-  if (!left || left.daysLeft > 30 || left.daysLeft < -7)
-    return null;
-  const stage = left.daysLeft > 7 ? "30" : left.daysLeft > 0 ? "7" : "0";
-  const when17 = left.daysLeft > 0 ? `vence el ${shownDate(left.date)} (${left.daysLeft === 1 ? "ma\xF1ana" : `en ${left.daysLeft} d\xEDas`})` : left.daysLeft === 0 ? `vence hoy (${shownDate(left.date)})` : `venci\xF3 el ${shownDate(left.date)}`;
-  return {
-    key: `soat:${vehicle.id}:${left.date}:${stage}`,
-    message: `\u{1F6E1}\uFE0F El SOAT de tu ${label5} ${when17}. Esta es la fecha que registraste en la ficha del veh\xEDculo: si lo renovaste, actual\xEDzala all\xED. Para dejar de recibir avisos: Alertas no`
-  };
-}
-function soatAlert(expiresAt, now) {
-  const left = soatDaysLeft(expiresAt, now);
-  if (!left || left.daysLeft > 30)
-    return null;
-  return { kind: "soat", title: "SOAT", detail: left.daysLeft < 0 ? `Venci\xF3 el ${shownDate(left.date)}` : left.daysLeft === 0 ? "Vence hoy" : `Vence el ${shownDate(left.date)} (${left.daysLeft} ${left.daysLeft === 1 ? "d\xEDa" : "d\xEDas"})`, state: left.daysLeft <= 7 ? "urgente" : "pronto", when: "" };
-}
-var NATIONAL_RTV_CALENDAR, RTV_CALENDARS, MONTH_NAMES, fold13, shownDate;
+var NATIONAL_RTV_CALENDAR, RTV_CALENDARS, MONTH_NAMES, fold13;
 var init_rtv_calendar = __esm({
   "packages/api/dist/application/panel/rtv-calendar.js"() {
     "use strict";
@@ -43286,7 +43260,6 @@ var init_rtv_calendar = __esm({
     };
     MONTH_NAMES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
     fold13 = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
-    shownDate = (iso5) => `${iso5.slice(8, 10)}/${iso5.slice(5, 7)}/${iso5.slice(0, 4)}`;
   }
 });
 
@@ -121021,7 +120994,7 @@ main details.gestionar>.menu{margin-top:8px}
   <section class="details" aria-labelledby="alerts-title">
     <h3 id="alerts-title">Alertas</h3>
     <ul>
-      <li class="warn"><span class="led"></span><span>RTV y matr\xEDcula \xB7 noviembre (placa terminada en <span class="num">0</span>). El valor de la matr\xEDcula incluye el SOAT.</span><span class="pill">Pronto</span></li>
+      <li class="warn"><span class="led"></span><span>RTV y matr\xEDcula \xB7 noviembre (placa terminada en <span class="num">0</span>).</span><span class="pill">Pronto</span></li>
       <li class="warn"><span class="led"></span><span>Alerta programada \xB7 Revisi\xF3n de frenos a los <span class="num">86 000</span> km</span><span class="pill">Pronto</span></li>
       <li class="bad"><span class="led"></span><span>Responde Hecho cuando cambies el aceite</span><span class="pill">Urgente</span></li>
     </ul>
@@ -121840,7 +121813,7 @@ var init_preferences = __esm({
   "packages/api/dist/application/notifications/preferences.js"() {
     "use strict";
     NOTICE_GROUPS = [
-      { key: "maintenance", column: "notifyMaintenance", label: "Recordatorios de mantenimiento", help: "Servicios por vencer, revisi\xF3n t\xE9cnica, SOAT y avisos de tu taller.", kinds: ["care.reminder", "care.rtv", "care.soat", "care.recontact"] },
+      { key: "maintenance", column: "notifyMaintenance", label: "Recordatorios de mantenimiento", help: "Servicios por vencer, revisi\xF3n t\xE9cnica y matr\xEDcula, y avisos de tu taller.", kinds: ["care.reminder", "care.rtv", "care.soat", "care.recontact"] },
       { key: "deadlines", column: "notifyDeadlines", label: "Avisos de plazo", help: "Cuando algo espera tu respuesta y se acerca su plazo.", kinds: ["plazo.aviso"] },
       { key: "offers", column: "notifyOffers", label: "Novedades de ofertas", help: "Ofertas nuevas de talleres y almacenes a tus solicitudes.", kinds: ["local.offer"] }
     ];
@@ -152583,7 +152556,7 @@ if(r.next&&s.editor==='dueno')top.push(btn('Agendar '+r.next.serviceName.toLower
  // Un solo bloque (26/11/2026): niveles y marcado arriba, el sistema elegido con todo su plan y sus componentes, y el pie.
  const unit=h('div',{class:'sec-fic plan-unit',id:'plan-'+s.id},scan,...top,next,det,next.footer||h('span',{}));b.append(unit);show();
  b.append(notice);const more=h('details',{class:'informe-mas'},h('summary',{text:'M\xE1s del veh\xEDculo: datos, alertas, otros servicios e inspecci\xF3n'}));
- const USO={urbano:'Urbano',carretera:'Carretera',severo:'Severo'};const data=h('div',{class:'sec-fic'},fold('Datos del veh\xEDculo',[[s.make,s.model,s.year].filter(Boolean).join(' '),s.plate||'Sin placa',km(s.km),USO[s.usageProfile]].filter(Boolean).join(' \xB7 '),sheetData(s,reload),soatEditor(s,reload)));
+ const USO={urbano:'Urbano',carretera:'Carretera',severo:'Severo'};const data=h('div',{class:'sec-fic'},fold('Datos del veh\xEDculo',[[s.make,s.model,s.year].filter(Boolean).join(' '),s.plate||'Sin placa',km(s.km),USO[s.usageProfile]].filter(Boolean).join(' \xB7 '),sheetData(s,reload)));
  const al=h('div',{class:'sec-fic'},h('h3',{text:'Alertas'}));if(s.alerts&&s.alerts.length){const ul=h('ul',{});for(const a of s.alerts)ul.append(h('li',{class:SHEET_ST[a.state]||'sd'},h('span',{class:'led'}),h('span',{},a.title,h('span',{class:'when',text:a.detail})),h('span',{class:'pill',text:STATE_NAME[a.state]||'Sin dato'})));al.append(ul);}else al.append(h('p',{class:'note',text:'Sin alertas.'}));
  const known=new Set(r.items.map(i=>i.serviceId));const extra=[...(s.otros||[]),...(s.planServices||[]).filter(p=>!known.has(p.serviceId)).map(p=>({serviceId:p.serviceId,serviceName:p.serviceName,categoryName:'',state:'sin_dato',label:p.override&&p.override.disabled?'No aplica a este veh\xEDculo':'',detail:p.reason||''}))];const own=fold('Otros servicios',extra.length?(extra.length===1?'1 servicio':extra.length+' servicios'):'Agrega los tuyos');if(extra.length){const ul=h('ul',{});for(const it of extra)ul.append(...svcRow(s,it,reload));own.append(ul);}if(s.editor!=='conductor')own.append(btn('Agregar servicio propio','ghost',()=>{const f=h('form',{class:'acts'});const name=h('input',{type:'text',maxlength:'100',required:true,placeholder:'Nombre del servicio','aria-label':'Nombre del servicio'});const k=h('input',{type:'number',min:'500',max:'100000',placeholder:'Cada cu\xE1ntos km','aria-label':'Intervalo en km'});const m=h('input',{type:'number',min:'1',max:'60',placeholder:'Cada cu\xE1ntos meses','aria-label':'Intervalo en meses'});f.append(name,k,m,h('button',{class:'primary'},'Agregar'));f.onsubmit=e=>{e.preventDefault();if(!k.value&&!m.value){status('Indica km o meses.');return;}api('/pilot/plan-overrides',{method:'POST',body:JSON.stringify({vehicleId:s.id,serviceId:'custom-'+crypto.randomUUID(),customName:name.value.trim(),intervalKm:k.value?Number(k.value):null,intervalMonths:m.value?Number(m.value):null,disabled:false,nota:''})}).then(reload).catch(err=>status(err.message));};own.append(f);}));
  const ins=inspectionCard(s.inspection,Boolean(s.checklist));ins.classList.add('sec-fic');ins.classList.remove('pcard');if(s.checklist){const open=btn('Registrar inspecci\xF3n','primary',()=>{open.replaceWith(inspectionForm(s,reload));});ins.append(open);}const forms=typeof shopFormsBlock==='function'?shopFormsBlock(s):null;more.append(data,al,...(extra.length||s.editor!=='conductor'?[own]:[]),ins,...(forms?[forms]:[]));b.append(more);return b;}
@@ -159038,11 +159011,6 @@ var PilotPanelStore = class {
   async vehicleAlerts(conn, chosen, recommendations) {
     const alerts = [];
     {
-      const soat = soatAlert(chosen.soatExpiresAt, /* @__PURE__ */ new Date());
-      if (soat)
-        alerts.push(soat);
-    }
-    {
       const plate2 = chosen.plate ? String(chosen.plate) : null;
       if (plate2) {
         const month = rtvMonth(plate2, chosen.city);
@@ -164323,9 +164291,6 @@ var VehicleReminders = class {
         const rtv = rtvNotice({ id: String(vehicle.id), plate: vehicle.plate ? String(vehicle.plate) : null, remindersOptIn: Boolean(vehicle.remindersOptIn), city: vehicle.ownerCity ? String(vehicle.ownerCity) : null }, now, `${vehicle.make} ${vehicle.model} ${vehicle.year}`);
         if (rtv && await this.notify(conn, owner, rtv.key, rtv.message, "care.rtv"))
           rtvReminders++;
-        const soat = soatNotice({ id: String(vehicle.id), remindersOptIn: Boolean(vehicle.remindersOptIn), soatExpiresAt: vehicle.soatExpiresAt }, now, `${vehicle.make} ${vehicle.model} ${vehicle.year}`);
-        if (soat && await this.notify(conn, owner, soat.key, soat.message, "care.soat"))
-          rtvReminders++;
         if (!levels.has(owner))
           levels.set(owner, await vehicleLevel(conn, vehicle));
         const due = dueItems(planItemsFor(await this.care.planVehicle(conn, vehicle), levels.get(owner)));
@@ -165248,20 +165213,6 @@ init_fleet_access();
 init_fleet_store();
 init_workflow();
 import { randomBytes as randomBytes25 } from "node:crypto";
-
-// packages/api/dist/interfaces/fleet-panel/soat.js
-init_rtv_calendar();
-init_page();
-init_fleet_store();
-function soatSection(vehicles, now) {
-  const items = vehicles.flatMap((v) => {
-    const alert = soatAlert(v.soatExpiresAt, now);
-    return alert ? [`<li class="${alert.state === "urgente" ? "bad" : "warn"}"><span class="led"></span><b class="mono">${escapeHtml(unitLabel(v))}</b> \xB7 SOAT: ${escapeHtml(alert.detail)}</li>`] : [];
-  });
-  return items.length ? `<section class="card" id="soat"><h2>SOAT por vencer o vencido</h2><ul>${items.join("")}</ul><p class="muted">La fecha la escribe quien administra cada veh\xEDculo; AutoMantPro no la deduce.</p></section>` : "";
-}
-
-// packages/api/dist/interfaces/fleet-panel/index.js
 var rows66 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km7 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
@@ -165355,7 +165306,6 @@ ${SISTEMA}header .logo-img.logo-oscuro{display:none!important}header .logo-img.l
 <section class="tiles" id="resumen" aria-label="Resumen"><div class="tile gauge">${fleetGauge(list7.length ? Math.round(100 * upToDate / list7.length) : null, overdue ? "bad" : unknown || soon ? "warn" : "ok")}<div><span class="muted">Estado de la flota</span><strong>${!list7.length ? "Sin veh\xEDculos" : overdue ? "Atenci\xF3n" : unknown ? "Sin historial" : soon ? "Pronto" : "Al d\xEDa"}</strong><span class="muted">${list7.length} veh\xEDculos</span></div></div><div class="tile ${upToDate ? "ok" : "idle"}"><b>${upToDate}</b><span class="kh"><span class="led"></span>Al d\xEDa</span></div><div class="tile ${soon ? "warn" : "idle"}"><b>${soon}</b><span class="kh"><span class="led"></span>Por vencer</span></div><div class="tile ${unknown ? "warn" : "idle"}"><b>${unknown}</b><span class="kh"><span class="led"></span>Sin historial</span></div><div class="tile ${overdue ? "bad" : "idle"}"><b>${overdue}</b><span class="kh"><span class="led"></span>Vencidos</span></div><div class="tile"><b>${inShop}</b><span class="kh">En taller</span></div><div class="tile"><b>${esc(formatUsd2(cost))}</b><span class="kh">Costo del mes</span></div><div class="tile"><b>${kms > 0 ? esc(formatUsd2(cost / kms)) : "\u2014"}</b><span class="kh">USD por km (${esc(km7(kms))})</span></div></section>
 <section class="card" id="vehiculos"><h2>Veh\xEDculos</h2><div class="scroll"><table><thead><tr><th>Unidad</th><th>Veh\xEDculo</th><th class="num">Km</th><th>Conductor</th><th>Estado</th><th>Servicios</th><th>Pr\xF3ximo servicio</th><th>En taller</th><th class="num">Costo mes</th><th class="num">USD/km</th></tr></thead><tbody>${list7.map(row2).join("") || `<tr><td colspan="10" class="muted">Todav\xEDa no hay veh\xEDculos. Agr\xE9galos por WhatsApp: Veh\xEDculo flota | placa | clase | combustible | marca | modelo | a\xF1o | km</td></tr>`}</tbody></table></div><p><a class="button" href="${esc(csvHref)}">Descargar CSV</a></p></section>
 <section class="card" id="alertas"><h2>Alertas de la flota</h2><ul>${list7.flatMap((v) => [v.overdue.length ? `<li class="bad"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 Servicios vencidos: ${esc(v.overdue.map((o) => o.serviceName).join(", "))}</li>` : "", v.rtvMonth !== null && v.rtvMonth === new Date(data5.generatedAt.getTime() - 5 * 36e5).getUTCMonth() + 1 ? `<li class="bad"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 RTV y matr\xEDcula este mes; fecha referencial, confirma en la ANT o en tu agencia de matriculaci\xF3n</li>` : "", v.inShop ? `<li class="warn"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 ${esc(v.inShop)}</li>` : ""]).concat(unknown ? [`<li class="warn"><span class="led"></span>${unknown} veh\xEDculo${unknown === 1 ? "" : "s"} sin historial: registra su \xFAltimo servicio para saber cu\xE1ndo le toca el pr\xF3ximo.</li>`] : [], soon ? [`<li class="warn"><span class="led"></span>${soon} veh\xEDculo${soon === 1 ? "" : "s"} con servicios por vencer.</li>`] : []).filter(Boolean).join("") || `<li class="muted">Sin alertas para la flota.</li>`}</ul></section>
-${soatSection(list7, data5.generatedAt)}
 ${planSection2(list7)}
 <div class="two"><section class="card" id="costos"><h2>Costos de los \xFAltimos meses</h2>${data5.months.length ? `<div class="bars">${data5.months.map((m) => `<div class="bar"><div>${esc(m.month)}</div><div><span class="w${Math.max(1, Math.round(m.total / maxMonth * 20)) * 5}"></span></div><div class="num">${esc(formatUsd2(m.total))}</div></div>`).join("")}</div>` : `<p class="muted">Sin gastos registrados. Llegan al cerrar \xF3rdenes en AutoMantPro o con: Gasto PLACA | concepto | USD</p>`}${data5.systemCosts?.length ? `<h3>Mantenimiento por sistema (12 meses)</h3><p class="muted">Solo los servicios del plan que tienen costo anotado.</p><ul>${data5.systemCosts.map((c) => `<li>${esc(c.system)} \xB7 ${esc(formatUsd2(c.total))}</li>`).join("")}</ul>` : ""}</section>
 <section class="card" id="personas"><h2>Personas y talleres</h2><ul>${data5.members.map((m) => `<li>${esc(m.name)} \xB7 ${esc(roleName[String(m.role)] ?? m.role)}${m.status === "invited" ? " (invitado)" : ""}</li>`).join("") || `<li class="muted">Sin conductores todav\xEDa.</li>`}</ul><h2 class="gap">Talleres con convenio</h2><ul>${data5.agreements.map((a) => `<li>${esc(a.name)} (${esc(a.city)})${Number(a.ratingAvg) ? ` \xB7 ${esc(Number(a.ratingAvg))}/5` : ""}</li>`).join("") || `<li class="muted">Sin convenios. Por WhatsApp: Convenio | RUC del taller</li>`}</ul></section></div>
