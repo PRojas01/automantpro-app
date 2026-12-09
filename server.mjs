@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='520f675c48b520746ca4d2f89d44597dd5da5008'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d4403b8481489c6e6e3f851417c8efd32426b205'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -23375,6 +23375,28 @@ var init_walkin_statements = __esm({
   }
 });
 
+// packages/api/dist/application/messaging/whatsapp-format.js
+var waSafe, wrap, waBold, waItalic, waCode, waBlock, waBullets, waNumbered, waTitle, waField, waJoin;
+var init_whatsapp_format = __esm({
+  "packages/api/dist/application/messaging/whatsapp-format.js"() {
+    "use strict";
+    waSafe = (text20) => String(text20 ?? "").replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
+    wrap = (mark, text20) => {
+      const inner = String(text20 ?? "").trim();
+      return inner ? `${mark}${inner}${mark}` : "";
+    };
+    waBold = (text20) => wrap("*", text20);
+    waItalic = (text20) => wrap("_", text20);
+    waCode = (text20) => wrap("`", text20);
+    waBlock = (text20) => wrap("```", text20);
+    waBullets = (items) => items.map((i) => `- ${i}`).join("\n");
+    waNumbered = (items) => items.map((i, n3) => `${n3 + 1}. ${i}`).join("\n");
+    waTitle = (emoji, text20) => `${emoji} ${waBold(text20)}`;
+    waField = (emoji, label5, value2) => `${emoji} ${waBold(`${label5}:`)} ${String(value2 ?? "")}`;
+    waJoin = (...blocks) => blocks.filter((b) => !!b).join("\n\n");
+  }
+});
+
 // packages/api/dist/application/work-orders/workflow.js
 function parseAmount(input) {
   if (typeof input !== "string")
@@ -23397,27 +23419,16 @@ function itemsTotal(items) {
   return Math.round(items.reduce((sum, item2) => sum + lineTotal(item2), 0) * 100) / 100;
 }
 function itemLines(items) {
-  return items.map((i) => {
+  return waBullets(items.map((i) => {
     const quantity = i.quantity !== 1 ? ` x${String(i.quantity).replace(".", ",")}` : "";
-    const brand = i.brand ? ` (${i.brand})` : "";
-    return `\u2022 ${i.kind === "mano_obra" ? "Mano de obra: " : i.kind === "insumo" ? "Insumo: " : ""}${i.description}${brand}${quantity} \u2014 ${formatUsd2(lineTotal(i))}`;
-  }).join("\n");
+    const brand = i.brand ? ` (${waSafe(i.brand)})` : "";
+    return `${i.kind === "mano_obra" ? "Mano de obra: " : i.kind === "insumo" ? "Insumo: " : ""}${waSafe(i.description)}${brand}${quantity} \u2014 ${waBold(formatUsd2(lineTotal(i)))}`;
+  }));
 }
 function quoteMessage(o, items) {
-  const diagnosis = o.diagnosis ? `
-\u{1F50E} Diagn\xF3stico: ${o.diagnosis}` : "";
-  return `\u{1F9FE} Presupuesto ${workOrderCode(o.number)} \u2014 ${o.shopName}
-\u{1F697} ${vehicleText(o)}${diagnosis}
-
-${itemLines(items)}
-
-Total: ${formatUsd2(itemsTotal(items))}
-
-Responde:
-1) \u2705 Apruebo
-2) \u274C No apruebo (cu\xE9ntame el motivo)
-
-El taller no har\xE1 ning\xFAn trabajo con costo sin tu aprobaci\xF3n.`;
+  return waJoin(`${waTitle("\u{1F9FE}", `Presupuesto ${workOrderCode(o.number)}`)} \u2014 ${waSafe(o.shopName)}`, [waField("\u{1F697}", "Veh\xEDculo", vehicleText(o)), o.diagnosis ? waField("\u{1F50E}", "Diagn\xF3stico", o.diagnosis) : null].filter(Boolean).join("\n"), itemLines(items), `\u{1F4B0} ${waBold("Total:")} ${waBold(formatUsd2(itemsTotal(items)))}`, `\u{1F449} ${waBold("Responde con un n\xFAmero:")}
+1. \u2705 Apruebo
+2. \u274C No apruebo (cu\xE9ntame el motivo)`, waItalic("El taller no har\xE1 ning\xFAn trabajo con costo sin tu aprobaci\xF3n."));
 }
 function ownerWorkOrderMessage(o, items) {
   const code6 = workOrderCode(o.number);
@@ -23425,45 +23436,38 @@ function ownerWorkOrderMessage(o, items) {
     case "presupuesto_enviado":
       return quoteMessage(o, items);
     case "aprobado":
-      return `\u2705 Registramos tu aprobaci\xF3n del presupuesto ${code6} por ${formatUsd2(o.total)}.
-El taller ${o.shopName} empieza el trabajo en tu ${o.vehicleLabel}.`;
+      return waJoin(waTitle("\u2705", "Aprobaci\xF3n registrada"), `Presupuesto ${waBold(code6)} por ${waBold(formatUsd2(o.total))}.
+El taller ${waBold(waSafe(o.shopName))} empieza el trabajo en tu ${waSafe(o.vehicleLabel)}.`);
     case "rechazado":
-      return `Registramos que no apruebas el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.
-\xBFQuieres que el taller te proponga otra opci\xF3n?`;
+      return waJoin(waTitle("\u{1F4DD}", "Presupuesto no aprobado"), `Registramos que no apruebas el presupuesto ${waBold(code6)}.${o.rejectionReason ? `
+${waField("\u{1F4AC}", "Motivo", o.rejectionReason)}` : ""}`, "\xBFQuieres que el taller te proponga otra opci\xF3n?");
     case "en_ejecucion":
-      return `\u{1F527} Tu ${o.vehicleLabel} est\xE1 en trabajo en ${o.shopName} (${code6}). Te aviso apenas est\xE9 listo.`;
+      return waJoin(waTitle("\u{1F527}", "Tu veh\xEDculo est\xE1 en trabajo"), `${waSafe(o.vehicleLabel)} en ${waBold(waSafe(o.shopName))} (${code6}).`, waItalic("Te aviso apenas est\xE9 listo."));
     case "esperando_repuesto":
-      return `\u23F3 Estamos esperando un repuesto para tu ${o.vehicleLabel} (${code6}). Te aviso cuando el trabajo contin\xFAe.`;
+      return waJoin(waTitle("\u23F3", "Esperando un repuesto"), `Para tu ${waSafe(o.vehicleLabel)} (${code6}).`, waItalic("Te aviso cuando el trabajo contin\xFAe."));
     case "cerrada": {
-      const lines = [
-        `\u{1F3C1} Trabajo terminado \u2014 ${code6}`,
-        `\u{1F527} ${o.shopName}`,
-        `\u{1F697} ${vehicleText(o)}${o.exitKm !== null ? ` \xB7 ${km(o.exitKm)}` : ""}`,
-        "",
-        itemLines(items),
-        "",
-        `Total: ${formatUsd2(o.total)}`
-      ];
-      if (o.warrantyDays)
-        lines.push(`\u{1F6E1}\uFE0F Garant\xEDa: ${o.warrantyDays} d\xEDas`);
-      if (o.nextService)
-        lines.push(`\u{1F4C5} Pr\xF3ximo servicio: ${o.nextService}`);
-      lines.push("", "\xBFC\xF3mo te fue? Califica el servicio del 1 al 5.");
-      return lines.join("\n");
+      const card2 = [
+        waField("\u{1F527}", "Taller", waSafe(o.shopName)),
+        waField("\u{1F697}", "Veh\xEDculo", `${vehicleText(o)}${o.exitKm !== null ? ` \xB7 ${km(o.exitKm)}` : ""}`),
+        o.warrantyDays ? waField("\u{1F6E1}\uFE0F", "Garant\xEDa", `${o.warrantyDays} d\xEDas`) : null,
+        o.nextService ? waField("\u{1F4C5}", "Pr\xF3ximo servicio", o.nextService) : null
+      ].filter(Boolean).join("\n");
+      return waJoin(waTitle("\u{1F3C1}", `Trabajo terminado \u2014 ${code6}`), card2, itemLines(items), `\u{1F4B0} ${waBold("Total:")} ${waBold(formatUsd2(o.total))}`, `\u2B50 \xBFC\xF3mo te fue? Califica el servicio del ${waBold("1 al 5")}.`);
     }
     case "cancelada":
-      return `La orden ${code6} en ${o.shopName} fue cancelada${o.cancelReason ? `: ${o.cancelReason}` : ""}.`;
+      return waJoin(waTitle("\u274C", "Orden cancelada"), `La orden ${waBold(code6)} en ${waBold(waSafe(o.shopName))} fue cancelada.${o.cancelReason ? `
+${waField("\u{1F4AC}", "Motivo", o.cancelReason)}` : ""}`);
     default:
-      return `\u{1F4CB} Recibimos tu ${o.vehicleLabel} en ${o.shopName}${o.intakeKm !== null ? ` con ${km(o.intakeKm)}` : ""} (${code6}).
-Te enviaremos el presupuesto antes de hacer cualquier trabajo.`;
+      return waJoin(waTitle("\u{1F4CB}", "Recibimos tu veh\xEDculo"), `${waSafe(o.vehicleLabel)} en ${waBold(waSafe(o.shopName))}${o.intakeKm !== null ? ` con ${km(o.intakeKm)}` : ""} (${code6}).`, waItalic("Te enviaremos el presupuesto antes de hacer cualquier trabajo."));
   }
 }
 function shopWorkOrderMessage(o) {
   const code6 = workOrderCode(o.number);
   if (o.status === "aprobado")
-    return `\u2705 El cliente aprob\xF3 el presupuesto ${code6} por ${formatUsd2(o.total)}. Puedes iniciar el trabajo.`;
+    return waJoin(waTitle("\u2705", "Presupuesto aprobado"), `El cliente aprob\xF3 el presupuesto ${waBold(code6)} por ${waBold(formatUsd2(o.total))}.`, "Puedes iniciar el trabajo.");
   if (o.status === "rechazado")
-    return `\u274C El cliente no aprob\xF3 el presupuesto ${code6}${o.rejectionReason ? `: ${o.rejectionReason}` : ""}.`;
+    return waJoin(waTitle("\u274C", "Presupuesto no aprobado"), `El cliente no aprob\xF3 el presupuesto ${waBold(code6)}.${o.rejectionReason ? `
+${waField("\u{1F4AC}", "Motivo", o.rejectionReason)}` : ""}`);
   return null;
 }
 function historyDescription(o, items) {
@@ -23480,6 +23484,7 @@ var WORK_ORDER_LABELS, WORK_ORDER_TRANSITIONS, EDITABLE_STATUSES, OPEN_STATUSES,
 var init_workflow = __esm({
   "packages/api/dist/application/work-orders/workflow.js"() {
     "use strict";
+    init_whatsapp_format();
     WORK_ORDER_LABELS = {
       recepcion: "Recepci\xF3n",
       presupuesto_enviado: "Presupuesto enviado",
@@ -38040,21 +38045,21 @@ function formatPlanWhatsApp(ctx) {
   if (plan2.lastReadingDaysAgo !== null) {
     readingSuffix = plan2.lastReadingDaysAgo === 0 ? " (actualizado hoy)" : ` (actualizado hace ${plan2.lastReadingDaysAgo} d\xEDas)`;
   }
-  const header = `${ctx.label} \xB7 ${formatReading(plan2.odometerKm, plan2.unit)}${readingSuffix}`;
+  const header = `${waBold(ctx.label)} \xB7 ${formatReading(plan2.odometerKm, plan2.unit)}${readingSuffix}`;
   const vencidos = plan2.items.filter((i) => i.status === "vencido");
   const sinRegistro = plan2.items.filter((i) => i.status === "sin_registro");
   const proximos = plan2.items.filter((i) => i.status === "proximo");
   const alDia = plan2.items.filter((i) => i.status === "al_dia");
   const blocks = [];
   if (ctx.corrective?.length) {
-    blocks.push("\u{1F6E0}\uFE0F Atenci\xF3n por s\xEDntomas reportados");
+    blocks.push(waBold("\u{1F6E0}\uFE0F Atenci\xF3n por s\xEDntomas reportados"));
     for (const line2 of ctx.corrective)
       blocks.push(`\xB7 ${line2}`);
   }
   const pushGroup = (title, group, withReason = true) => {
     if (group.length === 0)
       return;
-    blocks.push(title);
+    blocks.push(waBold(title));
     for (const item2 of group) {
       blocks.push(`\xB7 ${item2.serviceName}${withReason ? ` \xB7 ${item2.reason}` : ""} \xB7 ${formatCost(item2.costRefUsd)}`);
     }
@@ -38066,17 +38071,17 @@ function formatPlanWhatsApp(ctx) {
   const nextKm = upcoming[0]?.dueKm;
   if (nextKm !== void 0) {
     const atMilestone = upcoming.filter((i) => i.dueKm === nextKm).map((i) => i.serviceName);
-    blocks.push(`\u{1F4C5} Pr\xF3ximo servicio a los ${formatReading(nextKm, plan2.unit)}: ${atMilestone.join(", ")}`);
+    blocks.push(`\u{1F4C5} ${waBold(`Pr\xF3ximo servicio a los ${formatReading(nextKm, plan2.unit)}:`)} ${atMilestone.join(", ")}`);
   }
   if (!vencidos.length && !sinRegistro.length && !proximos.length)
     blocks.push(alDiaLine(alDia, maxLength - header.length - 1));
   const footer = [
     "",
     ctx.source ? `Fuente: ${ctx.source}` : "Plan referencial: todav\xEDa no tenemos la ficha del fabricante para este modelo.",
-    PLAN_TECH_NOTICE,
-    PLAN_REFERENCE_NOTICE,
-    PLAN_TERMS_NOTICE,
-    `Para afinarlo: ${doneHint(plan2.unit)} \xB7 ${readingHint(plan2.unit)} \xB7 Alertas s\xED`
+    waItalic(PLAN_TECH_NOTICE),
+    waItalic(PLAN_REFERENCE_NOTICE),
+    waItalic(PLAN_TERMS_NOTICE),
+    `\u{1F449} ${waBold("Para afinarlo:")} ${doneHint(plan2.unit)} \xB7 ${readingHint(plan2.unit)} \xB7 Alertas s\xED`
   ];
   return paginateText([header], blocks, footer, maxLength);
 }
@@ -38087,28 +38092,29 @@ function formatPlanSummary(ctx) {
   const proximos = plan2.items.filter((i) => i.status === "proximo");
   const ahead = plan2.items.filter((i) => i.status !== "vencido").filter((i) => i.remainingKm > 0).sort((a, b) => a.dueKm - b.dueKm);
   const state = ctx.corrective?.length || vencidos.length ? "\u{1F534} Necesita atenci\xF3n" : sinRegistro.length ? "\u{1F7E0} Sin historial completo: conviene una revisi\xF3n" : proximos.length ? "\u{1F7E1} Al d\xEDa, con servicios pr\xF3ximos" : "\u{1F7E2} Al d\xEDa";
-  const lines = [`${ctx.label} \xB7 ${formatReading(plan2.odometerKm, plan2.unit)}`, `Estado general: ${state}`];
+  const lines = [`${waBold(ctx.label)} \xB7 ${formatReading(plan2.odometerKm, plan2.unit)}`, `${waBold("Estado general:")} ${state}`];
   if (ctx.corrective?.length)
-    lines.push(`\u{1F6E0}\uFE0F Por s\xEDntomas: ${ctx.corrective.slice(0, 2).join("; ")}`);
+    lines.push(`\u{1F6E0}\uFE0F ${waBold("Por s\xEDntomas:")} ${ctx.corrective.slice(0, 2).join("; ")}`);
   if (vencidos.length)
-    lines.push(`\u{1F534} Vencidos: ${vencidos.slice(0, 4).map((i) => `${i.serviceName} (${i.reason.replace(/^Vencido /, "")})`).join("; ")}${vencidos.length > 4 ? ` y ${vencidos.length - 4} m\xE1s` : ""}`);
+    lines.push(`\u{1F534} ${waBold("Vencidos:")} ${vencidos.slice(0, 4).map((i) => `${i.serviceName} (${i.reason.replace(/^Vencido /, "")})`).join("; ")}${vencidos.length > 4 ? ` y ${vencidos.length - 4} m\xE1s` : ""}`);
   if (sinRegistro.length)
-    lines.push(`\u{1F7E0} Verificar primero: ${sinRegistro.slice(0, 4).map((i) => i.serviceName).join("; ")}${sinRegistro.length > 4 ? ` y ${sinRegistro.length - 4} m\xE1s sin registro` : ""}`);
+    lines.push(`\u{1F7E0} ${waBold("Verificar primero:")} ${sinRegistro.slice(0, 4).map((i) => i.serviceName).join("; ")}${sinRegistro.length > 4 ? ` y ${sinRegistro.length - 4} m\xE1s sin registro` : ""}`);
   const milestones = [...new Set(ahead.map((i) => i.dueKm))].slice(0, 2);
   for (const km10 of milestones) {
     const names = ahead.filter((i) => i.dueKm === km10).map((i) => i.serviceName);
-    lines.push(`\u{1F4C5} A los ${formatReading(km10, plan2.unit)}: ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` y ${names.length - 4} m\xE1s` : ""}`);
+    lines.push(`\u{1F4C5} ${waBold(`A los ${formatReading(km10, plan2.unit)}:`)} ${names.slice(0, 4).join(", ")}${names.length > 4 ? ` y ${names.length - 4} m\xE1s` : ""}`);
   }
   lines.push(ctx.source ? `Fuente: ${ctx.source}` : "Plan referencial: a\xFAn no tenemos la ficha del fabricante para este modelo.");
-  lines.push(PLAN_TECH_NOTICE, PLAN_REFERENCE_NOTICE);
-  lines.push(PLAN_TERMS_NOTICE);
-  lines.push(`Para ver todo, escribe: Plan completo. Para registrar un servicio que ya hiciste: ${doneHint(plan2.unit)}. Para actualizar ${plan2.unit === "h" ? "el hor\xF3metro" : "el kilometraje"}: ${readingHint(plan2.unit)}`);
+  lines.push(waItalic(PLAN_TECH_NOTICE), waItalic(PLAN_REFERENCE_NOTICE));
+  lines.push(waItalic(PLAN_TERMS_NOTICE));
+  lines.push(`\u{1F449} Para ver todo, escribe: ${waBold("Plan completo")}. Para registrar un servicio que ya hiciste: ${doneHint(plan2.unit)}. Para actualizar ${plan2.unit === "h" ? "el hor\xF3metro" : "el kilometraje"}: ${readingHint(plan2.unit)}`);
   return lines.join("\n");
 }
 var DEFAULT_MAX_LENGTH, PLAN_TECH_NOTICE, PLAN_REFERENCE_NOTICE, SHOP_REFERRAL_NOTICE, PLAN_TERMS_NOTICE, readingHint, doneHint, SAFETY_ORDER, safetyRank;
 var init_plan_formatter = __esm({
   "packages/api/dist/domain/maintenance/plan-formatter.js"() {
     "use strict";
+    init_whatsapp_format();
     DEFAULT_MAX_LENGTH = 1024;
     PLAN_TECH_NOTICE = "Importante: un t\xE9cnico debe revisar y validar este plan antes de hacer cualquier trabajo.";
     PLAN_REFERENCE_NOTICE = "El plan es referencial: revisen los documentos oficiales del fabricante; lo valida el taller.";
@@ -38149,27 +38155,6 @@ var init_maintenance = __esm({
     init_component_sources2();
     init_catalogs();
     init_levels();
-  }
-});
-
-// packages/api/dist/application/messaging/whatsapp-format.js
-var waSafe, wrap, waBold, waItalic, waBlock, waBullets, waNumbered, waTitle, waField, waJoin;
-var init_whatsapp_format = __esm({
-  "packages/api/dist/application/messaging/whatsapp-format.js"() {
-    "use strict";
-    waSafe = (text20) => String(text20 ?? "").replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
-    wrap = (mark, text20) => {
-      const inner = String(text20 ?? "").trim();
-      return inner ? `${mark}${inner}${mark}` : "";
-    };
-    waBold = (text20) => wrap("*", text20);
-    waItalic = (text20) => wrap("_", text20);
-    waBlock = (text20) => wrap("```", text20);
-    waBullets = (items) => items.map((i) => `- ${i}`).join("\n");
-    waNumbered = (items) => items.map((i, n3) => `${n3 + 1}. ${i}`).join("\n");
-    waTitle = (emoji, text20) => `${emoji} ${waBold(text20)}`;
-    waField = (emoji, label5, value2) => `${emoji} ${waBold(`${label5}:`)} ${String(value2 ?? "")}`;
-    waJoin = (...blocks) => blocks.filter((b) => !!b).join("\n\n");
   }
 });
 
@@ -46118,17 +46103,22 @@ ${summary}
 });
 
 // packages/api/dist/application/chat-account/error-messages.js
+function styleChatError(text20) {
+  const styled = text20.replace(/(\b(?:[Ee]scribe|con|[Uu]sa[^:.]{0,40})): ([^.|]+?(?: \| [^.]+?)*)(?=\.(?:\s|$)|$)/g, (_m, lead, command) => `${lead}: ${waCode(command)}`);
+  return `\u26A0\uFE0F ${styled}`;
+}
 function chatErrorMessage(code6, capacity) {
   if (code6 === "APPOINTMENT_CAPACITY_FULL" && capacity) {
     const suggestions = capacity.suggestions.length ? ` Horas libres m\xE1s pr\xF3ximas: ${capacity.suggestions.join(" y ")} (${capacity.date}, entre 8:00 y 18:00).` : ` No encontramos horas libres ese d\xEDa (${capacity.date}, entre 8:00 y 18:00).`;
-    return `Ese horario ya est\xE1 ocupado.${suggestions}`;
+    return styleChatError(`Ese horario ya est\xE1 ocupado.${suggestions}`);
   }
-  return CHAT_ERROR_MESSAGES[code6] ?? "No pudimos completar tu solicitud. Revisa la ayuda y vuelve a intentarlo.";
+  return styleChatError(CHAT_ERROR_MESSAGES[code6] ?? "No pudimos completar tu solicitud. Revisa la ayuda y vuelve a intentarlo.");
 }
 var CHAT_ERROR_MESSAGES, chatErrorCodes;
 var init_error_messages = __esm({
   "packages/api/dist/application/chat-account/error-messages.js"() {
     "use strict";
+    init_whatsapp_format();
     CHAT_ERROR_MESSAGES = {
       ACCOUNT_REQUIRED: "Vincula o registra una cuenta antes de continuar. Escribe: Registrarme | nombre y apellido | ciudad | ACEPTO.",
       INVALID_TECHNICIAN: "Elige un t\xE9cnico activo de tu taller. Si a\xFAn no tienes uno, agr\xE9galo con: Agregar t\xE9cnico | nombre.",
@@ -144241,13 +144231,13 @@ function rankQuotes(quotes) {
 }
 function quoteLine(q, quantity) {
   const price = q.unitPrice ?? 0;
-  const parts = [`${q.storeName} \xB7 ${formatUsd2(price)} c/u${quantity > 1 ? ` (total ${formatUsd2(round3(price * quantity))})` : ""}`];
+  const parts = [`${waBold(waSafe(q.storeName))} \xB7 ${waBold(formatUsd2(price))} c/u${quantity > 1 ? ` (total ${formatUsd2(round3(price * quantity))})` : ""}`];
   if (q.brand)
-    parts.push(q.brand);
+    parts.push(waSafe(q.brand));
   if (q.availability)
-    parts.push(q.availability);
+    parts.push(waSafe(q.availability));
   if (q.deliveryTime)
-    parts.push(`entrega ${q.deliveryTime}`);
+    parts.push(`entrega ${waSafe(q.deliveryTime)}`);
   if (q.warrantyDays)
     parts.push(`garant\xEDa ${q.warrantyDays} d\xEDas`);
   if (q.validDays)
@@ -144255,77 +144245,59 @@ function quoteLine(q, quantity) {
   return parts.join(" \xB7 ");
 }
 function storeRequestMessage(r) {
-  const lines = [`\u{1F4E6} Solicitud de cotizaci\xF3n \u2014 AutoMantPro ${quoteRequestCode(r.number)}`, `Repuesto: ${partText(r)}`];
-  if (r.partCode)
-    lines.push(`C\xF3digo: ${r.partCode}`);
-  if (r.vehicleLabel)
-    lines.push(`Veh\xEDculo: ${r.vehicleLabel}`);
-  lines.push(`Ciudad: ${r.city}`);
-  if (r.notes)
-    lines.push(`Notas: ${r.notes}`);
-  lines.push("", "Por favor responde con: precio unitario, marca, disponibilidad, garant\xEDa y tiempo de entrega.", "Si no lo tienes, responde \xABNo tengo\xBB.");
-  return lines.join("\n");
+  const card2 = [
+    waField("\u{1F529}", "Repuesto", partText(r)),
+    r.partCode ? waField("\u{1F522}", "C\xF3digo", r.partCode) : null,
+    r.vehicleLabel ? waField("\u{1F697}", "Veh\xEDculo", r.vehicleLabel) : null,
+    waField("\u{1F4CD}", "Ciudad", r.city),
+    r.notes ? waField("\u{1F4DD}", "Notas", r.notes) : null
+  ].filter(Boolean).join("\n");
+  return waJoin(`${waTitle("\u{1F4E6}", "Solicitud de cotizaci\xF3n")} \u2014 AutoMantPro ${waBold(quoteRequestCode(r.number))}`, card2, `\u{1F449} Responde con:
+${waBullets(["precio unitario", "marca", "disponibilidad", "garant\xEDa", "tiempo de entrega"])}`, waItalic("Si no lo tienes, responde \xABNo tengo\xBB."));
 }
 function comparisonMessage2(r, quotes) {
   const ranked = rankQuotes(quotes);
-  const without = quotes.filter((q) => q.status === "sin_stock").map((q) => q.storeName);
+  const without = quotes.filter((q) => q.status === "sin_stock").map((q) => waSafe(q.storeName));
   const waiting = quotes.filter((q) => q.status === "invitado").length;
-  const lines = [`\u{1F4B0} Cotizaciones para ${partText(r)} (${quoteRequestCode(r.number)})`, ""];
-  if (ranked.length === 0) {
-    lines.push("A\xFAn estamos esperando las respuestas de los almacenes. Te aviso apenas lleguen.");
-  } else {
-    ranked.forEach((q, i) => lines.push(`${i + 1}) ${quoteLine(q, r.quantity)}`));
-  }
-  if (without.length > 0)
-    lines.push("", `No lo tienen: ${without.join(", ")}`);
-  if (waiting > 0 && ranked.length > 0)
-    lines.push(`Faltan ${waiting} ${waiting === 1 ? "almac\xE9n por responder" : "almacenes por responder"}.`);
-  if (ranked.length > 0)
-    lines.push("", "Responde con el n\xFAmero de la opci\xF3n que prefieres.");
-  return lines.join("\n");
+  const title = `${waTitle("\u{1F4B0}", "Cotizaciones")} para ${partText(r)} (${quoteRequestCode(r.number)})`;
+  if (ranked.length === 0)
+    return waJoin(title, waItalic("A\xFAn estamos esperando las respuestas de los almacenes. Te aviso apenas lleguen."), without.length > 0 ? `\u{1F6AB} No lo tienen: ${without.join(", ")}` : null);
+  return waJoin(title, waNumbered(ranked.map((q) => quoteLine(q, r.quantity))), without.length > 0 ? `\u{1F6AB} No lo tienen: ${without.join(", ")}` : null, waiting > 0 ? waItalic(`Faltan ${waiting} ${waiting === 1 ? "almac\xE9n por responder" : "almacenes por responder"}.`) : null, `\u{1F449} Responde con el ${waBold("n\xFAmero de la opci\xF3n")} que prefieres.`);
 }
 function requesterOrderMessage(o) {
   const code6 = quoteRequestCode(o.requestNumber);
-  const part = `${o.partName}${o.quantity > 1 ? ` x${o.quantity}` : ""}${o.brand ? ` (${o.brand})` : ""}`;
+  const part = `${waSafe(o.partName)}${o.quantity > 1 ? ` x${o.quantity}` : ""}${o.brand ? ` (${waSafe(o.brand)})` : ""}`;
+  const store = waBold(waSafe(o.storeName));
   switch (o.stage) {
     case "preparando":
-      return `\u{1F4E6} ${o.storeName} est\xE1 preparando tu pedido de ${part} (${code6}).`;
+      return waJoin(waTitle("\u{1F4E6}", "Preparando tu pedido"), `${store} est\xE1 preparando ${part} (${code6}).`);
     case "despachado":
-      return `\u{1F69A} Tu pedido de ${part} ya sali\xF3 de ${o.storeName}${o.deliveryTime ? `; entrega estimada: ${o.deliveryTime}` : ""} (${code6}).`;
+      return waJoin(waTitle("\u{1F69A}", "Tu pedido va en camino"), `${part} ya sali\xF3 de ${store} (${code6}).`, o.deliveryTime ? waField("\u{1F552}", "Entrega estimada", o.deliveryTime) : null);
     case "entregado":
-      return `\u2705 Tu pedido de ${part} fue entregado (${code6}).
-
-\xBFC\xF3mo te fue con ${o.storeName}? Califica del 1 al 5.`;
+      return waJoin(waTitle("\u2705", "Pedido entregado"), `${part} (${code6}).`, `\u2B50 \xBFC\xF3mo te fue con ${store}? Califica del ${waBold("1 al 5")}.`);
     case "cancelado":
-      return `\u274C Tu pedido de ${part} en ${o.storeName} fue cancelado${o.cancelReason ? `: ${o.cancelReason}` : ""} (${code6}).
-\xBFQuieres que pidamos otra cotizaci\xF3n?`;
+      return waJoin(waTitle("\u274C", "Pedido cancelado"), `${part} en ${store} (${code6}).${o.cancelReason ? `
+${waField("\u{1F4AC}", "Motivo", o.cancelReason)}` : ""}`, "\xBFQuieres que pidamos otra cotizaci\xF3n?");
     default:
-      return `\u{1F9FE} Pedido confirmado con ${o.storeName}
-Repuesto: ${part}
-Total: ${formatUsd2(o.total)}${o.deliveryTime ? `
-Entrega: ${o.deliveryTime}` : ""}
-
-Te aviso cada avance (${code6}).`;
+      return waJoin(waTitle("\u{1F9FE}", `Pedido confirmado con ${waSafe(o.storeName)}`), [waField("\u{1F529}", "Repuesto", part), waField("\u{1F4B0}", "Total", formatUsd2(o.total)), o.deliveryTime ? waField("\u{1F552}", "Entrega", o.deliveryTime) : null].filter(Boolean).join("\n"), waItalic(`Te aviso cada avance (${code6}).`));
   }
 }
 function storeOrderMessage(o) {
   const code6 = quoteRequestCode(o.requestNumber);
   if (o.stage === "cancelado")
-    return `\u274C El pedido ${code6} de ${o.partName} fue cancelado${o.cancelReason ? `: ${o.cancelReason}` : ""}.`;
-  return `\u2705 Pedido confirmado \u2014 AutoMantPro ${code6}
-Repuesto: ${o.partName}${o.quantity > 1 ? ` x${o.quantity}` : ""}${o.brand ? ` (${o.brand})` : ""}
-Total acordado: ${formatUsd2(o.total)}
-
-Coordinamos la entrega por este chat. Av\xEDsanos cuando est\xE9 preparado y cuando salga.`;
+    return waJoin(waTitle("\u274C", "Pedido cancelado"), `El pedido ${waBold(code6)} de ${waSafe(o.partName)} fue cancelado.${o.cancelReason ? `
+${waField("\u{1F4AC}", "Motivo", o.cancelReason)}` : ""}`);
+  return waJoin(`${waTitle("\u2705", "Pedido confirmado")} \u2014 AutoMantPro ${waBold(code6)}`, [waField("\u{1F529}", "Repuesto", `${waSafe(o.partName)}${o.quantity > 1 ? ` x${o.quantity}` : ""}${o.brand ? ` (${waSafe(o.brand)})` : ""}`), waField("\u{1F4B0}", "Total acordado", formatUsd2(o.total))].join("\n"), waItalic("Coordinamos la entrega por este chat. Av\xEDsanos cuando est\xE9 preparado y cuando salga."));
 }
 function lostQuoteMessage(r) {
-  return `Gracias por cotizar ${r.partName} (${quoteRequestCode(r.number)}). Esta vez el cliente eligi\xF3 otra opci\xF3n.
-\xBFNos cuentas qu\xE9 pes\xF3 m\xE1s: precio, tiempo de entrega o existencias? Nos ayuda a enviarte solicitudes que puedas ganar.`;
+  return waJoin(`${waTitle("\u{1F64F}", "Gracias por cotizar")} ${waSafe(r.partName)} (${quoteRequestCode(r.number)})`, "Esta vez el cliente eligi\xF3 otra opci\xF3n.", `\xBFNos cuentas qu\xE9 pes\xF3 m\xE1s?
+${waBullets(["precio", "tiempo de entrega", "existencias"])}`, waItalic("Nos ayuda a enviarte solicitudes que puedas ganar."));
 }
 var REQUEST_LABELS, QUOTE_LABELS, ORDER_STAGE_LABELS, ORDER_STAGE_TRANSITIONS, ORDER_STATUS_FOR_STAGE, LOSS_REASONS, MAX_STORES_PER_REQUEST, quoteRequestCode, round3, partText;
 var init_workflow5 = __esm({
   "packages/api/dist/application/quotes/workflow.js"() {
     "use strict";
+    init_whatsapp_format();
     init_workflow();
     REQUEST_LABELS = {
       abierta: "Abierta",
@@ -144369,7 +144341,7 @@ var init_workflow5 = __esm({
     MAX_STORES_PER_REQUEST = 5;
     quoteRequestCode = (number2) => `CQ-${String(number2).padStart(5, "0")}`;
     round3 = (value2) => Math.round(value2 * 100) / 100;
-    partText = (r) => `${r.partName}${r.quantity > 1 ? ` x${r.quantity}` : ""}`;
+    partText = (r) => `${waSafe(r.partName)}${r.quantity > 1 ? ` x${r.quantity}` : ""}`;
   }
 });
 
