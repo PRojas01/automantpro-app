@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cd5d3ed7d9d5e2c84c7e8e86d66431baebc64c06'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='520f675c48b520746ca4d2f89d44597dd5da5008'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -16104,7 +16104,7 @@ var require_text_parser = __commonJS({
       if (typeof config.typeCast === "function" && typeof options.typeCast !== "function") {
         options.typeCast = config.typeCast;
       }
-      function wrap(field3, _this) {
+      function wrap2(field3, _this) {
         return {
           type: typeNames[field3.columnType],
           extendedTypeName: field3.extendedTypeName,
@@ -16199,7 +16199,7 @@ var require_text_parser = __commonJS({
           parserFn.toString()
         );
       }
-      return parserFn.toFunction({ wrap, LocalDate });
+      return parserFn.toFunction({ wrap: wrap2, LocalDate });
     }
     function getTextParser(fields, options, config) {
       return parserCache.getParser("text", fields, options, config, compile);
@@ -17385,7 +17385,7 @@ var require_binary_parser = __commonJS({
           name: field3.name
         };
       }
-      function wrap(field3, packet) {
+      function wrap2(field3, packet) {
         return {
           ...fieldMetadata(field3),
           string: function(encoding = field3.encoding) {
@@ -17513,7 +17513,7 @@ var require_binary_parser = __commonJS({
           parserFn.toString()
         );
       }
-      return parserFn.toFunction({ wrap, wrapNull, LocalDate });
+      return parserFn.toFunction({ wrap: wrap2, wrapNull, LocalDate });
     }
     function getBinaryParser(fields, options, config) {
       return parserCache.getParser("binary", fields, options, config, compile);
@@ -38152,6 +38152,27 @@ var init_maintenance = __esm({
   }
 });
 
+// packages/api/dist/application/messaging/whatsapp-format.js
+var waSafe, wrap, waBold, waItalic, waBlock, waBullets, waNumbered, waTitle, waField, waJoin;
+var init_whatsapp_format = __esm({
+  "packages/api/dist/application/messaging/whatsapp-format.js"() {
+    "use strict";
+    waSafe = (text20) => String(text20 ?? "").replace(/[*_~`]/g, "").replace(/\s+/g, " ").trim();
+    wrap = (mark, text20) => {
+      const inner = String(text20 ?? "").trim();
+      return inner ? `${mark}${inner}${mark}` : "";
+    };
+    waBold = (text20) => wrap("*", text20);
+    waItalic = (text20) => wrap("_", text20);
+    waBlock = (text20) => wrap("```", text20);
+    waBullets = (items) => items.map((i) => `- ${i}`).join("\n");
+    waNumbered = (items) => items.map((i, n3) => `${n3 + 1}. ${i}`).join("\n");
+    waTitle = (emoji, text20) => `${emoji} ${waBold(text20)}`;
+    waField = (emoji, label5, value2) => `${emoji} ${waBold(`${label5}:`)} ${String(value2 ?? "")}`;
+    waJoin = (...blocks) => blocks.filter((b) => !!b).join("\n\n");
+  }
+});
+
 // packages/api/dist/application/appointments/messages.js
 function parseEcDateTime(date2, time3) {
   if (typeof date2 !== "string" || typeof time3 !== "string")
@@ -38197,28 +38218,26 @@ function categoriesFor(ids) {
 function selectionSummary(ids) {
   let cost = 0;
   let minutes2 = 0;
-  const lines = ["Servicios elegidos:"];
+  const items = [];
   for (const id3 of ids) {
     const ref4 = findSubservice(id3);
     if (!ref4)
       continue;
     cost += ref4.subservice.costRefUsd;
     minutes2 += ref4.subservice.durationMin;
-    lines.push(`\u2022 ${ref4.subservice.name} (\u2248 ${usd(ref4.subservice.costRefUsd)})`);
+    items.push(`${ref4.subservice.name} (\u2248 ${usd(ref4.subservice.costRefUsd)})`);
   }
-  lines.push(`Total referencial: \u2248 ${usd(cost)} \xB7 ${formatDuration(minutes2)} aprox.`);
-  return lines.join("\n");
+  return waJoin(waTitle("\u{1F6E0}\uFE0F", "Servicios elegidos"), waBullets(items), `\u{1F4B0} ${waBold("Total referencial:")} \u2248 ${usd(cost)} \xB7 ${formatDuration(minutes2)} aprox.`);
 }
 function shopListMessage(shops) {
-  const lines = ["Estos talleres revisados cubren lo que necesitas:", ""];
-  shops.slice(0, 8).forEach((shop, i) => {
-    const zone = shop.zone ? ` \xB7 ${shop.zone}` : "";
+  const items = shops.slice(0, 8).map((shop) => {
+    const zone = shop.zone ? ` \xB7 ${waSafe(shop.zone)}` : "";
     const rating = shop.ratingAvg > 0 ? ` \xB7 \u2B50 ${shop.ratingAvg.toFixed(1)}` : "";
     const coverage = shop.covered === shop.needed ? "cubre todo" : `cubre ${shop.covered} de ${shop.needed}`;
-    lines.push(`${i + 1}) ${shop.name}${zone}${rating} \xB7 ${coverage}`);
+    return `${waBold(waSafe(shop.name))}${zone}${rating}
+   ${waItalic(coverage)}`;
   });
-  lines.push("", "Responde con el n\xFAmero del taller y el d\xEDa y la hora que prefieres.");
-  return lines.join("\n");
+  return waJoin(waTitle("\u{1F527}", "Estos talleres revisados cubren lo que necesitas"), waNumbered(items), `\u{1F449} Responde con el ${waBold("n\xFAmero del taller")} y el ${waBold("d\xEDa y la hora")} que prefieres.`);
 }
 function servicesText(a) {
   const names = serviceNames(a.services);
@@ -38228,48 +38247,33 @@ function ownerMessage(a) {
   const when17 = formatEcDateTime(a.scheduledAt);
   switch (a.status) {
     case "confirmed":
-      return `\u2705 Tu turno est\xE1 confirmado
-\u{1F527} ${a.shopName}
-\u{1F4CD} ${a.shopAddress}, ${a.shopCity}
-\u{1F5D3}\uFE0F ${when17}
-\u{1F697} ${vehicleText2(a)}
-\u{1F6E0}\uFE0F ${servicesText(a)}
-
-Te lo recuerdo un d\xEDa antes. Si necesitas cambiarlo, escr\xEDbeme.`;
+      return waJoin(waTitle("\u2705", "Tu turno est\xE1 confirmado"), ownerCard(a, when17), waItalic("Te lo recuerdo un d\xEDa antes. Si necesitas cambiarlo, escr\xEDbeme."));
     case "completed":
-      return `\u{1F3C1} Tu servicio en ${a.shopName} qued\xF3 registrado como completado.
-\u{1F697} ${vehicleText2(a)}
-
-\xBFC\xF3mo te fue? Califica del 1 al 5 y cu\xE9ntame si todo qued\xF3 bien.`;
+      return waJoin(waTitle("\u{1F3C1}", "Servicio completado"), `Tu servicio en ${waBold(waSafe(a.shopName))} qued\xF3 registrado.
+${waField("\u{1F697}", "Veh\xEDculo", vehicleText2(a))}`, `\u2B50 \xBFC\xF3mo te fue? Califica del ${waBold("1 al 5")} y cu\xE9ntame si todo qued\xF3 bien.`);
     case "cancelled":
-      return `\u274C Tu turno en ${a.shopName} del ${when17} fue cancelado${a.cancelReason ? `: ${a.cancelReason}` : ""}.
-
-\xBFQuieres que te busque otro horario u otro taller?`;
+      return waJoin(waTitle("\u274C", "Turno cancelado"), `Tu turno en ${waBold(waSafe(a.shopName))} del ${when17} fue cancelado${a.cancelReason ? `.
+${waField("\u{1F4DD}", "Motivo", a.cancelReason)}` : "."}`, "\xBFQuieres que te busque otro horario u otro taller?");
     default:
-      return `\u{1F4C5} Solicitud de turno enviada
-\u{1F527} ${a.shopName}
-\u{1F4CD} ${a.shopAddress}, ${a.shopCity}
-\u{1F5D3}\uFE0F ${when17}
-\u{1F697} ${vehicleText2(a)}
-\u{1F6E0}\uFE0F ${servicesText(a)}
-
-Te confirmo apenas el taller responda.`;
+      return waJoin(waTitle("\u{1F4C5}", "Solicitud de turno enviada"), ownerCard(a, when17), waItalic("Te confirmo apenas el taller responda."));
   }
 }
 function shopRequestMessage(a) {
-  return `\u{1F514} Nueva solicitud de turno \u2014 AutoMantPro
-\u{1F5D3}\uFE0F ${formatEcDateTime(a.scheduledAt)}
-\u{1F697} ${vehicleText2(a)}
-\u{1F6E0}\uFE0F ${servicesText(a)}${a.notes ? `
-\u{1F4DD} ${a.notes}` : ""}
-
-Responde: 1) Aceptar \xB7 2) Proponer otro horario \xB7 3) Rechazar`;
+  const card2 = [
+    waField("\u{1F5D3}\uFE0F", "Fecha", formatEcDateTime(a.scheduledAt)),
+    waField("\u{1F697}", "Veh\xEDculo", vehicleText2(a)),
+    waField("\u{1F6E0}\uFE0F", "Servicios", servicesText(a)),
+    a.notes ? waField("\u{1F4DD}", "Notas", a.notes) : null
+  ].filter(Boolean).join("\n");
+  return waJoin(`${waTitle("\u{1F514}", "Nueva solicitud de turno")} \u2014 AutoMantPro`, card2, `\u{1F449} ${waBold("Responde con un n\xFAmero:")}
+${waNumbered(["Aceptar", "Proponer otro horario", "Rechazar"])}`);
 }
-var TIME_ZONE, OFFSET_MS, DAY_MS2, STATUS_LABELS, NO_SHOW_REASON, displayStatus, ALLOWED_TRANSITIONS, usd, vehicleText2;
+var TIME_ZONE, OFFSET_MS, DAY_MS2, STATUS_LABELS, NO_SHOW_REASON, displayStatus, ALLOWED_TRANSITIONS, usd, vehicleText2, ownerCard;
 var init_messages = __esm({
   "packages/api/dist/application/appointments/messages.js"() {
     "use strict";
     init_maintenance();
+    init_whatsapp_format();
     TIME_ZONE = "America/Guayaquil";
     OFFSET_MS = 5 * 60 * 60 * 1e3;
     DAY_MS2 = 24 * 60 * 60 * 1e3;
@@ -38287,8 +38291,15 @@ var init_messages = __esm({
       completed: [],
       cancelled: []
     };
-    usd = (value2) => `$${Math.round(value2)}`;
+    usd = (value2) => "$" + String(Math.round(value2));
     vehicleText2 = (a) => `${a.vehicleLabel}${a.plate ? ` \xB7 ${a.plate}` : ""}`;
+    ownerCard = (a, when17) => [
+      waField("\u{1F527}", "Taller", waSafe(a.shopName)),
+      waField("\u{1F4CD}", "Direcci\xF3n", `${a.shopAddress}, ${a.shopCity}`),
+      waField("\u{1F5D3}\uFE0F", "Fecha", when17),
+      waField("\u{1F697}", "Veh\xEDculo", vehicleText2(a)),
+      waField("\u{1F6E0}\uFE0F", "Servicios", servicesText(a))
+    ].join("\n");
   }
 });
 
@@ -51685,12 +51696,12 @@ var require_plugin = __commonJS({
         debug("check", this.name, this.queue.length(), this.queue.running(), this._promise);
         if (this.queue.length() === 0 && this.queue.running() === 0) {
           if (this._promise) {
-            const wrap = () => {
+            const wrap2 = () => {
               debug("wrap");
               queueMicrotask(check);
             };
             this._promise.resolve();
-            this._promise.promise.then(wrap, wrap);
+            this._promise.promise.then(wrap2, wrap2);
             this._promise = null;
           } else {
             done();
@@ -53222,10 +53233,10 @@ var require_hooks = __commonJS({
           hookRunnerApplication(hookName, boot, child, next);
           return;
         }
-        boot(wrap(hooks[i++], server));
+        boot(wrap2(hooks[i++], server));
         next();
       }
-      function wrap(fn, server2) {
+      function wrap2(fn, server2) {
         return function(err4, done) {
           if (err4) {
             done(err4);
@@ -53267,9 +53278,9 @@ var require_hooks = __commonJS({
           }
           return;
         }
-        wrap(hooks[i++], server, next);
+        wrap2(hooks[i++], server, next);
       }
-      async function wrap(fn, server2, done) {
+      async function wrap2(fn, server2, done) {
         if (fn.length === 1) {
           try {
             fn.call(server2, done);
@@ -53682,9 +53693,9 @@ var require_server = __commonJS({
       });
     }
     function listenCallback(server, listenOptions) {
-      const wrap = (err4) => {
-        server.removeListener("error", wrap);
-        server.removeListener("listening", wrap);
+      const wrap2 = (err4) => {
+        server.removeListener("error", wrap2);
+        server.removeListener("listening", wrap2);
         if (!err4) {
           const address = logServerAddress.call(
             this,
@@ -53705,9 +53716,9 @@ var require_server = __commonJS({
         if (this[kState].listening) {
           return listenOptions.cb(new FST_ERR_REOPENED_SERVER(), null);
         }
-        server.once("error", wrap);
+        server.once("error", wrap2);
         if (!this[kState].closing) {
-          server.once("listening", wrap);
+          server.once("listening", wrap2);
           server.listen(listenOptions);
           this[kState].listening = true;
         }
@@ -99444,7 +99455,7 @@ var require_node2 = __commonJS({
       res._baseState = cstate;
       return res;
     };
-    Node.prototype._wrap = function wrap() {
+    Node.prototype._wrap = function wrap2() {
       const state = this._baseState;
       methods.forEach(function(method) {
         this[method] = function _wrappedMethod() {
@@ -118847,6 +118858,7 @@ var init_login_codes = __esm({
     "use strict";
     init_apply();
     init_code_request();
+    init_whatsapp_format();
     rows36 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     secret = () => {
       const key2 = process.env.LOGIN_CODE_SECRET ?? process.env.JWT_SECRET;
@@ -118855,10 +118867,15 @@ var init_login_codes = __esm({
       return key2;
     };
     hash = (code6) => createHmac2("sha256", secret()).update(code6).digest("hex");
-    NO_ACCOUNT_MESSAGE = "A\xFAn no encontramos una cuenta con este n\xFAmero. Crea tu cuenta gratis en automantpro.app \u2192 https://automantpro.app/cuenta#crear. Al terminar, vuelve a pedir tu c\xF3digo y entra sin problema. Si necesitas ayuda, te atiende el soporte de la plataforma.";
-    NO_ACCOUNT_WHATSAPP = "A\xFAn no tienes una cuenta en AutoMantPro con este n\xFAmero. Primero cr\xE9ala gratis aqu\xED: https://automantpro.app/cuenta#crear. En el \xFAltimo paso toca \xABConectar con WhatsApp\xBB y te llega el c\xF3digo para confirmarla. Si ya la estabas creando, recarga esa p\xE1gina y vuelve a tocar el bot\xF3n.";
+    NO_ACCOUNT_MESSAGE = waJoin(waTitle("\u{1F50E}", "A\xFAn no encontramos una cuenta con este n\xFAmero"), `1. Crea tu cuenta gratis aqu\xED \u{1F447}
+https://automantpro.app/cuenta#crear
+2. Al terminar, vuelve a pedir tu c\xF3digo y entra sin problema.`, waItalic("Si necesitas ayuda, te atiende el soporte de la plataforma."));
+    NO_ACCOUNT_WHATSAPP = waJoin(waTitle("\u{1F44B}", "A\xFAn no tienes una cuenta con este n\xFAmero"), `1. Cr\xE9ala gratis aqu\xED \u{1F447}
+https://automantpro.app/cuenta#crear
+2. En el \xFAltimo paso toca ${waBold("\xABConectar con WhatsApp\xBB")}.
+3. Te llega el c\xF3digo para confirmarla.`, waItalic("Si ya la estabas creando, recarga esa p\xE1gina y vuelve a tocar el bot\xF3n."));
     RESEND_WINDOW_MINUTES = 15;
-    DIRECT_LINK_REMINDER = "Ya te enviamos tu acceso directo hace unos minutos. B\xFAscalo en este chat y toca el enlace: entras sin escribir ning\xFAn c\xF3digo, y vale 3 d\xEDas. Si no lo encuentras, espera unos minutos y vuelve a pedirlo.";
+    DIRECT_LINK_REMINDER = waJoin(waTitle("\u{1F517}", "Ya te enviamos tu acceso directo"), `B\xFAscalo en este chat y toca el enlace: entras ${waBold("sin escribir ning\xFAn c\xF3digo")}. Vale 3 d\xEDas.`, waItalic("Si no lo encuentras, espera unos minutos y vuelve a pedirlo."));
     LoginCodes = class {
       connect;
       constructor(connect = openConnection) {
@@ -118920,8 +118937,9 @@ var init_login_codes = __esm({
         const conn = await this.connect();
         try {
           await conn.query("INSERT INTO `WebLoginCode` (id, phone, purpose, codeHash, attempts, expiresAt) VALUES (?, ?, ?, ?, 0, DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 1 HOUR))", [id3, digits, purpose, hash(code6)]);
-          const message2 = `Tu c\xF3digo de AutoMantPro es ${code6}. Vence en 1 hora. No lo compartas.${link ? `
-O entra sin escribir nada, con este enlace de un solo uso (vale 3 d\xEDas): ${link}` : ""}`;
+          const message2 = waJoin(`\u{1F510} Tu c\xF3digo de AutoMantPro es:
+${waBlock(code6)}`, `\u23F3 Vence en 1 hora. ${waBold("No lo compartas")} con nadie.`, link ? `\u{1F447} O entra sin escribir nada, con este enlace de un solo uso (vale 3 d\xEDas):
+${link}` : null);
           await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID31(), `web-code:${id3}`, digits, JSON.stringify({ message: message2, ...wanted ? { allowedOutsideHours: true } : {} })]);
           return code6;
         } finally {
@@ -120677,7 +120695,7 @@ function renderEntryPage(input) {
     <div class="access-actions"><a class="access-btn" href="${escapeHtml(links.wame)}" rel="noopener">Conectar con WhatsApp</a><a class="access-btn secondary" href="/cuenta#entrar">Ingresar o crear cuenta</a></div>
     <p class="access-note txt-sistema"><b>WhatsApp:</b> se abre con el mensaje listo; env\xEDalo y, si ya tienes cuenta, te llega un enlace seguro para entrar a tu panel. Si eres nuevo, te atendemos en el chat.</p>
   </section>` : "";
-  const menu = links ? `${access}<details class="gestionar"><summary><span class="section">\xBFQu\xE9 quieres gestionar?</span><span class="ver">Saber m\xE1s</span></summary>
+  const menu2 = links ? `${access}<details class="gestionar"><summary><span class="section">\xBFQu\xE9 quieres gestionar?</span><span class="ver">Saber m\xE1s</span></summary>
     <div class="menu perfiles">${ENTRY_PROFILES.map((profile) => `<article class="profile-card">
           <span class="badge">${icon(profile.icon)}</span>
           <span><b>${escapeHtml(profile.label)}</b><i>${escapeHtml(profile.hint)}</i>${masLink(profile.key, "Saber m\xE1s")}</span>
@@ -120737,7 +120755,7 @@ ${seoHead({
   ${beneficios}
   </div>
   <div class="col-b">
-  ${input.menu && links ? menu : `${button}
+  ${input.menu && links ? menu2 : `${button}
   <a class="access-btn secondary entrar" href="/cuenta#entrar">Ingresar o crear cuenta</a>`}
   </div>
   </div>
@@ -137540,9 +137558,9 @@ function menuContents(role, active, csrfToken) {
 function layout(input) {
   const nonce2 = escapeHtml(input.nonce);
   const active = activeHref(input.current);
-  const menu = menuContents(input.role, active, input.csrfToken);
-  const shell2 = input.nav ? `<div class="shell"><aside class="side" aria-label="Men\xFA del panel"><div class="side-brand">${logoImg()}<b>Admin</b></div>${menu}</aside>
-<header class="mobile-bar"><div class="mobile-brand">${logoImg()}<span>Admin</span></div><details class="mobile-menu"><summary>${navIcon("menu")}<span>Men\xFA</span></summary><div class="mobile-panel">${menu}</div></details></header>
+  const menu2 = menuContents(input.role, active, input.csrfToken);
+  const shell2 = input.nav ? `<div class="shell"><aside class="side" aria-label="Men\xFA del panel"><div class="side-brand">${logoImg()}<b>Admin</b></div>${menu2}</aside>
+<header class="mobile-bar"><div class="mobile-brand">${logoImg()}<span>Admin</span></div><details class="mobile-menu"><summary>${navIcon("menu")}<span>Men\xFA</span></summary><div class="mobile-panel">${menu2}</div></details></header>
 <main>${input.body}${pieSitio('<nav class="sitio" aria-label="Sitio p\xFAblico"><a href="/">Ir al sitio p\xFAblico</a></nav>')}</main></div>` : `${cabeceraSitio()}<main>${input.body}</main>${pieSitio()}`;
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${escapeHtml(input.title)} \xB7 AutoMantPro Admin</title>
@@ -146005,7 +146023,7 @@ function welcomeMessage(ctx, options = {}) {
   const role = String(ctx.detail.user.role);
   const name = firstName(ctx.detail.user.name);
   const pendings = pendingTasks(ctx).filter((t) => t.forCustomer).map((t) => t.text);
-  const parts = [`\xA1Hola${name ? ` ${name}` : ""}! \u{1F44B} Qu\xE9 gusto saludarte de nuevo.`];
+  const parts = [`\xA1Hola${name ? ` ${waBold(waSafe(name))}` : ""}! \u{1F44B} Qu\xE9 gusto saludarte de nuevo.`];
   if (pendings.length > 0)
     parts.push(pendings.join("\n"));
   parts.push(MENUS[role] ?? "\xBFEn qu\xE9 te puedo ayudar hoy?");
@@ -146034,20 +146052,26 @@ function parseContactInput(input) {
   }
   return { phone: null, code: code6 };
 }
-var NEW_CONTACT_MESSAGE, MENUS, firstName, plural;
+var waChoices, menu, NEW_CONTACT_MESSAGE, MENUS, firstName, plural;
 var init_welcome = __esm({
   "packages/api/dist/application/attend/welcome.js"() {
     "use strict";
     init_messages();
+    init_whatsapp_format();
     init_plan_text();
     init_whatsapp_number();
     init_workflow5();
     init_workflow();
-    NEW_CONTACT_MESSAGE = "\xA1Hola! \u{1F44B} Bienvenido a AutoMantPro \u{1F697}\nTu veh\xEDculo, tu taller y tus repuestos, conectados en un solo chat.\n\n\xBFQui\xE9n eres?\n1) \u{1F697} Soy nuevo y tengo un veh\xEDculo\n2) \u{1F527} Soy nuevo y tengo un taller\n3) \u{1F4E6} Soy nuevo y tengo un almac\xE9n de repuestos\n4) \u{1F511} Ya tengo cuenta (te escribo desde otro n\xFAmero)\n\nResponde con el n\xFAmero.";
+    waChoices = (items) => items.map((t, n3) => `${waBold(String(n3 + 1))}) ${t}`).join("\n");
+    menu = (title, items) => `${waBold(title)}
+${waChoices(items)}`;
+    NEW_CONTACT_MESSAGE = waJoin(`\xA1Hola! \u{1F44B} Bienvenido a ${waBold("AutoMantPro")} \u{1F697}
+${waItalic("Tu veh\xEDculo, tu taller y tus repuestos, conectados en un solo chat.")}`, `${waBold("\xBFQui\xE9n eres?")}
+${waChoices(["\u{1F697} Soy nuevo y tengo un veh\xEDculo", "\u{1F527} Soy nuevo y tengo un taller", "\u{1F4E6} Soy nuevo y tengo un almac\xE9n de repuestos", "\u{1F511} Ya tengo cuenta (te escribo desde otro n\xFAmero)"])}`, "\u{1F449} Responde con el n\xFAmero.");
     MENUS = {
-      dueno: "\xBFQu\xE9 necesitas hoy?\n1) \u{1F697} Mis veh\xEDculos y su plan\n2) \u{1F50D} Tengo un s\xEDntoma o ruido\n3) \u{1F4C5} Agendar en un taller\n4) \u{1F4E6} Cotizar un repuesto\n5) \u{1F64B} Hablar con una persona",
-      taller: "\xBFQu\xE9 hacemos hoy?\n1) \u{1F4C5} Agenda de hoy\n2) \u{1F514} Solicitudes de turno\n3) \u{1F9FE} \xD3rdenes de trabajo\n4) \u{1F465} Mis clientes\n5) \u{1F527} Mi taller y servicios\n6) \u{1F64B} Hablar con una persona",
-      almacen: "\xBFQu\xE9 hacemos hoy?\n1) \u{1F4AC} Cotizaciones por responder\n2) \u{1F4E6} Mis pedidos\n3) \u{1F4CB} Cat\xE1logo\n4) \u{1F3EA} Mi almac\xE9n\n5) \u{1F64B} Hablar con una persona"
+      dueno: menu("\xBFQu\xE9 necesitas hoy?", ["\u{1F697} Mis veh\xEDculos y su plan", "\u{1F50D} Tengo un s\xEDntoma o ruido", "\u{1F4C5} Agendar en un taller", "\u{1F4E6} Cotizar un repuesto", "\u{1F64B} Hablar con una persona"]),
+      taller: menu("\xBFQu\xE9 hacemos hoy?", ["\u{1F4C5} Agenda de hoy", "\u{1F514} Solicitudes de turno", "\u{1F9FE} \xD3rdenes de trabajo", "\u{1F465} Mis clientes", "\u{1F527} Mi taller y servicios", "\u{1F64B} Hablar con una persona"]),
+      almacen: menu("\xBFQu\xE9 hacemos hoy?", ["\u{1F4AC} Cotizaciones por responder", "\u{1F4E6} Mis pedidos", "\u{1F4CB} Cat\xE1logo", "\u{1F3EA} Mi almac\xE9n", "\u{1F64B} Hablar con una persona"])
     };
     firstName = (name) => String(name ?? "").trim().split(/\s+/)[0] ?? "";
     plural = (n3, one, many) => `${n3} ${n3 === 1 ? one : many}`;
@@ -161028,10 +161052,12 @@ import { randomUUID as randomUUID64 } from "node:crypto";
 
 // packages/api/dist/infrastructure/founders/founder-profile-notice.js
 init_login_codes();
+init_whatsapp_format();
 init_apply();
 import { randomUUID as randomUUID62 } from "node:crypto";
-var founderProfileMessage = (shop, link) => `Hola, ${shop}. Tu perfil de taller fundador en AutoMantPro ya est\xE1 publicado. Rev\xEDsalo y compl\xE9talo (direcci\xF3n, horario, servicios y fotos) con tu acceso directo, de un solo uso y v\xE1lido 3 d\xEDas: ${link}
-Incluye Premium sin costo para tus clientes. Si necesitas ayuda, responde este mensaje. Para no recibir mensajes, responde BAJA.`;
+var founderProfileMessage = (shop, link) => waJoin(`\u{1F44B} Hola, ${waBold(waSafe(shop))}.`, `\u{1F389} Tu perfil de ${waBold("taller fundador")} en AutoMantPro ya est\xE1 publicado. Rev\xEDsalo y compl\xE9talo:
+${waBullets(["direcci\xF3n", "horario", "servicios", "fotos"])}`, `\u{1F447} Entra con tu acceso directo (un solo uso, v\xE1lido 3 d\xEDas):
+${link}`, `\u2B50 Incluye ${waBold("Premium sin costo")} para tus clientes.`, waItalic("Si necesitas ayuda, responde este mensaje. Para no recibir mensajes, responde BAJA."));
 async function sendFounderProfileNotice(input, connect = openConnection, createLink = (phone, hours2, createdBy) => loginLinks.create(phone, hours2, createdBy)) {
   const site3 = (input.site ?? process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
   const result = { dryRun: input.dryRun, recipients: [], alreadySent: 0, skipped: [], message: founderProfileMessage("{taller}", `${site3}/cuenta#enlace=\u2026`) };
