@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a48d1fd23c9fe852ad893b9e421bd8ba2fe7c417'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9a94c237be469ffcaeb8702e319a3f6626ec8e6d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118834,7 +118834,7 @@ async function answerCodeRequest(phone) {
   const link = user ? `${site3}/cuenta#enlace=${await loginLinks.create(phone, LOGIN_LINK_HOURS)}` : void 0;
   await loginCodes.create(phone, user ? "login" : "signup", true, link);
 }
-var rows36, secret, hash, LoginCodes, loginCodes, tokenHash, LOGIN_LINK_HOURS, LoginLinks, loginLinks;
+var rows36, secret, hash, NO_ACCOUNT_MESSAGE, LoginCodes, loginCodes, tokenHash, LOGIN_LINK_HOURS, LoginLinks, loginLinks;
 var init_login_codes = __esm({
   "packages/api/dist/infrastructure/auth/login-codes.js"() {
     "use strict";
@@ -118848,10 +118848,25 @@ var init_login_codes = __esm({
       return key2;
     };
     hash = (code6) => createHmac2("sha256", secret()).update(code6).digest("hex");
+    NO_ACCOUNT_MESSAGE = "A\xFAn no encontramos una cuenta con este n\xFAmero. Crea tu cuenta gratis en automantpro.app \u2192 https://automantpro.app/cuenta#crear. Al terminar, vuelve a pedir tu c\xF3digo y entra sin problema. Si necesitas ayuda, te atiende el soporte de la plataforma.";
     LoginCodes = class {
       connect;
       constructor(connect = openConnection) {
         this.connect = connect;
+      }
+      /**
+       * Quien pide un código de ingreso sin tener cuenta recibe por WhatsApp cómo crearla (pedido 08/12/2026).
+       * La clave de deduplicación incluye el día (UTC): como máximo un aviso por número y día.
+       */
+      async noAccountNotice(phone, now = /* @__PURE__ */ new Date()) {
+        const digits = phoneDigits(phone);
+        const day6 = now.toISOString().slice(0, 10);
+        const conn = await this.connect();
+        try {
+          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID31(), `web-noaccount:${digits}:${day6}`, digits, JSON.stringify({ message: NO_ACCOUNT_MESSAGE, allowedOutsideHours: true })]);
+        } finally {
+          await conn.end().catch(() => void 0);
+        }
       }
       /** Crea el código y lo encola; con `link` el mismo mensaje trae el enlace para entrar sin escribir nada. Devuelve el código (solo para mostrarlo una vez en /admin). */
       async create(phone, purpose, answersInbound = false, link) {
@@ -149302,6 +149317,8 @@ async function authRoutes(app2) {
         const user = await findActiveUserByPhone(phone);
         if (user)
           await loginCodes.create(phone, "login");
+        else
+          await loginCodes.noAccountNotice(phone);
       }
     } catch {
     }
