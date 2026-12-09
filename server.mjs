@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e326723bc7bf9f4e1a3483a344360ab277711142'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='f337523aefab4eb43da57fe6f04fa30ae3078a7d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118829,15 +118829,19 @@ async function findActiveUserByPhone(digits, connect = openConnection) {
     await conn.end().catch(() => void 0);
   }
 }
-async function answerCodeRequest(phone, signup = false) {
-  const user = await findActiveUserByPhone(phone);
+async function answerCodeRequest(phone, signup = false, deps = {}) {
+  const codes = deps.codes ?? loginCodes;
+  const links = deps.links ?? loginLinks;
+  const user = await (deps.findUser ?? findActiveUserByPhone)(phone);
   if (!user && !signup)
-    return loginCodes.askToSignUp(phone);
+    return codes.askToSignUp(phone);
+  if (user && await codes.recentLinkSent(phone))
+    return codes.remindDirectLink(phone);
   const site3 = (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
-  const link = user ? `${site3}/cuenta#enlace=${await loginLinks.create(phone, LOGIN_LINK_HOURS)}` : void 0;
-  await loginCodes.create(phone, user ? "login" : "signup", true, link);
+  const link = user ? `${site3}/cuenta#enlace=${await links.create(phone, LOGIN_LINK_HOURS)}` : void 0;
+  await codes.create(phone, user ? "login" : "signup", true, link);
 }
-var rows36, secret, hash, NO_ACCOUNT_MESSAGE, NO_ACCOUNT_WHATSAPP, LoginCodes, loginCodes, tokenHash, LOGIN_LINK_HOURS, LoginLinks, loginLinks;
+var rows36, secret, hash, NO_ACCOUNT_MESSAGE, NO_ACCOUNT_WHATSAPP, RESEND_WINDOW_MINUTES, DIRECT_LINK_REMINDER, LoginCodes, loginCodes, tokenHash, LOGIN_LINK_HOURS, LoginLinks, loginLinks;
 var init_login_codes = __esm({
   "packages/api/dist/infrastructure/auth/login-codes.js"() {
     "use strict";
@@ -118853,6 +118857,8 @@ var init_login_codes = __esm({
     hash = (code6) => createHmac2("sha256", secret()).update(code6).digest("hex");
     NO_ACCOUNT_MESSAGE = "A\xFAn no encontramos una cuenta con este n\xFAmero. Crea tu cuenta gratis en automantpro.app \u2192 https://automantpro.app/cuenta#crear. Al terminar, vuelve a pedir tu c\xF3digo y entra sin problema. Si necesitas ayuda, te atiende el soporte de la plataforma.";
     NO_ACCOUNT_WHATSAPP = "A\xFAn no tienes una cuenta en AutoMantPro con este n\xFAmero. Primero cr\xE9ala gratis aqu\xED: https://automantpro.app/cuenta#crear. En el \xFAltimo paso toca \xABConectar con WhatsApp\xBB y te llega el c\xF3digo para confirmarla. Si ya la estabas creando, recarga esa p\xE1gina y vuelve a tocar el bot\xF3n.";
+    RESEND_WINDOW_MINUTES = 15;
+    DIRECT_LINK_REMINDER = "Ya te enviamos tu acceso directo hace unos minutos. B\xFAscalo en este chat y toca el enlace: entras sin escribir ning\xFAn c\xF3digo, y vale 3 d\xEDas. Si no lo encuentras, espera unos minutos y vuelve a pedirlo.";
     LoginCodes = class {
       connect;
       constructor(connect = openConnection) {
@@ -118868,6 +118874,29 @@ var init_login_codes = __esm({
         const conn = await this.connect();
         try {
           await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID31(), `web-noaccount:${digits}:${day6}`, digits, JSON.stringify({ message: NO_ACCOUNT_MESSAGE, allowedOutsideHours: true })]);
+        } finally {
+          await conn.end().catch(() => void 0);
+        }
+      }
+      /** ¿Ya se le envió un enlace de ingreso vigente y sin usar en los últimos 15 minutos? Si falla la consulta, se asume que no. */
+      async recentLinkSent(phone) {
+        const conn = await this.connect();
+        try {
+          const found = await rows36(conn, "SELECT id FROM `WebLoginLink` WHERE phone = ? AND usedAt IS NULL AND expiresAt > UTC_TIMESTAMP(3) AND createdAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL ? MINUTE) LIMIT 1", [phoneDigits(phone), RESEND_WINDOW_MINUTES]);
+          return found.length > 0;
+        } catch {
+          return false;
+        } finally {
+          await conn.end().catch(() => void 0);
+        }
+      }
+      /** Quien insiste en pedir el código no recibe otro: se le indica que use el enlace directo que ya tiene (un recordatorio por ventana de 15 minutos). */
+      async remindDirectLink(phone, now = /* @__PURE__ */ new Date()) {
+        const digits = phoneDigits(phone);
+        const bucket = Math.floor(now.getTime() / (RESEND_WINDOW_MINUTES * 6e4));
+        const conn = await this.connect();
+        try {
+          await conn.query("INSERT IGNORE INTO `NotificationOutbox` (id, dedupKey, recipientUserId, recipientPhone, kind, payload) VALUES (?, ?, NULL, ?, 'auth.login_code', ?)", [randomUUID31(), `wa-link-reminder:${digits}:${bucket}`, digits, JSON.stringify({ message: DIRECT_LINK_REMINDER, allowedOutsideHours: true })]);
         } finally {
           await conn.end().catch(() => void 0);
         }
