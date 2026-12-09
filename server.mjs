@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='f337523aefab4eb43da57fe6f04fa30ae3078a7d'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='cd5d3ed7d9d5e2c84c7e8e86d66431baebc64c06'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -18612,7 +18612,7 @@ var require_named_placeholders = __commonJS({
         }
         return s;
       }
-      function join2(tree) {
+      function join3(tree) {
         if (tree.length === 1) {
           return tree;
         }
@@ -18638,7 +18638,7 @@ var require_named_placeholders = __commonJS({
         if (cache2 && (tree = cache2.get(query))) {
           return toArrayParams(tree, paramsObj);
         }
-        tree = join2(parse3(query));
+        tree = join3(parse3(query));
         if (cache2) {
           cache2.set(query, tree);
         }
@@ -18829,11 +18829,11 @@ var require_connection = __commonJS({
             const config = this.config;
             tracePromise(
               connectChannel,
-              () => new Promise((resolve3, reject) => {
+              () => new Promise((resolve4, reject) => {
                 let onConnect, onError;
                 onConnect = (param) => {
                   this.removeListener("error", onError);
-                  resolve3(param);
+                  resolve4(param);
                 };
                 onError = (err4) => {
                   this.removeListener("connect", onConnect);
@@ -19280,9 +19280,9 @@ var require_connection = __commonJS({
         } else if (shouldTrace(queryChannel)) {
           tracePromise(
             queryChannel,
-            () => new Promise((resolve3, reject) => {
+            () => new Promise((resolve4, reject) => {
               cmdQuery.once("error", reject);
-              cmdQuery.once("end", () => resolve3());
+              cmdQuery.once("end", () => resolve4());
               this.addCommand(cmdQuery);
             }),
             () => {
@@ -19429,12 +19429,12 @@ var require_connection = __commonJS({
         } else if (shouldTrace(executeChannel)) {
           tracePromise(
             executeChannel,
-            () => new Promise((resolve3, reject) => {
+            () => new Promise((resolve4, reject) => {
               prepareAndExecute((err4) => {
                 executeCommand.emit("error", err4);
               });
               executeCommand.once("error", reject);
-              executeCommand.once("end", () => resolve3());
+              executeCommand.once("end", () => resolve4());
             }),
             () => {
               const server = getServerContext(this.config);
@@ -19701,13 +19701,13 @@ var require_make_done_cb = __commonJS({
   "../codigo-rel-99a4923/node_modules/mysql2/lib/promise/make_done_cb.js"(exports, module) {
     "use strict";
     var { applyCapturedStack } = require_capture_local_err();
-    function makeDoneCb(resolve3, reject, stackHolder) {
+    function makeDoneCb(resolve4, reject, stackHolder) {
       return function(err4, rows78, fields) {
         if (err4) {
           applyCapturedStack(err4, stackHolder);
           reject(err4);
         } else {
-          resolve3([rows78, fields]);
+          resolve4([rows78, fields]);
         }
       };
     }
@@ -19729,8 +19729,8 @@ var require_prepared_statement_info = __commonJS({
       execute(parameters) {
         const s = this.statement;
         const stackHolder = s._connection.config.trace ? captureStackHolder(_PromisePreparedStatementInfo.prototype.execute) : void 0;
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           if (parameters) {
             s.execute(parameters, done);
           } else {
@@ -19739,9 +19739,9 @@ var require_prepared_statement_info = __commonJS({
         });
       }
       close() {
-        return new this.Promise((resolve3) => {
+        return new this.Promise((resolve4) => {
           this.statement.close();
-          resolve3();
+          resolve4();
         });
       }
     };
@@ -19814,8 +19814,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           if (params2 !== void 0) {
             c.query(query, params2, done);
           } else {
@@ -19831,8 +19831,8 @@ var require_connection2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           if (params2 !== void 0) {
             c.execute(query, params2, done);
           } else {
@@ -19841,8 +19841,8 @@ var require_connection2 = __commonJS({
         });
       }
       end() {
-        return new this.Promise((resolve3) => {
-          this.connection.end(resolve3);
+        return new this.Promise((resolve4) => {
+          this.connection.end(resolve4);
         });
       }
       async [Symbol.asyncDispose]() {
@@ -19853,37 +19853,37 @@ var require_connection2 = __commonJS({
       beginTransaction() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.beginTransaction) : void 0;
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           c.beginTransaction(done);
         });
       }
       commit() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.commit) : void 0;
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           c.commit(done);
         });
       }
       rollback() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.rollback) : void 0;
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           c.rollback(done);
         });
       }
       ping() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.ping) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           c.ping((err4) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3(true);
+              resolve4(true);
             }
           });
         });
@@ -19891,13 +19891,13 @@ var require_connection2 = __commonJS({
       reset() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.reset) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           c.reset((err4) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3();
+              resolve4();
             }
           });
         });
@@ -19905,13 +19905,13 @@ var require_connection2 = __commonJS({
       connect() {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.connect) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           c.connect((err4, param) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3(param);
+              resolve4(param);
             }
           });
         });
@@ -19920,7 +19920,7 @@ var require_connection2 = __commonJS({
         const c = this.connection;
         const promiseImpl = this.Promise;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.prepare) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           c.prepare(options, (err4, statement) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
@@ -19930,7 +19930,7 @@ var require_connection2 = __commonJS({
                 statement,
                 promiseImpl
               );
-              resolve3(wrappedStatement);
+              resolve4(wrappedStatement);
             }
           });
         });
@@ -19938,13 +19938,13 @@ var require_connection2 = __commonJS({
       changeUser(options) {
         const c = this.connection;
         const stackHolder = c.config.trace ? captureStackHolder(_PromiseConnection.prototype.changeUser) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           c.changeUser(options, (err4) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3();
+              resolve4();
             }
           });
         });
@@ -20434,12 +20434,12 @@ var require_pool2 = __commonJS({
       }
       getConnection() {
         const corePool = this.pool;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           corePool.getConnection((err4, coreConnection) => {
             if (err4) {
               reject(err4);
             } else {
-              resolve3(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve4(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -20455,8 +20455,8 @@ var require_pool2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           if (args !== void 0) {
             corePool.query(sql, args, done);
           } else {
@@ -20472,8 +20472,8 @@ var require_pool2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           if (args) {
             corePool.execute(sql, args, done);
           } else {
@@ -20484,13 +20484,13 @@ var require_pool2 = __commonJS({
       end() {
         const corePool = this.pool;
         const stackHolder = corePool.config.connectionConfig.trace ? captureStackHolder(_PromisePool.prototype.end) : void 0;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           corePool.end((err4) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3();
+              resolve4();
             }
           });
         });
@@ -20932,12 +20932,12 @@ var require_pool_cluster2 = __commonJS({
       }
       getConnection() {
         const corePoolNamespace = this.poolNamespace;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           corePoolNamespace.getConnection((err4, coreConnection) => {
             if (err4) {
               reject(err4);
             } else {
-              resolve3(new PromisePoolConnection(coreConnection, this.Promise));
+              resolve4(new PromisePoolConnection(coreConnection, this.Promise));
             }
           });
         });
@@ -20950,8 +20950,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           corePoolNamespace.query(sql, values2, done);
         });
       }
@@ -20963,8 +20963,8 @@ var require_pool_cluster2 = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           corePoolNamespace.execute(sql, values2, done);
         });
       }
@@ -21003,9 +21003,9 @@ var require_promise = __commonJS({
           "no Promise implementation available.Use promise-enabled node version or pass userland Promise implementation as parameter, for example: { Promise: require('bluebird') }"
         );
       }
-      return new thePromise((resolve3, reject) => {
+      return new thePromise((resolve4, reject) => {
         coreConnection.once("connect", () => {
-          resolve3(new PromiseConnection(coreConnection, thePromise));
+          resolve4(new PromiseConnection(coreConnection, thePromise));
         });
         coreConnection.once("error", (err4) => {
           applyCapturedStack(err4, stackHolder);
@@ -21032,7 +21032,7 @@ var require_promise = __commonJS({
       }
       getConnection(pattern, selector) {
         const corePoolCluster = this.poolCluster;
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           corePoolCluster.getConnection(
             pattern,
             selector,
@@ -21040,7 +21040,7 @@ var require_promise = __commonJS({
               if (err4) {
                 reject(err4);
               } else {
-                resolve3(new PromisePoolConnection(coreConnection, this.Promise));
+                resolve4(new PromisePoolConnection(coreConnection, this.Promise));
               }
             }
           );
@@ -21054,8 +21054,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           corePoolCluster.query(sql, args, done);
         });
       }
@@ -21069,8 +21069,8 @@ var require_promise = __commonJS({
             "Callback function is not available with promise clients."
           );
         }
-        return new this.Promise((resolve3, reject) => {
-          const done = makeDoneCb(resolve3, reject, stackHolder);
+        return new this.Promise((resolve4, reject) => {
+          const done = makeDoneCb(resolve4, reject, stackHolder);
           corePoolCluster.execute(sql, args, done);
         });
       }
@@ -21083,13 +21083,13 @@ var require_promise = __commonJS({
       end() {
         const corePoolCluster = this.poolCluster;
         const stackHolder = captureStackHolder(_PromisePoolCluster.prototype.end);
-        return new this.Promise((resolve3, reject) => {
+        return new this.Promise((resolve4, reject) => {
           corePoolCluster.end((err4) => {
             if (err4) {
               applyCapturedStack(err4, stackHolder);
               reject(err4);
             } else {
-              resolve3();
+              resolve4();
             }
           });
         });
@@ -40652,13 +40652,13 @@ var require_bcrypt = __commonJS({
             throw Error("Illegal callback: " + typeof callback);
           _async(callback);
         } else
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             _async(function(err4, res) {
               if (err4) {
                 reject(err4);
                 return;
               }
-              resolve3(res);
+              resolve4(res);
             });
           });
       };
@@ -40687,13 +40687,13 @@ var require_bcrypt = __commonJS({
             throw Error("Illegal callback: " + typeof callback);
           _async(callback);
         } else
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             _async(function(err4, res) {
               if (err4) {
                 reject(err4);
                 return;
               }
-              resolve3(res);
+              resolve4(res);
             });
           });
       };
@@ -40738,13 +40738,13 @@ var require_bcrypt = __commonJS({
             throw Error("Illegal callback: " + typeof callback);
           _async(callback);
         } else
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             _async(function(err4, res) {
               if (err4) {
                 reject(err4);
                 return;
               }
-              resolve3(res);
+              resolve4(res);
             });
           });
       };
@@ -51119,41 +51119,41 @@ var require_queue = __commonJS({
       queue3.drained = drained;
       return queue3;
       function push(value2) {
-        var p = new Promise(function(resolve3, reject) {
+        var p = new Promise(function(resolve4, reject) {
           pushCb(value2, function(err4, result) {
             if (err4) {
               reject(err4);
               return;
             }
-            resolve3(result);
+            resolve4(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function unshift(value2) {
-        var p = new Promise(function(resolve3, reject) {
+        var p = new Promise(function(resolve4, reject) {
           unshiftCb(value2, function(err4, result) {
             if (err4) {
               reject(err4);
               return;
             }
-            resolve3(result);
+            resolve4(result);
           });
         });
         p.catch(noop);
         return p;
       }
       function drained() {
-        var p = new Promise(function(resolve3) {
+        var p = new Promise(function(resolve4) {
           process.nextTick(function() {
             if (queue3.idle()) {
-              resolve3();
+              resolve4();
             } else {
               var previousDrain = queue3.drain;
               queue3.drain = function() {
                 if (typeof previousDrain === "function") previousDrain();
-                resolve3();
+                resolve4();
                 queue3.drain = previousDrain;
               };
             }
@@ -51496,8 +51496,8 @@ var require_create_promise = __commonJS({
         reject: null,
         promise: null
       };
-      obj.promise = new Promise((resolve3, reject) => {
-        obj.resolve = resolve3;
+      obj.promise = new Promise((resolve4, reject) => {
+        obj.resolve = resolve4;
         obj.reject = reject;
       });
       return obj;
@@ -51766,11 +51766,11 @@ var require_thenify = __commonJS({
         return;
       }
       debug("thenify");
-      return (resolve3, reject) => {
+      return (resolve4, reject) => {
         const p = this._loadRegistered();
         return p.then(() => {
           this[kThenifyDoNotWrap] = true;
-          return resolve3(this._server);
+          return resolve4(this._server);
         }, reject);
       };
     }
@@ -51907,12 +51907,12 @@ var require_avvio = __commonJS({
     inherits(Boot, EE);
     if ("asyncDispose" in Symbol) {
       Boot.prototype[Symbol.asyncDispose] = function() {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           this.close((err4) => {
             if (err4) {
               return reject(err4);
             }
-            resolve3();
+            resolve4();
           });
         });
       };
@@ -52059,12 +52059,12 @@ var require_avvio = __commonJS({
           throw new AVV_ERR_CALLBACK_NOT_FN("close", typeof func);
         }
       } else {
-        promise = new Promise(function(resolve3, reject) {
+        promise = new Promise(function(resolve4, reject) {
           func = function(err4) {
             if (err4) {
               return reject(err4);
             }
-            resolve3();
+            resolve4();
           };
         });
       }
@@ -52084,7 +52084,7 @@ var require_avvio = __commonJS({
         queueMicrotask(this.start.bind(this));
         return;
       }
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         this._readyQ.push(readyPromiseCB);
         this.start();
         const relativeContext = this._current[0].server;
@@ -52092,7 +52092,7 @@ var require_avvio = __commonJS({
           if (err4) {
             reject(err4);
           } else {
-            resolve3(relativeContext);
+            resolve4(relativeContext);
           }
           process.nextTick(done);
         }
@@ -53487,8 +53487,8 @@ var require_promise2 = __commonJS({
     var { kTestInternals } = require_symbols2();
     function withResolvers() {
       let res, rej;
-      const promise = new Promise((resolve3, reject) => {
-        res = resolve3;
+      const promise = new Promise((resolve4, reject) => {
+        res = resolve4;
         rej = reject;
       });
       return { promise, resolve: res, reject: rej };
@@ -53587,15 +53587,15 @@ var require_server = __commonJS({
         if (cb === void 0) {
           const listening = listenPromise.call(this, server, listenOptions);
           return listening.then((address) => {
-            const { promise, resolve: resolve3 } = PonyPromise.withResolvers();
+            const { promise, resolve: resolve4 } = PonyPromise.withResolvers();
             if (host === "localhost") {
               multipleBindings.call(this, server, httpHandler, options, listenOptions, () => {
                 this[kState].listening = true;
-                resolve3(address);
+                resolve4(address);
                 onListenHookRunner(this);
               });
             } else {
-              resolve3(address);
+              resolve4(address);
               onListenHookRunner(this);
             }
             return promise;
@@ -53722,7 +53722,7 @@ var require_server = __commonJS({
       }
       return this.ready().then(() => {
         if (this[kState].aborted) return;
-        const { promise, resolve: resolve3, reject } = PonyPromise.withResolvers();
+        const { promise, resolve: resolve4, reject } = PonyPromise.withResolvers();
         const errEventHandler = (err4) => {
           cleanup();
           this[kState].listening = false;
@@ -53731,7 +53731,7 @@ var require_server = __commonJS({
         const listeningEventHandler = () => {
           cleanup();
           this[kState].listening = true;
-          resolve3(logServerAddress.call(
+          resolve4(logServerAddress.call(
             this,
             server,
             listenOptions.listenTextResolver || defaultResolveServerListeningText
@@ -58849,7 +58849,7 @@ var require_thread_stream = __commonJS({
     var { version } = require_package2();
     var { EventEmitter } = __require("events");
     var { Worker } = __require("worker_threads");
-    var { join: join2 } = __require("path");
+    var { join: join3 } = __require("path");
     var { pathToFileURL } = __require("url");
     var { wait } = require_wait();
     var {
@@ -58900,7 +58900,7 @@ var require_thread_stream = __commonJS({
     function createWorker(stream, opts) {
       const { filename, workerData } = opts;
       const bundlerOverrides = "__bundlerPathsOverrides" in globalThis ? globalThis.__bundlerPathsOverrides : {};
-      const toExecute = bundlerOverrides["thread-stream-worker"] || join2(__dirname, "lib", "worker.js");
+      const toExecute = bundlerOverrides["thread-stream-worker"] || join3(__dirname, "lib", "worker.js");
       const worker = new Worker(toExecute, {
         ...opts.workerOpts,
         name: opts.workerOpts?.name || "thread-stream",
@@ -59366,9 +59366,9 @@ var require_transport = __commonJS({
   "../codigo-rel-99a4923/node_modules/fastify/node_modules/pino/lib/transport.js"(exports, module) {
     "use strict";
     var { createRequire: createRequire2 } = __require("module");
-    var { existsSync: existsSync2 } = __require("node:fs");
+    var { existsSync: existsSync3 } = __require("node:fs");
     var getCallers = require_caller();
-    var { join: join2, isAbsolute, sep } = __require("node:path");
+    var { join: join3, isAbsolute, sep } = __require("node:path");
     var { fileURLToPath } = __require("node:url");
     var sleep = require_atomic_sleep();
     var onExit = require_on_exit_leak_free();
@@ -59440,7 +59440,7 @@ var require_transport = __commonJS({
           return false;
         }
       }
-      return isAbsolute(path) && !existsSync2(path);
+      return isAbsolute(path) && !existsSync3(path);
     }
     function stripQuotes(value2) {
       const first = value2[0];
@@ -59521,7 +59521,7 @@ var require_transport = __commonJS({
         throw new Error("only one of target or targets can be specified");
       }
       if (targets) {
-        target = bundlerOverrides["pino-worker"] || join2(__dirname, "worker.js");
+        target = bundlerOverrides["pino-worker"] || join3(__dirname, "worker.js");
         options.targets = targets.filter((dest) => dest.target).map((dest) => {
           return {
             ...dest,
@@ -59539,7 +59539,7 @@ var require_transport = __commonJS({
           });
         });
       } else if (pipeline) {
-        target = bundlerOverrides["pino-worker"] || join2(__dirname, "worker.js");
+        target = bundlerOverrides["pino-worker"] || join3(__dirname, "worker.js");
         options.pipelines = [pipeline.map((dest) => {
           return {
             ...dest,
@@ -59562,7 +59562,7 @@ var require_transport = __commonJS({
           return origin;
         }
         if (origin === "pino/file") {
-          return join2(__dirname, "..", "file.js");
+          return join3(__dirname, "..", "file.js");
         }
         let fixTarget2;
         for (const filePath of callers) {
@@ -60542,7 +60542,7 @@ var require_safe_stable_stringify = __commonJS({
               return circularValue;
             }
             let res = "";
-            let join2 = ",";
+            let join3 = ",";
             const originalIndentation = indentation;
             if (Array.isArray(value2)) {
               if (value2.length === 0) {
@@ -60556,7 +60556,7 @@ var require_safe_stable_stringify = __commonJS({
                 indentation += spacer;
                 res += `
 ${indentation}`;
-                join2 = `,
+                join3 = `,
 ${indentation}`;
               }
               const maximumValuesToStringify = Math.min(value2.length, maximumBreadth);
@@ -60564,13 +60564,13 @@ ${indentation}`;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyFnReplacer(String(i), value2, stack, replacer, spacer, indentation);
                 res += tmp2 !== void 0 ? tmp2 : "null";
-                res += join2;
+                res += join3;
               }
               const tmp = stringifyFnReplacer(String(i), value2, stack, replacer, spacer, indentation);
               res += tmp !== void 0 ? tmp : "null";
               if (value2.length - 1 > maximumBreadth) {
                 const removedKeys = value2.length - maximumBreadth - 1;
-                res += `${join2}"... ${getItemCount(removedKeys)} not stringified"`;
+                res += `${join3}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               if (spacer !== "") {
                 res += `
@@ -60591,7 +60591,7 @@ ${originalIndentation}`;
             let separator = "";
             if (spacer !== "") {
               indentation += spacer;
-              join2 = `,
+              join3 = `,
 ${indentation}`;
               whitespace = " ";
             }
@@ -60605,13 +60605,13 @@ ${indentation}`;
               const tmp = stringifyFnReplacer(key3, value2, stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key3)}:${whitespace}${tmp}`;
-                separator = join2;
+                separator = join3;
               }
             }
             if (keyLength > maximumBreadth) {
               const removedKeys = keyLength - maximumBreadth;
               res += `${separator}"...":${whitespace}"${getItemCount(removedKeys)} not stringified"`;
-              separator = join2;
+              separator = join3;
             }
             if (spacer !== "" && separator.length > 1) {
               res = `
@@ -60652,7 +60652,7 @@ ${originalIndentation}`;
             }
             const originalIndentation = indentation;
             let res = "";
-            let join2 = ",";
+            let join3 = ",";
             if (Array.isArray(value2)) {
               if (value2.length === 0) {
                 return "[]";
@@ -60665,7 +60665,7 @@ ${originalIndentation}`;
                 indentation += spacer;
                 res += `
 ${indentation}`;
-                join2 = `,
+                join3 = `,
 ${indentation}`;
               }
               const maximumValuesToStringify = Math.min(value2.length, maximumBreadth);
@@ -60673,13 +60673,13 @@ ${indentation}`;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyArrayReplacer(String(i), value2[i], stack, replacer, spacer, indentation);
                 res += tmp2 !== void 0 ? tmp2 : "null";
-                res += join2;
+                res += join3;
               }
               const tmp = stringifyArrayReplacer(String(i), value2[i], stack, replacer, spacer, indentation);
               res += tmp !== void 0 ? tmp : "null";
               if (value2.length - 1 > maximumBreadth) {
                 const removedKeys = value2.length - maximumBreadth - 1;
-                res += `${join2}"... ${getItemCount(removedKeys)} not stringified"`;
+                res += `${join3}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               if (spacer !== "") {
                 res += `
@@ -60692,7 +60692,7 @@ ${originalIndentation}`;
             let whitespace = "";
             if (spacer !== "") {
               indentation += spacer;
-              join2 = `,
+              join3 = `,
 ${indentation}`;
               whitespace = " ";
             }
@@ -60701,7 +60701,7 @@ ${indentation}`;
               const tmp = stringifyArrayReplacer(key3, value2[key3], stack, replacer, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key3)}:${whitespace}${tmp}`;
-                separator = join2;
+                separator = join3;
               }
             }
             if (spacer !== "" && separator.length > 1) {
@@ -60759,20 +60759,20 @@ ${originalIndentation}`;
               indentation += spacer;
               let res2 = `
 ${indentation}`;
-              const join3 = `,
+              const join4 = `,
 ${indentation}`;
               const maximumValuesToStringify = Math.min(value2.length, maximumBreadth);
               let i = 0;
               for (; i < maximumValuesToStringify - 1; i++) {
                 const tmp2 = stringifyIndent(String(i), value2[i], stack, spacer, indentation);
                 res2 += tmp2 !== void 0 ? tmp2 : "null";
-                res2 += join3;
+                res2 += join4;
               }
               const tmp = stringifyIndent(String(i), value2[i], stack, spacer, indentation);
               res2 += tmp !== void 0 ? tmp : "null";
               if (value2.length - 1 > maximumBreadth) {
                 const removedKeys = value2.length - maximumBreadth - 1;
-                res2 += `${join3}"... ${getItemCount(removedKeys)} not stringified"`;
+                res2 += `${join4}"... ${getItemCount(removedKeys)} not stringified"`;
               }
               res2 += `
 ${originalIndentation}`;
@@ -60788,16 +60788,16 @@ ${originalIndentation}`;
               return '"[Object]"';
             }
             indentation += spacer;
-            const join2 = `,
+            const join3 = `,
 ${indentation}`;
             let res = "";
             let separator = "";
             let maximumPropertiesToStringify = Math.min(keyLength, maximumBreadth);
             if (isTypedArrayWithEntries(value2)) {
-              res += stringifyTypedArray(value2, join2, maximumBreadth);
+              res += stringifyTypedArray(value2, join3, maximumBreadth);
               keys = keys.slice(value2.length);
               maximumPropertiesToStringify -= value2.length;
-              separator = join2;
+              separator = join3;
             }
             if (deterministic) {
               keys = sort(keys, comparator);
@@ -60808,13 +60808,13 @@ ${indentation}`;
               const tmp = stringifyIndent(key3, value2[key3], stack, spacer, indentation);
               if (tmp !== void 0) {
                 res += `${separator}${strEscape(key3)}: ${tmp}`;
-                separator = join2;
+                separator = join3;
               }
             }
             if (keyLength > maximumBreadth) {
               const removedKeys = keyLength - maximumBreadth;
               res += `${separator}"...": "${getItemCount(removedKeys)} not stringified"`;
-              separator = join2;
+              separator = join3;
             }
             if (separator !== "") {
               res = `
@@ -67879,7 +67879,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref4];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref4);
+      let _sch = resolve4.call(this, root, ref4);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref4];
         const { schemaId } = this.opts;
@@ -67906,7 +67906,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref4) {
+    function resolve4(root, ref4) {
       let sch;
       while (typeof (sch = this.refs[ref4]) == "string")
         ref4 = sch;
@@ -68770,7 +68770,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -69161,7 +69161,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize4,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -74598,7 +74598,7 @@ var require_fast_uri2 = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -75025,7 +75025,7 @@ var require_fast_uri2 = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize4,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -78974,7 +78974,7 @@ var require_compile2 = __commonJS({
       const schOrFunc = root.refs[ref4];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref4);
+      let _sch = resolve4.call(this, root, ref4);
       if (_sch === void 0) {
         const schema = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref4];
         const { schemaId } = this.opts;
@@ -79001,7 +79001,7 @@ var require_compile2 = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref4) {
+    function resolve4(root, ref4) {
       let sch;
       while (typeof (sch = this.refs[ref4]) == "string")
         ref4 = sch;
@@ -79865,7 +79865,7 @@ var require_fast_uri3 = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -80256,7 +80256,7 @@ var require_fast_uri3 = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize: normalize4,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -94307,9 +94307,9 @@ var require_light_my_request = __commonJS({
         const res = new Response(req2, callback);
         return makeRequest(dispatchFunc, server, req2, res);
       } else {
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           const req2 = new RequestConstructor(options);
-          const res = new Response(req2, resolve3, reject);
+          const res = new Response(req2, resolve4, reject);
           makeRequest(dispatchFunc, server, req2, res);
         });
       }
@@ -99280,7 +99280,7 @@ var require_buffer = __commonJS({
       const isCompatible = typeof data5 === "object" && data5.constructor.name === "EncoderBuffer" && typeof data5.length === "number" && typeof data5.join === "function";
       return isCompatible;
     };
-    EncoderBuffer.prototype.join = function join2(out, offset2) {
+    EncoderBuffer.prototype.join = function join3(out, offset2) {
       if (!out)
         out = Buffer2.alloc(this.length);
       if (!offset2)
@@ -101169,8 +101169,8 @@ var require_utils4 = __commonJS({
         return [callback];
       }
       let promiseResolve, promiseReject;
-      const promise = new Promise((resolve3, reject) => {
-        promiseResolve = resolve3;
+      const promise = new Promise((resolve4, reject) => {
+        promiseResolve = resolve4;
         promiseReject = reject;
       });
       return [
@@ -102972,9 +102972,9 @@ var require_jwt = __commonJS({
         }
         const reply = this;
         if (next2 === void 0) {
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             reply[jwtSignName](payload, options2, function(err4, val) {
-              err4 ? reject(err4) : resolve3(val);
+              err4 ? reject(err4) : resolve4(val);
             });
           });
         }
@@ -103028,9 +103028,9 @@ var require_jwt = __commonJS({
         };
         const request = this;
         if (next2 === void 0) {
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             request[jwtDecodeName](options2, function(err4, val) {
-              err4 ? reject(err4) : resolve3(val);
+              err4 ? reject(err4) : resolve4(val);
             });
           });
         }
@@ -103045,9 +103045,9 @@ var require_jwt = __commonJS({
       function requestVerify(options2, next2) {
         const request = this;
         if (next2 === void 0) {
-          return new Promise(function(resolve3, reject) {
+          return new Promise(function(resolve4, reject) {
             request[jwtVerifyName](options2, function(err4, val) {
-              err4 ? reject(err4) : resolve3(val);
+              err4 ? reject(err4) : resolve4(val);
             });
           });
         }
@@ -119491,13 +119491,13 @@ async function sendMail(config, mail, connect = secure, request = fetch) {
   });
   socket.on("error", (error) => failed?.(error.message.startsWith("SMTP_") ? new Error(error.message) : Object.assign(new Error("SMTP_CONNECTION"), { reason: smtpReason(error.code) })));
   socket.on("close", () => failed?.(new Error("SMTP_CLOSED")));
-  const reply = () => new Promise((resolve3, reject) => {
+  const reply = () => new Promise((resolve4, reject) => {
     failed = reject;
     const ready = replies.shift();
     if (ready !== void 0)
-      resolve3(ready);
+      resolve4(ready);
     else
-      waiting = resolve3;
+      waiting = resolve4;
   });
   const expect = async (code6, command) => {
     if (command !== void 0)
@@ -124383,8 +124383,8 @@ var require_helpers2 = __commonJS({
     function req2(url, opts = {}) {
       const href = typeof url === "string" ? url : url.href;
       const req3 = (href.startsWith("https:") ? https : http).request(url, opts);
-      const promise = new Promise((resolve3, reject) => {
-        req3.once("response", resolve3).once("error", reject).end();
+      const promise = new Promise((resolve4, reject) => {
+        req3.once("response", resolve4).once("error", reject).end();
       });
       req3.then = promise.then.bind(promise);
       return req3;
@@ -124561,7 +124561,7 @@ var require_parse_proxy_response = __commonJS({
     var debug_1 = __importDefault(require_src2());
     var debug = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
     function parseProxyResponse(socket) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         let buffersLength = 0;
         const buffers = [];
         function read() {
@@ -124627,7 +124627,7 @@ var require_parse_proxy_response = __commonJS({
           }
           debug("got proxy server response: %o %o", firstLine, headers);
           cleanup();
-          resolve3({
+          resolve4({
             connect: {
               statusCode,
               statusText: statusText2,
@@ -125023,7 +125023,7 @@ var require_web_push_lib = __commonJS({
       } catch (err4) {
         return Promise.reject(err4);
       }
-      return new Promise(function(resolve3, reject) {
+      return new Promise(function(resolve4, reject) {
         const httpsOptions = {};
         const urlParts = url.parse(requestDetails.endpoint);
         httpsOptions.hostname = urlParts.hostname;
@@ -125056,7 +125056,7 @@ var require_web_push_lib = __commonJS({
                 requestDetails.endpoint
               ));
             } else {
-              resolve3({
+              resolve4({
                 statusCode: pushResponse.statusCode,
                 body: responseText,
                 headers: pushResponse.headers
@@ -126173,14 +126173,14 @@ var init_ad_store = __esm({
         const today = ecuadorDate(now);
         const draft = parseAdDraft(body, today);
         const imageUrl = body?.imageDataUrl;
-        const image = typeof imageUrl === "string" && imageUrl ? photoFromDataUrl(imageUrl) : null;
-        if (typeof imageUrl === "string" && imageUrl && !image)
+        const image2 = typeof imageUrl === "string" && imageUrl ? photoFromDataUrl(imageUrl) : null;
+        if (typeof imageUrl === "string" && imageUrl && !image2)
           throw new AdRuleError("PHOTO_INVALID", "La imagen debe ser JPG o PNG de hasta 500 KB.");
         const price = adPrice(draft.formats, draft.days);
         return this.run(async (conn) => {
           const biz = await this.business(conn, userId, role);
           const id3 = randomUUID47();
-          await conn.query("INSERT INTO `AdCampaign` (id, ownerUserId, businessKind, businessId, businessName, title, body, linkUrl, imageMime, imageData, formats, city, zone, startDate, endDate, days, subtotalUsd, ivaUsd, totalUsd, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'borrador')", [id3, userId, biz.kind, biz.id, biz.name, draft.title, draft.body, draft.linkUrl, image?.mime ?? null, image?.data ?? null, price.formats.join(","), draft.city, draft.zone, draft.startDate, adEndDate(draft.startDate, draft.days), draft.days, price.subtotalUsd, price.ivaUsd, price.totalUsd]);
+          await conn.query("INSERT INTO `AdCampaign` (id, ownerUserId, businessKind, businessId, businessName, title, body, linkUrl, imageMime, imageData, formats, city, zone, startDate, endDate, days, subtotalUsd, ivaUsd, totalUsd, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'borrador')", [id3, userId, biz.kind, biz.id, biz.name, draft.title, draft.body, draft.linkUrl, image2?.mime ?? null, image2?.data ?? null, price.formats.join(","), draft.city, draft.zone, draft.startDate, adEndDate(draft.startDate, draft.days), draft.days, price.subtotalUsd, price.ivaUsd, price.totalUsd]);
           await audit7(conn, "ad.created", userId, role, id3, { formats: price.formats, days: price.days, totalUsd: price.totalUsd });
           const ad = toSummary(await this.own(conn, userId, id3), today);
           return { ad, message: `Anuncio ${ad.code} guardado. Total ${usd4(ad.totalUsd)} con IVA. El equipo te env\xEDa los datos de pago por WhatsApp desde el n\xFAmero de AutoMantPro; cuando transfieras, sube aqu\xED la foto del comprobante.` };
@@ -129167,10 +129167,10 @@ var require_bitmapper = __commonJS({
         }
       };
     }
-    function mapImage8Bit(image, pxData, getPxPos, bpp, data5, rawPos) {
-      let imageWidth = image.width;
-      let imageHeight = image.height;
-      let imagePass = image.index;
+    function mapImage8Bit(image2, pxData, getPxPos, bpp, data5, rawPos) {
+      let imageWidth = image2.width;
+      let imageHeight = image2.height;
+      let imagePass = image2.index;
       for (let y = 0; y < imageHeight; y++) {
         for (let x = 0; x < imageWidth; x++) {
           let pxPos = getPxPos(x, y, imagePass);
@@ -129180,10 +129180,10 @@ var require_bitmapper = __commonJS({
       }
       return rawPos;
     }
-    function mapImageCustomBit(image, pxData, getPxPos, bpp, bits, maxBit) {
-      let imageWidth = image.width;
-      let imageHeight = image.height;
-      let imagePass = image.index;
+    function mapImageCustomBit(image2, pxData, getPxPos, bpp, bits, maxBit) {
+      let imageWidth = image2.width;
+      let imageHeight = image2.height;
+      let imagePass = image2.index;
       for (let y = 0; y < imageHeight; y++) {
         for (let x = 0; x < imageWidth; x++) {
           let pixelData = bits.get(bpp);
@@ -130804,10 +130804,10 @@ var require_canvas = __commonJS({
       opts = Utils.getOptions(opts);
       const size = Utils.getImageWidth(qrData.modules.size, opts);
       const ctx = canvasEl.getContext("2d");
-      const image = ctx.createImageData(size, size);
-      Utils.qrToImageData(image.data, qrData, opts);
+      const image2 = ctx.createImageData(size, size);
+      Utils.qrToImageData(image2.data, qrData, opts);
       clearCanvas(ctx, canvasEl, size);
-      ctx.putImageData(image, 0, 0);
+      ctx.putImageData(image2, 0, 0);
       return canvasEl;
     };
     exports.renderToDataURL = function renderToDataURL(qrData, canvas, options) {
@@ -130870,10 +130870,10 @@ var require_browser2 = __commonJS({
           text20 = canvas;
           canvas = void 0;
         }
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve4, reject) {
           try {
             const data5 = QRCode3.create(text20, opts);
-            resolve3(renderFunc(data5, canvas, opts));
+            resolve4(renderFunc(data5, canvas, opts));
           } catch (e9) {
             reject(e9);
           }
@@ -130954,11 +130954,11 @@ var require_server2 = __commonJS({
     }
     function render(renderFunc, text20, params2) {
       if (!params2.cb) {
-        return new Promise(function(resolve3, reject) {
+        return new Promise(function(resolve4, reject) {
           try {
             const data5 = QRCode3.create(text20, params2.opts);
             return renderFunc(data5, params2.opts, function(err4, data6) {
-              return err4 ? reject(err4) : resolve3(data6);
+              return err4 ? reject(err4) : resolve4(data6);
             });
           } catch (e9) {
             reject(e9);
@@ -132811,7 +132811,7 @@ var init_call_cycle = __esm({
       constructor(deps) {
         this.deps = deps;
         this.config = deps.config ?? buildConfig();
-        this.delay = deps.delay ?? ((ms) => new Promise((resolve3) => setTimeout(resolve3, ms)));
+        this.delay = deps.delay ?? ((ms) => new Promise((resolve4) => setTimeout(resolve4, ms)));
         this.circuit = deps.circuitBreaker ?? new ProviderCircuitBreaker(this.config.circuitThreshold, this.config.circuitOpenMs, deps.now);
         this.provider = this.config.provider;
         this.model = this.config.models[this.config.provider === "mock" ? "fast" : "fast"] ?? null;
@@ -136652,14 +136652,14 @@ var require_stream_consumer = __commonJS({
   "../codigo-rel-99a4923/node_modules/@fastify/multipart/lib/stream-consumer.js"(exports, module) {
     "use strict";
     module.exports = function streamToNull(stream) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         stream.on("data", () => {
         });
         stream.on("close", () => {
-          resolve3();
+          resolve4();
         });
         stream.on("end", () => {
-          resolve3();
+          resolve4();
         });
         stream.on("error", (error) => {
           reject(error);
@@ -137016,10 +137016,10 @@ var require_multipart2 = __commonJS({
           }
         };
         const parts = () => {
-          return new Promise((resolve3, reject) => {
+          return new Promise((resolve4, reject) => {
             handle((val) => {
               if (val instanceof Error) return reject(val);
-              resolve3(val);
+              resolve4(val);
             });
           });
         };
@@ -138684,7 +138684,7 @@ function relationDetailView(input) {
 }
 function disputesListView(input) {
   const rows78 = input.page.items.map((d) => {
-    const resolve3 = input.canResolve && (d.status === "abierta" || d.status === "en_revision") ? `${d.status === "en_revision" && d.resolution ? `<p class="muted">${escapeHtml(d.resolution.slice(0, 160))}</p>` : ""}<form method="post" action="/admin/disputes/${escapeHtml(d.id)}/resolve">${csrfField2(input.csrf)}
+    const resolve4 = input.canResolve && (d.status === "abierta" || d.status === "en_revision") ? `${d.status === "en_revision" && d.resolution ? `<p class="muted">${escapeHtml(d.resolution.slice(0, 160))}</p>` : ""}<form method="post" action="/admin/disputes/${escapeHtml(d.id)}/resolve">${csrfField2(input.csrf)}
             <label for="res-${escapeHtml(d.id)}">Resoluci\xF3n</label><textarea id="res-${escapeHtml(d.id)}" name="resolution" rows="2" maxlength="2000" required></textarea>
             <select name="status"><option value="resuelta">Resuelta</option><option value="en_revision">En revisi\xF3n</option><option value="rechazada">Rechazada</option></select>
             <button type="submit">Guardar</button></form>` : d.resolution ? `<span class="muted">${escapeHtml(d.resolution.slice(0, 160))}</span>` : "";
@@ -138693,7 +138693,7 @@ function disputesListView(input) {
       <td>${escapeHtml(d.claimantName ?? "\u2014")} \u2192 ${escapeHtml(d.againstName ?? "\u2014")}</td>
       <td>${escapeHtml(d.reason.slice(0, 200))}</td>
       <td>${escapeHtml(d.status)}<br><span class="muted">${escapeHtml(when4(d.createdAt))}</span></td>
-      <td>${resolve3}</td></tr>`;
+      <td>${resolve4}</td></tr>`;
   }).join("");
   return `<div class="stack wide"><h1>Disputas</h1>${flashHtml2(input.flash)}
   ${tabs(input.filter, "/admin/disputes", DISPUTE_FILTERS)}
@@ -146181,7 +146181,7 @@ function registerAttendRoutes(app2, deps) {
   async function operation() {
     return deps.platform ? deps.platform().catch(() => null) : null;
   }
-  async function resolve3(query, intro) {
+  async function resolve4(query, intro) {
     const { phone, code: code6 } = parseContactInput(query);
     let detail = null;
     let appointments = [];
@@ -146262,7 +146262,7 @@ function registerAttendRoutes(app2, deps) {
     const op = await operation();
     let resolved;
     try {
-      resolved = await resolve3(query, op?.welcomeIntro ?? null);
+      resolved = await resolve4(query, op?.welcomeIntro ?? null);
     } catch (err4) {
       return databaseError(request, reply, session, query, err4);
     }
@@ -146286,7 +146286,7 @@ function registerAttendRoutes(app2, deps) {
     const op = await operation();
     let resolved;
     try {
-      resolved = await resolve3(query, op?.welcomeIntro ?? null);
+      resolved = await resolve4(query, op?.welcomeIntro ?? null);
     } catch (err4) {
       return databaseError(request, reply, session, query, err4);
     }
@@ -146327,7 +146327,7 @@ function registerAttendRoutes(app2, deps) {
     const reason = typeof body.reason === "string" ? body.reason.trim().slice(0, 191) || null : null;
     let resolved;
     try {
-      resolved = await resolve3(query);
+      resolved = await resolve4(query);
     } catch (err4) {
       return databaseError(request, reply, session, query, err4);
     }
@@ -162614,8 +162614,8 @@ async function seoRoutes(app2, options = {}) {
   const marketing = options.marketingSite === void 0 ? marketingSite() : options.marketingSite;
   app2.get("/robots.txt", async (_request, reply) => reply.type("text/plain; charset=utf-8").header("Cache-Control", "public, max-age=3600").send(robotsTxt(site3)));
   app2.get("/sitemap.xml", async (_request, reply) => reply.type("application/xml; charset=utf-8").header("Cache-Control", "public, max-age=3600").send(sitemapXml(site3, CONTENT_UPDATED, marketing)));
-  for (const image of IMAGES) {
-    app2.get(image.path, async (_request, reply) => reply.type(image.type).header("Cache-Control", "public, max-age=604800").header("X-Content-Type-Options", "nosniff").send(image.body));
+  for (const image2 of IMAGES) {
+    app2.get(image2.path, async (_request, reply) => reply.type(image2.type).header("Cache-Control", "public, max-age=604800").header("X-Content-Type-Options", "nosniff").send(image2.body));
   }
   app2.get("/site.webmanifest", async (_request, reply) => reply.type("application/manifest+json; charset=utf-8").header("Cache-Control", "public, max-age=86400").send(webManifest()));
   app2.get("/llms.txt", async (_request, reply) => {
@@ -162990,6 +162990,7 @@ ${seoHead({ path: input.path, title: input.title, description: input.description
 </html>`;
 }
 var EXTRA = `${SHOP_PROFILES_STYLES}
+.captura{margin:.6rem 0 1rem}.captura img{display:block;max-width:100%;height:auto;border:1px solid var(--c-line,#d0d7de);border-radius:10px}
 main{max-width:640px}
 /* Margen lateral de 16 px en tel\xE9fono y tableta (25/11/2026): el texto ya no toca el borde de la pantalla. */
 @media (max-width:1271px){main{padding-left:16px;padding-right:16px}}
@@ -163286,6 +163287,135 @@ async function contentRoutes(app2, options = {}) {
 import { randomBytes as randomBytes20 } from "node:crypto";
 init_entry();
 init_page();
+
+// packages/api/dist/interfaces/content/manuals.js
+init_page();
+import { existsSync as existsSync2 } from "node:fs";
+import { readFile as readFile2 } from "node:fs/promises";
+import { join as join2, resolve as resolve3 } from "node:path";
+var MANUAL_PROFILES = ["dueno", "taller", "almacen", "flota"];
+var MANUAL_NAMES = { dueno: "Due\xF1o de veh\xEDculo", taller: "Taller", almacen: "Almac\xE9n de repuestos", flota: "Flota" };
+var MANUAL_BY_LANDING = {
+  "sistema-de-mantenimiento-vehicular": "dueno",
+  "sistema-para-talleres-mecanicos": "taller",
+  "clientes-para-almacenes-de-repuestos": "almacen",
+  "mantenimiento-de-flotas": "flota"
+};
+var IMAGE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,80}\.(png|jpe?g|webp)$/;
+var IMAGE_TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp" };
+function defaultManualsDir(cwd = process.cwd()) {
+  const dirs = [resolve3(cwd, "public/manuales"), resolve3(cwd, "docs/manuales"), resolve3(cwd, "../../docs/manuales")];
+  return dirs.find((dir) => existsSync2(join2(dir, "README.md"))) ?? dirs[0];
+}
+function inline(text20) {
+  const escaped = escapeHtml(text20);
+  return escaped.replace(/\[([^\]]{1,120})\]\((https:\/\/[^\s)"<>]{1,300}|\/[A-Za-z0-9_\-/#?=&.%]{0,200})\)/g, (_m, label5, href) => `<a href="${href}" rel="noopener">${label5}</a>`).replace(/\*\*([^*]{1,200})\*\*/g, "<strong>$1</strong>").replace(/`([^`]{1,120})`/g, "<code>$1</code>");
+}
+function image(line2, profile) {
+  const match = /^!\[([^\]]{0,200})\]\((?:\.?\/?img\/(?:[a-z0-9_-]+\/)?)([^)\s]+)\)$/.exec(line2.trim());
+  if (!match || !IMAGE_NAME.test(match[2]))
+    return null;
+  return `<figure class="captura"><img src="/manual/img/${profile}/${encodeURIComponent(match[2])}" alt="${escapeHtml(match[1])}" loading="lazy"></figure>`;
+}
+function parseManual(markdown, profile) {
+  const lines = markdown.replace(/\r\n?/g, "\n").split("\n");
+  const doc = { profile, title: MANUAL_NAMES[profile], intro: "", sections: [] };
+  const sections = [];
+  let current = null;
+  let list7 = null;
+  const intro = [];
+  const flush = () => {
+    if (list7 && current)
+      current.parts.push(`<${list7.tag} class="${list7.tag === "ol" ? "steps" : "puntos"}">${list7.items.map((item2) => `<li>${item2}</li>`).join("")}</${list7.tag}>`);
+    list7 = null;
+  };
+  for (const raw of lines) {
+    const line2 = raw.trimEnd();
+    const heading = /^(#{1,3})\s+(.+)$/.exec(line2);
+    if (heading) {
+      flush();
+      const level = heading[1].length;
+      const text20 = heading[2].trim();
+      if (level === 1)
+        doc.title = text20;
+      else if (level === 2) {
+        current = { title: text20, parts: [] };
+        sections.push(current);
+      } else if (current)
+        current.parts.push(`<h3 class="pregunta">${inline(text20)}</h3>`);
+      continue;
+    }
+    const target = current;
+    const step = /^\s{0,3}(\d{1,2})[.)]\s+(.+)$/.exec(line2);
+    const bullet = /^\s{0,3}[-*]\s+(.+)$/.exec(line2);
+    if (step || bullet) {
+      if (!target)
+        continue;
+      const tag = step ? "ol" : "ul";
+      if (list7 && list7.tag !== tag)
+        flush();
+      if (!list7)
+        list7 = { tag, items: [] };
+      list7.items.push(inline(String((step ?? bullet)?.[step ? 2 : 1] ?? "")));
+      continue;
+    }
+    if (/^\s*!\[/.test(line2) && !image(line2, profile))
+      continue;
+    const pic = image(line2, profile);
+    if (pic) {
+      if (list7 && /^\s+/.test(raw)) {
+        const last = list7.items.length - 1;
+        if (last >= 0)
+          list7.items[last] += pic;
+        continue;
+      }
+      flush();
+      if (target)
+        target.parts.push(pic);
+      continue;
+    }
+    if (/^\s+\S/.test(raw) && list7 && list7.items.length) {
+      list7.items[list7.items.length - 1] += ` ${inline(line2.trim())}`;
+      continue;
+    }
+    if (!line2.trim()) {
+      flush();
+      continue;
+    }
+    flush();
+    const plain2 = (/^>\s?(.*)$/.exec(line2)?.[1] ?? line2).trim();
+    if (target)
+      target.parts.push(`<p class="texto">${inline(plain2)}</p>`);
+    else if (!/^\s*(<|\[)/.test(line2))
+      intro.push(plain2);
+  }
+  flush();
+  doc.intro = intro.join(" ").slice(0, 400);
+  doc.sections = sections.map((section) => ({ title: section.title, html: section.parts.join("") }));
+  return doc;
+}
+async function loadManual(profile, dir = defaultManualsDir()) {
+  try {
+    return parseManual(await readFile2(join2(dir, `manual-${profile}.md`), "utf8"), profile);
+  } catch {
+    return null;
+  }
+}
+function manualImageRoutes(app2, dir = defaultManualsDir()) {
+  app2.get("/manual/img/:profile/:file", async (request, reply) => {
+    const { profile, file } = request.params;
+    if (!MANUAL_PROFILES.includes(profile) || !IMAGE_NAME.test(file))
+      return reply.code(404).send({ error: { code: "NOT_FOUND" } });
+    try {
+      const data5 = await readFile2(join2(dir, "img", profile, file));
+      return reply.header("X-Content-Type-Options", "nosniff").header("Cache-Control", "public, max-age=3600").type(IMAGE_TYPES[file.split(".").pop()?.toLowerCase() ?? "png"] ?? "image/png").send(data5);
+    } catch {
+      return reply.code(404).send({ error: { code: "NOT_FOUND" } });
+    }
+  });
+}
+
+// packages/api/dist/interfaces/content/landing.js
 init_head();
 var HEADERS2 = {
   "X-Content-Type-Options": "nosniff",
@@ -163391,7 +163521,7 @@ async function landingRoutes(app2, options = {}) {
       description: "Soluciones de AutoMantPro en Ecuador: plan y recordatorios de mantenimiento para due\xF1os, sistema para talleres mec\xE1nicos, control de flotas y clientes para almacenes de repuestos.",
       h1: "Soluciones de mantenimiento vehicular",
       intro: "AutoMantPro conecta a due\xF1os de veh\xEDculos, talleres, flotas y almacenes de repuestos por WhatsApp. Elige lo que buscas; el registro es gratis.",
-      blocks: [{ title: "Elige tu caso", html: `<div class="perfiles">${grupos}</div>` }],
+      blocks: [{ title: "Elige tu caso", html: `<div class="perfiles">${grupos}</div>` }, { title: "Manuales paso a paso", html: `<p class="texto">Gu\xEDas con capturas de cada pantalla, para empezar sin ayuda.</p><ul class="enlaces">${MANUAL_PROFILES.map((p) => `<li><a href="/manual/${p}">${escapeHtml(MANUAL_NAMES[p])}</a></li>`).join("")}</ul>` }],
       faq: [
         { q: "\xBFQu\xE9 es AutoMantPro?", a: "Un sistema de mantenimiento vehicular por WhatsApp para Ecuador: arma el plan de cada veh\xEDculo, avisa qu\xE9 toca, guarda el historial y conecta con talleres y almacenes de repuestos." },
         { q: "\xBFHay que instalar algo?", a: "No. Todo funciona por WhatsApp, con un panel web opcional para talleres y flotas." }
@@ -163410,12 +163540,63 @@ async function landingRoutes(app2, options = {}) {
       ctaLabel: "Registrarme gratis por WhatsApp"
     }), nonce2);
   });
+  manualImageRoutes(app2, options.manualsDir);
+  const manualRelated = MANUAL_PROFILES.map((p) => ({ href: `/manual/${p}`, label: `Manual: ${MANUAL_NAMES[p]}` }));
+  app2.get("/manual", async (request, reply) => {
+    const code6 = await visitCode(origin("lp:manual", request.query), null, request.headers["user-agent"]);
+    const nonce2 = randomBytes20(16).toString("base64");
+    const lista = `<ul class="enlaces">${MANUAL_PROFILES.map((p) => `<li><a href="/manual/${p}">${escapeHtml(MANUAL_NAMES[p])}</a></li>`).join("")}</ul>`;
+    return send(reply, renderContentPage({
+      number: await number2(),
+      code: code6,
+      nonce: nonce2,
+      path: "/manual",
+      title: "Manuales de AutoMantPro: gu\xEDa paso a paso",
+      description: "Gu\xEDas paso a paso con capturas para due\xF1os, talleres, almacenes y flotas.",
+      h1: "Manuales paso a paso",
+      intro: "Elige tu perfil y sigue la gu\xEDa, con capturas de cada pantalla.",
+      blocks: [{ title: "\xBFCu\xE1l es tu perfil?", html: lista }],
+      faq: [],
+      related: [],
+      breadcrumb: [{ href: "/", label: "Inicio" }, { href: "/manual", label: "Manuales" }],
+      chatText: "Hola AutoMantPro, quiero empezar.",
+      ctaLabel: "Registrarme gratis por WhatsApp"
+    }), nonce2);
+  });
+  for (const profile of MANUAL_PROFILES) {
+    app2.get(`/manual/${profile}`, async (request, reply) => {
+      const doc = await loadManual(profile, options.manualsDir);
+      if (!doc)
+        return reply.code(404).send({ error: { code: "MANUAL_NOT_AVAILABLE" } });
+      const code6 = await visitCode(origin(`lp:manual-${profile}`, request.query), profile, request.headers["user-agent"]);
+      const nonce2 = randomBytes20(16).toString("base64");
+      return send(reply, renderContentPage({
+        number: await number2(),
+        code: code6,
+        nonce: nonce2,
+        path: `/manual/${profile}`,
+        title: `${doc.title} \xB7 AutoMantPro`,
+        description: doc.intro || `Gu\xEDa paso a paso de AutoMantPro para ${MANUAL_NAMES[profile].toLowerCase()}.`,
+        h1: doc.title,
+        intro: doc.intro || "Gu\xEDa paso a paso con capturas.",
+        blocks: doc.sections,
+        faq: [],
+        related: manualRelated.filter((r) => r.href !== `/manual/${profile}`),
+        breadcrumb: [{ href: "/", label: "Inicio" }, { href: "/manual", label: "Manuales" }, { href: `/manual/${profile}`, label: MANUAL_NAMES[profile] }],
+        chatText: "Hola AutoMantPro, quiero empezar.",
+        ctaLabel: "Registrarme gratis por WhatsApp"
+      }), nonce2);
+    });
+  }
   for (const page3 of LANDING_PAGES) {
     app2.get(`/${page3.slug}`, async (request, reply) => {
       const current = findLanding(page3.slug);
       const code6 = await visitCode(origin(current.ref, request.query), current.profile, request.headers["user-agent"]);
       const nonce2 = randomBytes20(16).toString("base64");
+      const manual = MANUAL_BY_LANDING[current.slug];
       const blocks = current.blocks.map((block) => ({ title: block.title, html: blockHtml(block) }));
+      if (manual)
+        blocks.push({ title: "Manual paso a paso", html: `<p class="texto">Sigue la gu\xEDa con capturas de cada pantalla, desde crear tu cuenta hasta el uso diario.</p><p class="texto"><a href="/manual/${manual}">Abrir el manual: ${escapeHtml(MANUAL_NAMES[manual])}</a></p>` });
       if (current.slug === "tabla-de-mantenimiento-por-kilometraje")
         blocks.push(...kmTablesBlocks());
       const related = current.related.map((slug) => findLanding(slug)).filter((p) => p !== null).map((p) => ({ href: `/${p.slug}`, label: p.h1 }));
