@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d4403b8481489c6e6e3f851417c8efd32426b205'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='3483856f739e2a4d706341979ace97b41106c42b'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -118797,7 +118797,7 @@ var init_navegacion = __esm({
 });
 
 // packages/api/dist/application/auth/code-request.js
-var phoneDigits, fold26, isCodeRequest, isSignupRequest, isHomeEntry, isSiteEntry;
+var phoneDigits, fold26, isCodeRequest, isSignupRequest, isHomeEntry, isSiteEntry, extractVisitCode;
 var init_code_request = __esm({
   "packages/api/dist/application/auth/code-request.js"() {
     "use strict";
@@ -118810,6 +118810,7 @@ var init_code_request = __esm({
     isSignupRequest = (text20) => text20.length <= 160 && /quiero crear mi cuenta/.test(fold26(text20)) && /automantpro/.test(fold26(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold26(text20));
     isHomeEntry = (text20) => text20.length <= 160 && /^hola automantpro\b/.test(fold26(text20)) && /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold26(text20));
     isSiteEntry = (text20) => text20.length <= 200 && (/^hola automantpro\b/.test(fold26(text20)) || /\bcodigo:\s*amp-[a-z0-9]{4,6}\b/.test(fold26(text20)));
+    extractVisitCode = (text20) => /\bc[oó]digo:?\s*(AMP-[A-HJ-NP-Z2-9]{4,6})\b/i.exec(text20.slice(0, 400))?.[1]?.toUpperCase() ?? null;
   }
 });
 
@@ -120673,6 +120674,7 @@ function renderEntryPage(input) {
   const links = available ? buildLinks(input.number, input.code, input.ref) : null;
   const number2 = available ? escapeHtml(formatNumber(input.number)) : "";
   const refQuery = input.ref ? `&amp;ref=${escapeHtml(input.ref)}` : "";
+  const cuentaCrear = input.code ? `/cuenta?v=${escapeHtml(input.code)}#crear` : "/cuenta#crear";
   const site3 = input.marketing ?? null;
   const masLink = (key2, label5) => {
     const href = saberMas(key2, site3);
@@ -120689,10 +120691,10 @@ function renderEntryPage(input) {
     <div class="menu perfiles">${ENTRY_PROFILES.map((profile) => `<article class="profile-card">
           <span class="badge">${icon(profile.icon)}</span>
           <span><b>${escapeHtml(profile.label)}</b><i>${escapeHtml(profile.hint)}</i>${masLink(profile.key, "Saber m\xE1s")}</span>
-          <div class="profile-actions"><a class="access-btn" href="/?perfil=${escapeHtml(profile.key)}${refQuery}" rel="noopener">WhatsApp</a><a class="access-btn secondary" href="${profile.key === "flota" ? "/planes" : "/cuenta#crear"}">Web</a></div>
+          <div class="profile-actions"><a class="access-btn" href="/?perfil=${escapeHtml(profile.key)}${refQuery}" rel="noopener">WhatsApp</a><a class="access-btn secondary" href="${profile.key === "flota" ? "/planes" : cuentaCrear}">Web</a></div>
         </article>`).join("")}</div></details>
     ${contact}` : "";
-  const acceso = (key2) => links ? `/?perfil=${key2}${refQuery}` : "/cuenta#crear";
+  const acceso = (key2) => links ? `/?perfil=${key2}${refQuery}` : cuentaCrear;
   const red = `<ul class="red" aria-label="Entrar como">
       <li><a class="perfil" href="${acceso("dueno")}">${icon("auto")}Due\xF1os</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
       <li><a class="perfil" href="${acceso("taller")}">${icon("taller")}Talleres</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
@@ -120728,7 +120730,7 @@ ${seoHead({
   <header class="cabecera">${logo}
     <h1>Asistente de <em>mantenimiento automotriz</em></h1>
     <span class="acciones">
-      <a class="pill" href="/cuenta#crear">Registro gratis</a>
+      <a class="pill" href="${cuentaCrear}">Registro gratis</a>
       <button id="tema" class="tema" type="button" aria-label="Cambiar de tema">${icon("sol", "sol")}${icon("luna", "luna")}</button>
     </span>
   </header>
@@ -149222,6 +149224,7 @@ AutoMantPro`
 // packages/api/dist/interfaces/auth.routes.js
 var codeRequestSchema = external_exports.object({ phone: external_exports.string().min(8).max(20), purpose: external_exports.enum(["login", "signup"]) });
 var webSignupSchema = external_exports.object({
+  visit: external_exports.string().regex(/^AMP-[A-HJ-NP-Z2-9]{4,6}$/).optional(),
   phone: external_exports.string().min(8).max(20),
   code: external_exports.string().regex(/^\d{6}$/),
   role: external_exports.enum(["dueno", "taller", "almacen"]),
@@ -149317,7 +149320,7 @@ async function webSessionRoutes(app2) {
   });
 }
 var honeypotTripped = (body) => typeof body === "object" && body !== null && typeof body.sitio === "string" && body.sitio.trim() !== "";
-async function authRoutes(app2) {
+async function authRoutes(app2, options = {}) {
   await webSessionRoutes(app2);
   const qaProfiles = new QaProfileStore();
   app2.get("/auth/profiles", { preHandler: [authenticate] }, async (request) => ({ data: await qaProfiles.get(request.userId), error: null }));
@@ -149540,6 +149543,10 @@ async function authRoutes(app2) {
     } catch {
     } finally {
       await linkConn.end().catch(() => void 0);
+    }
+    if (p.visit && options.visits) {
+      await options.visits.claim(p.visit, phone).catch(() => void 0);
+      await options.visits.link(p.visit, userId).catch(() => void 0);
     }
     const resultUser = { id: userId, phone, name: p.name, role: p.role, email: v.email ?? null };
     const accessToken = app2.jwt.sign({ sub: userId, role: p.role, email: v.email, tokenUse: "access" }, { expiresIn: process.env.JWT_ACCESS_EXPIRY ?? "15m" });
@@ -154352,7 +154359,7 @@ el('forgotBtn').onclick=async()=>{const login=el('phone').value.trim();if(login.
 document.addEventListener('focusin',e=>{const i=e.target;if(i instanceof HTMLInputElement&&i.getAttribute('list')==='amp-modelos'&&i.dataset.make)loadModels(i.dataset.make);});
 async function loadModels(make){try{const r=await fetch(apiUrl('/vehicle-models?make='+encodeURIComponent(make)));const models=(await r.json()).data.models;if(!models.length)return;document.getElementById('amp-modelos').replaceChildren(...models.map(m=>{const o=document.createElement('option');o.value=m;return o;}));}catch{}}
 document.addEventListener('change',e=>{const i=e.target;if(i instanceof HTMLInputElement&&i.getAttribute('list')==='amp-marcas'&&i.value.trim())loadModels(i.value.trim());});
-el('signupVerifyForm').onsubmit=async e=>{e.preventDefault();const f=signupValues.fields;const payload={phone:signupValues.phone,code:el('signupCode').value.trim(),role:signupValues.profile,name:signupValues.name,city:signupValues.city,email:signupValues.email||undefined,consent:true};if(payload.role==='dueno')Object.assign(payload,{zone:f.signupZone,vehicleClass:f.signupClass,fuel:f.signupFuel,make:f.signupMake,model:f.signupModel,year:f.signupYear,currentKm:f.signupKm,plate:f.signupPlate,usageProfile:f.signupUsage,reminders:f.signupReminders==='on'?'on':false});else{Object.assign(payload,{businessName:f.signupBusiness,ruc:f.signupRuc,address:f.signupAddress,zone:f.signupZone,hours:f.signupHours});if(payload.role==='taller')payload.services=Object.keys(f).filter(k=>k.startsWith('signupSvc_')&&f[k]==='on').map(k=>k.slice(10));else Object.assign(payload,{categories:f.signupCategories,delivery:f.signupDelivery==='on'});}payload.sitio=el('signupSitio').value;const button=e.target.querySelector('button');button.disabled=true;try{const data=await api('/auth/web-signup',{method:'POST',body:JSON.stringify(payload)});try{sessionStorage.setItem('amp-recien-registrado','1');}catch{}acceptLogin(data);}catch(err){status(err.message);}finally{button.disabled=false;}};
+el('signupVerifyForm').onsubmit=async e=>{e.preventDefault();const f=signupValues.fields;const payload={visit:'${visitCode}',phone:signupValues.phone,code:el('signupCode').value.trim(),role:signupValues.profile,name:signupValues.name,city:signupValues.city,email:signupValues.email||undefined,consent:true};if(payload.role==='dueno')Object.assign(payload,{zone:f.signupZone,vehicleClass:f.signupClass,fuel:f.signupFuel,make:f.signupMake,model:f.signupModel,year:f.signupYear,currentKm:f.signupKm,plate:f.signupPlate,usageProfile:f.signupUsage,reminders:f.signupReminders==='on'?'on':false});else{Object.assign(payload,{businessName:f.signupBusiness,ruc:f.signupRuc,address:f.signupAddress,zone:f.signupZone,hours:f.signupHours});if(payload.role==='taller')payload.services=Object.keys(f).filter(k=>k.startsWith('signupSvc_')&&f[k]==='on').map(k=>k.slice(10));else Object.assign(payload,{categories:f.signupCategories,delivery:f.signupDelivery==='on'});}payload.sitio=el('signupSitio').value;const button=e.target.querySelector('button');button.disabled=true;try{const data=await api('/auth/web-signup',{method:'POST',body:JSON.stringify(payload)});try{sessionStorage.setItem('amp-recien-registrado','1');}catch{}acceptLogin(data);}catch(err){status(err.message);}finally{button.disabled=false;}};
 el('sendForm').onsubmit=async e=>{e.preventDefault();if(sending||!token)return;const message=el('message').value.trim();if(!message){status('Escribe un mensaje.');return;}if(await sendMessage(message,[e.target.querySelector('button')]))el('message').value='';};
 el('refresh').onclick=()=>{const epoch=generation;refresh(epoch).catch(err=>{if(epoch===generation)status(err.message);});};
 el('older').onclick=async()=>{if(!cursor)return;const epoch=generation;const before=cursor;try{await loadNotices(epoch,before);if(epoch===generation)loadedOlder=true;}catch(err){if(epoch===generation)status(err.message);}};
@@ -154369,7 +154376,22 @@ el('link').onclick=async()=>{const epoch=generation;try{const data=await api('/p
 (async()=>{const epoch=generation;status('Revisando si ya tienes una sesi\xF3n abierta\u2026');try{const response=await webSession('resume');if(epoch!==generation||token)return;if(!response.ok){status('');return;}const body=await response.json();if(!body.data||!['dueno','taller','almacen'].includes(body.data.user.role)){status('');return;}acceptLogin(body.data);window.scrollTo(0,0);status('Sesi\xF3n abierta: entraste directo a tu panel.');}catch{if(epoch===generation&&!token)status('');}})();
 ${PANEL_MOVIL_SCRIPT}</script></html>`;
 }
+var VISIT_CODE = /^AMP-[A-HJ-NP-Z2-9]{4,6}$/;
+var CUENTA_VISITS_PER_HOUR = 60;
 async function pilotPageRoutes(app2, options = {}) {
+  const visitWindows = /* @__PURE__ */ new Map();
+  const allowVisit = (ip) => {
+    const now = Date.now();
+    const current = visitWindows.get(ip);
+    if (!current || now - current.start > 36e5) {
+      if (visitWindows.size > 5e3)
+        visitWindows.clear();
+      visitWindows.set(ip, { count: 1, start: now });
+      return true;
+    }
+    current.count += 1;
+    return current.count <= CUENTA_VISITS_PER_HOUR;
+  };
   const config = options.config ?? new LocalAgentConfig();
   app2.get("/sw.js", async (_request, reply) => reply.header("Cache-Control", "no-store").header("Service-Worker-Allowed", "/").header("Content-Security-Policy", "default-src 'none'; connect-src 'self'; worker-src 'self'").type("application/javascript; charset=utf-8").send(`const CACHE='${SW_CACHE}';const STATIC=['/site.webmanifest','/favicon.ico','/favicon.svg','/apple-touch-icon.png','/icon-512.png','/logo.webp','/logo-claro.webp','/fonts/inter.woff2','/sin-conexion'];self.addEventListener('push',e=>{let d={};try{d=e.data?e.data.json():{}}catch(err){}e.waitUntil(self.registration.showNotification(d.title||'AutoMantPro',{body:d.body||'Tienes un aviso nuevo en tu cuenta.',tag:d.tag,icon:'/apple-touch-icon.png',data:{url:d.url}}))});self.addEventListener('notificationclick',e=>{e.notification.close();const raw=(e.notification.data&&e.notification.data.url)||'/cuenta';const url=raw.indexOf('/cuenta')===0?raw:'/cuenta';e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{const w=list.find(c=>new URL(c.url).pathname==='/cuenta');return w?w.focus().then(f=>f.navigate?f.navigate(url).catch(()=>undefined):undefined):self.clients.openWindow(url)}))});self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.origin!==location.origin||u.pathname.startsWith('/api/'))return;if(e.request.mode==='navigate'&&u.pathname==='/cuenta'){e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>undefined);}return r;}).catch(()=>caches.match(e.request).then(c=>c||caches.match('/sin-conexion'))));return;}if(e.request.mode==='navigate'){e.respondWith(fetch(e.request).catch(()=>caches.match('/sin-conexion')));return;}if(e.request.method==='GET'&&(u.pathname==='/site.webmanifest'||u.pathname.startsWith('/assets/')||/\\.(?:css|js|png|svg|ico|woff2?)$/.test(u.pathname))){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy)).catch(()=>undefined);}return r;})));}});self.addEventListener('sync',e=>{if(e.tag==='automantpro-outbox')e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(cs=>cs.forEach(c=>c.postMessage({type:'SYNC_OUTBOX'}))));});`));
   app2.get("/sin-conexion", async (_request, reply) => reply.header("Cache-Control", "no-cache").header("Content-Security-Policy", OFFLINE_CSP).header("X-Robots-Tag", "noindex").header("X-Content-Type-Options", "nosniff").type("text/html; charset=utf-8").send(OFFLINE_HTML));
@@ -154379,14 +154401,25 @@ async function pilotPageRoutes(app2, options = {}) {
     const q = request.url.indexOf("?");
     return reply.redirect(`/cuenta${q < 0 ? "" : request.url.slice(q)}`, 301);
   });
-  app2.get("/cuenta", async (_request, reply) => {
+  app2.get("/cuenta", async (request, reply) => {
     const nonce2 = randomBytes10(18).toString("base64");
+    const query = request.query ?? {};
+    let visitCode = newVisitCode();
+    const carried = typeof query.v === "string" && VISIT_CODE.test(query.v) ? query.v : null;
+    const ref4 = sanitizeRef(query.ref);
+    if (carried && options.visitExists && await options.visitExists(carried).catch(() => false)) {
+      visitCode = carried;
+    } else if (ref4 && options.onVisit && !isPreviewBot(request.headers["user-agent"]) && allowVisit(request.ip)) {
+      const code6 = await uniqueVisitCode(options.visitExists);
+      visitCode = code6;
+      Promise.resolve().then(() => options.onVisit?.(code6, `${ref4}:cuenta`.slice(0, 32), sanitizeProfile(query.perfil))).catch(() => void 0);
+    }
     const enabled = await config.webEnabled().catch(() => false);
     reply.header("Cache-Control", "no-store").header("X-Robots-Tag", "noindex, nofollow").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Content-Security-Policy", `default-src 'none'; img-src 'self' blob:; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`);
     reply.header("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), payment=(), usb=()");
     const configured = await options.resolveNumber?.().catch(() => null);
     const digits = (configured ?? process.env.WA_PUBLIC_NUMBER ?? "").replace(/\D/g, "");
-    return enabled ? reply.type("text/html").send(renderPilotPage(nonce2, digits.length >= 8 && digits.length <= 15 ? digits : null)) : reply.code(503).type("text/html").send('<h1>Volvemos enseguida</h1><p>Tu cuenta no est\xE1 disponible en este momento. Intenta de nuevo en unos minutos.</p><p><a href="/">Ir al inicio</a></p>');
+    return enabled ? reply.type("text/html").send(renderPilotPage(nonce2, digits.length >= 8 && digits.length <= 15 ? digits : null, visitCode)) : reply.code(503).type("text/html").send('<h1>Volvemos enseguida</h1><p>Tu cuenta no est\xE1 disponible en este momento. Intenta de nuevo en unos minutos.</p><p><a href="/">Ir al inicio</a></p>');
   });
 }
 
@@ -160103,6 +160136,7 @@ async function localAgentRoutes(app2, options = {}) {
   const panel2 = options.panel ?? new PilotPanelStore();
   const inbox = options.inbox ?? new NotificationInboxStore();
   const answerCode = options.answerCode ?? answerCodeRequest;
+  const claimVisit = options.claimVisit;
   const hasAccount = options.hasAccount ?? (async (phone) => await findActiveUserByPhone(phone).catch(() => null) !== null);
   const idempotent = (userId, key2, body, action) => runIdempotent({
     async claim(owner, idempotencyKey, hash3) {
@@ -160939,6 +160973,9 @@ async function localAgentRoutes(app2, options = {}) {
     const parsed = external_exports.object({ id: external_exports.string().regex(/^[A-Za-z0-9_.:@=+-]{8,150}$/), phone: external_exports.string().regex(/^\d{6,32}$/), text: external_exports.string().trim().min(1).max(2e3), category: external_exports.enum(["automantpro", "negocio", "personal", "notificacion", "sin_clasificar"]).optional(), image: external_exports.string().max(8e5).optional() }).strict().safeParse(request.body);
     if (!parsed.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_INBOUND_MESSAGE" } });
+    const visitCode = extractVisitCode(parsed.data.text);
+    if (visitCode && claimVisit)
+      await claimVisit(visitCode, `+${phoneDigits(parsed.data.phone)}`).catch(() => void 0);
     const signup = isSignupRequest(parsed.data.text);
     if (signup || isCodeRequest(parsed.data.text) || isHomeEntry(parsed.data.text) && await hasAccount(phoneDigits(parsed.data.phone))) {
       const digits = phoneDigits(parsed.data.phone);
@@ -166997,7 +167034,8 @@ await app.register(import_jwt.default, {
   sign: { expiresIn: process.env.JWT_ACCESS_EXPIRY ?? "15m" }
 });
 var apiPrefix = "/api/v1";
-await app.register(authRoutes, { prefix: apiPrefix });
+var visitStore = new MysqlVisitStore(() => openConnection());
+await app.register(authRoutes, { prefix: apiPrefix, visits: missingDbEnv().length === 0 ? visitStore : void 0 });
 await app.register(vehicleRoutes, { prefix: apiPrefix });
 await app.register(maintenanceRoutes, { prefix: apiPrefix });
 await app.register(shopRoutes, { prefix: apiPrefix });
@@ -167007,12 +167045,16 @@ await app.register(orderRoutes, { prefix: apiPrefix });
 await app.register(marketplaceRoutes, { prefix: apiPrefix });
 await app.register(workOrderRoutes, { prefix: apiPrefix });
 await app.register(localMarketplaceRoutes, { prefix: apiPrefix });
-await app.register(localAgentRoutes, { prefix: apiPrefix });
+await app.register(localAgentRoutes, { prefix: apiPrefix, claimVisit: missingDbEnv().length === 0 ? (code6, phone) => visitStore.claim(code6, phone) : void 0 });
 await app.register(operatorRoutes, { prefix: apiPrefix });
 await app.register(accountSelfServiceRoutes, { prefix: apiPrefix });
 await app.register(installPageRoutes);
 await app.register(founderPageRoutes);
-await app.register(pilotPageRoutes, { resolveNumber: () => whatsappNumber.get() });
+await app.register(pilotPageRoutes, {
+  resolveNumber: () => whatsappNumber.get(),
+  onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
+  visitExists: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
+});
 await app.register(fleetPanelRoutes);
 await app.register(localAgentDownloadRoutes);
 await app.register(adminRoutes, { prefix: apiPrefix });
@@ -167100,7 +167142,6 @@ if (whatsappDelivery(process.env) === "cloud") {
 var settingsStore = new MysqlSettingsStore(() => openConnection());
 var whatsappNumber = cachedSetting(settingsStore, WHATSAPP_NUMBER_KEY, 6e4);
 var entryMode = cachedSetting(settingsStore, PLATFORM_KEYS.entryMode, 6e4);
-var visitStore = new MysqlVisitStore(() => openConnection());
 var legalData = createLegalLoader(settingsStore);
 var { adminPanelRoutes: adminPanelRoutes2 } = await Promise.resolve().then(() => (init_admin(), admin_exports));
 await app.register(adminPanelRoutes2, {
