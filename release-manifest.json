@@ -1,10 +1,10 @@
 {
-  "sourceSha": "3483856f739e2a4d706341979ace97b41106c42b",
+  "sourceSha": "c5f2d40ada4ffc88eb930244eef1653cf32d5797",
   "sourceDirty": true,
   "channel": "pilot",
   "nodeMajor": 22,
   "esbuildVersion": "0.28.2",
-  "serverSha256": "cbc304209549f220b7703709d7179acd2e643a18e5353348a6d6c324d2b48bb2",
+  "serverSha256": "64a2b8918b57d231d37f05ed53d731641ee39b1faec5e5b147faf84539a2936d",
   "schemaCommand": "npm run db:deploy",
   "whatsappConnection": "requires-final-configuration",
   "localAgentApproval": "human"
