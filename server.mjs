@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='b68cab44f0fe2968b6456f9287121df032dca122'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1141d6b0003119f657fa4f9af6e32c031202c29d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -41460,19 +41460,19 @@ function normalizeList(list7, allValues) {
 }
 function expandRules() {
   const expanded = [];
-  for (const rule of maintenanceRules.rules) {
-    const classes = normalizeList(rule.classId, classIds);
-    const fuels = normalizeList(rule.fuelId, fuelIds);
+  for (const rule2 of maintenanceRules.rules) {
+    const classes = normalizeList(rule2.classId, classIds);
+    const fuels = normalizeList(rule2.fuelId, fuelIds);
     for (const classId of classes) {
       for (const fuelId of fuels) {
         expanded.push({
-          serviceId: rule.serviceId,
+          serviceId: rule2.serviceId,
           classId,
           fuelId,
-          intervalKm: rule.intervalKm,
-          intervalMonths: rule.intervalMonths,
-          severeFactor: rule.severeFactor,
-          note: rule.note
+          intervalKm: rule2.intervalKm,
+          intervalMonths: rule2.intervalMonths,
+          severeFactor: rule2.severeFactor,
+          note: rule2.note
         });
       }
     }
@@ -41607,8 +41607,8 @@ function formatProximo(km10, days2, unit) {
 function buildReason(status, remainingKm, remainingDays, effKm, effMonths, unit = "km") {
   switch (status) {
     case "sin_registro": {
-      const every3 = [effKm === null ? null : `${effKm} ${unit}`, effMonths === null ? null : formatMonths(effMonths)].filter(Boolean).join(" / ");
-      return `Sin registro: verificar si se hizo${every3 ? ` (cada ${every3})` : ""}`;
+      const every4 = [effKm === null ? null : `${effKm} ${unit}`, effMonths === null ? null : formatMonths(effMonths)].filter(Boolean).join(" / ");
+      return `Sin registro: verificar si se hizo${every4 ? ` (cada ${every4})` : ""}`;
     }
     case "vencido":
       return formatVencido(remainingKm, remainingDays, unit);
@@ -41646,18 +41646,18 @@ function computeItem(input, serviceId) {
   const ref4 = findSubservice(serviceId);
   if (!ref4 || !ref4.subservice.periodic)
     return null;
-  const rule = resolveRules(classId, fuelId).find((r) => r.serviceId === serviceId);
-  if (!rule)
+  const rule2 = resolveRules(classId, fuelId).find((r) => r.serviceId === serviceId);
+  if (!rule2)
     return null;
   const severe = (input.usageProfile ?? "urbano") === "severo" && !input.intervals?.[serviceId]?.normal;
-  const factor = severe ? rule.severeFactor : 1;
+  const factor = severe ? rule2.severeFactor : 1;
   const maker = input.intervals?.[serviceId];
   const makerKm = severe && maker?.severeKm ? maker.severeKm : maker?.km;
   const makerMonths = severe && maker?.severeMonths ? maker.severeMonths : maker?.months;
   const kmFromMaker = makerKm !== void 0 && makerKm !== null;
   const monthsFromMaker = makerMonths !== void 0 && makerMonths !== null;
-  const baseKm = kmFromMaker ? makerKm : rule.intervalKm;
-  const baseMonths = monthsFromMaker ? makerMonths : rule.intervalMonths;
+  const baseKm = kmFromMaker ? makerKm : rule2.intervalKm;
+  const baseMonths = monthsFromMaker ? makerMonths : rule2.intervalMonths;
   const kmFactor = kmFromMaker && severe && maker?.severeKm ? 1 : factor;
   const monthsFactor = monthsFromMaker && severe && maker?.severeMonths ? 1 : factor;
   const effKm = baseKm === null ? null : Math.round(baseKm * kmFactor);
@@ -41702,15 +41702,15 @@ function computeItem(input, serviceId) {
     const year3 = Number(input.vehicle.year);
     if (monthsActive && Number.isInteger(year3) && year3 > 1900) {
       const start = new Date(Date.UTC(year3, 0, 1));
-      const every3 = Math.max(1, Math.round(effMonths));
+      const every4 = Math.max(1, Math.round(effMonths));
       const age = Math.max(0, (today.getUTCFullYear() - year3) * 12 + today.getUTCMonth());
       const firstMonths = maker?.firstMonths ?? null;
-      const byTime = firstMonths && firstMonths < every3 && age < firstMonths ? addMonths(start, firstMonths) : addMonths(start, (Math.floor(age / every3) + 1) * every3);
+      const byTime = firstMonths && firstMonths < every4 && age < firstMonths ? addMonths(start, firstMonths) : addMonths(start, (Math.floor(age / every4) + 1) * every4);
       if (!kmActive || kmPerDay <= 0 || byTime.getTime() < dueDate2.getTime()) {
         dueDate2 = byTime;
         remainingDays = daysBetween(today, byTime);
       }
-      if (age >= every3 && status === "al_dia")
+      if (age >= every4 && status === "al_dia")
         status = "sin_registro";
     }
   }
@@ -47823,12 +47823,12 @@ function progressOf(item2, state) {
   return { progress: null, scale: null };
 }
 function detailOf(item2, state) {
-  const rule = every2(item2);
+  const rule2 = every2(item2);
   if (state === "sin_dato")
-    return `${rule} No sabemos cu\xE1ndo se hizo por \xFAltima vez. Reg\xEDstralo para poder recordarte.`.trim();
+    return `${rule2} No sabemos cu\xE1ndo se hizo por \xFAltima vez. Reg\xEDstralo para poder recordarte.`.trim();
   const when17 = (item2.intervalKm ?? null) !== null ? `a los ${formatKm2(item2.dueKm)}` : `en ${formatMonth(new Date(item2.dueDate))}`;
   const verb = state === "urgente" ? "Tocaba" : state === "pronto" ? "Toca" : "Pr\xF3ximo";
-  return `${rule} ${verb} ${when17}.`.trim();
+  return `${rule2} ${verb} ${when17}.`.trim();
 }
 function headlineOf(first) {
   if (!first)
@@ -70363,12 +70363,12 @@ var require_applicability = __commonJS({
     }
     exports.schemaHasRulesForType = schemaHasRulesForType;
     function shouldUseGroup(schema, group) {
-      return group.rules.some((rule) => shouldUseRule(schema, rule));
+      return group.rules.some((rule2) => shouldUseRule(schema, rule2));
     }
     exports.shouldUseGroup = shouldUseGroup;
-    function shouldUseRule(schema, rule) {
+    function shouldUseRule(schema, rule2) {
       var _a;
-      return schema[rule.keyword] !== void 0 || ((_a = rule.definition.implements) === null || _a === void 0 ? void 0 : _a.some((kwd) => schema[kwd] !== void 0));
+      return schema[rule2.keyword] !== void 0 || ((_a = rule2.definition.implements) === null || _a === void 0 ? void 0 : _a.some((kwd) => schema[kwd] !== void 0));
     }
     exports.shouldUseRule = shouldUseRule;
   }
@@ -71420,9 +71420,9 @@ var require_validate = __commonJS({
       if (useDefaults)
         (0, defaults_1.assignDefaults)(it, group.type);
       gen.block(() => {
-        for (const rule of group.rules) {
-          if ((0, applicability_1.shouldUseRule)(schema, rule)) {
-            keywordCode(it, rule.keyword, rule.definition, group.type);
+        for (const rule2 of group.rules) {
+          if ((0, applicability_1.shouldUseRule)(schema, rule2)) {
+            keywordCode(it, rule2.keyword, rule2.definition, group.type);
           }
         }
       });
@@ -71457,9 +71457,9 @@ var require_validate = __commonJS({
     function checkKeywordTypes(it, ts) {
       const rules = it.self.RULES.all;
       for (const keyword in rules) {
-        const rule = rules[keyword];
-        if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
-          const { type } = rule.definition;
+        const rule2 = rules[keyword];
+        if (typeof rule2 == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule2)) {
+          const { type } = rule2.definition;
           if (type.length && !type.some((t) => hasApplicableType(ts, t))) {
             strictTypesError(it, `missing type "${type.join(",")}" for keyword "${keyword}"`);
           }
@@ -73545,8 +73545,8 @@ var require_core = __commonJS({
         return this;
       }
       getKeyword(keyword) {
-        const rule = this.RULES.all[keyword];
-        return typeof rule == "object" ? rule.definition : !!rule;
+        const rule2 = this.RULES.all[keyword];
+        return typeof rule2 == "object" ? rule2.definition : !!rule2;
       }
       // Remove keyword
       removeKeyword(keyword) {
@@ -73554,7 +73554,7 @@ var require_core = __commonJS({
         delete RULES2.keywords[keyword];
         delete RULES2.all[keyword];
         for (const group of RULES2.rules) {
-          const i = group.rules.findIndex((rule) => rule.keyword === keyword);
+          const i = group.rules.findIndex((rule2) => rule2.keyword === keyword);
           if (i >= 0)
             group.rules.splice(i, 1);
         }
@@ -73581,10 +73581,10 @@ var require_core = __commonJS({
           for (const seg of segments)
             keywords = keywords[seg];
           for (const key2 in rules) {
-            const rule = rules[key2];
-            if (typeof rule != "object")
+            const rule2 = rules[key2];
+            if (typeof rule2 != "object")
               continue;
-            const { $data } = rule.definition;
+            const { $data } = rule2.definition;
             const schema = keywords[key2];
             if ($data && schema)
               keywords[key2] = schemaOrData(schema);
@@ -73748,7 +73748,7 @@ var require_core = __commonJS({
       RULES2.keywords[keyword] = true;
       if (!definition)
         return;
-      const rule = {
+      const rule2 = {
         keyword,
         definition: {
           ...definition,
@@ -73757,18 +73757,18 @@ var require_core = __commonJS({
         }
       };
       if (definition.before)
-        addBeforeRule.call(this, ruleGroup, rule, definition.before);
+        addBeforeRule.call(this, ruleGroup, rule2, definition.before);
       else
-        ruleGroup.rules.push(rule);
-      RULES2.all[keyword] = rule;
+        ruleGroup.rules.push(rule2);
+      RULES2.all[keyword] = rule2;
       (_a = definition.implements) === null || _a === void 0 ? void 0 : _a.forEach((kwd) => this.addKeyword(kwd));
     }
-    function addBeforeRule(ruleGroup, rule, before) {
+    function addBeforeRule(ruleGroup, rule2, before) {
       const i = ruleGroup.rules.findIndex((_rule) => _rule.keyword === before);
       if (i >= 0) {
-        ruleGroup.rules.splice(i, 0, rule);
+        ruleGroup.rules.splice(i, 0, rule2);
       } else {
-        ruleGroup.rules.push(rule);
+        ruleGroup.rules.push(rule2);
         this.logger.warn(`rule ${before} is not defined`);
       }
     }
@@ -81493,12 +81493,12 @@ var require_applicability2 = __commonJS({
     }
     exports.schemaHasRulesForType = schemaHasRulesForType;
     function shouldUseGroup(schema, group) {
-      return group.rules.some((rule) => shouldUseRule(schema, rule));
+      return group.rules.some((rule2) => shouldUseRule(schema, rule2));
     }
     exports.shouldUseGroup = shouldUseGroup;
-    function shouldUseRule(schema, rule) {
+    function shouldUseRule(schema, rule2) {
       var _a;
-      return schema[rule.keyword] !== void 0 || ((_a = rule.definition.implements) === null || _a === void 0 ? void 0 : _a.some((kwd) => schema[kwd] !== void 0));
+      return schema[rule2.keyword] !== void 0 || ((_a = rule2.definition.implements) === null || _a === void 0 ? void 0 : _a.some((kwd) => schema[kwd] !== void 0));
     }
     exports.shouldUseRule = shouldUseRule;
   }
@@ -82515,9 +82515,9 @@ var require_validate2 = __commonJS({
       if (useDefaults)
         (0, defaults_1.assignDefaults)(it, group.type);
       gen.block(() => {
-        for (const rule of group.rules) {
-          if ((0, applicability_1.shouldUseRule)(schema, rule)) {
-            keywordCode(it, rule.keyword, rule.definition, group.type);
+        for (const rule2 of group.rules) {
+          if ((0, applicability_1.shouldUseRule)(schema, rule2)) {
+            keywordCode(it, rule2.keyword, rule2.definition, group.type);
           }
         }
       });
@@ -82552,9 +82552,9 @@ var require_validate2 = __commonJS({
     function checkKeywordTypes(it, ts) {
       const rules = it.self.RULES.all;
       for (const keyword in rules) {
-        const rule = rules[keyword];
-        if (typeof rule == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule)) {
-          const { type } = rule.definition;
+        const rule2 = rules[keyword];
+        if (typeof rule2 == "object" && (0, applicability_1.shouldUseRule)(it.schema, rule2)) {
+          const { type } = rule2.definition;
           if (type.length && !type.some((t) => hasApplicableType(ts, t))) {
             strictTypesError(it, `missing type "${type.join(",")}" for keyword "${keyword}"`);
           }
@@ -84640,8 +84640,8 @@ var require_core3 = __commonJS({
         return this;
       }
       getKeyword(keyword) {
-        const rule = this.RULES.all[keyword];
-        return typeof rule == "object" ? rule.definition : !!rule;
+        const rule2 = this.RULES.all[keyword];
+        return typeof rule2 == "object" ? rule2.definition : !!rule2;
       }
       // Remove keyword
       removeKeyword(keyword) {
@@ -84649,7 +84649,7 @@ var require_core3 = __commonJS({
         delete RULES2.keywords[keyword];
         delete RULES2.all[keyword];
         for (const group of RULES2.rules) {
-          const i = group.rules.findIndex((rule) => rule.keyword === keyword);
+          const i = group.rules.findIndex((rule2) => rule2.keyword === keyword);
           if (i >= 0)
             group.rules.splice(i, 1);
         }
@@ -84676,10 +84676,10 @@ var require_core3 = __commonJS({
           for (const seg of segments)
             keywords = keywords[seg];
           for (const key2 in rules) {
-            const rule = rules[key2];
-            if (typeof rule != "object")
+            const rule2 = rules[key2];
+            if (typeof rule2 != "object")
               continue;
-            const { $data } = rule.definition;
+            const { $data } = rule2.definition;
             const schema = keywords[key2];
             if ($data && schema)
               keywords[key2] = schemaOrData(schema);
@@ -84843,7 +84843,7 @@ var require_core3 = __commonJS({
       RULES2.keywords[keyword] = true;
       if (!definition)
         return;
-      const rule = {
+      const rule2 = {
         keyword,
         definition: {
           ...definition,
@@ -84852,18 +84852,18 @@ var require_core3 = __commonJS({
         }
       };
       if (definition.before)
-        addBeforeRule.call(this, ruleGroup, rule, definition.before);
+        addBeforeRule.call(this, ruleGroup, rule2, definition.before);
       else
-        ruleGroup.rules.push(rule);
-      RULES2.all[keyword] = rule;
+        ruleGroup.rules.push(rule2);
+      RULES2.all[keyword] = rule2;
       (_a = definition.implements) === null || _a === void 0 ? void 0 : _a.forEach((kwd) => this.addKeyword(kwd));
     }
-    function addBeforeRule(ruleGroup, rule, before) {
+    function addBeforeRule(ruleGroup, rule2, before) {
       const i = ruleGroup.rules.findIndex((_rule) => _rule.keyword === before);
       if (i >= 0) {
-        ruleGroup.rules.splice(i, 0, rule);
+        ruleGroup.rules.splice(i, 0, rule2);
       } else {
-        ruleGroup.rules.push(rule);
+        ruleGroup.rules.push(rule2);
         this.logger.warn(`rule ${before} is not defined`);
       }
     }
@@ -121371,9 +121371,9 @@ function requiredCapability(method, path) {
   if (EXEMPT.some((r) => r.test(clean6)))
     return null;
   const verb = method.toUpperCase() === "POST" ? "POST" : "GET";
-  for (const rule of RULES) {
-    if (rule.method === verb && rule.pattern.test(clean6))
-      return rule.capability;
+  for (const rule2 of RULES) {
+    if (rule2.method === verb && rule2.pattern.test(clean6))
+      return rule2.capability;
   }
   return verb === "POST" ? "settings" : "read";
 }
@@ -137176,9 +137176,9 @@ Reglas: usa siempre espa\xF1ol; responde en pocas frases; da probabilidades y ad
         this.allowed = allowed;
       }
       async check(agent) {
-        const rule = this.agentRules[agent];
-        if (rule)
-          return rule;
+        const rule2 = this.agentRules[agent];
+        if (rule2)
+          return rule2;
         return { allowed: this.allowed };
       }
     };
@@ -166572,16 +166572,16 @@ var SUBSERVICE_NAMES = new Map(serviceTaxonomy.categories.flatMap((category) => 
 function kmTable(fuelId) {
   const seen = /* @__PURE__ */ new Set();
   const rows80 = [];
-  for (const rule of resolveRules("liviano", fuelId)) {
-    if (seen.has(rule.serviceId))
+  for (const rule2 of resolveRules("liviano", fuelId)) {
+    if (seen.has(rule2.serviceId))
       continue;
-    seen.add(rule.serviceId);
-    const km10 = typeof rule.intervalKm === "number" ? rule.intervalKm : null;
-    const factor = typeof rule.severeFactor === "number" ? rule.severeFactor : null;
+    seen.add(rule2.serviceId);
+    const km10 = typeof rule2.intervalKm === "number" ? rule2.intervalKm : null;
+    const factor = typeof rule2.severeFactor === "number" ? rule2.severeFactor : null;
     rows80.push({
-      name: SUBSERVICE_NAMES.get(rule.serviceId) ?? rule.serviceId,
+      name: SUBSERVICE_NAMES.get(rule2.serviceId) ?? rule2.serviceId,
       km: km10,
-      months: typeof rule.intervalMonths === "number" ? rule.intervalMonths : null,
+      months: typeof rule2.intervalMonths === "number" ? rule2.intervalMonths : null,
       severeKm: km10 !== null && factor !== null ? Math.round(km10 * factor / 500) * 500 : null
     });
   }
@@ -166601,8 +166601,22 @@ var oilRow = (fuel2) => kmTable(fuel2).find((row2) => row2.name.startsWith("Camb
 var oilGas = oilRow("gasolina");
 var oilDiesel = oilRow("diesel");
 var fmt = (n3) => typeof n3 === "number" ? n3.toLocaleString("es-EC") : "";
-var oilPrice = serviceRange("lubricacion-aceite");
 var brakePrice = serviceRange("frenos");
+var rule = (name, fuel2 = "gasolina") => kmTable(fuel2).find((row2) => row2.name.startsWith(name));
+var itemPrice = (name) => {
+  for (const page3 of SERVICE_PAGES) {
+    const item2 = page3.items.find((i) => i.name === name);
+    if (item2 && item2.costRefUsd !== null)
+      return money4(item2.costRefUsd);
+  }
+  return "";
+};
+var every3 = (name, fuel2 = "gasolina") => {
+  const r = rule(name, fuel2);
+  if (!r)
+    return "";
+  return `cada ${fmt(r.km)} km o ${r.months} meses, lo que ocurra primero (${fmt(r.severeKm)} km en uso severo)`;
+};
 var SIN_PROMESA = "Los valores son una referencia: el manual del fabricante y la revisi\xF3n de un mec\xE1nico de confianza mandan sobre cualquier tabla.";
 var GUIDES = [
   {
@@ -166646,7 +166660,8 @@ var GUIDES = [
       {
         title: "Cu\xE1nto cuesta cambiar el aceite",
         text: [
-          oilPrice ? `En el cat\xE1logo de AutoMantPro, los servicios de lubricaci\xF3n tienen un precio referencial de ${oilPrice} seg\xFAn el veh\xEDculo y el aceite. El precio exacto se acuerda con el taller antes de entrar y debe quedar escrito en la orden de trabajo.` : "El precio depende del veh\xEDculo, del tipo de aceite y del filtro. Pide el valor por escrito antes de entrar al taller."
+          "El precio depende de la cantidad de aceite que lleva el motor, de su tipo (mineral, semisint\xE9tico o sint\xE9tico) y del filtro. Pide el valor por escrito antes de entrar al taller, con el aceite, su viscosidad y el filtro detallados, y que quede en la orden de trabajo.",
+          "Si el taller ofrece un precio muy bajo, pregunta qu\xE9 aceite incluye: lo que cambia entre una oferta y otra suele ser la calidad del aceite o del filtro."
         ]
       },
       {
@@ -166944,6 +166959,382 @@ var GUIDES = [
       { href: "/historial-de-mantenimiento-del-auto", label: "Historial de mantenimiento del auto" }
     ],
     chatText: "Hola AutoMantPro, quiero mi plan de mantenimiento."
+  },
+  // ── Lote 2 (16/12/2026) ──────────────────────────────────────────────────────
+  {
+    slug: "cuando-cambiar-las-llantas",
+    keyword: "cu\xE1ndo cambiar las llantas",
+    title: "\xBFCu\xE1ndo cambiar las llantas? Profundidad, edad, presi\xF3n y rotaci\xF3n",
+    description: `C\xF3mo saber si tus llantas ya no dan m\xE1s: profundidad del dibujo, edad, grietas y desgaste desigual. Rotaci\xF3n ${every3("Rotaci\xF3n de neum\xE1ticos").split(",")[0]} y presi\xF3n revisada cada mes.`,
+    h1: "\xBFCu\xE1ndo cambiar las llantas del auto?",
+    updated: "2026-12-16",
+    answer: `Cambia las llantas cuando el dibujo llega al indicador de desgaste (1,6 mm), cuando tienen grietas, bultos o cortes, o cuando son muy viejas aunque parezcan buenas; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. R\xF3talas ${every3("Rotaci\xF3n de neum\xE1ticos")} y revisa la presi\xF3n cada mes. ${SIN_PROMESA}`,
+    sections: [
+      {
+        title: "C\xF3mo comprobar el desgaste",
+        list: [
+          "Indicador de desgaste (TWI): son peque\xF1os resaltes en el fondo de las ranuras; cuando el dibujo queda a su altura, la llanta lleg\xF3 a 1,6 mm y debe cambiarse.",
+          "Prueba de la moneda: si ves toda la figura de la moneda al meterla en la ranura, el dibujo est\xE1 muy bajo.",
+          "Muchos mec\xE1nicos recomiendan cambiarlas antes de llegar al l\xEDmite, sobre todo si manejas bajo lluvia, porque con poco dibujo el auto se desliza m\xE1s."
+        ]
+      },
+      {
+        title: "La edad tambi\xE9n cuenta",
+        text: [
+          "El caucho se endurece con el tiempo, el sol y el calor aunque el dibujo parezca bueno. En el costado de la llanta hay un c\xF3digo DOT; sus cuatro \xFAltimos d\xEDgitos dicen la semana y el a\xF1o de fabricaci\xF3n (por ejemplo 2321 es la semana 23 de 2021).",
+          "Muchos fabricantes piden que un mec\xE1nico revise las llantas con m\xE1s de 5 a\xF1os y que no pasen de unos 10 a\xF1os de antig\xFCedad. Confirma el criterio con el manual de tu veh\xEDculo o del fabricante de la llanta."
+        ]
+      },
+      {
+        title: "Se\xF1ales de que hay un problema",
+        list: [
+          "Desgaste solo en los bordes o solo en el centro: presi\xF3n incorrecta.",
+          "Desgaste en un solo lado: falta de alineaci\xF3n.",
+          "Ondulaciones o zonas \xABcomidas\xBB: suspensi\xF3n o balanceo.",
+          "Grietas en el costado, bultos o cortes: cambia la llanta, no es reparable.",
+          "Vibraci\xF3n en el volante: balanceo o llanta deformada."
+        ]
+      },
+      {
+        title: "Presi\xF3n y rotaci\xF3n",
+        list: [
+          "Presi\xF3n: rev\xEDsala cada mes y antes de viajes largos, con las llantas fr\xEDas. El valor correcto est\xE1 en la etiqueta de la puerta del conductor o en el manual, no en la llanta.",
+          `Rotaci\xF3n: ${every3("Rotaci\xF3n de neum\xE1ticos")}, para que se desgasten parejo.`,
+          `Revisi\xF3n de presi\xF3n y desgaste: ${every3("Revisi\xF3n de presi\xF3n y desgaste")}.`,
+          "Cambia siempre por eje (las dos delanteras o las dos traseras) y, si puedes, las cuatro iguales."
+        ]
+      },
+      {
+        title: "Cu\xE1nto cuesta",
+        text: [
+          `Precios referenciales del cat\xE1logo de AutoMantPro: cambio de neum\xE1ticos desde ${itemPrice("Cambio de neum\xE1ticos")} (por llanta, seg\xFAn medida y marca), alineaci\xF3n y balanceo ${itemPrice("Alineaci\xF3n y balanceo")}, rotaci\xF3n ${itemPrice("Rotaci\xF3n de neum\xE1ticos")} y revisi\xF3n de presi\xF3n ${itemPrice("Revisi\xF3n de presi\xF3n y desgaste")}. El valor final se acuerda con el taller antes de entrar.`
+        ]
+      }
+    ],
+    faq: [
+      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian las llantas?", a: `Depende del uso y de la llanta; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. Lo definitivo es el estado del dibujo y la edad.` },
+      { q: "\xBFPuedo cambiar solo una llanta?", a: "Es mejor cambiar por pares en el mismo eje. Si cambias una sola, que sea de la misma marca, modelo y medida que las otras y que no haya mucha diferencia de desgaste." },
+      { q: "\xBFQu\xE9 medida de llanta necesita mi veh\xEDculo?", a: "Est\xE1 en la etiqueta de la puerta del conductor y en el costado de la llanta, con un formato como 205/55 R16. Usa la que indica el fabricante." },
+      { q: "\xBFUna llanta vieja pero con buen dibujo sirve?", a: "No necesariamente: el caucho envejece. Si tiene m\xE1s de 5 a\xF1os, pide una revisi\xF3n a un mec\xE1nico." }
+    ],
+    related: [
+      { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
+      { href: "/guias/alineacion-y-balanceo-cuando-hacerlos", label: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos" },
+      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+    ],
+    chatText: "Hola AutoMantPro, quiero revisar las llantas de mi veh\xEDculo."
+  },
+  {
+    slug: "cuando-cambiar-la-bateria-del-auto",
+    keyword: "cu\xE1ndo cambiar la bater\xEDa del auto",
+    title: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto? Vida \xFAtil, se\xF1ales y c\xF3mo cuidarla",
+    description: "Cu\xE1nto dura una bater\xEDa de auto, c\xF3mo saber si est\xE1 fallando (arranque lento, luces d\xE9biles, testigo) y qu\xE9 revisar antes de cambiarla. Gu\xEDa para no quedarte varado.",
+    h1: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto?",
+    updated: "2026-12-16",
+    answer: `Una bater\xEDa de auto suele durar entre 3 y 5 a\xF1os, aunque el calor, los trayectos cortos y los accesorios la acortan. C\xE1mbiala cuando el arranque sea lento, las luces bajen al encender el motor o una prueba de carga la d\xE9 por d\xE9bil; como referencia de AutoMantPro, la prueba y el mantenimiento de la bater\xEDa se hacen ${every3("Prueba y mantenimiento de bater\xEDa")}.`,
+    sections: [
+      {
+        title: "Se\xF1ales de que la bater\xEDa est\xE1 fallando",
+        list: [
+          "El motor gira lento o tarda en arrancar, sobre todo en la ma\xF1ana.",
+          "Las luces del tablero o los faros se ven d\xE9biles al arrancar.",
+          "Testigo de bater\xEDa encendido en el tablero.",
+          "Bornes con polvo blanco o verdoso (sulfataci\xF3n).",
+          "Caja de la bater\xEDa hinchada o con fugas.",
+          "Se descarga si el auto queda parado unos d\xEDas."
+        ]
+      },
+      {
+        title: "Antes de cambiarla, descarta el alternador",
+        text: ["Una bater\xEDa nueva tambi\xE9n se descarga si el alternador no la carga. Pide que revisen el sistema de carga y los bornes y cables: es una prueba corta que evita cambiar una bater\xEDa que estaba bien."],
+        list: [
+          `Revisi\xF3n de alternador / sistema de carga: referencial ${itemPrice("Revisi\xF3n de alternador / sistema de carga")}.`,
+          `Prueba y mantenimiento de bater\xEDa: referencial ${itemPrice("Prueba y mantenimiento de bater\xEDa")}.`
+        ]
+      },
+      {
+        title: "Qu\xE9 acorta la vida de la bater\xEDa",
+        list: [
+          "Trayectos muy cortos que no alcanzan a recargarla.",
+          "Calor intenso y tambi\xE9n el fr\xEDo fuerte.",
+          "Bornes flojos o sucios.",
+          "Dejar luces, radio o cargadores conectados con el motor apagado.",
+          "Accesorios de m\xE1s (alarmas, equipos de sonido) instalados sin revisar el consumo."
+        ]
+      },
+      {
+        title: "C\xF3mo elegir la nueva",
+        list: [
+          "Usa el tama\xF1o y los bornes que indica el manual del veh\xEDculo.",
+          "Revisa la capacidad (Ah) y la corriente de arranque (CCA): no deben ser menores que las originales.",
+          "Pide la fecha de fabricaci\xF3n (se imprime en la caja) y que la garant\xEDa quede por escrito.",
+          "Si tu veh\xEDculo tiene sistema de parada y arranque autom\xE1tico (start-stop), necesita el tipo de bater\xEDa que pide el fabricante."
+        ]
+      },
+      {
+        title: "Qu\xE9 hacer si no arranca",
+        steps: [
+          "Comprueba que los bornes est\xE9n firmes y limpios.",
+          "Si usas cables de arranque, con\xE9ctalos en el orden del manual y con el otro veh\xEDculo encendido.",
+          "Si arranca, no lo apagues de inmediato: conduce un rato y haz revisar el sistema de carga.",
+          "Si no arranca de nuevo, pide asistencia."
+        ]
+      }
+    ],
+    faq: [
+      { q: "\xBFCu\xE1ntos a\xF1os dura una bater\xEDa de auto?", a: "Lo habitual es de 3 a 5 a\xF1os, seg\xFAn clima, uso y calidad. Las pruebas de carga son m\xE1s confiables que el calendario." },
+      { q: "\xBFC\xF3mo s\xE9 si es la bater\xEDa o el alternador?", a: "Si el veh\xEDculo arranca con ayuda pero se vuelve a descargar o el testigo de carga se enciende con el motor andando, sospecha del alternador. Una prueba de carga lo confirma." },
+      { q: "\xBFSe puede recargar una bater\xEDa descargada?", a: "A veces s\xED, con un cargador adecuado, pero si se descarga seguido o ya sulfat\xF3, conviene cambiarla." },
+      { q: "\xBFLa bater\xEDa requiere mantenimiento?", a: "Limpiar bornes, revisar que est\xE9n firmes y comprobar la carga cada cierto tiempo alarga su vida." }
+    ],
+    related: [
+      { href: "/servicios/electrico-bateria", label: "El\xE9ctrico y bater\xEDa: qu\xE9 incluye y cu\xE1nto cuesta" },
+      { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
+      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+    ],
+    chatText: "Hola AutoMantPro, quiero revisar la bater\xEDa de mi veh\xEDculo."
+  },
+  {
+    slug: "que-aceite-usar-5w30-10w40-20w50",
+    keyword: "qu\xE9 aceite usar 5W-30 10W-40 20W-50",
+    title: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50: c\xF3mo leer la etiqueta",
+    description: "Qu\xE9 significan 5W-30, 10W-40 y 20W-50, cu\xE1ndo usar cada viscosidad, la diferencia entre mineral, semisint\xE9tico y sint\xE9tico y qu\xE9 pasa si eliges mal.",
+    h1: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50",
+    updated: "2026-12-16",
+    answer: "Usa la viscosidad y la norma que pide el manual de tu veh\xEDculo: el primer n\xFAmero (antes de la W) indica qu\xE9 tan bien fluye en fr\xEDo y el segundo, el espesor con el motor caliente. 5W-30, 10W-40 y 20W-50 no son intercambiables por gusto; el tipo (mineral, semisint\xE9tico o sint\xE9tico) cambia la protecci\xF3n y la duraci\xF3n, no la viscosidad.",
+    sections: [
+      {
+        title: "C\xF3mo leer 5W-30, 10W-40 y 20W-50",
+        list: [
+          "El n\xFAmero antes de la W (winter): a menor n\xFAmero, mejor fluye el aceite en fr\xEDo. 5W arranca m\xE1s f\xE1cil que 20W.",
+          "El n\xFAmero despu\xE9s de la gui\xF3n: espesor con el motor a temperatura de trabajo. 30 es m\xE1s fluido que 40 y 40 m\xE1s que 50.",
+          "5W-30: aceite fluido, com\xFAn en motores modernos que piden baja viscosidad.",
+          "10W-40: intermedio, usado en motores de uso general que lo permiten.",
+          "20W-50: m\xE1s espeso; algunos motores antiguos o con mucho kilometraje lo usan, solo si el fabricante lo permite."
+        ]
+      },
+      {
+        title: "Mineral, semisint\xE9tico y sint\xE9tico",
+        list: [
+          "Mineral: el m\xE1s b\xE1sico; exige cambios m\xE1s seguidos.",
+          "Semisint\xE9tico: mezcla; t\xE9rmino medio de protecci\xF3n y precio.",
+          "Sint\xE9tico: resiste mejor el calor y los cambios de temperatura; suele permitir intervalos m\xE1s largos si el fabricante lo autoriza.",
+          "Mezclar tipos de la misma viscosidad en una emergencia no da\xF1a de inmediato, pero lo correcto es completar con el mismo."
+        ]
+      },
+      {
+        title: "Normas y especificaciones que aparecen en el envase",
+        text: [
+          "Adem\xE1s de la viscosidad, el manual pide una norma de calidad (por ejemplo API o ACEA) o una especificaci\xF3n del fabricante del veh\xEDculo. Esa norma debe estar impresa en el envase. Los motores di\xE9sel con filtro de part\xEDculas suelen exigir aceites espec\xEDficos de bajo contenido de cenizas."
+        ]
+      },
+      {
+        title: "Qu\xE9 pasa si eliges mal",
+        list: [
+          "M\xE1s espeso de lo indicado: llega m\xE1s lento a las piezas al arrancar, aumenta el consumo de combustible y puede afectar sistemas que dependen de la presi\xF3n del aceite.",
+          "M\xE1s fluido de lo indicado: la pel\xEDcula protectora puede ser insuficiente en motores con holguras mayores.",
+          "Aceite sin la norma correcta: puede da\xF1ar el filtro de part\xEDculas o el catalizador."
+        ]
+      },
+      {
+        title: "D\xF3nde ver la recomendaci\xF3n",
+        steps: [
+          "Abre el manual del propietario, secci\xF3n de lubricantes y capacidades.",
+          "Anota la viscosidad, la norma y la cantidad de litros.",
+          "Pide al taller que te muestre el envase y que el aceite y el filtro queden escritos en la orden de trabajo."
+        ]
+      }
+    ],
+    faq: [
+      { q: "\xBFPuedo usar 10W-40 si mi manual pide 5W-30?", a: "No es lo recomendable: sigue la viscosidad del manual. Si el fabricante lista varias opciones seg\xFAn clima, elige entre esas." },
+      { q: "\xBFEl aceite sint\xE9tico dura m\xE1s kil\xF3metros?", a: `Suele aguantar m\xE1s, pero el intervalo lo define el fabricante. Como referencia de AutoMantPro: ${every3("Cambio de aceite y filtro de motor")}.` },
+      { q: "\xBFNecesito aceite distinto en la Sierra o en la Costa?", a: "La viscosidad la fija el manual; el clima y la altura pueden hacer que convenga acortar el intervalo en uso severo." },
+      { q: "\xBFSe puede mezclar aceite sint\xE9tico con mineral?", a: "En una emergencia no da\xF1a de inmediato, pero pierdes las ventajas del sint\xE9tico. Lo mejor es completar con el mismo tipo." }
+    ],
+    related: [
+      { href: "/guias/cada-cuantos-kilometros-cambiar-el-aceite", label: "Cada cu\xE1ntos kil\xF3metros cambiar el aceite" },
+      { href: "/recordatorio-cambio-de-aceite", label: "Recibe el recordatorio del cambio de aceite" },
+      { href: "/servicios/lubricacion-aceite", label: "Lubricaci\xF3n y aceite" }
+    ],
+    chatText: "Hola AutoMantPro, quiero saber qu\xE9 aceite necesita mi veh\xEDculo."
+  },
+  {
+    slug: "alineacion-y-balanceo-cuando-hacerlos",
+    keyword: "alineaci\xF3n y balanceo cu\xE1ndo hacerlo",
+    title: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos, se\xF1ales y diferencia entre ambos",
+    description: `Diferencia entre alineaci\xF3n y balanceo, se\xF1ales de que los necesitas (jala a un lado, volante vibra, desgaste desigual) y cada cu\xE1nto: ${every3("Alineaci\xF3n y balanceo").split(",")[0]}.`,
+    h1: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos",
+    updated: "2026-12-16",
+    answer: `La alineaci\xF3n corrige el \xE1ngulo de las ruedas para que el auto no se jale y las llantas se desgasten parejo; el balanceo corrige el peso de cada rueda para evitar vibraciones. Como referencia de AutoMantPro se hacen ${every3("Alineaci\xF3n y balanceo")}, y siempre despu\xE9s de un golpe fuerte, de cambiar llantas o de reparar la suspensi\xF3n. ${SIN_PROMESA}`,
+    sections: [
+      {
+        title: "Qu\xE9 es cada una",
+        list: [
+          "Alineaci\xF3n: ajusta los \xE1ngulos de las ruedas (convergencia, ca\xEDda y avance) para que sigan una l\xEDnea recta.",
+          "Balanceo: equilibra el conjunto llanta y aro con peque\xF1os contrapesos para que gire sin vibrar."
+        ]
+      },
+      {
+        title: "Se\xF1ales de que necesitas alineaci\xF3n",
+        list: [
+          "El auto se jala hacia un lado en una calle plana y recta.",
+          "El volante queda torcido cuando vas derecho.",
+          "Desgaste desigual de las llantas (un borde m\xE1s gastado).",
+          "Despu\xE9s de un hueco, un bordillo o un golpe fuerte.",
+          "Despu\xE9s de cambiar piezas de suspensi\xF3n o direcci\xF3n."
+        ]
+      },
+      {
+        title: "Se\xF1ales de que necesitas balanceo",
+        list: [
+          "Vibraci\xF3n en el volante a ciertas velocidades (a menudo entre 80 y 100 km/h).",
+          "Vibraci\xF3n en el asiento o el piso si el problema es el eje trasero.",
+          "Despu\xE9s de cambiar una llanta o de reparar un pinchazo."
+        ]
+      },
+      {
+        title: "Cada cu\xE1nto y cu\xE1nto cuesta",
+        text: [
+          `Referencia de AutoMantPro: ${every3("Alineaci\xF3n y balanceo")}. Precio referencial del cat\xE1logo: ${itemPrice("Alineaci\xF3n y balanceo")}; el valor final se acuerda con el taller antes de entrar.`,
+          "Pide el reporte de antes y despu\xE9s de la alineaci\xF3n: debe mostrar los valores medidos y los corregidos."
+        ]
+      },
+      {
+        title: "Si el problema sigue",
+        text: ["Si despu\xE9s de alinear y balancear el veh\xEDculo sigue jalando o vibrando, puede haber desgaste en r\xF3tulas, terminales, amortiguadores o rodamientos. Pide una revisi\xF3n de suspensi\xF3n y direcci\xF3n antes de repetir el trabajo."]
+      }
+    ],
+    faq: [
+      { q: "\xBFAlineaci\xF3n y balanceo es lo mismo?", a: "No. La alineaci\xF3n corrige \xE1ngulos de las ruedas; el balanceo corrige el peso de cada rueda. Suelen hacerse juntas, pero resuelven problemas distintos." },
+      { q: "\xBFCada cu\xE1ntos kil\xF3metros alinear?", a: `Como referencia de AutoMantPro, ${every3("Alineaci\xF3n y balanceo")}.` },
+      { q: "\xBFHay que alinear al cambiar llantas?", a: "Es recomendable alinear y balancear al instalar llantas nuevas para que se desgasten parejo." },
+      { q: "\xBFCu\xE1nto demora?", a: "En un taller con turno, alrededor de una hora, seg\xFAn el veh\xEDculo." }
+    ],
+    related: [
+      { href: "/guias/cuando-cambiar-las-llantas", label: "Cu\xE1ndo cambiar las llantas" },
+      { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
+      { href: "/servicios/suspension-y-direccion", label: "Suspensi\xF3n y direcci\xF3n" }
+    ],
+    chatText: "Hola AutoMantPro, necesito alineaci\xF3n y balanceo para mi veh\xEDculo."
+  },
+  {
+    slug: "auto-sobrecalentado-refrigerante-que-hacer",
+    keyword: "auto sobrecalentado qu\xE9 hacer",
+    title: "Auto sobrecalentado: qu\xE9 hacer, causas y cu\xE1ndo cambiar el refrigerante",
+    description: `Qu\xE9 hacer si la aguja de temperatura sube, por qu\xE9 se sobrecalienta un motor y cada cu\xE1nto cambiar el refrigerante: ${every3("Cambio de refrigerante").split(",")[0]}.`,
+    h1: "Auto sobrecalentado: qu\xE9 hacer y por qu\xE9 pasa",
+    updated: "2026-12-16",
+    answer: `Si la aguja de temperatura sube o aparece el testigo, apaga el aire acondicionado, enciende la calefacci\xF3n al m\xE1ximo, busca un lugar seguro, apaga el motor y espera a que se enfr\xEDe antes de abrir nada; no abras la tapa del radiador caliente. Como referencia de AutoMantPro, el refrigerante se cambia ${every3("Cambio de refrigerante")}.`,
+    sections: [
+      {
+        title: "Qu\xE9 hacer paso a paso",
+        steps: [
+          "Apaga el aire acondicionado y enciende la calefacci\xF3n al m\xE1ximo para sacar calor del motor.",
+          "Busca un lugar seguro, detente y apaga el motor.",
+          "No abras la tapa del radiador ni del dep\xF3sito con el motor caliente: el l\xEDquido sale a presi\xF3n y quema.",
+          "Espera a que se enfr\xEDe (30 minutos o m\xE1s) y revisa el nivel del dep\xF3sito de expansi\xF3n.",
+          "Si falta l\xEDquido, completa con refrigerante (en emergencia, agua, y luego pide que lo cambien por la mezcla correcta).",
+          "Si vuelve a calentarse o ves fugas, pide gr\xFAa: seguir conduciendo puede da\xF1ar la culata y el motor."
+        ]
+      },
+      {
+        title: "Causas frecuentes",
+        list: [
+          "Poco refrigerante por fuga en mangueras, abrazaderas, radiador o bomba.",
+          "Termostato que no abre.",
+          "Ventilador del radiador que no gira.",
+          "Radiador tapado por sedimentos.",
+          "Bomba de agua desgastada.",
+          "Tapa del radiador que no sostiene la presi\xF3n.",
+          "Correa o cadena de accesorios en mal estado."
+        ]
+      },
+      {
+        title: "Cada cu\xE1nto cambiar el refrigerante",
+        text: [
+          `Referencia de AutoMantPro: ${every3("Cambio de refrigerante")}. El tipo y la mezcla correcta est\xE1n en el manual; no mezcles colores o tipos distintos sin confirmar que sean compatibles.`,
+          `Precios referenciales del cat\xE1logo: cambio de refrigerante ${itemPrice("Cambio de refrigerante / anticongelante")} y lavado del sistema ${itemPrice("Lavado de radiador / sistema")}. El valor final se acuerda con el taller antes de entrar.`
+        ]
+      },
+      {
+        title: "Se\xF1ales de que conviene revisar",
+        list: [
+          "Nivel del dep\xF3sito que baja sin explicaci\xF3n.",
+          "Charcos o gotas bajo el auto con olor dulce.",
+          "Calefacci\xF3n que no calienta bien.",
+          "Aguja de temperatura que sube en subidas o en tr\xE1fico.",
+          "Vapor saliendo del cap\xF3."
+        ]
+      }
+    ],
+    faq: [
+      { q: "\xBFPuedo echar agua al radiador?", a: "En una emergencia s\xED, para llegar a un taller, pero luego hay que cambiar por la mezcla correcta de refrigerante: el agua sola no protege contra la corrosi\xF3n ni el calentamiento." },
+      { q: "\xBFPor qu\xE9 se calienta solo en subidas o tr\xE1fico?", a: "Suele ser ventilador, termostato, radiador tapado o poco refrigerante. Hay que revisarlo, no esperar." },
+      { q: "\xBFEs peligroso seguir manejando si se calienta?", a: "S\xED: puede deformar la culata o fundir el motor. Detente y revisa." },
+      { q: "\xBFCada cu\xE1nto se cambia el refrigerante?", a: `Como referencia, ${every3("Cambio de refrigerante")}.` }
+    ],
+    related: [
+      { href: "/servicios/refrigeracion", label: "Refrigeraci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
+      { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
+      { href: "/guias/plan-de-mantenimiento-preventivo-del-auto", label: "Mantenimiento preventivo del auto" }
+    ],
+    chatText: "Hola AutoMantPro, mi veh\xEDculo se est\xE1 sobrecalentando."
+  },
+  {
+    slug: "cuando-cambiar-el-filtro-de-aire-y-de-cabina",
+    keyword: "cu\xE1ndo cambiar el filtro de aire y de cabina",
+    title: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos y qu\xE9 diferencia hay",
+    description: `Diferencia entre el filtro de aire del motor y el de cabina (aire acondicionado), se\xF1ales de que est\xE1n tapados y cada cu\xE1nto cambiarlos: ${every3("Cambio de filtro de aire").split(",")[0]}.`,
+    h1: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos",
+    updated: "2026-12-16",
+    answer: `El filtro de aire protege el motor del polvo y el de cabina limpia el aire que respiras con el aire acondicionado. Como referencia de AutoMantPro, ambos se cambian ${every3("Cambio de filtro de aire")}; con polvo, humo o ciudad con mucho tr\xE1fico conviene adelantar el cambio. ${SIN_PROMESA}`,
+    sections: [
+      {
+        title: "Diferencia entre los dos",
+        list: [
+          "Filtro de aire del motor: limpia el aire que entra a la combusti\xF3n; si est\xE1 tapado, el motor respira peor y puede gastar m\xE1s combustible.",
+          "Filtro de cabina (o de polen): limpia el aire que entra al habit\xE1culo por la ventilaci\xF3n y el aire acondicionado.",
+          "Son piezas distintas, con precio y lugar de instalaci\xF3n diferentes."
+        ]
+      },
+      {
+        title: "Se\xF1ales de que est\xE1n tapados",
+        list: [
+          "Filtro de aire: p\xE9rdida de potencia, consumo mayor, arranque o ralent\xED irregular, humo oscuro en algunos motores.",
+          "Filtro de cabina: poco caudal de aire en las salidas, olor a humedad, vidrios que se empa\xF1an m\xE1s, polvo dentro del auto.",
+          "A simple vista: filtro muy oscuro, con hojas o suciedad acumulada."
+        ]
+      },
+      {
+        title: "Cada cu\xE1nto y cu\xE1nto cuestan",
+        text: [
+          `Filtro de aire: ${every3("Cambio de filtro de aire")}. Precio referencial: ${itemPrice("Cambio de filtro de aire")} (12 a 35 USD seg\xFAn marca).`,
+          `Filtro de cabina: ${every3("Cambio de filtro de cabina")}. Precio referencial: ${itemPrice("Cambio de filtro de cabina")} (18 a 40 USD seg\xFAn marca).`,
+          "Si circulas por caminos de polvo, obras o zonas con mucha contaminaci\xF3n, rev\xEDsalos m\xE1s seguido."
+        ]
+      },
+      {
+        title: "C\xF3mo revisarlos",
+        steps: [
+          "Pide que te muestren el filtro viejo antes de cambiarlo.",
+          "Verifica que el nuevo sea el de tu modelo y a\xF1o (el c\xF3digo de pieza va en el empaque).",
+          "No limpies con aire a presi\xF3n un filtro de papel muy sucio: es mejor cambiarlo.",
+          "Anota el kilometraje del cambio en el historial."
+        ]
+      }
+    ],
+    faq: [
+      { q: "\xBFSe puede limpiar el filtro de aire en lugar de cambiarlo?", a: "Algunos filtros (de tela o espuma lavables) s\xED; los de papel no se lavan. Revisa el tipo de tu veh\xEDculo." },
+      { q: "\xBFEl filtro de cabina afecta el aire acondicionado?", a: "S\xED: tapado reduce el caudal y puede dar mal olor." },
+      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian?", a: `Como referencia, ${every3("Cambio de filtro de aire")}.` },
+      { q: "\xBFSe cambian junto con el aceite?", a: "No necesariamente: el filtro de aceite s\xED va con cada cambio de aceite; los de aire y cabina tienen su propio intervalo." }
+    ],
+    related: [
+      { href: "/servicios/climatizacion", label: "Climatizaci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
+      { href: "/servicios/motor", label: "Motor: qu\xE9 incluye y cu\xE1nto cuesta" },
+      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+    ],
+    chatText: "Hola AutoMantPro, quiero saber cu\xE1ndo toca cambiar los filtros de mi veh\xEDculo."
   }
 ];
 var findGuide = (slug) => GUIDES.find((guide) => guide.slug === slug) ?? null;
@@ -167518,10 +167909,13 @@ function renderContentPage(input) {
   const crear = `<a class="cta" href="/cuenta#crear">Crea tu cuenta gratis en automantpro.app</a>`;
   const chat = wame ? `<a class="boton-wa" href="${escapeHtml(wame)}" rel="noopener">${escapeHtml(input.ctaLabel ?? "Escribir por WhatsApp")}</a>` : `<p class="soon">Muy pronto disponible por WhatsApp</p>`;
   const cta = `${crear}${chat}`;
-  const bloques = input.blocks.map((b) => `<section class="card"><h2 class="titulo">${escapeHtml(b.title)}</h2>${b.html}</section>`).join("");
-  const faq = input.faq.length ? `<section class="card"><h2 class="titulo">Preguntas frecuentes</h2>
-      ${input.faq.map((item2) => `<h3 class="pregunta">${escapeHtml(item2.q)}</h3><p class="respuesta">${escapeHtml(item2.a)}</p>`).join("")}</section>` : "";
-  const related = input.related.length ? `<section class="card"><h2 class="titulo">Tambi\xE9n te puede servir</h2>
+  const article = input.type === "article";
+  const bloques = input.blocks.map((b, i) => `<section class="card"${article ? ` id="s${i + 1}"` : ""}><h2 class="titulo">${escapeHtml(b.title)}</h2>${b.html}</section>`).join("");
+  const faq = input.faq.length ? `<section class="card card-faq" id="preguntas"><h2 class="titulo">Preguntas frecuentes</h2>
+      ${article ? input.faq.map((item2, i) => `<details class="pregunta-d"${i === 0 ? " open" : ""}><summary>${escapeHtml(item2.q)}</summary><p class="respuesta">${escapeHtml(item2.a)}</p></details>`).join("") : input.faq.map((item2) => `<h3 class="pregunta">${escapeHtml(item2.q)}</h3><p class="respuesta">${escapeHtml(item2.a)}</p>`).join("")}</section>` : "";
+  const respuesta = article && input.answer ? `<aside class="respuesta-corta" aria-label="Respuesta corta"><span class="etiqueta">Respuesta corta</span><p>${escapeHtml(input.answer.text)}</p><small>Revisado el ${fechaLarga(input.answer.updated)}</small></aside>` : "";
+  const indice = article && input.blocks.length > 1 ? `<nav class="indice" aria-label="En esta gu\xEDa">${input.blocks.map((b, i) => `<a href="#s${i + 1}">${escapeHtml(b.title)}</a>`).join("")}${input.faq.length ? '<a href="#preguntas">Preguntas</a>' : ""}</nav>` : "";
+  const related = input.related.length ? `<section class="card card-relacionados"><h2 class="titulo">Tambi\xE9n te puede servir</h2>
       <ul class="enlaces">${input.related.map((r) => `<li><a href="${escapeHtml(r.href)}">${escapeHtml(r.label)}</a></li>`).join("")}</ul></section>` : "";
   const migas = `<nav class="migas">${input.breadcrumb.map((item2, index) => index === input.breadcrumb.length - 1 ? `<span>${escapeHtml(item2.label)}</span>` : `<a href="${escapeHtml(item2.href)}">${escapeHtml(item2.label)}</a> \u203A`).join(" ")}</nav>`;
   const html = `<!doctype html>
@@ -167536,13 +167930,15 @@ ${seoHead({ path: input.path, title: input.title, description: input.description
 <script type="application/ld+json" nonce="${nonce2}">${structuredData2(input)}</script>
 </head>
 <body>
-<main id="contenido">
+<main id="contenido"${article ? ' class="guia"' : ""}>
   ${cabeceraSitio(nonce2)}
   ${migas}
   <h1>${escapeHtml(input.h1)}</h1>
   <p class="lead">${escapeHtml(input.intro)}</p>
   ${input.aviso ? `<p class="aviso-red">${input.aviso}</p>` : ""}
+  ${respuesta}
   ${cta}
+  ${indice}
   <div class="bloques">${bloques}${faq}${related}</div>
   ${input.ctaBottom ? cta : ""}
   ${pieSitio(input.footerNav)}
@@ -167550,6 +167946,11 @@ ${seoHead({ path: input.path, title: input.title, description: input.description
 </body>
 </html>`;
   return conOrigen(html, `v=${input.code}`);
+}
+var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+function fechaLarga(iso5) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso5);
+  return m ? `${Number(m[3])} de ${MESES[Number(m[2]) - 1]} de ${m[1]}` : escapeHtml(iso5);
 }
 var EXTRA = `${SHOP_PROFILES_STYLES}
 .captura{margin:.6rem 0 1rem}.captura img{display:block;max-width:100%;height:auto;border:1px solid var(--c-line,#d0d7de);border-radius:10px}
@@ -167610,6 +168011,28 @@ h1{margin:16px 0 8px}
 .perfiles>div>h3{font:600 13px/1.3 var(--c-font)!important;color:var(--c-muted)!important;margin:8px 0 0}
 .lead,.texto,.puntos,.respuesta,.servicio p{font-size:15px}
 .respuesta{color:var(--c-ink)}
+/* Gu\xEDas (16/12/2026): mismo lenguaje del home (tarjetas oscuras, acento \xE1mbar, p\xEDldoras) con lectura c\xF3moda en tel\xE9fono. */
+.respuesta-corta{border:1px solid var(--c-line);border-left:4px solid var(--c-accent);border-radius:12px;background:var(--c-surface);padding:14px 16px;margin:0 0 14px}
+.respuesta-corta .etiqueta{display:inline-block;font:700 12px/1 var(--c-font);letter-spacing:.06em;text-transform:uppercase;color:var(--c-accent);margin:0 0 8px}
+.respuesta-corta p{margin:0;font-size:16px;line-height:1.55;color:var(--c-ink)}
+.respuesta-corta small{display:block;margin-top:10px;color:var(--c-muted);font-size:13px}
+.indice{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px;padding:2px 0 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.indice a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border:1px solid var(--c-line);border-radius:999px;background:var(--c-sunk);color:var(--c-ink);text-decoration:none;font:600 13px/1 var(--c-font);white-space:nowrap}
+.indice a:hover,.indice a:focus-visible{border-color:var(--c-accent);color:var(--c-accent)}
+.guia .card[id]{scroll-margin-top:76px}
+.guia .puntos,.guia .steps{font-size:15.5px;line-height:1.55}
+details.pregunta-d{border-top:1px solid var(--c-line)}
+details.pregunta-d:first-of-type{border-top:0}
+details.pregunta-d summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;font:600 15px/1.35 var(--c-font);color:var(--c-ink)}
+details.pregunta-d summary::-webkit-details-marker{display:none}
+details.pregunta-d summary::after{content:"+";flex:none;color:var(--c-accent);font-size:22px;line-height:1}
+details.pregunta-d[open] summary::after{content:"\u2013"}
+details.pregunta-d p{margin:0 0 12px}
+.guia{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-width:480px){.guia h1{font-size:22px;line-height:1.25}.respuesta-corta{padding:12px 14px}.guia .cta,.guia .boton-wa{min-height:50px}}
+@media (min-width:900px){.guia .respuesta-corta{max-width:80ch}.guia .bloques>.card-faq,.guia .bloques>.card-relacionados{grid-column:1/-1}.guia{padding-bottom:32px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media print{.indice{display:none}}
 `;
 function serviceBlocks(page3) {
   const items = page3.items.map((item2) => `<article class="servicio"><h3>${escapeHtml(item2.name)}</h3>
@@ -168308,7 +168731,7 @@ async function guideRoutes(app2, options = {}) {
   app2.get("/guias", async (request, reply) => {
     const code6 = await visitCode(origin("indice", request.query), request.headers["user-agent"]);
     const nonce2 = randomBytes21(16).toString("base64");
-    const lista = `<ul class="enlaces">${GUIDES.map((g) => `<li><a href="/guias/${g.slug}">${escapeHtml(g.h1)}</a></li>`).join("")}</ul>`;
+    const lista = GUIDES.map((g) => `<article class="servicio"><h3><a href="/guias/${g.slug}">${escapeHtml(g.h1)}</a></h3><p>${escapeHtml(g.description)}</p></article>`).join("");
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -168338,7 +168761,6 @@ async function guideRoutes(app2, options = {}) {
       return reply.callNotFound();
     const code6 = await visitCode(origin(guide.slug, request.query), request.headers["user-agent"]);
     const nonce2 = randomBytes21(16).toString("base64");
-    const respuesta = { title: "Respuesta corta", html: `<p class="texto"><strong>${escapeHtml(guide.answer)}</strong></p><p class="texto">Revisado el ${escapeHtml(guide.updated)}.</p>` };
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -168348,7 +168770,8 @@ async function guideRoutes(app2, options = {}) {
       description: guide.description,
       h1: guide.h1,
       intro: guide.description,
-      blocks: [respuesta, ...guide.sections.map((section) => ({ title: section.title, html: sectionHtml(section) }))],
+      answer: { text: guide.answer, updated: guide.updated },
+      blocks: guide.sections.map((section) => ({ title: section.title, html: sectionHtml(section) })),
       faq: guide.faq,
       schema: guideSchema(guide),
       related: [...guide.related, { href: "/guias", label: "Todas las gu\xEDas" }],
@@ -171109,17 +171532,17 @@ function installSecurity(app2, options = {}) {
     if (production && request.method === "POST" && AUTH_WRITE.test(path) && isScraperAgent(userAgent)) {
       return reply.code(403).header("Cache-Control", "no-store").send({ data: null, error: { code: "AUTOMATED_CLIENT", message: "Acceso automatizado no permitido. Usa automantpro.app o WhatsApp." } });
     }
-    const rule = classify2(request.method, request.url, userAgent);
-    if (!rule)
+    const rule2 = classify2(request.method, request.url, userAgent);
+    if (!rule2)
       return;
-    if (rule === "catalog" && isScraperAgent(userAgent)) {
+    if (rule2 === "catalog" && isScraperAgent(userAgent)) {
       return reply.code(403).header("Cache-Control", "no-store").send({ data: null, error: { code: "AUTOMATED_CLIENT", message: "Acceso automatizado no permitido. Usa automantpro.app o WhatsApp." } });
     }
-    let decision = limiters[rule].hit(`${rule}:${request.ip}`);
-    if (decision.allowed && rule === "directory")
+    let decision = limiters[rule2].hit(`${rule2}:${request.ip}`);
+    if (decision.allowed && rule2 === "directory")
       decision = limiters["directory-hour"].hit(`directory-hour:${request.ip}`);
     if (!decision.allowed) {
-      request.log.warn({ rule, path }, "l\xEDmite de solicitudes alcanzado");
+      request.log.warn({ rule: rule2, path }, "l\xEDmite de solicitudes alcanzado");
       if (!strikes.hit(request.ip).allowed)
         bans.ban(request.ip, banRule.durationMs);
       return tooMany(request, reply, decision.retryAfter);
