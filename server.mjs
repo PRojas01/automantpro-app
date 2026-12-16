@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9e30dd5bcb4e8d51fe9bfb8a81d1454726a2bd3c'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='30472e7ea40c219507a46152e4dbe0b6738dd54d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -41536,6 +41536,9 @@ function addMonths(date2, months2) {
   return new Date(base.getTime() + months2 * DAYS_PER_MONTH * MS_PER_DAY);
 }
 function estimateKmPerDay(input) {
+  return kmPerDayInfo(input).kmPerDay;
+}
+function kmPerDayInfo(input) {
   const today = toDate(input.today ?? /* @__PURE__ */ new Date());
   const readings = [...input.odometerReadings ?? []].filter((r) => toDate(r.date).getTime() <= today.getTime()).sort((a, b) => toDate(a.date).getTime() - toDate(b.date).getTime());
   for (let i = readings.length - 1; i >= 0; i -= 1) {
@@ -41543,10 +41546,10 @@ function estimateKmPerDay(input) {
     const days2 = daysBetween(reading2.date, today);
     if (days2 >= 1 && input.odometerKm > reading2.km) {
       const kmPerDay = (input.odometerKm - reading2.km) / days2;
-      return Math.round(kmPerDay * 10) / 10;
+      return { kmPerDay: Math.round(kmPerDay * 10) / 10, source: "lecturas" };
     }
   }
-  return dailyUsageOf(input.vehicle.classId) ?? DEFAULT_KM_PER_DAY[usageProfileOf(input)];
+  return { kmPerDay: dailyUsageOf(input.vehicle.classId) ?? DEFAULT_KM_PER_DAY[usageProfileOf(input)], source: "estimado" };
 }
 function usageProfileOf(input) {
   return input.usageProfile ?? "urbano";
@@ -41782,11 +41785,13 @@ function buildPlan(input) {
     return a.item.serviceId.localeCompare(b.item.serviceId);
   });
   const items = computed.map((c) => c.item);
+  const perDay = kmPerDayInfo(input);
   return {
     generatedAt: today,
     vehicle: input.vehicle,
     odometerKm: input.odometerKm,
-    kmPerDay: estimateKmPerDay(input),
+    kmPerDay: perDay.kmPerDay,
+    kmPerDaySource: perDay.source,
     lastReadingDaysAgo: lastReadingDaysAgo(input),
     usageProfile,
     unit,
@@ -41974,6 +41979,21 @@ var init_plan_formatter = __esm({
   }
 });
 
+// packages/api/dist/domain/maintenance/plan-filter.js
+function costNoteOf(serviceId) {
+  const note = findSubservice(serviceId)?.subservice?.costNote;
+  return note ? note : null;
+}
+var PLAN_COST_NOTICE, PLAN_NO_COST_LABEL;
+var init_plan_filter = __esm({
+  "packages/api/dist/domain/maintenance/plan-filter.js"() {
+    "use strict";
+    init_catalogs();
+    PLAN_COST_NOTICE = "Costos referenciales del cat\xE1logo: el valor final se acuerda con el taller.";
+    PLAN_NO_COST_LABEL = "sin referencia";
+  }
+});
+
 // packages/api/dist/domain/maintenance/validation.js
 var ALL_CLASSES, ALL_FUELS;
 var init_validation = __esm({
@@ -41994,6 +42014,7 @@ var init_maintenance = __esm({
     init_catalogs();
     init_plan_engine();
     init_plan_formatter();
+    init_plan_filter();
     init_validation();
     init_system_components();
     init_component_sources2();
@@ -47118,6 +47139,10 @@ function sourceLine(vehicle, plan2) {
   const kind = spec.verification === "oficial" ? "del fabricante" : "de la marca en Ecuador";
   return `${covered.join(", ")} seg\xFAn ${spec.source} (dato ${kind}); el resto es referencial.`;
 }
+function planHorizonFor(vehicle, level) {
+  const plan2 = atLevel(planFor(vehicle), level);
+  return plan2 ? { odometerKm: plan2.odometerKm, kmPerDay: plan2.kmPerDay, kmPerDaySource: plan2.kmPerDaySource ?? "estimado", unit: plan2.unit ?? "km" } : null;
+}
 function planItemsFor(vehicle, level) {
   return atLevel(planFor(vehicle), level)?.items ?? [];
 }
@@ -48120,7 +48145,8 @@ function buildStructuredPlan(items, recommendations, sources) {
       label: rec?.label ?? "Sin registro",
       due: shown3,
       dueKm: known && hasKm ? item2.dueKm : null,
-      level: serviceLevel(item2.serviceId)
+      level: serviceLevel(item2.serviceId),
+      calc: { status: item2.status, dueKm: item2.dueKm, remainingKm: item2.remainingKm, remainingDays: item2.remainingDays, intervalKm: item2.intervalKm ?? null, intervalMonths: item2.intervalMonths ?? null, costRefUsd: item2.costRefUsd, costNote: costNoteOf(item2.serviceId), estimated: item2.estimated === true }
     };
     return { entry: entry2, item: item2, n: system.n, sysId: system.id };
   });
@@ -48149,6 +48175,7 @@ var SOURCE_LABEL, ELEMENTS, VERBS, capital, WINDOW_KM, WINDOW_DAYS;
 var init_structured_plan = __esm({
   "packages/api/dist/application/panel/structured-plan.js"() {
     "use strict";
+    init_plan_filter();
     init_recommendations();
     init_levels();
     init_ficha();
@@ -155135,6 +155162,84 @@ function partMoneyCard(d){const list=h('div',{class:'list'});
  return card('Cobro y devoluci\xF3n de repuestos',d.partMoney.length+(d.partMoney.length===1?' pedido':' pedidos'),list,h('p',{class:'note',text:'AutoMantPro solo registra los cobros y las devoluciones; no mueve dinero.'}));}
 `;
 
+// packages/api/dist/interfaces/pilot-panel-plan-filter.js
+init_plan_filter();
+var PLAN_FILTER_SCRIPT = `
+const PLAN_DPM=30.44;
+const PLAN_COST_NOTICE=${JSON.stringify(PLAN_COST_NOTICE)};
+const PLAN_NO_COST=${JSON.stringify(PLAN_NO_COST_LABEL)};
+function planPos(v){return typeof v==='number'&&isFinite(v)&&v>0;}
+function planRound2(v){return Math.round(v*100)/100;}
+function planOcc(c,pending,odo,target,days){let n=1;
+ if(planPos(c.intervalKm)&&target!==null){const first=pending?odo:c.dueKm;if(target>=first)n=Math.max(n,Math.floor((target-first)/c.intervalKm)+1);}
+ if(planPos(c.intervalMonths)&&days!==null){const first=pending?0:c.remainingDays;if(days>=first)n=Math.max(n,Math.floor((days-first)/(c.intervalMonths*PLAN_DPM))+1);}
+ return n;}
+function planFilterApply(basis,entries,o){o=o||{};const unit=basis.unit||'km';const odo=isFinite(basis.odometerKm)?basis.odometerKm:0;
+ const mode=planPos(o.atKm)?'atKm':planPos(o.untilKm)?'untilKm':planPos(o.months)?'months':'todo';
+ let perDay=null,source=null;
+ if(planPos(o.kmPerMonth)){perDay=o.kmPerMonth/PLAN_DPM;source='usuario';}else if(planPos(basis.kmPerDay)){perDay=basis.kmPerDay;source=basis.kmPerDaySource||'estimado';}
+ let target=null,days=null;
+ if(mode==='atKm')target=o.atKm;else if(mode==='untilKm')target=odo+o.untilKm;else if(mode==='months'){days=o.months*PLAN_DPM;target=perDay!==null?odo+days*perDay:null;}
+ if(mode==='atKm'||mode==='untilKm')days=perDay!==null?Math.max(0,(target-odo)/perDay):null;
+ if(target!==null)target=Math.round(target);
+ const rows=[];
+ for(const e of entries){const c=e.calc;const pending=c.status==='vencido';const unv=c.status==='sin_registro';let when=pending?'ahora':null;
+  if(mode==='todo')when=when||(unv?'verificar':'por_km');
+  else if(!when){if(!unv||c.estimated===true){if(target!==null&&planPos(c.intervalKm)&&c.dueKm<=target)when='por_km';else if(days!==null&&planPos(c.intervalMonths)&&c.remainingDays<=days)when='por_fecha';}if(!when&&unv)when='verificar';}
+  if(!when)continue;
+  const occ=mode==='todo'||when==='verificar'?1:planOcc(c,pending,odo,target,days);const unitCost=planPos(c.costRefUsd)?c.costRefUsd:null;
+  rows.push({entry:e,when:when,occurrences:occ,unitCostUsd:unitCost,totalCostUsd:unitCost===null?null:planRound2(unitCost*occ),costNote:c.costNote||null});}
+ let note=null;
+ if(mode==='months'&&perDay===null)note='Sin recorrido registrado: se muestra solo lo que vence por fecha. Escribe cu\xE1ntos km recorres al mes para incluir lo que vence por km.';
+ else if(mode==='atKm'&&target<=odo)note='Ese valor ya pas\xF3: se muestra solo lo pendiente ahora ('+(unit==='h'?'hor\xF3metro':'od\xF3metro')+' actual: '+odo+' '+unit+').';
+ return{mode:mode,items:rows,targetKm:target,horizonDays:days===null?null:Math.round(days),kmPerMonth:perDay===null?null:Math.round(perDay*PLAN_DPM),kmPerMonthSource:source,unit:unit,note:note};}
+function planCostSummaryJs(lines){const groups=new Map();let total=0,priced=0,unpriced=0;
+ for(const l of lines){const g=groups.get(l.key)||{key:l.key,subtotalUsd:0,count:0,unpricedCount:0};g.count+=1;
+  if(planPos(l.costRefUsd)){const amount=l.costRefUsd*(planPos(l.occurrences)?l.occurrences:1);g.subtotalUsd=planRound2(g.subtotalUsd+amount);total+=amount;priced+=1;}else{g.unpricedCount+=1;unpriced+=1;}
+  groups.set(l.key,g);}
+ return{totalUsd:planRound2(total),pricedCount:priced,unpricedCount:unpriced,groups:[...groups.values()]};}
+function planNum(n,unit){return Math.round(Number(n)||0).toLocaleString('es-EC')+' '+(unit||'km');}
+function planSourceText(src){return src==='lecturas'?'seg\xFAn tus \xFAltimas lecturas':src==='usuario'?'seg\xFAn tu estimaci\xF3n':src==='estimado'?'seg\xFAn un promedio de uso (a\xFAn no hay lecturas suficientes)':'sin recorrido registrado';}
+// Texto del costo de un elemento: \xAB$ 30,00\xBB, \xAB$ 30,00 \xD7 3 = $ 90,00\xBB o \xABsin referencia\xBB.
+function planCostText(c,row){if(!planPos(c.costRefUsd))return PLAN_NO_COST;return row&&row.occurrences>1?usd(c.costRefUsd)+' \xD7 '+row.occurrences+' = '+usd(row.totalCostUsd):usd(c.costRefUsd);}
+const planFlt={};
+const PLAN_PRESETS={km:[5000,10000,20000,50000],h:[250,500,1000,2000]};
+const PLAN_MONTHS=[3,6,12];
+// Controles del filtro: horizonte en km (\xABhasta\xBB o \xABa los\xBB), en meses con el recorrido del veh\xEDculo, y el resumen con costos.
+// entriesOf() da los elementos del nivel elegido; onChange() vuelve a dibujar el plan.
+function planFilterBox(s,p,entriesOf,sysOf,onChange){const basis=p.horizon;if(!basis)return null;const u=basis.unit||'km';
+ const st=planFlt[s.id]||(planFlt[s.id]={mode:'todo',value:null,rate:null});
+ const box=h('div',{class:'plan-flt',role:'group','aria-label':'Filtrar el plan por kilometraje o recorrido'});
+ const chips=h('div',{class:'flt-chips'});const out=h('div',{class:'flt-out',role:'status','aria-live':'polite'});const rateBox=h('div',{class:'flt-rate'});
+ const opts=()=>st.mode==='todo'?{}:Object.assign({[st.mode]:st.value},st.rate?{kmPerMonth:st.rate}:{});
+ const result=()=>st.mode==='todo'?null:planFilterApply(basis,entriesOf(),opts());
+ const set=(mode,value)=>{st.mode=mode;st.value=value;draw();onChange();};
+ const chip=(label,mode,value,title)=>{const on=st.mode===mode&&st.value===value;const b=h('button',{type:'button',class:on?'primary':'ghost','aria-pressed':String(on),title:title||''},label);b.onclick=()=>set(mode,value);return b;};
+ const free=(mode,label,hint)=>{const f=h('form',{class:'flt-free'});const id='flt-'+mode+'-'+s.id;const inp=h('input',{type:'number',id:id,min:'1',max:'2000000',step:'1',inputmode:'numeric','aria-label':label+' ('+u+')',placeholder:hint});if(st.mode===mode&&st.value&&!PLAN_PRESETS[u].includes(st.value))inp.value=String(st.value);f.append(h('label',{for:id,text:label}),inp,h('span',{class:'flt-u',text:u}),h('button',{class:'ghost'},'Ver'));f.onsubmit=e=>{e.preventDefault();const v=Math.round(Number(inp.value));if(!(v>0)){status('Escribe un n\xFAmero mayor que cero.');inp.focus();return;}set(mode,v);};return f;};
+ const draw=()=>{chips.replaceChildren(chip('Todo el plan','todo',null),...PLAN_PRESETS[u].map(v=>chip(planNum(v,u),'untilKm',v,'Lo que toca en los pr\xF3ximos '+planNum(v,u))),...PLAN_MONTHS.map(m=>chip(m+' meses','months',m,'Lo que toca en los pr\xF3ximos '+m+' meses, seg\xFAn lo que recorre el veh\xEDculo')));
+  rateBox.replaceChildren();if(st.mode==='months'){const r=result();const f=h('form',{class:'flt-free'});const id='flt-rate-'+s.id;const inp=h('input',{type:'number',id:id,min:'1',max:'200000',step:'1',inputmode:'numeric','aria-label':'Recorrido al mes ('+u+')',placeholder:r&&r.kmPerMonth?String(r.kmPerMonth):'1200'});if(st.rate)inp.value=String(st.rate);
+   f.append(h('label',{for:id,text:'Recorres al mes'}),inp,h('span',{class:'flt-u',text:u}),h('button',{class:'ghost'},st.rate?'Usar':'Usar mi dato'));
+   f.onsubmit=e=>{e.preventDefault();const v=Math.round(Number(inp.value));st.rate=v>0?v:null;draw();onChange();};rateBox.append(f);if(st.rate){rateBox.append(btn('Volver al dato del veh\xEDculo','ghost',()=>{st.rate=null;draw();onChange();}));}}
+  summary();};
+ const summary=()=>{out.replaceChildren();const r=result();if(!r){out.append(h('p',{class:'note',text:'Elige un horizonte para ver qu\xE9 toca y cu\xE1nto costar\xEDa, de forma referencial. '+planNum(basis.odometerKm,u)+' hoy.'}));return;}
+  const lbl=r.mode==='untilKm'?'Lo que toca en los pr\xF3ximos '+planNum(st.value,u)+(r.targetKm!==null?' (hasta los '+planNum(r.targetKm,u)+')':''):r.mode==='atKm'?'Lo que toca cuando llegue a '+planNum(st.value,u):'Lo que toca en los pr\xF3ximos '+st.value+(st.value===1?' mes':' meses')+(r.targetKm!==null?' (\u2248 hasta los '+planNum(r.targetKm,u)+')':'');
+  const inH=r.items.filter(x=>x.when!=='verificar'),ver=r.items.filter(x=>x.when==='verificar');
+  const lines=inH.map(x=>({key:sysOf(x.entry.serviceId),costRefUsd:x.entry.calc.costRefUsd,occurrences:x.occurrences}));const sum=planCostSummaryJs(lines);
+  const vsum=planCostSummaryJs(ver.map(x=>({key:'v',costRefUsd:x.entry.calc.costRefUsd})));
+  const now=inH.filter(x=>x.when==='ahora').length;
+  out.append(h('p',{class:'flt-h'},h('b',{text:lbl+': '+inH.length+(inH.length===1?' elemento':' elementos')})),
+   h('p',{class:'note',text:(now?now+(now===1?' vencido':' vencidos')+' ahora. ':'')+(r.mode==='months'||r.mode==='untilKm'||r.mode==='atKm'?(r.kmPerMonth?'Recorrido usado: \u2248 '+planNum(r.kmPerMonth,u)+' al mes, '+planSourceText(r.kmPerMonthSource)+'.':'Sin recorrido registrado.'):'')}));
+  if(r.kmPerMonthSource==='estimado')out.append(h('p',{class:'note',text:'A\xFAn no hay lecturas suficientes del '+(u==='h'?'hor\xF3metro':'od\xF3metro')+': es un promedio de uso. Puedes escribir tu recorrido mensual para afinarlo.'}));
+  if(r.note)out.append(h('p',{class:'note',text:r.note}));
+  const tot=h('p',{class:'flt-total'},h('span',{text:'Costo estimado (referencial)'}),h('b',{text:sum.pricedCount?usd(sum.totalUsd):PLAN_NO_COST}));out.append(tot);
+  out.append(h('p',{class:'note',text:sum.pricedCount+(sum.pricedCount===1?' elemento con referencia':' elementos con referencia')+(sum.unpricedCount?' \xB7 '+sum.unpricedCount+' '+PLAN_NO_COST:'')+'. '+PLAN_COST_NOTICE+' Si un elemento toca varias veces, se multiplica.'}));
+  if(ver.length)out.append(h('p',{class:'note flt-ver'},h('b',{text:'Por verificar: '+ver.length+(ver.length===1?' elemento':' elementos')+' sin registro de cu\xE1ndo se hicieron, fuera del total. '}),vsum.pricedCount?'+ '+usd(vsum.totalUsd)+' referencial si verificas '+(ver.length===1?'el pendiente':'los '+ver.length+' pendientes')+(vsum.unpricedCount?' ('+vsum.unpricedCount+' '+PLAN_NO_COST+')':'')+'.':'Sin costo de referencia.'));
+  if(sum.groups.length){const d=h('details',{class:'flt-sys'},h('summary',{text:'Costo por sistema'}));const ul=h('ul',{});for(const g of sum.groups)ul.append(h('li',{},h('span',{text:g.key+' \xB7 '+g.count+(g.count===1?' elemento':' elementos')}),h('b',{text:g.subtotalUsd>0?usd(g.subtotalUsd):PLAN_NO_COST})));d.append(ul);out.append(d);}};
+ box.append(h('h4',{text:'\xBFQu\xE9 toca m\xE1s adelante?'}),h('p',{class:'note',text:'Filtra el plan por kilometraje o por tiempo, seg\xFAn lo que recorre tu veh\xEDculo, y mira el costo referencial de cada elemento.'}),chips,
+  h('div',{class:'flt-forms'},free('untilKm','Pr\xF3ximos','8000'),free('atKm','A los','60000')),rateBox,out);
+ draw();return{box:box,redraw:draw,result:result};}
+`;
+
 // packages/api/dist/interfaces/comprobante-panel-script.js
 var COMPROBANTE_SCRIPT = `
 let ordersMine=false;
@@ -156864,6 +156969,13 @@ var PANEL_STYLES = `
 .sys-fold{border-top:1px solid var(--c-line);padding:2px 0}
 .sys-fold>summary{cursor:pointer;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font:600 14px/1.2 var(--c-font);color:var(--c-ink)}
 .sys-fold>summary .when{font-weight:400;font-size:.82rem;color:var(--c-muted)}
+.plan-flt{margin:10px 0;padding:12px;border:1px solid var(--c-line);border-radius:12px;background:var(--c-sunk);min-width:0;max-width:100%}.plan-flt h4{margin:0 0 4px}.plan-ctl [hidden]{display:none!important}
+.flt-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.flt-chips button{margin:0;min-height:40px}.flt-chips button[aria-pressed=true]{outline:2px solid var(--c-ink);outline-offset:2px;font-weight:800}.flt-chips button[aria-pressed=true]::before{content:'\u2713 '}.flt-forms{display:flex;gap:4px 18px;flex-wrap:wrap}
+.flt-free{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;max-width:100%;margin:4px 0}.flt-free label{font-weight:600;font-size:.88rem;flex:none}.flt-free input{flex:1 1 5rem;width:7.5rem;min-width:0;max-width:9rem;min-height:40px}.flt-free .flt-u{color:var(--c-muted);font-size:.88rem;flex:none}.flt-free button{flex:none;width:auto;min-height:40px;margin:0}.flt-rate{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}.flt-rate .flt-free{flex:1 1 100%}.flt-rate>button{width:auto}
+.flt-out{margin-top:8px;min-width:0}.flt-h{margin:0 0 4px;overflow-wrap:anywhere}.flt-total{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:8px 0 2px;padding:8px 10px;border-radius:8px;border:1px solid var(--c-line)}.flt-total b{font-size:1.1rem;white-space:nowrap}
+.flt-sys ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.flt-sys li{display:flex;justify-content:space-between;gap:8px;font-size:.88rem;border-top:1px solid var(--c-line);padding-top:4px}.flt-sys li span{min-width:0;overflow-wrap:anywhere}.flt-sys li b{white-space:nowrap}.flt-sys summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.ficha .cost,.plan-it .cost{display:block;font-size:12px;line-height:1.3;color:var(--c-muted);margin-top:1px}.flt-sub{text-align:right}
+@media(max-width:480px){.plan-flt{padding:10px}.flt-free input{width:5.5rem}.flt-sub{text-align:left}}
 .niveles-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.niveles-tabs button{margin:0;min-height:40px}.plan-lock{opacity:.78}.plan-lock .lock{flex:none}.plan-it .hist-link{display:block;margin-top:4px;font-size:.82rem;font-weight:700;color:var(--c-accent);text-decoration:underline}
 .plan-it details[open] .hist-link{text-decoration:none}.plan-it summary>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}.pick{flex:none;padding-top:1px}.pick{padding:0 2px;display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;cursor:pointer}.pick input{width:22px;height:22px;min-height:0;margin:0}.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font-size:12px;font-weight:600;background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}.tag-sd{border-style:dashed}.hist{display:grid;gap:8px;margin:8px 0 4px;padding-left:16px;border-left:2px solid var(--c-line)}.hist-it{display:flex;flex-direction:column;gap:2px;min-width:0}.hist-it>*{min-width:0;overflow-wrap:anywhere}.hist-it .acts{display:flex;flex-wrap:wrap;gap:6px}.hist-it small{color:var(--c-muted)}.rec-form{margin-top:8px}
 .ficha .pill{flex:none;white-space:nowrap}
@@ -157200,8 +157312,11 @@ function planBlock(s,r,reload){const p=s.structuredPlan;const sec=h('div',{class
  if(!p||!r.items.length){sec.append(h('p',{class:'note',text:r.headline||'Todav\xEDa no hay plan para este veh\xEDculo.'}));return sec;}
  const tabsBox=h('div',{class:'niveles'});sec.append(tabsBox);
  const owner=s.editor==='dueno';const pick=pickSet(s.id);const allEntries=p.systems.flatMap(g=>g.entries);const known=new Set(allEntries.map(e=>e.serviceId));for(const id of [...pick])if(!known.has(id))pick.delete(id);
- const counter=h('b',{});const ask=owner?btn('Pedir cita con lo marcado','primary',()=>{const names=allEntries.filter(e=>pick.has(e.serviceId)).map(e=>e.element);booking.service=names.length===1?names[0]:'Mantenimiento ('+names.length+' elementos)';booking.planIds=[...pick];renderPanel();const t=el('talleres')||el('book');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});status('Elige el taller: la cita llevar\xE1 los '+names.length+' elementos marcados de tu plan.');}):null;
- const refresh=()=>{counter.textContent=pick.size?pick.size+(pick.size===1?' elemento marcado':' elementos marcados')+' para la cita':'Marca los elementos que quieres hacer o revisar en la cita';if(ask)ask.disabled=!pick.size;};
+ const counter=h('b',{});let fres=null,fmap={},markF=null;const ask=owner?btn('Pedir cita con lo marcado','primary',()=>{const names=allEntries.filter(e=>pick.has(e.serviceId)).map(e=>e.element);booking.service=names.length===1?names[0]:'Mantenimiento ('+names.length+' elementos)';booking.planIds=[...pick];renderPanel();const t=el('talleres')||el('book');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});status('Elige el taller: la cita llevar\xE1 los '+names.length+' elementos marcados de tu plan.');}):null;
+ const refresh=()=>{counter.textContent=pick.size?pick.size+(pick.size===1?' elemento marcado':' elementos marcados')+' para la cita'+pickCost():'Marca los elementos que quieres hacer o revisar en la cita';if(ask)ask.disabled=!pick.size;};
+ const pickCost=()=>{const c=planCostSummaryJs(allEntries.filter(e=>pick.has(e.serviceId)).map(e=>({key:'x',costRefUsd:e.calc?e.calc.costRefUsd:0,occurrences:fmap[e.serviceId]?fmap[e.serviceId].occurrences:1})));return c.pricedCount?' \xB7 costo referencial '+usd(c.totalUsd)+(c.unpricedCount?' ('+c.unpricedCount+' '+PLAN_NO_COST+')':''):'';};
+ const costSpan=e=>{if(!e.calc)return null;const priced=planPos(e.calc.costRefUsd);return h('span',{class:'cost',text:(priced?'Costo ref. ':'Costo: ')+planCostText(e.calc,fmap[e.serviceId])});};
+ const costDetail=e=>{const c=e.calc;if(!c)return null;const t=planPos(c.costRefUsd)?'Costo referencial de una vez: '+usd(c.costRefUsd)+'.':'Este elemento no tiene costo de referencia en el cat\xE1logo: el taller lo cotiza.';return h('p',{class:'note',text:t+(c.costNote?' '+c.costNote:'')+' '+PLAN_COST_NOTICE});};
  const appts=s.editor==='taller'?(s.shopAppointments||[]):[];
  // Cada componente es un elemento del plan: si el manual dio su intervalo, se muestra en esa misma fila con la fuente.
  const cp=s.componentPlan;const compOf={};
@@ -157209,8 +157324,8 @@ function planBlock(s,r,reload){const p=s.structuredPlan;const sec=h('div',{class
  const srcNote=c=>{const d=h('span',{class:'when'},(c.frequency?'Fabricante: '+c.frequency+' \xB7 ':'')+c.fuente+' \xB7 verificado '+c.verifiedAt+' ');if(String(c.sourceUrl||'').startsWith('http'))d.append(h('a',{href:c.sourceUrl,target:'_blank',rel:'noopener noreferrer',text:'ver fuente'}));return d;};
  const row=e=>{const tags=[];if(e.state==='sin_dato')tags.push(h('span',{class:'tag tag-sd',text:'Por verificar'}));const appt=appts.find(a=>a.planServiceIds.includes(e.serviceId));if(appt)tags.push(h('span',{class:'tag tag-cita',text:'Pedido en '+appt.ref}));const comp=compOf[e.serviceId];const cite=e.cite||(comp&&comp.origin==='fabricante'&&comp.fuente?(e.source==='Fabricante'?Object.assign({},comp,{frequency:''}):comp):null);
   const n=(s.records||[]).filter(x=>x.serviceId===e.serviceId).length;
-  const head=h('summary',{},h('span',{class:'led'}),h('span',{},e.code?h('span',{class:'tag',text:e.code}):null,h('b',{text:e.element}),' \xB7 '+e.action,...tags,h('span',{class:'when',text:[e.frequency,e.due&&e.state!=='urgente'?'Toca '+e.due:null,e.state==='urgente'||e.state==='pronto'?e.label:null,e.source].filter(Boolean).join(' \xB7 ')}),cite?srcNote(cite):null,h('span',{class:'hist-link',text:n?'Ver historial ('+n+') \u25B8':(s.editor==='dueno'||s.editor==='taller'?'Agregar registro \u25B8':'Sin registros')})),h('span',{class:'pill',text:STATE_NAME[e.state]||'Sin dato'}));
-  const det=h('details',{},head);det.addEventListener('toggle',()=>{if(det.open&&det.children.length===1){if(comp&&comp.subsystem)det.append(h('p',{class:'note',text:'Subsistema: '+comp.subsystem+(comp.parts.length?' \xB7 Partes principales (referencial): '+comp.parts.map(x=>x.name).join(', '):'')}));if(comp&&comp.confirmed)det.append(h('p',{class:'note',text:'Repuestos confirmados por taller: '+comp.confirmed.map(x=>(x.cantidad>1?x.cantidad+' \xD7 ':'')+x.nombre+' '+x.codigo).join('; ')}));det.append(entryHistory(s,e,reload));}});
+  const head=h('summary',{},h('span',{class:'led'}),h('span',{},e.code?h('span',{class:'tag',text:e.code}):null,h('b',{text:e.element}),' \xB7 '+e.action,...tags,h('span',{class:'when',text:[e.frequency,e.due&&e.state!=='urgente'?'Toca '+e.due:null,e.state==='urgente'||e.state==='pronto'?e.label:null,e.source].filter(Boolean).join(' \xB7 ')}),costSpan(e),cite?srcNote(cite):null,h('span',{class:'hist-link',text:n?'Ver historial ('+n+') \u25B8':(s.editor==='dueno'||s.editor==='taller'?'Agregar registro \u25B8':'Sin registros')})),h('span',{class:'pill',text:STATE_NAME[e.state]||'Sin dato'}));
+  const det=h('details',{},head);det.addEventListener('toggle',()=>{if(det.open&&det.children.length===1){const cd=costDetail(e);if(cd)det.append(cd);if(comp&&comp.subsystem)det.append(h('p',{class:'note',text:'Subsistema: '+comp.subsystem+(comp.parts.length?' \xB7 Partes principales (referencial): '+comp.parts.map(x=>x.name).join(', '):'')}));if(comp&&comp.confirmed)det.append(h('p',{class:'note',text:'Repuestos confirmados por taller: '+comp.confirmed.map(x=>(x.cantidad>1?x.cantidad+' \xD7 ':'')+x.nombre+' '+x.codigo).join('; ')}));det.append(entryHistory(s,e,reload));}});
   const li=h('li',{class:(SHEET_ST[e.state]||'sd')+' plan-it'});li.dataset.name=e.serviceName||'';
   if(owner){const box=h('input',{type:'checkbox','aria-label':'Incluir '+e.element+' en la cita'});box.checked=pick.has(e.serviceId);box.onchange=()=>{if(box.checked)pick.add(e.serviceId);else pick.delete(e.serviceId);savePick(s.id);for(const other of document.querySelectorAll('input[data-svc="'+e.serviceId+'"]'))other.checked=box.checked;refresh();};box.dataset.svc=e.serviceId;li.append(h('label',{class:'pick'},box));}
   li.append(det);return li;};
@@ -157222,19 +157337,25 @@ function planBlock(s,r,reload){const p=s.structuredPlan;const sec=h('div',{class
  const upto=id=>LV.indexOf(id||'funcional')<=LV.indexOf(lvSel[s.id]||'avanzado');
  const lockRow=e=>{const L=levels.find(x=>x.id===e.levelId)||{offer:e.offer,label:e.level};const li=h('li',{class:'sd plan-it plan-lock'},h('span',{class:'lock','aria-hidden':'true',text:'\u{1F512}'}),h('span',{},h('b',{text:e.element}),' \xB7 '+e.action,h('span',{class:'tag',text:'Disponible en '+L.offer+' \xB7 '+L.label}),h('span',{class:'when',text:e.frequency})));li.dataset.name=e.serviceName||'';return li;};
  // Todo lo del sistema en un solo bloque: elementos del nivel elegido y los que tienen candado.
- sec.rowsFor=sys=>{const box=h('div',{class:'plan-sys-box'});const ids=sys.serviceIds?new Set(sys.serviceIds):null;if(!ids&&["motor", "frenos", "suspension", "transmision", "refrigeracion", "electrico", "llantas", "carroceria"].includes(sys.id)){const img=h('img',{class:'ot-photo',loading:'lazy',alt:'Esquema referencial de '+sys.name+' con sus piezas principales numeradas',src:apiUrl('/plan-diagrams/'+sys.id+'.svg')});img.style.maxWidth='100%';img.style.width='400px';img.style.height='auto';box.append(h('details',{},h('summary',{text:'Ver esquema referencial'}),img,h('p',{class:'note',text:'Dibujo general: no es el de tu modelo.'})));}const inSys=e=>ids?ids.has(e.serviceId):e.n===sys.n;const inc=(ids?allEntries.filter(e=>ids.has(e.serviceId)):((p.systems.find(x=>x.n===sys.n)||{}).entries||[])).filter(e=>upto(e.level));if(ids)inc.sort((a,b)=>sys.serviceIds.indexOf(a.serviceId)-sys.serviceIds.indexOf(b.serviceId));const lock=(p.locked||[]).filter(e=>inSys(e)&&upto(e.levelId));
-  const total=inc.length+lock.length;box.append(h('p',{class:'note',text:total?total+(total===1?' elemento':' elementos')+' en este sistema'+(lock.length?' \xB7 \u{1F512} '+lock.length+' con candado':''):'El plan de este veh\xEDculo no tiene elementos en este sistema.'}));
+ sec.rowsFor=sys=>{const box=h('div',{class:'plan-sys-box'});const ids=sys.serviceIds?new Set(sys.serviceIds):null;if(!ids&&["motor", "frenos", "suspension", "transmision", "refrigeracion", "electrico", "llantas", "carroceria"].includes(sys.id)){const img=h('img',{class:'ot-photo',loading:'lazy',alt:'Esquema referencial de '+sys.name+' con sus piezas principales numeradas',src:apiUrl('/plan-diagrams/'+sys.id+'.svg')});img.style.maxWidth='100%';img.style.width='400px';img.style.height='auto';box.append(h('details',{},h('summary',{text:'Ver esquema referencial'}),img,h('p',{class:'note',text:'Dibujo general: no es el de tu modelo.'})));}const inSys=e=>ids?ids.has(e.serviceId):e.n===sys.n;const inc=(ids?allEntries.filter(e=>ids.has(e.serviceId)):((p.systems.find(x=>x.n===sys.n)||{}).entries||[])).filter(e=>upto(e.level)).filter(e=>!fres||fmap[e.serviceId]);if(ids)inc.sort((a,b)=>sys.serviceIds.indexOf(a.serviceId)-sys.serviceIds.indexOf(b.serviceId));const lock=fres?[]:(p.locked||[]).filter(e=>inSys(e)&&upto(e.levelId));
+  const total=inc.length+lock.length;box.append(h('p',{class:'note',text:total?total+(total===1?' elemento':' elementos')+' en este sistema'+(lock.length?' \xB7 \u{1F512} '+lock.length+' con candado':''):(fres?'Nada de este sistema toca en este horizonte.':'El plan de este veh\xEDculo no tiene elementos en este sistema.')}));
+  if(fres&&inc.length){const sm=planCostSummaryJs(inc.filter(e=>fmap[e.serviceId].when!=='verificar').map(e=>({key:'s',costRefUsd:e.calc?e.calc.costRefUsd:0,occurrences:fmap[e.serviceId].occurrences})));box.append(h('p',{class:'note flt-sub'},h('b',{text:'Subtotal referencial de este sistema: '+(sm.pricedCount?usd(sm.totalUsd):PLAN_NO_COST)})));}
   if(inc.length){const ul=list(inc);ul.classList.add('plan-sys');box.append(ul);}
   if(lock.length){const ul=h('ul',{class:'locked'});for(const e of lock)ul.append(lockRow(e));box.append(ul);}
   if((s.editor==='dueno'||s.editor==='taller')&&sys.id&&sys.id!=='otros')box.append(ownItemBtn(s,sys.id,sys.name,reload));return box;};
  const drawTabs=()=>{if(!levels.length)return;const tabs=h('div',{class:'niveles-tabs',role:'tablist','aria-label':'Niveles del plan'});let cum=0;
-  for(const L of levels){cum+=L.count;const on=lvSel[s.id]===L.id;const b=h('button',{type:'button',role:'tab',class:on?'primary':'ghost','aria-selected':String(on)},(L.included?'':'\u{1F512} ')+L.label+' \xB7 '+cum);b.onclick=()=>{lvSel[s.id]=L.id;drawTabs();if(sec.redraw)sec.redraw();};tabs.append(b);}
+  for(const L of levels){cum+=L.count;const on=lvSel[s.id]===L.id;const b=h('button',{type:'button',role:'tab',class:on?'primary':'ghost','aria-selected':String(on)},(L.included?'':'\u{1F512} ')+L.label+' \xB7 '+cum);b.onclick=()=>{lvSel[s.id]=L.id;drawTabs();if(sec.fltRefresh)sec.fltRefresh();if(sec.redraw)sec.redraw();};tabs.append(b);}
   const S=levels.find(x=>x.id===lvSel[s.id])||curL;
   tabsBox.replaceChildren(h('p',{class:'note'},h('b',{text:'Niveles del plan: '}),shopView?'en esta ficha ves '+curL.label+' (el mayor entre el plan del due\xF1o y el de tu taller). ':'tu plan es '+curL.label+' ('+curL.offer+'). ','Cada nivel suma elementos a cada sistema.'),tabs,...(S.included?[]:[h('p',{class:'note',text:'Con candado: no incluido en tu plan, disponible en '+S.offer+'. Ves nombre y frecuencia; para ver su estado, registrarlos o pedirlos en una cita, escribe Planes.'})]));};
  drawTabs();
+ const sysName={};for(const g of p.systems)for(const e of g.entries)sysName[e.serviceId]=g.name;
+ const recompute=()=>{fres=fbox?fbox.result():null;fmap={};if(fres)fres.hor=fres.items.filter(x=>x.when!=='verificar');if(fres)for(const x of fres.items)fmap[x.entry.serviceId]=x;if(markF){markF.hidden=!(fres&&fres.hor.length);markF.textContent='Marcar lo que toca en este filtro ('+(fres?fres.hor.length:0)+')';}};
+ const fbox=planFilterBox(s,p,()=>allEntries.filter(e=>upto(e.level)),id=>sysName[id]||'Otros',()=>{recompute();refresh();if(sec.redraw)sec.redraw();});
+ sec.fltRefresh=()=>{if(fbox){fbox.redraw();recompute();refresh();}};
+ if(fbox){sec.append(fbox.box);recompute();}
  const nx=p.next.entries.map(e=>e.element);sec.append(h('p',{class:'note'},h('b',{text:'Pr\xF3ximo servicio'+(p.next.at?' \xB7 '+p.next.at:'')}),nx.length?': '+nx.join(', '):': nada pendiente por ahora.'));
  if(p.verify.length)sec.append(h('p',{class:'note',text:p.verify.length+(p.verify.length===1?' elemento':' elementos')+' con la etiqueta \xABPor verificar\xBB: no hay registro de cu\xE1ndo se hicieron. Reg\xEDstralos o m\xE1rcalos para que el taller los revise.'}));
- if(owner){const quick=h('div',{class:'acts'});quick.append(btn('Marcar el pr\xF3ximo servicio','ghost',()=>{for(const e of p.next.entries)pick.add(e.serviceId);savePick(s.id);reload();}));if(p.verify.length)quick.append(btn('Marcar los por verificar ('+p.verify.length+')','ghost',()=>{for(const e of p.verify)pick.add(e.serviceId);savePick(s.id);reload();}));if(pick.size)quick.append(btn('Desmarcar todo','ghost',()=>{pick.clear();savePick(s.id);reload();}));sec.append(h('p',{class:'note'},counter),quick);}
+ if(owner){const quick=h('div',{class:'acts'});markF=btn('','ghost',()=>{if(!fres)return;for(const x of fres.hor)pick.add(x.entry.serviceId);savePick(s.id);reload();});quick.append(markF);recompute();quick.append(btn('Marcar el pr\xF3ximo servicio','ghost',()=>{for(const e of p.next.entries)pick.add(e.serviceId);savePick(s.id);reload();}));if(p.verify.length)quick.append(btn('Marcar los por verificar ('+p.verify.length+')','ghost',()=>{for(const e of p.verify)pick.add(e.serviceId);savePick(s.id);reload();}));if(pick.size)quick.append(btn('Desmarcar todo','ghost',()=>{pick.clear();savePick(s.id);reload();}));sec.append(h('p',{class:'note'},counter),quick);}
  for(const a of appts){const asked=allEntries.filter(e=>a.planServiceIds.includes(e.serviceId));if(asked.length)sec.append(h('h4',{text:'Pedido en la cita '+a.ref+' \xB7 '+asked.length+(asked.length===1?' elemento':' elementos')}),list(asked));}
  if(ask)foot.append(ask);refresh();
  foot.append(h('p',{class:'note',text:'Elige un sistema para ver todos sus elementos. Toca un elemento para ver su historial: fecha, km, detalle, repuestos, costo, fotos y pr\xF3ximo servicio.'+(p.fromManufacturer?' Frecuencias del fabricante donde hay dato para este modelo; el resto sigue la regla general.':' Este modelo a\xFAn no tiene el plan del fabricante en la base: se aplica la regla general.')+' Lo que ocurra primero: km o tiempo.'}));
@@ -157922,6 +158043,7 @@ function talleresCard(d,r){
  const c=card('Talleres cerca de ti',null,h('div',{class:'stack'},svc,zone,h('div',{class:'chips'},btn('Buscar talleres','primary',()=>run(1)),geo),where),out,
   h('p',{class:'note'},'Tambi\xE9n puedes pedir ofertas abajo, o ',h('a',{href:'/mapa',target:'_blank',rel:'noopener',text:'ver el mapa de talleres'}),'.'),h('p',{class:'note',text:'\xBFTu taller no aparece? Inv\xEDtalo a gestionar tu cita en AutoMantPro:'}),inviteMine(),h('p',{class:'note',text:'${SHOP_REFERRAL_NOTICE}'}));c.id='talleres';return c;}
 ${PART_MONEY_SCRIPT}
+${PLAN_FILTER_SCRIPT}
 // Recordatorios, SOAT, recontacto de clientes vencidos y lista de espera. Todo se arma con h() y textContent.
 function toggleRow(label,help,on,change){const row=h('div',{class:'kv'});const b=btn(on?'Apagar':'Encender','ghost',async()=>{b.disabled=true;try{await change(!on);}finally{b.disabled=false;}});row.append(h('small',{text:label}),h('span',{text:on?'S\xED':'No'}),h('small',{text:help}),b);return row;}
 function noticePrefs(){const box=h('div',{class:'list'},h('p',{class:'note',text:'Cargando tus avisos\u2026'}));
@@ -158589,6 +158711,7 @@ async function accountSelfServiceRoutes(app2, options = {}) {
 
 // packages/api/dist/interfaces/local-agent.routes.js
 init_handover();
+init_rate_limit();
 
 // packages/api/dist/infrastructure/messaging/fleet-web.js
 init_fleet_access();
@@ -163894,7 +164017,8 @@ var PilotPanelStore = class {
         }
     }
     const critical = criticalWarnings(all);
-    return { recommendations, componentPlan, maker, critical, structuredPlan: locked.length ? { ...structuredPlan, levels, locked: lockedPreview(locked) } : { ...structuredPlan, levels } };
+    const horizon = planHorizonFor(planned, level) ?? void 0;
+    return { recommendations, componentPlan, maker, critical, structuredPlan: locked.length ? { ...structuredPlan, levels, horizon, locked: lockedPreview(locked) } : { ...structuredPlan, levels, horizon } };
   }
   /** Lo que la última inspección pidió cambiar u observar, por servicio, hasta que se registre ese servicio después de ella. */
   async inspectionFindings(conn, vehicle) {
@@ -164314,13 +164438,23 @@ async function localAgentRoutes(app2, options = {}) {
     }
   }, userId, key2, body, action);
   const enabled = async () => (await config.read()).enabled;
+  const authFailures = new RateLimiter(30, 10 * 6e4);
   const workerAuth = async (request, reply) => {
     reply.header("Cache-Control", "no-store");
+    const blocked2 = authFailures.peek(request.ip);
+    if (!blocked2.allowed)
+      return reply.header("Retry-After", String(blocked2.retryAfter)).code(429).send({ error: { code: "RATE_LIMITED" } });
+    const supplied = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{32,200})$/)?.[1];
+    if (!supplied) {
+      authFailures.hit(request.ip);
+      return reply.code(401).send({ error: { code: "UNAUTHORIZED" } });
+    }
     if (!await enabled())
       return reply.code(503).send({ error: { code: "LOCAL_AGENT_DISABLED" } });
-    const supplied = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{32,200})$/)?.[1];
-    if (!await config.authorized(supplied))
+    if (!await config.authorized(supplied)) {
+      authFailures.hit(request.ip);
       return reply.code(401).send({ error: { code: "UNAUTHORIZED" } });
+    }
   };
   const error = (err4, reply) => {
     if (err4?.code === "RATE_LIMITED")
