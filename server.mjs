@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1141d6b0003119f657fa4f9af6e32c031202c29d'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e8b0a4e816770aca54947a7435f05f6aea20b8be'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123769,14 +123769,14 @@ var init_plan_ejemplo = __esm({
     };
     aveo = {
       id: "aveo",
-      nombre: "Chevrolet Aveo",
+      nombre: "Aveo",
       motor: "gasolina",
       fuente: "Seg\xFAn el manual del propietario del Aveo Family (Ecuador). En uso severo el manual pide intervalos m\xE1s cortos; la alineaci\xF3n se revisa cuando se note algo anormal.",
       items: AVEO_MANUAL.map(([nombre, accion, km10, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km10, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
     };
     EJEMPLOS = [
       aveo,
-      plan("dmax", "Chevrolet D-Max", "di\xE9sel", { classId: "comercial_liviano", fuelId: "diesel", year: 2018, transmission: "manual" }, "D-MAX CRDI 3.0")
+      plan("dmax", "D-Max", "di\xE9sel", { classId: "comercial_liviano", fuelId: "diesel", year: 2018, transmission: "manual" }, "D-MAX CRDI 3.0")
     ];
     CORTO = { "Motor": "Motor", "Frenos": "Frenos", "Suspensi\xF3n y direcci\xF3n": "Suspensi\xF3n", "Transmisi\xF3n": "Transmisi\xF3n", "Enfriamiento": "Enfriamiento", "El\xE9ctrico": "El\xE9ctrico", "Llantas": "Llantas", "Carrocer\xEDa y confort": "Carrocer\xEDa" };
     DIBUJO = { aveo: { id: "sedan", puntos: SYSTEM_POINTS.sedan }, dmax: { id: "pickup-doble", puntos: SYSTEM_POINTS["pickup-doble"] } };
@@ -155447,7 +155447,7 @@ var EXAMPLE_PANEL = {
       {
         "ref": "ej-1",
         "time": "2026-12-15T14:00:00.000Z",
-        "vehicle": "Chevrolet Sail 2019",
+        "vehicle": "Sail 2019",
         "vehicleId": "ej-2",
         "status": "confirmed",
         "proposed": false,
@@ -155546,7 +155546,7 @@ var EXAMPLE_PANEL = {
         "code": "OT-00001",
         "status": "cerrada",
         "statusText": "Entregada",
-        "vehicle": "Chevrolet Sail 2019",
+        "vehicle": "Sail 2019",
         "plate": "PBA-1234",
         "totalUsd": 62,
         "waiting": false,
@@ -155558,7 +155558,7 @@ var EXAMPLE_PANEL = {
       {
         "ref": "ej-1",
         "client": "Juan P.",
-        "vehicle": "Chevrolet Sail 2019",
+        "vehicle": "Sail 2019",
         "plate": "PBA-1234",
         "serviceName": "Pre-chequeo para RTV",
         "state": "sin_dato",
@@ -155572,7 +155572,7 @@ var EXAMPLE_PANEL = {
         "ref": "ej-4",
         "kind": "repuesto",
         "category": "filtros",
-        "description": "Filtro de aceite para Chevrolet Sail 2019",
+        "description": "Filtro de aceite para Sail 2019",
         "vehicle": "",
         "createdAt": "2026-11-19T16:29:01.890Z",
         "status": "open",
@@ -155583,7 +155583,7 @@ var EXAMPLE_PANEL = {
     "vehicles": [
       {
         "id": "ej-5",
-        "label": "Chevrolet Sail 2019",
+        "label": "Sail 2019",
         "plate": "PBA-1234"
       }
     ],
@@ -155605,7 +155605,7 @@ var EXAMPLE_PANEL = {
       {
         "id": "ej-5",
         "position": 1,
-        "label": "Chevrolet Sail 2019",
+        "label": "Sail 2019",
         "plate": "PBA-1234",
         "km": 48200,
         "fuel": "gasolina",
@@ -155903,7 +155903,7 @@ var EXAMPLE_PANEL = {
         "status": "cerrada",
         "statusText": "Entregado",
         "step": 4,
-        "vehicle": "Chevrolet Sail 2019",
+        "vehicle": "Sail 2019",
         "plate": "PBA-1234",
         "shopName": "Taller Ejemplo",
         "intakeKm": 48168,
@@ -155938,7 +155938,7 @@ var EXAMPLE_PANEL = {
     ],
     "sheet": {
       "id": "ej-5",
-      "label": "Chevrolet Sail 2019",
+      "label": "Sail 2019",
       "make": "Chevrolet",
       "model": "Sail",
       "year": 2019,
@@ -166150,7 +166150,7 @@ function serviceFaq(page3) {
   const faq = [
     {
       q: `\xBFCu\xE1nto cuesta ${page3.name.toLowerCase()} en Ecuador?`,
-      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con la marca, el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El precio exacto se acuerda antes de entrar.`
+      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El precio exacto se acuerda antes de entrar.`
     },
     {
       q: `\xBFCu\xE1nto demora?`,
@@ -166227,7 +166227,7 @@ var LANDING_PAGES = [
         title: "C\xF3mo empiezas",
         steps: [
           "Escribes por WhatsApp desde el bot\xF3n de esta p\xE1gina.",
-          "Das la marca, el modelo, el a\xF1o y el kilometraje de tu veh\xEDculo.",
+          "Das el modelo, el a\xF1o y el kilometraje de tu veh\xEDculo.",
           "Recibes tu plan con lo que toca ahora y lo que viene despu\xE9s."
         ]
       },
@@ -166242,7 +166242,7 @@ var LANDING_PAGES = [
       { q: "\xBFQu\xE9 es un sistema de mantenimiento vehicular?", a: "Es una herramienta que calcula qu\xE9 servicios necesita un veh\xEDculo y cu\xE1ndo, avisa a tiempo y guarda lo que se hizo. AutoMantPro lo hace por WhatsApp, con reglas por kilometraje y por meses para cada tipo de veh\xEDculo y combustible." },
       { q: "\xBFCu\xE1nto cuesta?", a: "El registro es gratis e incluye funciones b\xE1sicas sin costo: tu plan de mantenimiento, recordatorios y b\xFAsqueda de talleres cercanos. Los servicios (trabajos del taller, repuestos) se pagan a quien los presta. El plan Premium agrega m\xE1s veh\xEDculos, talleres revisados y cotizaciones sin tope. Los precios vigentes est\xE1n en automantpro.app/planes." },
       { q: "\xBFNecesito instalar una aplicaci\xF3n?", a: SIN_APP },
-      { q: "\xBFSirve para cualquier marca?", a: "S\xED. El plan base usa intervalos conservadores por tipo de veh\xEDculo y combustible; cuando tenemos los intervalos del fabricante (por ejemplo Kia o Nissan), el plan avanzado los usa." },
+      { q: "\xBFSirve para cualquier modelo?", a: "S\xED. El plan base usa intervalos conservadores por tipo de veh\xEDculo y combustible; cuando tenemos los intervalos del fabricante (por ejemplo, los modelos con manual cargado), el plan avanzado los usa." },
       { q: "\xBFFunciona en todo Ecuador?", a: "El plan y los recordatorios funcionan en cualquier ciudad. Los talleres revisados todav\xEDa no est\xE1n en todas: en automantpro.app/mapa ves d\xF3nde hay hoy y puedes invitar al tuyo." }
     ],
     related: ["tabla-de-mantenimiento-por-kilometraje", "recordatorio-cambio-de-aceite", "historial-de-mantenimiento-del-auto", "diagnostico-de-fallas-del-auto"]
@@ -166268,10 +166268,10 @@ var LANDING_PAGES = [
       }
     ],
     faq: [
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite?", a: "En un auto a gasolina, como referencia cada 5.000 km o 6 meses con aceite convencional; en uso severo, antes. Con aceite sint\xE9tico y si el manual lo permite, el intervalo puede ser mayor (Kia Ecuador indica 10.000 km en uso normal y 5.000 km en uso severo)." },
+      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite?", a: "En un auto a gasolina, como referencia cada 5.000 km o 6 meses con aceite convencional; en uso severo, antes. Con aceite sint\xE9tico y si el manual lo permite, el intervalo puede ser mayor (algunos fabricantes indican 10.000 km en uso normal y 5.000 km en uso severo)." },
       { q: "\xBFQu\xE9 es el mantenimiento de los 10.000 km?", a: "Normalmente incluye cambio de aceite y filtro, rotaci\xF3n de neum\xE1ticos, alineaci\xF3n y balanceo, e inspecci\xF3n general. A los 30.000 km se suman buj\xEDas, filtro de combustible, pastillas de freno y revisi\xF3n de suspensi\xF3n." },
       { q: "\xBFCada cu\xE1nto se cambia el l\xEDquido de frenos?", a: "Como referencia cada 40.000 km o 2 a\xF1os, lo que ocurra primero, porque absorbe humedad aunque el auto se use poco." },
-      { q: "\xBFEsta tabla reemplaza el manual?", a: "No. Es una gu\xEDa conservadora para cuando no tienes el manual a mano. Si escribes tu marca, modelo y a\xF1o por WhatsApp, AutoMantPro arma el plan de tu veh\xEDculo y usa los intervalos del fabricante cuando los tiene." }
+      { q: "\xBFEsta tabla reemplaza el manual?", a: "No. Es una gu\xEDa conservadora para cuando no tienes el manual a mano. Si escribes tu modelo y a\xF1o por WhatsApp, AutoMantPro arma el plan de tu veh\xEDculo y usa los intervalos del fabricante cuando los tiene." }
     ],
     related: ["recordatorio-cambio-de-aceite", "sistema-de-mantenimiento-vehicular", "historial-de-mantenimiento-del-auto"]
   },
@@ -166290,7 +166290,7 @@ var LANDING_PAGES = [
       {
         title: "C\xF3mo funciona",
         steps: [
-          "Escribes por WhatsApp la marca, el modelo, el a\xF1o y el kilometraje actual.",
+          "Escribes por WhatsApp el modelo, el a\xF1o y el kilometraje actual.",
           "Calculamos cu\xE1ntos kil\xF3metros recorres al d\xEDa con tus lecturas, sin pedirte nada m\xE1s.",
           "Te avisamos cuando se acerca el cambio; respondes \xABHecho\xBB y queda en el historial."
         ]
@@ -166404,7 +166404,7 @@ var LANDING_PAGES = [
       {
         title: "C\xF3mo funciona",
         steps: [
-          "Dices qu\xE9 pieza necesitas y para qu\xE9 veh\xEDculo (marca, modelo, a\xF1o, motor).",
+          "Dices qu\xE9 pieza necesitas y para qu\xE9 veh\xEDculo (modelo, a\xF1o, motor).",
           "Enviamos la solicitud a almacenes de tu zona con la pieza bien identificada.",
           "Comparas las respuestas y eliges; el pedido se sigue hasta la entrega."
         ]
@@ -166477,7 +166477,7 @@ var LANDING_PAGES = [
         list: [
           "N\xFAmero de orden, fecha y hora de ingreso.",
           "Datos del cliente y forma de contacto.",
-          "Veh\xEDculo: marca, modelo, a\xF1o, placa y kilometraje al ingreso.",
+          "Veh\xEDculo: modelo, a\xF1o, placa y kilometraje al ingreso.",
           "Estado al ingreso: golpes, nivel de combustible, objetos de valor.",
           "Lo que pide el cliente y lo que encuentra el t\xE9cnico.",
           "Trabajos y repuestos con su precio (presupuesto).",
@@ -166527,7 +166527,7 @@ var LANDING_PAGES = [
         title: "C\xF3mo empiezas",
         steps: [
           "Escribes por WhatsApp que tienes una flota.",
-          "Cargas los veh\xEDculos (placa, marca, modelo, a\xF1o y kilometraje) y los conductores.",
+          "Cargas los veh\xEDculos (placa, modelo, a\xF1o y kilometraje) y los conductores.",
           "Los conductores reportan kilometraje por WhatsApp y el panel avisa lo que vence."
         ]
       }
@@ -166554,7 +166554,7 @@ var LANDING_PAGES = [
       {
         title: "Qu\xE9 recibes",
         list: [
-          "Solicitudes de tu zona con marca, modelo, a\xF1o y pieza.",
+          "Solicitudes de tu zona con modelo, a\xF1o y pieza.",
           "Respuesta por WhatsApp con precio, marca, garant\xEDa y tiempo de entrega.",
           "Seguimiento de cada pedido hasta la entrega."
         ]
@@ -166810,12 +166810,12 @@ var GUIDES = [
     description: "Qu\xE9 datos del veh\xEDculo necesitas, c\xF3mo comparar precio, marca, garant\xEDa y entrega entre almacenes, y c\xF3mo evitar comprar la pieza equivocada.",
     h1: "C\xF3mo cotizar repuestos de auto sin equivocarte",
     updated: UPDATED,
-    answer: "Para cotizar un repuesto con precisi\xF3n necesitas la marca, el modelo, el a\xF1o, el motor y, si se puede, el n\xFAmero de chasis (VIN) y la foto de la pieza; luego compara en al menos tres almacenes el precio, la marca del repuesto, la garant\xEDa y el tiempo de entrega, no solo el valor m\xE1s bajo.",
+    answer: "Para cotizar un repuesto con precisi\xF3n necesitas el modelo, el a\xF1o, el motor y, si se puede, el n\xFAmero de chasis (VIN) y la foto de la pieza; luego compara en al menos tres almacenes el precio, la marca del repuesto, la garant\xEDa y el tiempo de entrega, no solo el valor m\xE1s bajo.",
     sections: [
       {
         title: "Datos que debes tener a la mano",
         list: [
-          "Marca, modelo y a\xF1o del veh\xEDculo.",
+          "Modelo y a\xF1o del veh\xEDculo.",
           "Motor y combustible (por ejemplo 1.6 gasolina o 2.4 di\xE9sel).",
           "N\xFAmero de chasis o VIN, que est\xE1 en la matr\xEDcula y en el tablero junto al parabrisas.",
           "Tracci\xF3n y transmisi\xF3n (manual o autom\xE1tica) cuando la pieza depende de ellas.",
@@ -166847,7 +166847,7 @@ var GUIDES = [
       }
     ],
     faq: [
-      { q: "\xBFQu\xE9 diferencia hay entre repuesto original y alterno?", a: "El original lo fabrica o certifica la marca del veh\xEDculo; el alterno lo fabrica otro proveedor con la misma funci\xF3n. La calidad var\xEDa seg\xFAn la marca del alterno, por eso conviene pedir marca y garant\xEDa." },
+      { q: "\xBFQu\xE9 diferencia hay entre repuesto original y alterno?", a: "El original lo fabrica o certifica el fabricante del veh\xEDculo; el alterno lo fabrica otro proveedor con la misma funci\xF3n. La calidad var\xEDa seg\xFAn la marca del alterno, por eso conviene pedir marca y garant\xEDa." },
       { q: "\xBFD\xF3nde est\xE1 el n\xFAmero de chasis (VIN)?", a: "En la matr\xEDcula, en una placa junto al parabrisas lado conductor y en la puerta del conductor, seg\xFAn el modelo." },
       { q: "\xBFConviene comprar el repuesto yo mismo o que lo compre el taller?", a: "Ambas formas sirven; lo importante es que el repuesto, la marca y la garant\xEDa queden anotados en la orden de trabajo." }
     ],
@@ -166937,7 +166937,7 @@ var GUIDES = [
       {
         title: "C\xF3mo armar tu plan",
         steps: [
-          "Re\xFAne la marca, el modelo, el a\xF1o, el combustible y el kilometraje.",
+          "Re\xFAne el modelo, el a\xF1o, el combustible y el kilometraje.",
           "Revisa el manual del fabricante para los intervalos exactos.",
           "Anota los servicios hechos y la fecha o el kilometraje de cada uno.",
           "Programa los pr\xF3ximos con aviso por kil\xF3metros y por fecha."
@@ -168046,7 +168046,7 @@ function serviceBlocks(page3) {
     { title: "Qu\xE9 incluye", html: items },
     {
       title: "C\xF3mo se agenda",
-      html: `<ol class="steps"><li>Nos escribes por WhatsApp con la marca, el modelo, el a\xF1o y el kilometraje.</li>
+      html: `<ol class="steps"><li>Nos escribes por WhatsApp con el modelo, el a\xF1o y el kilometraje.</li>
       <li>Te decimos qu\xE9 corresponde, cu\xE1nto demora y el precio antes de entrar al taller.</li>
       <li>Coordinamos el turno y, al terminar, el trabajo queda en el historial de tu veh\xEDculo.</li></ol>`
     }
@@ -168174,7 +168174,7 @@ async function contentRoutes(app2, options = {}) {
         },
         {
           q: "\xBFC\xF3mo s\xE9 qu\xE9 le toca a mi veh\xEDculo?",
-          a: "Con la marca, el modelo, el a\xF1o y el kilometraje armamos el plan de mantenimiento de tu veh\xEDculo y te decimos qu\xE9 corresponde ahora y qu\xE9 puede esperar."
+          a: "con el modelo, el a\xF1o y el kilometraje armamos el plan de mantenimiento de tu veh\xEDculo y te decimos qu\xE9 corresponde ahora y qu\xE9 puede esperar."
         }
       ],
       related: [

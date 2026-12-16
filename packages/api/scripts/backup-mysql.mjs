@@ -12,7 +12,8 @@ export async function createMysqlBackup(env = process.env) {
   const defaultsFile = env.MYSQL_DEFAULTS_FILE;
   const database = env.DB_NAME;
   if (!defaultsFile || !database || !/^[a-zA-Z0-9_]+$/.test(database)) throw new Error("Set MYSQL_DEFAULTS_FILE and a valid DB_NAME before backup.");
-  if ((await stat(defaultsFile)).mode & 0o077) throw new Error("MySQL option file must have permissions 0600.");
+  // Windows no tiene modos POSIX: stat siempre devuelve permisos amplios. Ahí la protección es la carpeta del usuario.
+  if (process.platform !== "win32" && (await stat(defaultsFile)).mode & 0o077) throw new Error("MySQL option file must have permissions 0600.");
   const directory = resolve(env.BACKUP_DIR || "./backups");
   await mkdir(directory, { recursive: true, mode: 0o700 });
   const output = resolve(directory, `automantpro-${new Date().toISOString().replaceAll(":", "-")}-${randomBytes(4).toString("hex")}.sql.gz`);
