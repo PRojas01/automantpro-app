@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='e777ce9eab19ac5fe9a026472186a78f3b75017f'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5bb0d2021ae84ff4e73aef08503bed0c1ad9d212'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -99595,23 +99595,23 @@ var require_vary = __commonJS({
       } else if (header.indexOf(",") === -1) {
         result.push(header);
       } else {
-        const il = header.length;
-        let i = 0;
-        let pos = 0;
-        let char;
-        for (i; i < il; ++i) {
-          char = header[i];
-          if (char === " ") {
-            pos = i + 1;
-          } else if (char === ",") {
-            if (pos !== i) {
-              result.push(header.slice(pos, i));
+        const len = header.length;
+        let start = 0;
+        for (let i = 0; i <= len; ++i) {
+          if (i === len || header.charCodeAt(i) === 44) {
+            let tokenStart = start;
+            let tokenEnd = i;
+            while (tokenStart < tokenEnd && (header.charCodeAt(tokenStart) === 32 || header.charCodeAt(tokenStart) === 9)) {
+              tokenStart++;
             }
-            pos = i + 1;
+            while (tokenEnd > tokenStart && (header.charCodeAt(tokenEnd - 1) === 32 || header.charCodeAt(tokenEnd - 1) === 9)) {
+              tokenEnd--;
+            }
+            if (tokenStart < tokenEnd) {
+              result.push(header.slice(tokenStart, tokenEnd));
+            }
+            start = i + 1;
           }
-        }
-        if (pos !== i) {
-          result.push(header.slice(pos, i));
         }
       }
       return result;
@@ -99685,19 +99685,18 @@ var require_cors = __commonJS({
       "preParsing",
       "preValidation",
       "preHandler",
-      "preSerialization",
-      "onSend"
+      "preSerialization"
     ];
     var hookWithPayload = [
       "preSerialization",
-      "preParsing",
-      "onSend"
+      "preParsing"
     ];
     function validateHook(value2, next) {
       if (validHooks.indexOf(value2) !== -1) {
-        return;
+        return true;
       }
       next(new TypeError("@fastify/cors: Invalid hook option provided."));
+      return false;
     }
     function fastifyCors(fastify, opts, next) {
       fastify.decorateRequest("corsPreflightEnabled", false);
@@ -99707,10 +99706,10 @@ var require_cors = __commonJS({
         handleCorsOptionsDelegator(opts, fastify, { hook: defaultOptions.hook }, next);
       } else if (opts.delegator) {
         const { delegator, ...options } = opts;
-        handleCorsOptionsDelegator(delegator, fastify, options, next);
+        if (!handleCorsOptionsDelegator(delegator, fastify, options, next)) return;
       } else {
         const corsOptions = normalizeCorsOptions(opts);
-        validateHook(corsOptions.hook, next);
+        if (!validateHook(corsOptions.hook, next)) return;
         if (hookWithPayload.indexOf(corsOptions.hook) !== -1) {
           fastify.addHook(corsOptions.hook, function handleCors(req2, reply, _payload, next2) {
             addCorsHeadersHandler(fastify, corsOptions, req2, reply, next2);
@@ -99734,7 +99733,7 @@ var require_cors = __commonJS({
     }
     function handleCorsOptionsDelegator(optionsResolver, fastify, opts, next) {
       const hook = opts?.hook || defaultOptions.hook;
-      validateHook(hook, next);
+      if (!validateHook(hook, next)) return false;
       if (optionsResolver.length === 2) {
         if (hookWithPayload.indexOf(hook) !== -1) {
           fastify.addHook(hook, function handleCors(req2, reply, _payload, next2) {
@@ -99766,6 +99765,7 @@ var require_cors = __commonJS({
           });
         }
       }
+      return true;
     }
     function handleCorsOptionsCallbackDelegator(optionsResolver, fastify, req2, reply, next) {
       optionsResolver(req2, (err4, options) => {
@@ -99790,6 +99790,9 @@ var require_cors = __commonJS({
       return corsOptions;
     }
     function addCorsHeadersHandler(fastify, globalOptions, req2, reply, next) {
+      if (req2.routeOptions.config?.cors === false) {
+        return next();
+      }
       const options = { ...globalOptions, ...req2.routeOptions.config?.cors };
       if (typeof options.origin !== "string" && options.origin !== false || options.dynamic) {
         addOriginToVaryHeader(reply);
@@ -99800,9 +99803,6 @@ var require_cors = __commonJS({
           return next(error);
         }
         if (resolvedOriginOption === false) {
-          return next();
-        }
-        if (req2.routeOptions.config?.cors === false) {
           return next();
         }
         if (!resolvedOriginOption) {
@@ -99872,6 +99872,9 @@ var require_cors = __commonJS({
       };
     }
     function getAccessControlAllowOriginHeader(reqOrigin, originOption) {
+      if (Array.isArray(originOption) && originOption.indexOf("*") !== -1) {
+        return "*";
+      }
       if (typeof originOption === "string") {
         return originOption;
       }
