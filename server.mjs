@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2037031377060bdbcb4dea114284b9b7c9e01514'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='0e43f1c3a4087e26fb2749e4c38953b80d35d3d6'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -125019,7 +125019,7 @@ ${seoHead({
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
 <main id="contenido">
   <header class="cabecera">${logo}
-    <h1>Aplicaci\xF3n de <em>mantenimiento automotriz</em></h1>
+    <h1>Sistema de <em>mantenimiento automotriz</em></h1>
     <span class="acciones">
       <a class="pill" href="${cuentaCrear}">Registro gratis</a>
       <button id="tema" class="tema" type="button" aria-label="Cambiar de tema">${icon("sol", "sol")}${icon("luna", "luna")}</button>
