@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5bb0d2021ae84ff4e73aef08503bed0c1ad9d212'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6d533c633d35bced1aff64c86da96ab151ccfb7b'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124976,7 +124976,7 @@ function portadaHtml(input) {
   const access = links ? `<section class="access" aria-labelledby="access-title">
     <p class="section" id="access-title">C\xF3mo quieres entrar</p>
     <div class="access-actions"><a class="access-btn" href="/cuenta#entrar">Ingresar o crear cuenta</a><a class="access-btn secondary" href="${escapeHtml(links.wame)}" rel="noopener">Ingresar con WhatsApp</a></div>
-    <p class="access-note txt-sistema"><b>Ingresar con WhatsApp es solo para usuarios registrados:</b> se abre con el mensaje listo; env\xEDalo y te llega un enlace seguro para entrar a tu panel. \xBFA\xFAn no tienes cuenta? <a href="/cuenta#crear">Crea tu cuenta gratis</a>.</p>
+    <p class="access-note txt-sistema"><b>Si ya tienes cuenta, entra con WhatsApp:</b> se abre con el mensaje listo; env\xEDalo y te llega un enlace seguro para entrar a tu cuenta. \xBFA\xFAn no tienes cuenta? <a href="/cuenta#crear">Crea tu cuenta gratis</a>, sin tarjeta. Mira <a href="/privacidad">c\xF3mo cuidamos tus datos</a>: puedes pedir que los eliminemos.</p>
   </section>` : "";
   const menu2 = links ? `${access}<details class="gestionar"><summary><span class="section">\xBFQu\xE9 quieres gestionar?</span><span class="ver">Saber m\xE1s</span></summary>
     <div class="menu perfiles">${ENTRY_PROFILES.map((profile) => `<article class="profile-card">
@@ -124991,7 +124991,7 @@ function portadaHtml(input) {
       <li><a class="perfil" href="${acceso("taller")}">${icon("taller")}Talleres</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
       <li><a class="perfil" href="${acceso("almacen")}">${icon("caja")}Almacenes</a></li>
     </ul>`;
-  const beneficios = `<p class="section ganas txt-comercial">Sabes qu\xE9 toca hacerle a tu veh\xEDculo, qui\xE9n lo hace y cu\xE1nto cuesta antes de pagar. Todo queda en su historial.</p>
+  const beneficios = `<p class="section ganas txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos, con avisos por WhatsApp. Conoce qu\xE9 necesita tu auto, qui\xE9n lo hace y cu\xE1nto cuesta antes de pagar. Todo queda anotado en su historial.</p>
     <ul class="beneficios">${BENEFICIOS.map((b) => {
     const contenido = `<b>${icon(b.icono)}<span>${escapeHtml(b.titulo)}</span></b><span class="detalle">${escapeHtml(b.texto)}</span>`;
     return links ? `<li class="luz-${b.icono}"><a class="beneficio" href="${acceso(b.perfil)}" rel="noopener" aria-label="Entrar como ${PERFIL_NOMBRE[b.perfil]}">${contenido}<span class="flecha" aria-hidden="true">\u203A</span></a></li>` : `<li class="luz-${b.icono}">${contenido}</li>`;
@@ -125013,13 +125013,13 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
 <main id="contenido">
   <header class="cabecera">${logo}
-    <h1>Asistente de <em>mantenimiento automotriz</em></h1>
+    <h1>Aplicaci\xF3n de <em>mantenimiento automotriz</em></h1>
     <span class="acciones">
       <a class="pill" href="${cuentaCrear}">Registro gratis</a>
       <button id="tema" class="tema" type="button" aria-label="Cambiar de tema">${icon("sol", "sol")}${icon("luna", "luna")}</button>
@@ -125030,7 +125030,7 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos en tu panel web, con avisos por WhatsApp.</p>
+    <p class="lead txt-comercial">Mant\xE9n tu auto al d\xEDa: te decimos qu\xE9 mantenimiento necesita seg\xFAn su marca y modelo, lo anotas y te avisamos cu\xE1ndo toca. Prevenir cuesta menos que reparar.</p>
     ${red}
     ${BOARD}
   </section>
@@ -125056,7 +125056,7 @@ ${input.intro ? `${introHtml}
 </body>
 </html>`;
 }
-var ENTRY_PROFILES, PERFIL_NOMBRE, BENEFICIOS, ICONS, icon, STYLES, THEME_BOOT, SCRIPT, HOME_TITLE, HOME_DESCRIPTION, TITULO_REFERENCIA, HOME_UNA_PANTALLA, SCAN_STYLES, PORTADA_STYLES, COMPACTO_STYLES, BOARD, HOME_MARGENES;
+var ENTRY_PROFILES, PERFIL_NOMBRE, BENEFICIOS, ICONS, icon, STYLES, THEME_BOOT, SCRIPT, HOME_CONVERSION_STYLES, HOME_TITLE, HOME_DESCRIPTION, TITULO_REFERENCIA, HOME_UNA_PANTALLA, SCAN_STYLES, PORTADA_STYLES, COMPACTO_STYLES, BOARD, HOME_MARGENES;
 var init_page = __esm({
   "packages/api/dist/interfaces/entry/page.js"() {
     "use strict";
@@ -125114,10 +125114,10 @@ var init_page = __esm({
     ];
     PERFIL_NOMBRE = { dueno: "Due\xF1o de veh\xEDculo", taller: "Taller", almacen: "Almac\xE9n de repuestos", flota: "Flotas" };
     BENEFICIOS = [
-      { icono: "alerta", titulo: "Evita fallas", texto: "Avisos de mantenimiento seg\xFAn el kilometraje de cada veh\xEDculo.", perfil: "dueno" },
-      { icono: "ahorro", titulo: "Ahorra", texto: "Mantenimiento preventivo y precios claros antes de pagar.", perfil: "dueno" },
-      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Turnos coordinados y el historial de cada veh\xEDculo a mano.", perfil: "taller" },
-      { icono: "recursos", titulo: "Optimiza recursos", texto: "Menos llamadas y viajes: cada pedido llega claro desde el inicio.", perfil: "almacen" }
+      { icono: "alerta", titulo: "Evita fallas", texto: "Te avisamos cu\xE1ndo toca cada mantenimiento de tu marca y modelo, antes de que el auto falle.", perfil: "dueno" },
+      { icono: "ahorro", titulo: "Ahorra", texto: "Ves el precio referencial antes de pagar. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
+      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Registra qu\xE9 necesita cada auto de tus clientes, av\xEDsales cu\xE1ndo toca y que vean el trabajo hecho.", perfil: "taller" },
+      { icono: "recursos", titulo: "Optimiza recursos", texto: "Recibe pedidos claros de talleres y clientes, con marca, modelo y repuesto exacto.", perfil: "almacen" }
     ];
     ICONS = {
       auto: '<path d="M4 15h16M6 15l1.6-5.2A2 2 0 0 1 9.5 8.4h5a2 2 0 0 1 1.9 1.4L18 15M4 15v3h3v-3M17 15v3h3v-3"/><circle cx="8" cy="15" r="1.4"/><circle cx="16" cy="15" r="1.4"/>',
@@ -125325,6 +125325,14 @@ h1 em{font-style:normal;color:var(--c-accent)}
     }
   });
 })();
+`;
+    HOME_CONVERSION_STYLES = `
+.hero .lead{color:var(--c-ink)}
+.access-btn{transition:transform .15s ease,box-shadow .2s ease}
+.access-btn:not(.secondary):hover{transform:translateY(-1px);box-shadow:0 6px 18px -10px var(--c-accent)}
+.access-btn:focus-visible{outline:2px solid var(--c-ink);outline-offset:3px}
+.access-note a{color:var(--c-ink);text-decoration:underline;text-underline-offset:2px}
+@media (prefers-reduced-motion:reduce){.access-btn{transition:none}.access-btn:not(.secondary):hover{transform:none}}
 `;
     HOME_TITLE = "AutoMantPro \xB7 Mantenimiento, talleres y repuestos por WhatsApp en Ecuador";
     HOME_DESCRIPTION = "Mantenimiento de tu veh\xEDculo por WhatsApp en Ecuador: plan de mantenimiento por kilometraje, diagn\xF3stico con IA, talleres mec\xE1nicos con orden de trabajo y cotizaci\xF3n de repuestos. Sin instalar nada.";
