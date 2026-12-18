@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5ac6b98eeab748d1d9069bd0937a33047a9e0be5'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='847bc820405be5f8c8ca734cd53204b06135f024'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123005,6 +123005,9 @@ function menuSitio(actual = "", base = "") {
   }
   return salida;
 }
+function iconosTema() {
+  return `${SOL}${LUNA}`;
+}
 function temaScript(nonce2) {
   const marcarActual = "document.querySelectorAll('.menu-sitio a').forEach(function(a){if(a.pathname===location.pathname&&!a.hash)a.setAttribute('aria-current','page');});document.querySelectorAll('.menu-desliza').forEach(function(d){var marca=function(){d.classList.toggle('desp',d.scrollLeft>2);d.classList.toggle('fin',d.scrollLeft+d.clientWidth>=d.scrollWidth-2);};var a=d.querySelector('[aria-current]');if(a){var sobra=a.getBoundingClientRect().right-(d.getBoundingClientRect().right-32);if(sobra>0)d.scrollLeft+=sobra;}marca();d.addEventListener('scroll',marca,{passive:true});});";
   return `<script nonce="${nonce2}">${TEMA_SCRIPT}${marcarActual}</script>`;
@@ -141851,12 +141854,12 @@ function layout(input) {
   const nonce2 = escapeHtml(input.nonce);
   const active = activeHref(input.current);
   const menu2 = menuContents(input.role, active, input.csrfToken);
-  const shell2 = input.nav ? `<div class="shell"><aside class="side" aria-label="Men\xFA del panel"><div class="side-brand">${logoImg()}<b>Admin</b></div>${menu2}</aside>
-<header class="mobile-bar"><div class="mobile-brand">${logoImg()}<span>Admin</span></div><details class="mobile-menu"><summary>${navIcon("menu")}<span>Men\xFA</span></summary><div class="mobile-panel">${menu2}</div></details></header>
-<main>${input.body}${pieSitio('<nav class="sitio" aria-label="Sitio p\xFAblico"><a href="/">Ir al sitio p\xFAblico</a></nav>')}</main></div>` : `${cabeceraSitio()}<main>${input.body}</main>${pieSitio()}`;
+  const shell2 = input.nav ? `<div class="shell"><aside class="side" aria-label="Men\xFA del panel"><div class="side-brand">${logoImg()}<b>Admin</b>${botonTemaAdmin()}</div>${menu2}</aside>
+<header class="mobile-bar"><div class="mobile-brand">${logoImg()}<span>Admin</span></div>${botonTemaAdmin()}<details class="mobile-menu"><summary>${navIcon("menu")}<span>Men\xFA</span></summary><div class="mobile-panel">${menu2}</div></details></header>
+<main>${input.body}${pieSitio('<nav class="sitio" aria-label="Sitio p\xFAblico"><a href="/">Ir al sitio p\xFAblico</a></nav>')}</main></div><script nonce="${nonce2}">${TEMA_ADMIN_BOTONES}</script>` : `${cabeceraSitio(nonce2)}<main>${input.body}</main>${pieSitio()}`;
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${escapeHtml(input.title)} \xB7 AutoMantPro Admin</title>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES6}${THEME_ADMIN_LAYER}${SISTEMA}`)}</style></head><body>${shell2}</body></html>`;
+<script nonce="${nonce2}">${TEMA_ADMIN_APLICA}</script><style nonce="${nonce2}">${suavizarColores(`${STYLES6}${THEME_ADMIN_LAYER}${SISTEMA}${TEMA_ADMIN_CSS}`)}</style></head><body>${shell2}</body></html>`;
 }
 function loginView(error) {
   return `<form class="login" method="post" action="/admin/login" autocomplete="on">
@@ -141921,7 +141924,7 @@ function tableView(title, base, page3, columns) {
   const next = page3.items.length === page3.pageSize ? `<a href="${base}?page=${page3.page + 1}">Siguiente \u2192</a>` : "";
   return `<h1>${escapeHtml(title)}</h1><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><div class="pager">${prev}${next}</div>`;
 }
-var STYLES6, ICONS2, NAV, ACCOUNT, VALUE_LABEL;
+var STYLES6, ICONS2, NAV, ACCOUNT, TEMA_ADMIN_APLICA, TEMA_ADMIN_BOTONES, TEMA_ADMIN_CSS, botonTemaAdmin, VALUE_LABEL;
 var init_views = __esm({
   "packages/api/dist/interfaces/admin/views.js"() {
     "use strict";
@@ -142092,6 +142095,16 @@ main table.pid td:nth-child(2){text-align:right;font-family:var(--c-mono);font-w
       ] }
     ];
     ACCOUNT = { href: "/admin/account", label: "Mi cuenta", capability: null, icon: "account" };
+    TEMA_ADMIN_APLICA = "(function(){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='claro'?'claro':'oscuro');})();";
+    TEMA_ADMIN_BOTONES = "(function(){var r=document.documentElement,bs=document.querySelectorAll('.tema-admin');var et=function(){var o=r.getAttribute('data-tema')==='oscuro';bs.forEach(function(b){b.setAttribute('aria-label',o?'Cambiar a tema claro':'Cambiar a tema oscuro');});};et();bs.forEach(function(b){b.addEventListener('click',function(){var n=r.getAttribute('data-tema')==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',n);try{localStorage.setItem('amp-tema',n);}catch(e){}et();});});})();";
+    TEMA_ADMIN_CSS = `
+.tema-admin{margin-left:auto;width:36px;height:36px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--c-ink);background:var(--c-surface);border:1px solid var(--c-line);font:inherit;padding:0}
+.tema-admin svg{width:18px;height:18px}
+.tema-admin .luna{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .tema-admin .sol{display:none}:root:not([data-tema="claro"]) .tema-admin .luna{display:block}}
+:root[data-tema="oscuro"] .tema-admin .sol{display:none}
+:root[data-tema="oscuro"] .tema-admin .luna{display:block}`;
+    botonTemaAdmin = () => `<button class="tema tema-admin" type="button" aria-label="Cambiar de tema">${iconosTema()}</button>`;
     VALUE_LABEL = { pending: "Pendiente", verified: "Verificado", rejected: "Rechazado", dueno: "Due\xF1o", taller: "Taller", almacen: "Almac\xE9n", admin: "Administrador", experto: "Experto", tecnico: "T\xE9cnico", flota: "Flota" };
   }
 });
@@ -152542,7 +152555,7 @@ async function adminPanelRoutes(app2, options = {}) {
   });
   app2.addHook("onRequest", async (request, reply) => {
     request.cspNonce = randomBytes34(16).toString("base64");
-    reply.header("Content-Security-Policy", `default-src 'none'; style-src 'nonce-${request.cspNonce}'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`).header("X-Frame-Options", "DENY").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("Cache-Control", "no-store");
+    reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${request.cspNonce}'; style-src 'nonce-${request.cspNonce}'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`).header("X-Frame-Options", "DENY").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("Cache-Control", "no-store");
     if (!getAdminSessionSecret()) {
       return reply.code(503).type("text/html; charset=utf-8").send(layout({
         title: "Panel no configurado",
