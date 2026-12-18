@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6d533c633d35bced1aff64c86da96ab151ccfb7b'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2037031377060bdbcb4dea114284b9b7c9e01514'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124148,7 +124148,7 @@ function escanerHtml(nonce2) {
   const leyenda = SISTEMAS.map((s) => `<li class="e-${s.estado}"><span class="n">${s.n}</span>${testigo(s.n)}<span class="nm">${s.nombre}</span><b>${ETIQUETA[s.estado]}</b></li>`).join("");
   return `<p class="section">Inspecci\xF3n por sistemas</p>
     <section class="escaner" aria-label="Ejemplo de inspecci\xF3n por sistemas">
-      <p class="cap"><span>Tu taller revisa 8 sistemas y te avisa qu\xE9 cambiar</span><b>Ejemplo</b></p>
+      <p class="cap"><span>As\xED queda la revisi\xF3n por sistemas que hace el taller</span><b>Ejemplo</b></p>
       <div class="auto" aria-hidden="true"><img src="${AUTO_ESCANER_800_PATH}" srcset="${AUTO_ESCANER_480_PATH} 480w, ${AUTO_ESCANER_800_PATH} 800w, ${AUTO_ESCANER_PATH} 1400w" sizes="(max-width:760px) 100vw, 700px" alt="" width="1400" height="700" decoding="async" loading="lazy">${AUTO_ALTERNO}<span class="mascara"><span class="haz"></span></span>${puntos}</div>
       <ol class="leyenda">${leyenda}</ol>
     </section>
@@ -125030,7 +125030,7 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Mant\xE9n tu auto al d\xEDa: te decimos qu\xE9 mantenimiento necesita seg\xFAn su marca y modelo, lo anotas y te avisamos cu\xE1ndo toca. Prevenir cuesta menos que reparar.</p>
+    <p class="lead txt-comercial">Mant\xE9n tu auto al d\xEDa: el sistema tiene el plan de mantenimiento de su marca y modelo, registra cada servicio y te avisa cu\xE1ndo toca el pr\xF3ximo. Prevenir cuesta menos que reparar.</p>
     ${red}
     ${BOARD}
   </section>
@@ -125115,9 +125115,9 @@ var init_page = __esm({
     PERFIL_NOMBRE = { dueno: "Due\xF1o de veh\xEDculo", taller: "Taller", almacen: "Almac\xE9n de repuestos", flota: "Flotas" };
     BENEFICIOS = [
       { icono: "alerta", titulo: "Evita fallas", texto: "Te avisamos cu\xE1ndo toca cada mantenimiento de tu marca y modelo, antes de que el auto falle.", perfil: "dueno" },
-      { icono: "ahorro", titulo: "Ahorra", texto: "Ves el precio referencial antes de pagar. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
+      { icono: "ahorro", titulo: "Ahorra", texto: "Ves un precio de referencia antes de pagar; el precio final lo pone tu taller. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
       { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Registra qu\xE9 necesita cada auto de tus clientes, av\xEDsales cu\xE1ndo toca y que vean el trabajo hecho.", perfil: "taller" },
-      { icono: "recursos", titulo: "Optimiza recursos", texto: "Recibe pedidos claros de talleres y clientes, con marca, modelo y repuesto exacto.", perfil: "almacen" }
+      { icono: "recursos", titulo: "Recibe pedidos claros", texto: "Talleres y clientes te piden el repuesto exacto, con marca y modelo. Menos llamadas.", perfil: "almacen" }
     ];
     ICONS = {
       auto: '<path d="M4 15h16M6 15l1.6-5.2A2 2 0 0 1 9.5 8.4h5a2 2 0 0 1 1.9 1.4L18 15M4 15v3h3v-3M17 15v3h3v-3"/><circle cx="8" cy="15" r="1.4"/><circle cx="16" cy="15" r="1.4"/>',
