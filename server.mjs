@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='0e43f1c3a4087e26fb2749e4c38953b80d35d3d6'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5ac6b98eeab748d1d9069bd0937a33047a9e0be5'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123012,7 +123012,7 @@ function temaScript(nonce2) {
 function cabeceraSitio(nonce2 = "", conScript = true, extra = "") {
   const tema = nonce2 ? `<button id="tema-sitio" class="tema" type="button" aria-label="Cambiar de tema">${SOL}${LUNA}</button>` : "";
   const script = nonce2 && conScript ? temaScript(nonce2) : "";
-  return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Asistente de <em>mantenimiento automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
+  return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Sistema de <em>mantenimiento automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
 }
 function pieSitio(nav = siteLinksNav(null)) {
   return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal">Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
@@ -170996,6 +170996,7 @@ init_shop_photo_store();
 
 // packages/api/dist/interfaces/content/plans-page.js
 init_sistema();
+init_color();
 init_catalog();
 init_page();
 import { randomBytes as randomBytes24 } from "node:crypto";
@@ -171083,7 +171084,7 @@ async function plansPageRoutes(app2, options = {}) {
         { href: "/planes", label: "Contratar plan" }
       ],
       chatText: "Planes"
-    }).replace("</style>", `${PLAN_STYLES}${SITE_LINKS_STYLES}${SISTEMA}</style>`));
+    }).replace("</style>", `${suavizarColores(`${PLAN_STYLES}${SITE_LINKS_STYLES}${SISTEMA}`)}</style>`));
   });
 }
 var PLAN_STYLES = `
