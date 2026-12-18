@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='ca2474b9d6c04764b12ce2aa20c449276f98b452'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='7d9cacc582654fc07a820f2e0373c85478b8afdc'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123023,7 +123023,7 @@ function cabeceraSitio(nonce2 = "", conScript = true, extra = "") {
   return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Sistema de <em>mantenimiento automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
 }
 function pieSitio(nav = siteLinksNav(null)) {
-  return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal">Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
+  return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal"><a href="/quienes-somos">Qui\xE9nes somos</a> \xB7 Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
 }
 function noEncontradaHtml(nonce2) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>P\xE1gina no encontrada \xB7 AutoMantPro</title><style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.5 var(--c-font)}main a{color:var(--c-link)}main{max-width:1272px;margin:auto;padding:16px}${SISTEMA}`)}</style></head><body><main>${cabeceraSitio(nonce2)}<h1>No encontramos esa p\xE1gina</h1><p>Puede que el enlace haya cambiado. <a href="/">Volver al inicio</a></p>${pieSitio()}</main></body></html>`;
@@ -142199,7 +142199,7 @@ var init_views_setup = __esm({
 });
 
 // packages/api/dist/interfaces/admin/setup-wizard.js
-import { randomBytes as randomBytes30 } from "node:crypto";
+import { randomBytes as randomBytes31 } from "node:crypto";
 function qrSvg2(text20) {
   return QRCode2.toString(text20, { type: "svg", errorCorrectionLevel: "M", margin: 1, width: 220 });
 }
@@ -142231,7 +142231,7 @@ function registerSetupWizard(app2, deps) {
     return state;
   }
   function newState(reply) {
-    const state = { id: randomBytes30(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
+    const state = { id: randomBytes31(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
     states.set(state.id, state);
     reply.header("Set-Cookie", setupCookie(signSessionCookie(state.id, getAdminSessionSecret()), STATE_TTL_MS / 1e3));
     return state;
@@ -147589,7 +147589,7 @@ var init_settings = __esm({
 });
 
 // packages/api/dist/interfaces/admin/local-agent.js
-import { createHash as createHash20, randomBytes as randomBytes31 } from "node:crypto";
+import { createHash as createHash20, randomBytes as randomBytes32 } from "node:crypto";
 function registerLocalAgentAdminRoutes(app2, deps) {
   const tasks = deps.tasks ?? new MysqlLocalAgentTaskStore();
   const recent = async () => tasks.recent(20).catch(() => []);
@@ -147605,7 +147605,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
       <p>El equipo local consulta la cola por HTTPS y exige aprobaci\xF3n humana. Configurarlo no conecta WhatsApp ni env\xEDa mensajes autom\xE1ticamente.</p>
       ${input.token ? `<div class="card"><h2>Clave del equipo: se muestra una sola vez</h2><code id="local-agent-token">${escapeHtml(input.token)}</code>
       <p>Gu\xE1rdala en LOCAL_AGENT_TOKEN del .env privado del equipo (permiso 0600). No se puede recuperar desde el panel. La clave anterior ha quedado revocada.</p></div>` : ""}
-      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes31(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
+      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes32(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
       <div class="card"><h2>20 tareas recientes</h2><table><thead><tr><th>Tipo</th><th>Estado</th><th>Intentos</th><th>Fechas</th><th>Error</th><th>Resultado</th></tr></thead><tbody>${(input.recent ?? []).map((row2) => `<tr><td>${escapeHtml(String(row2.type ?? ""))}</td><td>${escapeHtml(String(row2.status ?? ""))}</td><td>${escapeHtml(String(row2.attempts ?? ""))}</td><td>${escapeHtml([row2.createdAt, row2.completedAt].filter(Boolean).map(String).join(" / "))}</td><td>${escapeHtml(String(row2.errorCode ?? ""))}</td><td>${escapeHtml(String(row2.result ?? "").slice(0, 500))}</td></tr>`).join("")}</tbody></table></div>
       <div class="card">${form("rotate", "Habilitar equipo y generar nueva clave")}</div>
       <div class="card"><p>Revocar corta solo al equipo local: las personas siguen entrando a su panel y sus mensajes esperan en la cola hasta que conectes una clave nueva.</p>${form("disable", "Revocar acceso del equipo")}</div>
@@ -147676,7 +147676,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 });
       }
-      const token2 = action === "rotate" ? randomBytes31(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes32(32).toString("base64url") : void 0;
       const value2 = JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash20("sha256").update(token2).digest("hex") : null });
       try {
         await deps.settings.set(LOCAL_AGENT_CONFIG_KEY2, value2, account.id);
@@ -147707,7 +147707,7 @@ var init_local_agent = __esm({
 });
 
 // packages/api/dist/interfaces/admin/agent-chat.js
-import { createHash as createHash21, randomBytes as randomBytes32 } from "node:crypto";
+import { createHash as createHash21, randomBytes as randomBytes33 } from "node:crypto";
 function registerAgentChatRoutes(app2, deps) {
   const instructions = deps.instructions ?? new MysqlAgentInstructionStore();
   const list9 = async () => instructions.recent(30).catch(() => []);
@@ -147729,7 +147729,7 @@ function registerAgentChatRoutes(app2, deps) {
       ${input.message ? `<p role="status">${escapeHtml(input.message)}</p>` : ""}
       <p>Solo t\xFA ves este chat. Leer y lo de bajo riesgo se env\xEDa solo y queda registrado; lo que tiene riesgo (verificar negocios, pagos, avisos masivos, reiniciar, cambiar reglas, instrucciones libres) queda propuesto hasta que lo confirmes.</p>
       <div class="card"><form method="post" action="/admin/agente/mensaje">${csrf}
-        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes32(12).toString("hex"))}">
+        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes33(12).toString("hex"))}">
         <label>Tipo<select name="kind">${options}</select></label>
         <label>Instrucci\xF3n o correcci\xF3n<textarea name="text" maxlength="${MAX_INSTRUCTION_TEXT}" rows="4" required></textarea></label>
         <button type="submit">Enviar al agente</button></form></div>
@@ -147807,7 +147807,7 @@ function registerAgentChatRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 }, await list9());
       }
-      const token2 = action === "rotate" ? randomBytes32(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes33(32).toString("base64url") : void 0;
       try {
         await deps.settings.set(LOCAL_AGENT_INSTRUCTIONS_KEY, JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash21("sha256").update(token2).digest("hex") : null }), account.id);
       } catch {
@@ -149121,7 +149121,7 @@ var init_views_registrations = __esm({
 });
 
 // packages/api/dist/interfaces/admin/registrations.js
-import { randomBytes as randomBytes33 } from "node:crypto";
+import { randomBytes as randomBytes34 } from "node:crypto";
 function dbError(err4) {
   const code6 = err4.code;
   if (code6 === "ER_DUP_ENTRY")
@@ -149318,7 +149318,7 @@ function registerRegistrationRoutes(app2, deps) {
       notes: data5.notes,
       consentVersion: CONSENT_VERSION,
       // Las cuentas creadas por el operador no inician sesión con contraseña: se guarda una aleatoria.
-      passwordHash: await hashPassword(randomBytes33(24).toString("hex"))
+      passwordHash: await hashPassword(randomBytes34(24).toString("hex"))
     });
     const operation = deps.platform ? await deps.platform() : null;
     if (operation && typeof body.city === "string" && body.city.trim() && !cityAllowed(body.city.trim(), operation.cities)) {
@@ -152513,7 +152513,7 @@ __export(admin_exports, {
   default: () => admin_default,
   resetEnrollmentsForTests: () => resetEnrollmentsForTests
 });
-import { randomBytes as randomBytes34 } from "node:crypto";
+import { randomBytes as randomBytes35 } from "node:crypto";
 function resetEnrollmentsForTests() {
   enrollments.clear();
 }
@@ -152575,7 +152575,7 @@ async function adminPanelRoutes(app2, options = {}) {
     }
   });
   app2.addHook("onRequest", async (request, reply) => {
-    request.cspNonce = randomBytes34(16).toString("base64");
+    request.cspNonce = randomBytes35(16).toString("base64");
     reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${request.cspNonce}'; style-src 'nonce-${request.cspNonce}'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`).header("X-Frame-Options", "DENY").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("Cache-Control", "no-store");
     if (!getAdminSessionSecret()) {
       return reply.code(503).type("text/html; charset=utf-8").send(layout({
@@ -153247,9 +153247,9 @@ function registrarFuentes(app2) {
     app2.get(`/fonts/${nombre}`, async (_request, reply) => reply.header("Cache-Control", "public, max-age=2592000").header("X-Content-Type-Options", "nosniff").type("font/woff2").send(archivo));
   }
   app2.addHook("onSend", async (_request, reply, payload) => {
-    const csp5 = reply.getHeader("content-security-policy");
-    if (typeof csp5 === "string" && csp5.includes("default-src 'none'") && !csp5.includes("font-src") && !csp5.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
-      reply.header("Content-Security-Policy", `${csp5.replace(/;\s*$/, "")}; font-src 'self'`);
+    const csp6 = reply.getHeader("content-security-policy");
+    if (typeof csp6 === "string" && csp6.includes("default-src 'none'") && !csp6.includes("font-src") && !csp6.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
+      reply.header("Content-Security-Policy", `${csp6.replace(/;\s*$/, "")}; font-src 'self'`);
     }
     return payload;
   });
@@ -168418,6 +168418,7 @@ function sitemapXml(site3, updated = CONTENT_UPDATED, marketing = null, models =
     ["/", "1.0"],
     // Páginas de aterrizaje por búsqueda y perfil: siempre en .app, son la puerta de registro.
     ["/soluciones", "0.9"],
+    ["/quienes-somos", "0.6"],
     ...LANDING_PAGES.map((page3) => [`/${page3.slug}`, "0.9"]),
     // Con automantpro.com publicado, los textos (y su sitemap) están allá: aquí solo queda lo operativo.
     ["/mapa", "0.9"],
@@ -168614,7 +168615,7 @@ async function seoRoutes(app2, options = {}) {
 // packages/api/dist/server.js
 init_brand();
 init_navegacion();
-import { randomBytes as randomBytes35 } from "node:crypto";
+import { randomBytes as randomBytes36 } from "node:crypto";
 
 // packages/api/dist/interfaces/instalar.js
 init_navegacion();
@@ -171158,6 +171159,100 @@ var PLAN_STYLES = `
 }
 `;
 
+// packages/api/dist/interfaces/content/about-page.js
+import { randomBytes as randomBytes25 } from "node:crypto";
+init_entry();
+init_marketing();
+var ABOUT_PATH = "/quienes-somos";
+var SOLUCIONESPRO_URL = "https://solucionespro.net/";
+var LINKEDIN_URL = "https://www.linkedin.com/in/pedro-antonio-rojas/";
+var HEADERS7 = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Cache-Control": "public, max-age=600"
+};
+var csp5 = (nonce2) => `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`;
+var BLOCKS = [
+  {
+    title: "De d\xF3nde nace",
+    html: `<p>AutoMantPro nace desde <a href="${SOLUCIONESPRO_URL}" rel="noopener">SolucionesPro</a>, que lleva tecnolog\xEDa, automatizaci\xF3n e inteligencia artificial a peque\xF1os negocios. Lo desarrolla <a href="${LINKEDIN_URL}" rel="noopener">Pedro Rojas</a>.</p>
+<p>La idea es sencilla: que mantener el auto no dependa de la memoria ni de la palabra de nadie, sino de un plan claro y de un registro que el due\xF1o puede ver.</p>`
+  },
+  {
+    title: "Qu\xE9 somos y qu\xE9 no somos",
+    html: `<p>Somos un sistema de gesti\xF3n de mantenimiento: ordena el plan, el historial y los avisos, y conecta a due\xF1os con talleres y almacenes de repuestos.</p>
+<p>No somos un taller, no reparamos autos ni vendemos repuestos, y no fijamos precios: cada taller pone su precio y responde por su trabajo.</p>`
+  },
+  {
+    title: "En qu\xE9 creemos",
+    html: `<ul>
+<li><b>Prevenir cuesta menos que reparar.</b> Un mantenimiento a tiempo evita fallas y gastos mayores.</li>
+<li><b>Saber antes de pagar.</b> Ves qu\xE9 necesita tu auto y un precio referencial antes de entrar al taller.</li>
+<li><b>Tus datos son tuyos.</b> Los usamos para tu plan y tus avisos, y puedes pedir que los eliminemos (<a href="/privacidad">privacidad</a>).</li>
+</ul>`
+  },
+  {
+    title: "C\xF3mo funciona",
+    html: `<ol>
+<li>Creas tu cuenta gratis con tu nombre y tu WhatsApp.</li>
+<li>Agregas tu auto: marca, modelo, a\xF1o y kilometraje.</li>
+<li>El sistema arma su plan de mantenimiento.</li>
+<li>Te avisa por WhatsApp cu\xE1ndo toca el pr\xF3ximo servicio.</li>
+<li>El taller registra el trabajo y queda en el historial de tu auto.</li>
+</ol>`
+  },
+  {
+    title: "Qu\xE9 es gratis y qu\xE9 se paga",
+    html: `<p>El registro y las funciones b\xE1sicas son gratis. Los planes con m\xE1s funciones y los servicios se pagan aparte: mira los <a href="/planes">planes</a>.</p>
+<p>Para talleres y almacenes: perfil, clientes y pedidos en orden; las asesor\xEDas y herramientas de \xABCrece con AutoMantPro\xBB se contratan por separado.</p>`
+  }
+];
+async function aboutPageRoutes(app2, options = {}) {
+  const marketing = options.marketingSite === void 0 ? marketingSite() : options.marketingSite;
+  async function number2() {
+    try {
+      const digits = (await options.resolveNumber?.() ?? "").replace(/\D/g, "");
+      if (digits.length >= 8 && digits.length <= 15)
+        return digits;
+    } catch {
+    }
+    return publicNumber();
+  }
+  app2.get(ABOUT_PATH, async (request, reply) => {
+    if (!wantsPage(request.headers.accept, request.headers["user-agent"]))
+      return reply.callNotFound();
+    const code6 = await uniqueVisitCode(options.codeTaken);
+    if (options.onVisit) {
+      Promise.resolve().then(() => options.onVisit?.(code6, "quienes-somos", null)).catch(() => void 0);
+    }
+    const nonce2 = randomBytes25(16).toString("base64");
+    for (const [name, value2] of Object.entries(HEADERS7))
+      reply.header(name, value2);
+    reply.header("Content-Security-Policy", csp5(nonce2));
+    return reply.type("text/html; charset=utf-8").send(renderContentPage({
+      number: await number2(),
+      code: code6,
+      nonce: nonce2,
+      path: ABOUT_PATH,
+      title: "Qui\xE9nes somos \xB7 AutoMantPro",
+      description: "AutoMantPro es un sistema para mantener tu auto al d\xEDa: plan de mantenimiento por marca y modelo, historial y avisos por WhatsApp, con talleres y almacenes de repuestos.",
+      h1: "Un sistema para mantener tu auto al d\xEDa",
+      intro: "AutoMantPro une a due\xF1os de autos, talleres y almacenes de repuestos: el plan de mantenimiento de cada marca y modelo, el historial de cada servicio y los avisos por WhatsApp, en un solo lugar.",
+      blocks: BLOCKS,
+      faq: [],
+      related: [],
+      ctaBottom: true,
+      footerNav: siteLinksNav(marketing),
+      breadcrumb: [
+        { href: "/", label: "Inicio" },
+        { href: ABOUT_PATH, label: "Qui\xE9nes somos" }
+      ],
+      chatText: "Hola AutoMantPro, quiero saber m\xE1s sobre el sistema."
+    }));
+  });
+}
+
 // packages/api/dist/server.js
 init_catalog_store();
 init_apply();
@@ -171177,7 +171272,7 @@ init_head();
 init_documents();
 init_theme();
 init_theme_layers();
-import { randomBytes as randomBytes25 } from "node:crypto";
+import { randomBytes as randomBytes26 } from "node:crypto";
 var STYLES5 = `${THEME_TOKENS}
 *{box-sizing:border-box}
 body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.6 var(--c-font);padding:8px 0 24px}
@@ -171246,7 +171341,7 @@ async function legalRoutes(app2, options = {}) {
       } catch {
         data5 = emptyLegalData();
       }
-      const nonce2 = randomBytes25(16).toString("base64");
+      const nonce2 = randomBytes26(16).toString("base64");
       return reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(renderLegalPage({ title: page3.title, path: page3.path, description: page3.description, sections: page3.sections(data5), complete: isLegalComplete(data5), nonce: nonce2 }));
     });
   }
@@ -172471,7 +172566,7 @@ init_sistema();
 init_theme();
 init_theme_layers();
 init_brand();
-import { randomBytes as randomBytes26 } from "node:crypto";
+import { randomBytes as randomBytes27 } from "node:crypto";
 function renderAssistantPage(nonce2) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Asistente \xB7 AutoMantPro</title>
 <style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}
@@ -172488,7 +172583,7 @@ async function assistantPageRoutes(app2, options = {}) {
   app2.get("/asistente", async (_request, reply) => {
     if (!enabled())
       return reply.callNotFound();
-    const nonce2 = randomBytes26(16).toString("base64");
+    const nonce2 = randomBytes27(16).toString("base64");
     return reply.header("Content-Security-Policy", `default-src 'none'; img-src 'self'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-store").type("text/html; charset=utf-8").send(renderAssistantPage(nonce2));
   });
 }
@@ -172507,7 +172602,7 @@ init_fleet_access();
 init_fleet_store();
 init_workflow();
 init_plan_filter();
-import { randomBytes as randomBytes27 } from "node:crypto";
+import { randomBytes as randomBytes28 } from "node:crypto";
 var rows70 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
@@ -172662,7 +172757,7 @@ async function fleetPanelRoutes(app2, options = {}) {
   const expired = '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enlace vencido</title><h1>Este enlace ya no es v\xE1lido</h1><p>Pide uno nuevo por WhatsApp escribiendo: Panel flota</p><p><a href="/">Volver al inicio</a></p></html>';
   app2.get("/flota/:token", async (request, reply) => {
     const parsed = token.safeParse(request.params.token);
-    const nonce2 = randomBytes27(16).toString("base64");
+    const nonce2 = randomBytes28(16).toString("base64");
     headers(reply, nonce2);
     const data5 = parsed.success ? await load2(parsed.data) : null;
     if (!data5)
@@ -172907,7 +173002,7 @@ init_domain();
 init_security();
 init_page();
 init_theme();
-import { randomBytes as randomBytes28 } from "node:crypto";
+import { randomBytes as randomBytes29 } from "node:crypto";
 var e3 = (value2) => escapeHtml(String(value2 ?? ""));
 var buckets = /* @__PURE__ */ new Map();
 function defaultSession(request, reply, required = true) {
@@ -172934,7 +173029,7 @@ function page2(title, body, nonce2) {
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${e3(title)} \xB7 AutoMantPro</title><style nonce="${e3(nonce2)}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body>.cabecera-sitio,body>.pie-sitio{padding-left:0!important;padding-right:0!important}@media (min-width:760px){form[method=get]{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}form[method=get] button{margin:0}}body{max-width:1272px;margin:0 auto;padding:16px;background:var(--c-bg);color:var(--c-ink);font:15px/1.55 var(--c-font)}a{color:var(--c-accent);overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}nav a{display:inline-flex;align-items:center;min-height:24px;padding:4px 0}article,section{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-r);padding:clamp(14px,3vw,22px);margin:12px 0;min-width:0}h1,h2,h3{overflow-wrap:anywhere}.notice{background:var(--c-warn-bg);color:var(--c-warn);border-left:4px solid var(--c-warn);padding:12px}form{margin:12px 0}label{display:block;margin:10px 0;overflow-wrap:anywhere}input,textarea,button{max-width:100%;font:inherit}input,textarea{width:100%;padding:10px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-ink)}input[type=checkbox],input[type=radio]{width:auto}button{padding:10px 16px;border:0;border-radius:var(--c-pill);background:var(--c-promo);color:var(--c-on-promo);cursor:pointer}.locked{color:var(--c-muted)}ol{padding-left:24px}li{overflow-wrap:anywhere}${SISTEMA}body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body>.cabecera-sitio,body>.pie-sitio{padding-left:0;padding-right:0}`)}</style></head><body>${cabeceraSitio(nonce2)}<nav aria-label="Capacitaci\xF3n"><a href="/cursos">Cursos</a><a href="/mis-cursos">Mis cursos</a></nav><main id="contenido">${body}</main>${pieSitio()}</body></html>`;
 }
 function nonce(request) {
-  return String(request.cspNonce ?? randomBytes28(16).toString("base64"));
+  return String(request.cspNonce ?? randomBytes29(16).toString("base64"));
 }
 async function courseWebRoutes(app2, options = {}) {
   const store = options.store ?? new MysqlCoursesStore(() => openConnection());
@@ -173129,7 +173224,7 @@ var import_multipart = __toESM(require_multipart2(), 1);
 init_navegacion();
 init_color();
 init_zod();
-import { randomBytes as randomBytes29 } from "node:crypto";
+import { randomBytes as randomBytes30 } from "node:crypto";
 init_config();
 init_courses_store();
 init_apply();
@@ -173165,7 +173260,7 @@ async function expertRoutes(app2, options = {}) {
     }
   };
   app2.post("/expert/apply", { preHandler: [pilot, authenticate] }, async (request, reply) => {
-    const token2 = randomBytes29(32).toString("base64url");
+    const token2 = randomBytes30(32).toString("base64url");
     const conn = await openConnection();
     try {
       if (await isVerifiedExpert(conn, request.userId))
@@ -173284,7 +173379,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
   });
   app2.get("/experto/registro/:token", async (request, reply) => {
     const safe = escapeHtml(request.params.token);
-    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes29(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
+    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes30(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
   });
   app2.post("/experto/registro/:token", async (request, reply) => {
     let file;
@@ -173316,7 +173411,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
       const accepted2 = await store.submitExpertApplication(request.params.token, specialties, mime, file);
       if (!accepted2)
         return reply.code(410).send("El enlace venci\xF3 o ya fue utilizado.");
-      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes29(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
+      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes30(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
     } catch {
       return reply.code(503).send("No se pudo guardar la solicitud.");
     }
@@ -173658,6 +173753,11 @@ await app.register(plansPageRoutes, {
   onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
 });
+await app.register(aboutPageRoutes, {
+  resolveNumber: () => whatsappNumber.get(),
+  onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
+  codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
+});
 await app.register(seoRoutes, { resolveNumber: () => whatsappNumber.get(), modelPages: modelPageSource });
 await app.register(mapRoutes, {
   resolveNumber: () => whatsappNumber.get(),
@@ -173673,7 +173773,7 @@ app.setNotFoundHandler((request, reply) => {
   const browsing = request.method === "GET" && String(request.headers.accept ?? "").includes("text/html") && !request.url.startsWith("/api/");
   if (!browsing)
     return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
-  const nonce2 = randomBytes35(16).toString("base64");
+  const nonce2 = randomBytes36(16).toString("base64");
   return reply.code(404).type("text/html; charset=utf-8").header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).send(noEncontradaHtml(nonce2));
 });
 try {
