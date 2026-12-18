@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='847bc820405be5f8c8ca734cd53204b06135f024'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='ca2474b9d6c04764b12ce2aa20c449276f98b452'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -46961,7 +46961,10 @@ function normalizePlate2(input) {
   const match = /^([A-Z]{3})-?(\d{3,4})$/.exec(value2);
   return match ? `${match[1]}-${match[2]}` : null;
 }
-var PERFILES, CONSENT_VERSION, USAGE_PROFILES, categoryIds, req, commonFields, vehicleFields, businessFields, vehicleSchema, ownerSchema, shopSchema, storeSchema;
+function hasVehicleData(input) {
+  return VEHICLE_KEYS.some((key2) => String(input[key2] ?? "").trim() !== "");
+}
+var PERFILES, CONSENT_VERSION, USAGE_PROFILES, categoryIds, req, commonFields, vehicleFields, businessFields, vehicleSchema, ownerSchema, ownerAccountSchema, VEHICLE_KEYS, shopSchema, storeSchema;
 var init_schemas2 = __esm({
   "packages/api/dist/application/registration/schemas.js"() {
     "use strict";
@@ -47026,6 +47029,8 @@ var init_schemas2 = __esm({
     };
     vehicleSchema = external_exports.object(vehicleFields);
     ownerSchema = external_exports.object({ ...commonFields, ...vehicleFields, zone: external_exports.string().trim().max(80).optional() });
+    ownerAccountSchema = external_exports.object({ ...commonFields, zone: external_exports.string().trim().max(80).optional() });
+    VEHICLE_KEYS = ["vehicleClass", "fuel", "make", "model", "year", "currentKm", "plate"];
     shopSchema = external_exports.object({
       ...commonFields,
       ...businessFields,
@@ -123520,7 +123525,8 @@ var init_registration_store = __esm({
       createOwner(user, vehicle) {
         return this.transaction(async (conn) => {
           const userId = await this.insertUser(conn, user, "dueno");
-          await this.insertVehicle(conn, userId, vehicle);
+          if (vehicle)
+            await this.insertVehicle(conn, userId, vehicle);
           const zone = user.zone?.trim();
           if (zone)
             await conn.query("UPDATE `User` SET zone = ? WHERE id = ?", [zone.slice(0, 80), userId]).catch((err4) => {
@@ -138127,6 +138133,12 @@ var init_visit_store = __esm({
           await conn.query("INSERT INTO `Event` (id, type, actorUserId, actorRole, entityType, entityId, payload, createdAt) VALUES (UUID(), 'entry.visit', NULL, NULL, 'Visit', ?, ?, CURRENT_TIMESTAMP(3))", [code6, JSON.stringify({ ref: ref4, perfil: profile })]).catch(() => void 0);
         });
       }
+      /** Paso del registro web (18/12/2026): solo el paso y el perfil, para ver en qué paso se abandona. */
+      recordSignupStep(step, profile) {
+        return this.run(async (conn) => {
+          await conn.query("INSERT INTO `Event` (id, type, actorUserId, actorRole, entityType, entityId, payload, createdAt) VALUES (UUID(), 'signup.step', NULL, NULL, 'Signup', NULL, ?, CURRENT_TIMESTAMP(3))", [JSON.stringify({ paso: step, perfil: profile })]);
+        });
+      }
       exists(code6) {
         return this.run(async (conn) => {
           const row2 = rows63(await conn.query("SELECT code FROM `Visit` WHERE code = ? LIMIT 1", [code6]))[0];
@@ -144027,6 +144039,7 @@ function metricsView(m) {
   return `<h1>M\xE9tricas</h1>
 <p class="muted">Consulta de solo lectura, generada el ${escapeHtml(when17)} (hora de Ecuador). Son los datos guardados tal cual: no hay metas ni estimaciones.</p>
 <div class="card"><h2>Usuarios por rol</h2>${m.usersByRole.length ? table(["Rol", "Cuentas activas", "Altas 7 d\xEDas", "Altas 30 d\xEDas"], m.usersByRole.map((u) => counted(ROLE_NAMES[u.role] ?? u.role, u)).join("")) : '<p class="muted">Todav\xEDa no hay cuentas.</p>'}</div>
+<div class="card"><h2>Registro paso a paso</h2>${m.signupFunnel ? table(["Paso", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], counted("Visitas al sitio", m.signupFunnel.visits) + counted("Eligieron perfil", m.signupFunnel.perfil) + counted("Enviaron sus datos", m.signupFunnel.datos) + counted("Crearon su cuenta en la web", m.signupFunnel.cuentas)) + '<p class="muted">Los pasos se cuentan desde el 18/12/2026, sin datos de la persona. Entre \xABEnviaron sus datos\xBB y \xABCrearon su cuenta\xBB est\xE1 la confirmaci\xF3n por WhatsApp.</p>' : pendingUpdate}</div>
 <div class="card"><h2>Solicitudes</h2>${simple("Solicitudes de servicio y repuesto", m.requests)}</div>
 <div class="card"><h2>Citas</h2>${a ? table(["Citas", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], counted("Creadas", a)) + table(["Estado actual", "Citas"], Object.entries(a.byStatus).map(([k, n3]) => row(STATUS_NAMES[k] ?? k, n3)).join("")) : pendingUpdate}</div>
 <div class="card"><h2>\xD3rdenes de trabajo</h2>${m.orders ? table(["\xD3rdenes", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], row("Abiertas ahora", m.orders.open, "\u2014", "\u2014") + counted("Cerradas", m.orders.closed)) : pendingUpdate}</div>
@@ -144755,7 +144768,15 @@ var init_metrics_store = __esm({
             return { overall: hours2((await rows80(base))[0]), last30: hours2((await rows80(`${base} AND o.createdAt >= ?`, [d30]))[0]) };
           });
           const claimsOpen = await part(async () => num6((await rows80("SELECT COUNT(*) AS n FROM `WorkOrderClaim` WHERE status IN ('abierto','respondido','en_admin')"))[0]?.n));
-          return { generatedAt: now, usersByRole: users.map((r) => ({ role: String(r.role), ...counts(r) })), requests, appointments, orders, shopResponse, claimsOpen };
+          const signupFunnel = await part(async () => {
+            const window3 = "COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30";
+            const visits = counts((await rows80(`SELECT ${window3} FROM \`Visit\``, [d7, d30]))[0]);
+            const steps = await rows80(`SELECT JSON_UNQUOTE(JSON_EXTRACT(payload, '$.paso')) AS paso, ${window3} FROM \`Event\` WHERE type = 'signup.step' GROUP BY paso`, [d7, d30]);
+            const step = (name) => counts(steps.find((r) => String(r.paso) === name));
+            const cuentas = counts((await rows80(`SELECT ${window3} FROM \`User\` WHERE source = 'web' AND role IN ('dueno','taller','almacen')`, [d7, d30]))[0]);
+            return { visits, perfil: step("perfil"), datos: step("datos"), cuentas };
+          });
+          return { generatedAt: now, usersByRole: users.map((r) => ({ role: String(r.role), ...counts(r) })), requests, appointments, orders, shopResponse, claimsOpen, signupFunnel };
         } finally {
           await conn.query("ROLLBACK").catch(() => void 0);
           await conn.end().catch(() => void 0);
@@ -153652,6 +153673,7 @@ function keepWebSession(app2, request, reply, user) {
   reply.header("Set-Cookie", [webCookie(request, `${app2.prefix}/auth/web`, token2, WEB_SESSION_DAYS * 86400), sessionMarkCookie(request, WEB_SESSION_DAYS * 86400)]);
 }
 var honeypotTripped = (body) => typeof body === "object" && body !== null && typeof body.sitio === "string" && body.sitio.trim() !== "";
+var SIGNUP_STEPS_PER_HOUR = 30;
 async function authRoutes(app2, options = {}) {
   await webSessionRoutes(app2);
   const qaProfiles = new QaProfileStore();
@@ -153839,7 +153861,8 @@ async function authRoutes(app2, options = {}) {
     const digits = phoneDigits(p.phone);
     const phone = `+${digits}`;
     const profile = { ...p, phone, consent: "on" };
-    const schema = p.role === "dueno" ? ownerSchema : p.role === "taller" ? shopSchema : storeSchema;
+    const withVehicle = p.role === "dueno" && hasVehicleData(p);
+    const schema = p.role === "dueno" ? withVehicle ? ownerSchema : ownerAccountSchema : p.role === "taller" ? shopSchema : storeSchema;
     const validated = schema.safeParse(profile);
     if (!validated.success)
       return reply.code(422).send({ data: null, error: { code: "VALIDATION_ERROR", message: `Datos no v\xE1lidos: ${validated.error.issues[0]?.message ?? "revisa el formulario"}`, details: validated.error.issues } });
@@ -153864,7 +153887,7 @@ async function authRoutes(app2, options = {}) {
     });
     let userId;
     if (p.role === "dueno")
-      userId = await registrations.createOwner(user, { make: v.make, model: v.model, year: v.year, currentKm: v.currentKm, vehicleClass: v.vehicleClass, fuel: v.fuel, plate: v.plate, usageProfile: v.usageProfile, remindersOptIn: v.reminders });
+      userId = await registrations.createOwner(user, !withVehicle ? null : { make: v.make, model: v.model, year: v.year, currentKm: v.currentKm, vehicleClass: v.vehicleClass, fuel: v.fuel, plate: v.plate, usageProfile: v.usageProfile, remindersOptIn: v.reminders });
     else if (p.role === "taller")
       userId = await registrations.createShop(user, { name: v.businessName, address: v.address, city: p.city, zone: v.zone, ruc: v.ruc, hours: v.hours, contactName: p.name, email: v.email, services: v.services });
     else
@@ -153884,6 +153907,22 @@ async function authRoutes(app2, options = {}) {
     const accessToken = app2.jwt.sign({ sub: userId, role: p.role, email: v.email, tokenUse: "access" }, { expiresIn: process.env.JWT_ACCESS_EXPIRY ?? "15m" });
     const refreshToken = app2.jwt.sign({ sub: userId, role: p.role, tokenUse: "refresh" }, { expiresIn: process.env.JWT_REFRESH_EXPIRY ?? "7d" });
     return reply.code(201).send({ data: { user: resultUser, accessToken, refreshToken }, error: null });
+  });
+  const stepHits = /* @__PURE__ */ new Map();
+  app2.post("/auth/signup-step", async (request, reply) => {
+    const parsed = external_exports.object({ step: external_exports.enum(["perfil", "datos"]), profile: external_exports.enum(["dueno", "taller", "almacen"]) }).safeParse(request.body);
+    if (!parsed.success)
+      return reply.code(422).send({ data: null, error: { code: "VALIDATION_ERROR", message: "Datos no v\xE1lidos" } });
+    const now = Date.now();
+    const hit = stepHits.get(request.ip);
+    const fresh = !hit || now - hit.since > 36e5 ? { n: 0, since: now } : hit;
+    fresh.n++;
+    stepHits.set(request.ip, fresh);
+    if (stepHits.size > 5e3)
+      stepHits.clear();
+    if (fresh.n <= SIGNUP_STEPS_PER_HOUR && options.signupSteps)
+      await options.signupSteps.record(parsed.data.step, parsed.data.profile).catch(() => void 0);
+    return reply.code(204).send();
   });
   app2.post("/auth/login", {
     schema: {
@@ -157901,7 +157940,7 @@ function inspectionCard(x,forShop){if(!x)return card('Inspecci\xF3n por sistemas
  return card('Inspecci\xF3n por sistemas',ecDate(x.date,{day:'numeric',month:'short',year:'numeric'})+' \xB7 '+x.shopName,ul,x.note?h('p',{class:'note',text:'Nota del taller: '+x.note}):null);}
 function renderOwner(root,d){
  const r=d.recommendations;const v=d.vehicles.find(x=>x.id===d.vehicleId);
- if(!d.vehicles.length){if(d.fleet)root.append(anchor(fleetCard(d),'flota'));root.append(card('Tu garaje',null,h('p',{class:'note',text:d.fleet?'No tienes veh\xEDculos propios. Si tienes uno, agr\xE9galo para calcular su plan de mantenimiento.':'Todav\xEDa no tienes veh\xEDculos. Agrega el primero para calcular tu plan de mantenimiento.'}),vehicleForm(),receiveVehicleBox(),acceptCardBox()));if(!d.fleet)root.append(anchor(fleetNoneCard(),'flota'));return;}
+ if(!d.vehicles.length){if(d.fleet)root.append(anchor(fleetCard(d),'flota'));root.append(card('Tu garaje',null,h('p',{class:'note',text:d.fleet?'No tienes veh\xEDculos propios. Si tienes uno, agr\xE9galo para calcular su plan de mantenimiento.':'Agrega tu auto para ver su plan de mantenimiento: con marca, modelo, a\xF1o y kilometraje el sistema arma su plan y te avisa del pr\xF3ximo servicio.'}),vehicleForm(),receiveVehicleBox(),acceptCardBox()));if(!d.fleet)root.append(anchor(fleetNoneCard(),'flota'));return;}
  // Orden del panel del due\xF1o (pedido del 22/11/2026): primero la animaci\xF3n con los puntos de control y el plan
  // de mantenimiento; luego lo que est\xE1 en curso (citas, \xF3rdenes) y las dem\xE1s herramientas; la flota al final.
  if(d.vehicles.length>1)root.append(vehicleSwitch(d));
@@ -158906,7 +158945,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 var(--c-mono)}article{border-bottom:1px solid var(--c-line);padding:8px 0}
 details{margin:12px 0;background:var(--c-surface);border-radius:var(--c-r);box-shadow:var(--c-shadow);padding:0 14px}details[open]{padding-bottom:14px}
 details>summary{min-height:52px;display:flex;align-items:center;font-weight:600;cursor:pointer}
-.hidden{display:none}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}body:has(#chat:not(.hidden)) .intro-cuenta,body:has(#chat:not(.hidden)) .menu-sitio a[href$="#entrar"]{display:none}.consent{display:flex;gap:8px;align-items:center;font-weight:400}.consent input{width:22px;flex:none;min-height:0}.auth-tabs{display:flex;gap:8px;flex-wrap:wrap}.auth-tabs button{background:transparent;color:var(--c-ink);border:1px solid var(--c-line)}.auth-tabs button{display:inline-flex;align-items:center;gap:6px}.auth-tabs .ico{width:18px;height:18px;flex:none}.auth-tabs button.hidden{display:none}.enlace-olvido{background:none;border:0;padding:8px 0;color:var(--c-ink);text-decoration:underline;cursor:pointer;font:inherit}.auth-tabs button[aria-selected="true"]{background:var(--c-accent);color:var(--c-on-accent);border-color:var(--c-accent)}a{color:var(--c-ink);font-weight:600}main>h1{padding-bottom:12px;border-bottom:1px solid var(--c-line);margin-bottom:12px}main>h1~p:first-of-type{margin-top:-4px;margin-bottom:16px}main h2,main h3{letter-spacing:.075em;text-transform:uppercase;color:var(--c-ink);border-left:3px solid #a99c00;padding-left:8px}input,textarea,select,button{min-height:44px;border-radius:8px}@media(max-width:640px){section{padding:16px}h2,h3{font-size:12px}}main a.cod-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;margin:12px 0 6px;background:#1fa855;color:#fff!important;border-radius:3px;text-decoration:none;font-weight:700;font-size:16px;box-shadow:none;transition:transform .15s}.cod-wa:hover{transform:translateY(-1px)}.cod-wa:active{transform:translateY(1px)}
+#signupAuto{margin:12px 0;padding:10px 12px;border:1px solid var(--c-line);border-radius:8px;background:var(--c-sunk)}#signupAuto summary{cursor:pointer;font-weight:600;color:var(--c-ink)}#signupAuto[open] summary{margin-bottom:6px}#signupAuto .nota-auto{margin:0 0 8px;font-size:14px;color:var(--c-muted)}.hidden{display:none}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}body:has(#chat:not(.hidden)) .intro-cuenta,body:has(#chat:not(.hidden)) .menu-sitio a[href$="#entrar"]{display:none}.consent{display:flex;gap:8px;align-items:center;font-weight:400}.consent input{width:22px;flex:none;min-height:0}.auth-tabs{display:flex;gap:8px;flex-wrap:wrap}.auth-tabs button{background:transparent;color:var(--c-ink);border:1px solid var(--c-line)}.auth-tabs button{display:inline-flex;align-items:center;gap:6px}.auth-tabs .ico{width:18px;height:18px;flex:none}.auth-tabs button.hidden{display:none}.enlace-olvido{background:none;border:0;padding:8px 0;color:var(--c-ink);text-decoration:underline;cursor:pointer;font:inherit}.auth-tabs button[aria-selected="true"]{background:var(--c-accent);color:var(--c-on-accent);border-color:var(--c-accent)}a{color:var(--c-ink);font-weight:600}main>h1{padding-bottom:12px;border-bottom:1px solid var(--c-line);margin-bottom:12px}main>h1~p:first-of-type{margin-top:-4px;margin-bottom:16px}main h2,main h3{letter-spacing:.075em;text-transform:uppercase;color:var(--c-ink);border-left:3px solid #a99c00;padding-left:8px}input,textarea,select,button{min-height:44px;border-radius:8px}@media(max-width:640px){section{padding:16px}h2,h3{font-size:12px}}main a.cod-wa{display:flex;align-items:center;justify-content:center;gap:10px;min-height:60px;margin:12px 0 6px;background:#1fa855;color:#fff!important;border-radius:3px;text-decoration:none;font-weight:700;font-size:16px;box-shadow:none;transition:transform .15s}.cod-wa:hover{transform:translateY(-1px)}.cod-wa:active{transform:translateY(1px)}
 .ayuda-wa{margin:0 0 14px;color:var(--c-muted);font-size:14px;text-align:center}
 .sub-codigo{margin:16px 0 4px;font-weight:600;color:var(--c-muted);font-size:14px;border-top:1px solid var(--c-line);padding-top:12px}
 .auth-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.auth-tabs button{min-height:48px;font-size:15px;font-weight:700;border-radius:12px}
@@ -159005,19 +159044,24 @@ el('codeRequestForm').onsubmit=async e=>{e.preventDefault();try{const phone=el('
 el('codeVerifyForm').onsubmit=async e=>{e.preventDefault();const button=e.target.querySelector('button');button.disabled=true;try{const data=await api('/auth/code/verify',{method:'POST',body:JSON.stringify({phone:el('verifyPhone').value.trim(),code:el('loginCode').value.trim()})});if(!['dueno','taller','almacen'].includes(data.user.role)){status('Esta p\xE1gina es para cuentas de due\xF1o, taller o almac\xE9n.');return;}acceptLogin(data);}catch(err){status(err.message);}finally{button.disabled=false;}};
 // Autocompletado y teclado del tel\xE9fono por campo del alta (WCAG 1.3.5).
 const AYUDAS={signupName:{autocomplete:'name'},signupPhone:{autocomplete:'tel',inputmode:'tel'},signupCity:{autocomplete:'address-level2'},signupEmail:{autocomplete:'email',inputmode:'email'},signupZone:{autocomplete:'address-level3'},signupBusiness:{autocomplete:'organization'},signupRuc:{autocomplete:'off',inputmode:'numeric'},signupAddress:{autocomplete:'address-line1'},signupMake:{autocomplete:'off'},signupModel:{autocomplete:'off'},signupYear:{inputmode:'numeric'},signupKm:{inputmode:'numeric'},signupPlate:{autocomplete:'off'}};
-const signupValues={};function field(parent,id,label,type='text',required=true,options=null){const l=document.createElement('label');l.htmlFor=id;l.textContent=label;parent.append(l);const input=options?document.createElement('select'):document.createElement('input');input.id=id;input.name=id;input.required=required;if(type==='number'){input.type='number';}else if(!options)input.type=type;if(options){for(const [value,title] of options){const o=document.createElement('option');o.value=value;o.textContent=title;input.append(o);}}for(const [k,v] of Object.entries(AYUDAS[id]||{}))input.setAttribute(k,v);if(type==='checkbox'){l.className='consent';l.prepend(input);}else parent.append(input);return input;}
+const signupValues={};
+// Embudo del registro (18/12/2026): solo el paso y el perfil; si falla, el registro sigue igual.
+function pasoRegistro(step){const profile=el('signupRole').value;if(!profile)return;try{fetch(apiUrl('/auth/signup-step'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step,profile}),keepalive:true}).catch(()=>{});}catch{}}
+// Si escribe algo del auto, se piden los datos que necesita su plan; si no, el auto se agrega despu\xE9s.
+const AUTO_OBLIGATORIO=[['signupClass','clase'],['signupFuel','combustible'],['signupMake','marca'],['signupModel','modelo'],['signupYear','a\xF1o'],['signupKm','kilometraje']];
+function autoIncompleto(){if(el('signupRole').value!=='dueno'||!el('signupAuto'))return null;const v=id=>(el(id)?.value||'').trim();if(![...AUTO_OBLIGATORIO.map(x=>x[0]),'signupPlate'].some(id=>v(id)))return null;const falta=AUTO_OBLIGATORIO.filter(([id])=>!v(id)).map(x=>x[1]);return falta.length?falta:null;}function field(parent,id,label,type='text',required=true,options=null){const l=document.createElement('label');l.htmlFor=id;l.textContent=label;parent.append(l);const input=options?document.createElement('select'):document.createElement('input');input.id=id;input.name=id;input.required=required;if(type==='number'){input.type='number';}else if(!options)input.type=type;if(options){for(const [value,title] of options){const o=document.createElement('option');o.value=value;o.textContent=title;input.append(o);}}for(const [k,v] of Object.entries(AYUDAS[id]||{}))input.setAttribute(k,v);if(type==='checkbox'){l.className='consent';l.prepend(input);}else parent.append(input);return input;}
 const SIGNUP_SERVICES=${SIGNUP_SERVICES};
 function serviceChecks(box){const fs=document.createElement('fieldset');fs.id='signupServices';const lg=document.createElement('legend');lg.textContent='Servicios que ofrece tu taller (elige al menos uno)';fs.append(lg);for(const [id,name] of SIGNUP_SERVICES){const l=document.createElement('label');l.className='consent';const c=document.createElement('input');c.type='checkbox';c.id='signupSvc_'+id;l.append(c,' '+name);fs.append(l);}box.append(fs);}
-function rebuildSignup(){const box=el('signupFields');box.replaceChildren();const profile=el('signupRole').value;if(!profile)return;field(box,'signupName','Tu nombre');field(box,'signupPhone','Celular de WhatsApp','tel');field(box,'signupCity','Ciudad');field(box,'signupEmail','Correo (opcional)','email',false);if(profile==='dueno'){field(box,'signupZone','Sector o barrio (para mostrarte talleres cercanos)');field(box,'signupClass','Clase de veh\xEDculo','text',true,[['','Elige'],${SIGNUP_CLASSES}]);field(box,'signupFuel','Combustible','text',true,[['','Elige'],['gasolina','Gasolina'],['diesel','Di\xE9sel'],['hev','H\xEDbrido'],['phev','H\xEDbrido enchufable'],['bev','El\xE9ctrico'],['glp_gnv','GLP / GNV']]);field(box,'signupMake','Marca');field(box,'signupModel','Modelo');el('signupMake').setAttribute('list','amp-marcas');el('signupModel').setAttribute('list','amp-modelos');el('signupModel').maxLength=80;field(box,'signupYear','A\xF1o','number');field(box,'signupKm','Kilometraje','number');field(box,'signupPlate','Placa (opcional)','text',false);field(box,'signupUsage','Uso (opcional)','text',false,[['urbano','Urbano'],['carretera','Carretera'],['severo','Severo']]);}else{field(box,'signupBusiness','Nombre comercial');field(box,'signupRuc','RUC');field(box,'signupAddress','Direcci\xF3n');field(box,'signupZone','Sector (opcional)','text',false);field(box,'signupHours','Horario (opcional)','text',false);if(profile==='taller'){serviceChecks(box);}else{field(box,'signupCategories','Categor\xEDas (opcional)','text',false);const d=field(box,'signupDelivery','\xBFHaces entregas?','checkbox',false);d.type='checkbox';}}}
+function rebuildSignup(){const box=el('signupFields');box.replaceChildren();const profile=el('signupRole').value;if(!profile)return;field(box,'signupName','Tu nombre');field(box,'signupPhone','Celular de WhatsApp','tel');field(box,'signupCity','Ciudad');field(box,'signupEmail','Correo (opcional)','email',false);if(profile==='dueno'){const auto=document.createElement('details');auto.id='signupAuto';const sm=document.createElement('summary');sm.textContent='Agrega tu auto ahora (opcional)';const nota=document.createElement('p');nota.className='nota-auto';nota.textContent='Con marca, modelo, a\xF1o y kilometraje el sistema arma el plan de mantenimiento de tu auto. Si prefieres, lo agregas despu\xE9s en tu panel.';auto.append(sm,nota);box.append(auto);field(auto,'signupZone','Sector o barrio (para mostrarte talleres cercanos)','text',false);field(auto,'signupClass','Clase de veh\xEDculo','text',false,[['','Elige'],${SIGNUP_CLASSES}]);field(auto,'signupFuel','Combustible','text',false,[['','Elige'],['gasolina','Gasolina'],['diesel','Di\xE9sel'],['hev','H\xEDbrido'],['phev','H\xEDbrido enchufable'],['bev','El\xE9ctrico'],['glp_gnv','GLP / GNV']]);field(auto,'signupMake','Marca','text',false);field(auto,'signupModel','Modelo','text',false);el('signupMake').setAttribute('list','amp-marcas');el('signupModel').setAttribute('list','amp-modelos');el('signupModel').maxLength=80;field(auto,'signupYear','A\xF1o','number',false);field(auto,'signupKm','Kilometraje','number',false);field(auto,'signupPlate','Placa (opcional)','text',false);field(auto,'signupUsage','Uso (opcional)','text',false,[['urbano','Urbano'],['carretera','Carretera'],['severo','Severo']]);}else{field(box,'signupBusiness','Nombre comercial');field(box,'signupRuc','RUC');field(box,'signupAddress','Direcci\xF3n');field(box,'signupZone','Sector (opcional)','text',false);field(box,'signupHours','Horario (opcional)','text',false);if(profile==='taller'){serviceChecks(box);}else{field(box,'signupCategories','Categor\xEDas (opcional)','text',false);const d=field(box,'signupDelivery','\xBFHaces entregas?','checkbox',false);d.type='checkbox';}}}
 // Recordatorios de mantenimiento: casilla sin marcar en el alta de due\xF1o; solo si la marca se encienden.
-function addReminderField(){if(el('signupRole').value!=='dueno')return;const c=field(el('signupFields'),'signupReminders','Recibir recordatorios de mantenimiento por WhatsApp','checkbox',false);c.type='checkbox';c.checked=false;}
+function addReminderField(){if(el('signupRole').value!=='dueno')return;const c=field(el('signupAuto')||el('signupFields'),'signupReminders','Recibir recordatorios de mantenimiento por WhatsApp','checkbox',false);c.type='checkbox';c.checked=false;}
 el('signupRole').onchange=()=>{rebuildSignup();addReminderField();};
 // Gu\xEDa de registro en 3 pasos (25/11/2026): mismo formulario, mismos campos y mismo env\xEDo; solo se muestran por partes.
-const PASO_TXT=['Paso 1 de 3: elige tu perfil.','Paso 2 de 3: completa tus datos.','Paso 3 de 3: confirma con el c\xF3digo de WhatsApp.'];function signupStep(n){el('signupPaso1').classList.toggle('hidden',n!==1);el('signupPaso2').classList.toggle('hidden',n!==2);for(let i=1;i<=3;i++){const t=el('signupPaso'+i+'Tag');if(i===n)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');t.classList.toggle('hecho',i<n);}el('signupPasoTxt').textContent=PASO_TXT[n-1];}el('signupNext').onclick=()=>{if(!el('signupRole').value){el('signupRole').reportValidity();return;}signupStep(2);const f=el('signupFields').querySelector('input,select');if(f)f.focus();};el('signupBack').onclick=()=>{signupStep(1);el('signupRole').focus();};
+const PASO_TXT=['Paso 1 de 3: elige tu perfil.','Paso 2 de 3: completa tus datos.','Paso 3 de 3: confirma con el c\xF3digo de WhatsApp.'];function signupStep(n){el('signupPaso1').classList.toggle('hidden',n!==1);el('signupPaso2').classList.toggle('hidden',n!==2);for(let i=1;i<=3;i++){const t=el('signupPaso'+i+'Tag');if(i===n)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');t.classList.toggle('hecho',i<n);}el('signupPasoTxt').textContent=PASO_TXT[n-1];}el('signupNext').onclick=()=>{if(!el('signupRole').value){el('signupRole').reportValidity();return;}pasoRegistro('perfil');signupStep(2);const f=el('signupFields').querySelector('input,select');if(f)f.focus();};el('signupBack').onclick=()=>{signupStep(1);el('signupRole').focus();};
 // Enlace enviado por WhatsApp (/cuenta?perfil=dueno#crear): el formulario abre con el perfil ya elegido.
 (()=>{const m=/^#enlace=([A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);status('Entrando con tu enlace seguro\u2026');api('/auth/link/verify',{method:'POST',body:JSON.stringify({token:m[1]})}).then(data=>{if(!['dueno','taller','almacen'].includes(data.user.role)){status('Esta p\xE1gina es para cuentas de due\xF1o, taller o almac\xE9n.');return;}acceptLogin(data);}).catch(err=>status(err.message));})();
 (()=>{const p=new URLSearchParams(location.search).get('perfil');if(['dueno','taller','almacen'].includes(p)){el('signupRole').value=p;rebuildSignup();addReminderField();signupStep(2);}})();
-el('signupForm').onsubmit=async e=>{e.preventDefault();if(!el('signupForm').reportValidity())return;const profile=el('signupRole').value;const phone=el('signupPhone').value.trim();if(profile==='taller'&&!el('signupFields').querySelector('#signupServices input:checked')){status('Elige al menos un servicio que ofrece tu taller.');return;}try{if(!el('signupCodeLink'))await api('/auth/code/request',{method:'POST',body:JSON.stringify({phone,purpose:'signup'})});signupValues.profile=profile;signupValues.phone=phone;signupValues.fields={};for(const input of el('signupFields').querySelectorAll('input,select'))signupValues.fields[input.id]=input.type==='checkbox'?(input.checked?'on':''):input.value.trim();signupValues.name=el('signupName').value.trim();signupValues.city=el('signupCity').value.trim();signupValues.email=el('signupEmail').value.trim();el('signupForm').classList.add('hidden');el('signupVerifyForm').classList.remove('hidden');signupStep(3);status(el('signupCodeLink')?'Pide tu c\xF3digo por WhatsApp y escr\xEDbelo aqu\xED.':'Revisa WhatsApp para ver tu c\xF3digo.');}catch(err){status(err.message);}};
+el('signupForm').onsubmit=async e=>{e.preventDefault();if(!el('signupForm').reportValidity())return;const profile=el('signupRole').value;const phone=el('signupPhone').value.trim();if(profile==='taller'&&!el('signupFields').querySelector('#signupServices input:checked')){status('Elige al menos un servicio que ofrece tu taller.');return;}const faltaAuto=autoIncompleto();if(faltaAuto){el('signupAuto').open=true;status('Para agregar tu auto falta: '+faltaAuto.join(', ')+'. O borra lo escrito y agr\xE9galo despu\xE9s en tu panel.');return;}try{if(!el('signupCodeLink'))await api('/auth/code/request',{method:'POST',body:JSON.stringify({phone,purpose:'signup'})});pasoRegistro('datos');signupValues.profile=profile;signupValues.phone=phone;signupValues.fields={};for(const input of el('signupFields').querySelectorAll('input,select'))signupValues.fields[input.id]=input.type==='checkbox'?(input.checked?'on':''):input.value.trim();signupValues.name=el('signupName').value.trim();signupValues.city=el('signupCity').value.trim();signupValues.email=el('signupEmail').value.trim();el('signupForm').classList.add('hidden');el('signupVerifyForm').classList.remove('hidden');signupStep(3);status(el('signupCodeLink')?'Pide tu c\xF3digo por WhatsApp y escr\xEDbelo aqu\xED.':'Revisa WhatsApp para ver tu c\xF3digo.');}catch(err){status(err.message);}};
 el('forgotBtn').onclick=async()=>{const login=el('phone').value.trim();if(login.length<3){status('Escribe tu celular o correo arriba y vuelve a tocar aqu\xED.');el('phone').focus();return;}el('forgotBtn').disabled=true;try{await api('/auth/password/forgot',{method:'POST',body:JSON.stringify({login,sitio:''})});status('Si hay una cuenta con ese dato, te enviamos un enlace seguro por WhatsApp y, si registraste correo, tambi\xE9n all\xED (revisa spam). Vale 3 d\xEDas: \xE1brelo y crea tu contrase\xF1a nueva.');}catch(err){status(err.message);}finally{el('forgotBtn').disabled=false;}};
 // Al elegir la marca (o al entrar al modelo de un veh\xEDculo ya registrado) se sugieren todos sus modelos del SRI.
 document.addEventListener('focusin',e=>{const i=e.target;if(i instanceof HTMLInputElement&&i.getAttribute('list')==='amp-modelos'&&i.dataset.make)loadModels(i.dataset.make);});
@@ -173440,7 +173484,11 @@ await app.register(import_jwt.default, {
 });
 var apiPrefix = "/api/v1";
 var visitStore = new MysqlVisitStore(() => openConnection());
-await app.register(authRoutes, { prefix: apiPrefix, visits: missingDbEnv().length === 0 ? visitStore : void 0 });
+await app.register(authRoutes, {
+  prefix: apiPrefix,
+  visits: missingDbEnv().length === 0 ? visitStore : void 0,
+  signupSteps: missingDbEnv().length === 0 ? { record: (step, profile) => visitStore.recordSignupStep(step, profile) } : void 0
+});
 await app.register(vehicleRoutes, { prefix: apiPrefix });
 await app.register(maintenanceRoutes, { prefix: apiPrefix });
 await app.register(shopRoutes, { prefix: apiPrefix });
