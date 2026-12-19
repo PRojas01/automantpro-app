@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='5a4e8e32d1df91ad2f571dd453523ec4ffc205db'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1112f320536fbf4abba943c828a1d454fa9bc0b8'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -10727,12 +10727,12 @@ var require_packet = __commonJS({
     var Types = require_types();
     var ZERO_DATE = "0000-00-00";
     var pad = "000000000000";
-    function leftPad(num12, value2) {
+    function leftPad(num13, value2) {
       const s = value2.toString();
-      if (s.length >= num12) {
+      if (s.length >= num13) {
         return s;
       }
-      return (pad + s).slice(-num12);
+      return (pad + s).slice(-num13);
     }
     var minus = "-".charCodeAt(0);
     var plus = "+".charCodeAt(0);
@@ -10802,8 +10802,8 @@ var require_packet = __commonJS({
       haveMoreData() {
         return this.end > this.offset;
       }
-      skip(num12) {
-        this.offset += num12;
+      skip(num13) {
+        this.offset += num13;
       }
       readInt8() {
         return this.buffer[this.offset++];
@@ -11152,12 +11152,12 @@ var require_packet = __commonJS({
           result += this.buffer[this.offset] - 48;
           this.offset++;
         }
-        const num12 = result * sign2;
+        const num13 = result * sign2;
         if (!supportBigNumbers) {
-          return num12;
+          return num13;
         }
-        if (Number.isSafeInteger(num12)) {
-          return num12;
+        if (Number.isSafeInteger(num13)) {
+          return num13;
         }
         return this.buffer.toString("ascii", start, end);
       }
@@ -11198,7 +11198,7 @@ var require_packet = __commonJS({
         }
         const bufferLength = buffer.length;
         function parseGeometry() {
-          let x, y, i, j, numPoints, numRings, num12, line2;
+          let x, y, i, j, numPoints, numRings, num13, line2;
           let result = null;
           if (offset2 + 5 > bufferLength) {
             return null;
@@ -11279,13 +11279,13 @@ var require_packet = __commonJS({
               if (offset2 + 4 > bufferLength) {
                 return null;
               }
-              num12 = byteOrder ? buffer.readUInt32LE(offset2) : buffer.readUInt32BE(offset2);
+              num13 = byteOrder ? buffer.readUInt32LE(offset2) : buffer.readUInt32BE(offset2);
               offset2 += 4;
-              if (num12 > (bufferLength - offset2) / 9) {
+              if (num13 > (bufferLength - offset2) / 9) {
                 return null;
               }
               result = [];
-              for (i = num12; i > 0; i--) {
+              for (i = num13; i > 0; i--) {
                 result.push(parseGeometry());
               }
               break;
@@ -16901,11 +16901,11 @@ var require_connection_config = __commonJS({
         return defaultFlags;
       }
       static getCharsetNumber(charset) {
-        const num12 = Charsets[charset.toUpperCase()];
-        if (num12 === void 0) {
+        const num13 = Charsets[charset.toUpperCase()];
+        if (num13 === void 0) {
           throw new TypeError(`Unknown charset '${charset}'`);
         }
-        return num12;
+        return num13;
       }
       static getSSLProfile(name) {
         if (!SSLProfiles) {
@@ -23943,13 +23943,13 @@ function parseInspection(text21, items) {
       throw new InspectionParseError("INSPECTION_ITEM_NOT_APPLICABLE", code6);
     }
     let measure = null;
-    const num12 = rest.match(/^(\d+(?:[.,]\d+)?)\s*(mm|v|%|psi)?$/);
-    if (rest && !num12)
+    const num13 = rest.match(/^(\d+(?:[.,]\d+)?)\s*(mm|v|%|psi)?$/);
+    if (rest && !num13)
       throw new InspectionParseError("INVALID_INSPECTION", raw);
-    if (num12) {
+    if (num13) {
       if (!item2.unit)
         throw new InspectionParseError("INVALID_INSPECTION", raw);
-      measure = Number(num12[1].replace(",", "."));
+      measure = Number(num13[1].replace(",", "."));
       if (!Number.isFinite(measure) || measure < 0 || measure > 1e3)
         throw new InspectionParseError("INVALID_INSPECTION", raw);
     }
@@ -26281,8 +26281,8 @@ function parseClearances(value2) {
     if (!piece.trim())
       continue;
     const [parametro = "", min = "", max = "", unidad = ""] = piece.split("|").map((x) => x.trim());
-    const num12 = (s) => s === "" ? null : Number(s.replace(",", "."));
-    const lo = num12(min), hi = num12(max);
+    const num13 = (s) => s === "" ? null : Number(s.replace(",", "."));
+    const lo = num13(min), hi = num13(max);
     if (!clean(parametro, 80) || !clean(unidad, 10) || lo === null && hi === null || [lo, hi].some((n3) => n3 !== null && !(Number.isFinite(n3) && n3 >= 0)) || lo !== null && hi !== null && lo > hi) {
       errors.push(`holgura \xAB${clean(piece, 60)}\xBB: usa par\xE1metro | m\xEDn | m\xE1x | unidad`);
       continue;
@@ -26343,15 +26343,15 @@ function severeIntervals(extra) {
   return { ...km11 !== null ? { severeKm: km11 } : {}, ...months2 !== null ? { severeMonths: months2 } : {} };
 }
 function limitNumber(extra) {
-  const num12 = (v) => {
+  const num13 = (v) => {
     const n3 = Number(String(v ?? "").trim().replace(",", "."));
     return Number.isFinite(n3) && n3 > 0 ? n3 : null;
   };
-  const value2 = num12(extra.limite);
+  const value2 = num13(extra.limite);
   const unit = clean(extra.unidad_limite, 8).toLowerCase();
   if (value2 === null || !unit)
     return "";
-  const warn = num12(extra.limite_aviso);
+  const warn = num13(extra.limite_aviso);
   return { value: value2, unit, kind: /^(max|máx)/i.test(clean(extra.limite_tipo, 12)) ? "maximo" : "minimo", ...warn !== null ? { warn } : {} };
 }
 function limitText(extra) {
@@ -46961,7 +46961,7 @@ var require_bcrypt = __commonJS({
           } else
             throw err4;
         }
-        var r1 = parseInt(salt.substring(offset2, offset2 + 1), 10) * 10, r26 = parseInt(salt.substring(offset2 + 1, offset2 + 2), 10), rounds = r1 + r26, real_salt = salt.substring(offset2 + 3, offset2 + 25);
+        var r1 = parseInt(salt.substring(offset2, offset2 + 1), 10) * 10, r27 = parseInt(salt.substring(offset2 + 1, offset2 + 2), 10), rounds = r1 + r27, real_salt = salt.substring(offset2 + 3, offset2 + 25);
         s += minor >= "a" ? "\0" : "";
         var passwordb = stringToBytes(s), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
         function finish(bytes) {
@@ -63996,14 +63996,14 @@ var require_tools = __commonJS({
       }
       return point < 32 ? JSON.stringify(str8) : '"' + result + '"';
     }
-    function asJson(obj, msg, num12, time3) {
+    function asJson(obj, msg, num13, time3) {
       if (asJsonChan.hasSubscribers === false) {
-        return _asJson.call(this, obj, msg, num12, time3);
+        return _asJson.call(this, obj, msg, num13, time3);
       }
       const store = { instance: this, arguments };
-      return asJsonChan.traceSync(_asJson, store, this, obj, msg, num12, time3);
+      return asJsonChan.traceSync(_asJson, store, this, obj, msg, num13, time3);
     }
-    function _asJson(obj, msg, num12, time3) {
+    function _asJson(obj, msg, num13, time3) {
       const stringify2 = this[stringifySym];
       const stringifySafe = this[stringifySafeSym];
       const stringifiers = this[stringifiersSym];
@@ -64013,7 +64013,7 @@ var require_tools = __commonJS({
       const formatters = this[formattersSym];
       const messageKey = this[messageKeySym];
       const errorKey = this[errorKeySym];
-      let data5 = this[lsCacheSym][num12] + time3;
+      let data5 = this[lsCacheSym][num13] + time3;
       data5 = data5 + chindings;
       let value2;
       if (formatters.log) {
@@ -64638,7 +64638,7 @@ var require_proto = __commonJS({
     function defaultMixinMergeStrategy(mergeObject, mixinObject) {
       return Object.assign(mixinObject, mergeObject);
     }
-    function write(_obj, msg, num12) {
+    function write(_obj, msg, num13) {
       const t = this[timeSym]();
       const mixin = this[mixinSym];
       const errorKey = this[errorKeySym];
@@ -64660,12 +64660,12 @@ var require_proto = __commonJS({
         }
       }
       if (mixin) {
-        obj = mixinMergeStrategy(obj, mixin(obj, num12, this));
+        obj = mixinMergeStrategy(obj, mixin(obj, num13, this));
       }
-      const s = this[asJsonSym](obj, msg, num12, t);
+      const s = this[asJsonSym](obj, msg, num13, t);
       const stream = this[streamSym];
       if (stream[needsMetadataGsym] === true) {
-        stream.lastLevel = num12;
+        stream.lastLevel = num13;
         stream.lastObj = obj;
         stream.lastMsg = msg;
         stream.lastTime = t.slice(this[timeSliceIndexSym]);
@@ -66027,13 +66027,13 @@ var require_serializer = __commonJS({
         return "" + integer;
       }
       asNumber(i) {
-        const num12 = Number(i);
-        if (num12 !== num12) {
+        const num13 = Number(i);
+        if (num13 !== num13) {
           throw new Error(`The value "${i}" cannot be converted to a number.`);
-        } else if (num12 === Infinity || num12 === -Infinity) {
+        } else if (num13 === Infinity || num13 === -Infinity) {
           return "null";
         } else {
-          return "" + num12;
+          return "" + num13;
         }
       }
       asBoolean(bool2) {
@@ -80296,13 +80296,13 @@ var require_serializer2 = __commonJS({
         return "" + integer;
       }
       asNumber(i) {
-        const num12 = Number(i);
-        if (num12 !== num12) {
+        const num13 = Number(i);
+        if (num13 !== num13) {
           throw new Error(`The value "${i}" cannot be converted to a number.`);
-        } else if (num12 === Infinity || num12 === -Infinity) {
+        } else if (num13 === Infinity || num13 === -Infinity) {
           return "null";
         } else {
-          return "" + num12;
+          return "" + num13;
         }
       }
       asBoolean(bool2) {
@@ -90750,9 +90750,9 @@ var require_semver = __commonJS({
         } else {
           this.prerelease = m[4].split(".").map((id6) => {
             if (/^[0-9]+$/.test(id6)) {
-              const num12 = +id6;
-              if (num12 >= 0 && num12 < MAX_SAFE_INTEGER) {
-                return num12;
+              const num13 = +id6;
+              if (num13 >= 0 && num13 < MAX_SAFE_INTEGER) {
+                return num13;
               }
             }
             return id6;
@@ -92188,10 +92188,10 @@ var require_intersects = __commonJS({
   "node_modules/semver/ranges/intersects.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var intersects = (r1, r26, options) => {
+    var intersects = (r1, r27, options) => {
       r1 = new Range(r1, options);
-      r26 = new Range(r26, options);
-      return r1.intersects(r26, options);
+      r27 = new Range(r27, options);
+      return r1.intersects(r27, options);
     };
     module.exports = intersects;
   }
@@ -100592,11 +100592,11 @@ var require_bn = __commonJS({
         }
       } catch (e9) {
       }
-      BN.isBN = function isBN(num12) {
-        if (num12 instanceof BN) {
+      BN.isBN = function isBN(num13) {
+        if (num13 instanceof BN) {
           return true;
         }
-        return num12 !== null && typeof num12 === "object" && num12.constructor.wordSize === BN.wordSize && Array.isArray(num12.words);
+        return num13 !== null && typeof num13 === "object" && num13.constructor.wordSize === BN.wordSize && Array.isArray(num13.words);
       };
       BN.max = function max(left, right) {
         if (left.cmp(right) > 0) return left;
@@ -101117,12 +101117,12 @@ var require_bn = __commonJS({
         var hi = this._countBits(w);
         return (this.length - 1) * 26 + hi;
       };
-      function toBitArray(num12) {
-        var w = new Array(num12.bitLength());
+      function toBitArray(num13) {
+        var w = new Array(num13.bitLength());
         for (var bit = 0; bit < w.length; bit++) {
           var off2 = bit / 26 | 0;
           var wbit = bit % 26;
-          w[bit] = (num12.words[off2] & 1 << wbit) >>> wbit;
+          w[bit] = (num13.words[off2] & 1 << wbit) >>> wbit;
         }
         return w;
       }
@@ -101163,60 +101163,60 @@ var require_bn = __commonJS({
         }
         return this;
       };
-      BN.prototype.iuor = function iuor(num12) {
-        while (this.length < num12.length) {
+      BN.prototype.iuor = function iuor(num13) {
+        while (this.length < num13.length) {
           this.words[this.length++] = 0;
         }
-        for (var i = 0; i < num12.length; i++) {
-          this.words[i] = this.words[i] | num12.words[i];
+        for (var i = 0; i < num13.length; i++) {
+          this.words[i] = this.words[i] | num13.words[i];
         }
         return this.strip();
       };
-      BN.prototype.ior = function ior(num12) {
-        assert((this.negative | num12.negative) === 0);
-        return this.iuor(num12);
+      BN.prototype.ior = function ior(num13) {
+        assert((this.negative | num13.negative) === 0);
+        return this.iuor(num13);
       };
-      BN.prototype.or = function or(num12) {
-        if (this.length > num12.length) return this.clone().ior(num12);
-        return num12.clone().ior(this);
+      BN.prototype.or = function or(num13) {
+        if (this.length > num13.length) return this.clone().ior(num13);
+        return num13.clone().ior(this);
       };
-      BN.prototype.uor = function uor(num12) {
-        if (this.length > num12.length) return this.clone().iuor(num12);
-        return num12.clone().iuor(this);
+      BN.prototype.uor = function uor(num13) {
+        if (this.length > num13.length) return this.clone().iuor(num13);
+        return num13.clone().iuor(this);
       };
-      BN.prototype.iuand = function iuand(num12) {
+      BN.prototype.iuand = function iuand(num13) {
         var b;
-        if (this.length > num12.length) {
-          b = num12;
+        if (this.length > num13.length) {
+          b = num13;
         } else {
           b = this;
         }
         for (var i = 0; i < b.length; i++) {
-          this.words[i] = this.words[i] & num12.words[i];
+          this.words[i] = this.words[i] & num13.words[i];
         }
         this.length = b.length;
         return this.strip();
       };
-      BN.prototype.iand = function iand(num12) {
-        assert((this.negative | num12.negative) === 0);
-        return this.iuand(num12);
+      BN.prototype.iand = function iand(num13) {
+        assert((this.negative | num13.negative) === 0);
+        return this.iuand(num13);
       };
-      BN.prototype.and = function and(num12) {
-        if (this.length > num12.length) return this.clone().iand(num12);
-        return num12.clone().iand(this);
+      BN.prototype.and = function and(num13) {
+        if (this.length > num13.length) return this.clone().iand(num13);
+        return num13.clone().iand(this);
       };
-      BN.prototype.uand = function uand(num12) {
-        if (this.length > num12.length) return this.clone().iuand(num12);
-        return num12.clone().iuand(this);
+      BN.prototype.uand = function uand(num13) {
+        if (this.length > num13.length) return this.clone().iuand(num13);
+        return num13.clone().iuand(this);
       };
-      BN.prototype.iuxor = function iuxor(num12) {
+      BN.prototype.iuxor = function iuxor(num13) {
         var a;
         var b;
-        if (this.length > num12.length) {
+        if (this.length > num13.length) {
           a = this;
-          b = num12;
+          b = num13;
         } else {
-          a = num12;
+          a = num13;
           b = this;
         }
         for (var i = 0; i < b.length; i++) {
@@ -101230,17 +101230,17 @@ var require_bn = __commonJS({
         this.length = a.length;
         return this.strip();
       };
-      BN.prototype.ixor = function ixor(num12) {
-        assert((this.negative | num12.negative) === 0);
-        return this.iuxor(num12);
+      BN.prototype.ixor = function ixor(num13) {
+        assert((this.negative | num13.negative) === 0);
+        return this.iuxor(num13);
       };
-      BN.prototype.xor = function xor(num12) {
-        if (this.length > num12.length) return this.clone().ixor(num12);
-        return num12.clone().ixor(this);
+      BN.prototype.xor = function xor(num13) {
+        if (this.length > num13.length) return this.clone().ixor(num13);
+        return num13.clone().ixor(this);
       };
-      BN.prototype.uxor = function uxor(num12) {
-        if (this.length > num12.length) return this.clone().iuxor(num12);
-        return num12.clone().iuxor(this);
+      BN.prototype.uxor = function uxor(num13) {
+        if (this.length > num13.length) return this.clone().iuxor(num13);
+        return num13.clone().iuxor(this);
       };
       BN.prototype.inotn = function inotn(width) {
         assert(typeof width === "number" && width >= 0);
@@ -101277,25 +101277,25 @@ var require_bn = __commonJS({
         }
         return this.strip();
       };
-      BN.prototype.iadd = function iadd(num12) {
+      BN.prototype.iadd = function iadd(num13) {
         var r;
-        if (this.negative !== 0 && num12.negative === 0) {
+        if (this.negative !== 0 && num13.negative === 0) {
           this.negative = 0;
-          r = this.isub(num12);
+          r = this.isub(num13);
           this.negative ^= 1;
           return this._normSign();
-        } else if (this.negative === 0 && num12.negative !== 0) {
-          num12.negative = 0;
-          r = this.isub(num12);
-          num12.negative = 1;
+        } else if (this.negative === 0 && num13.negative !== 0) {
+          num13.negative = 0;
+          r = this.isub(num13);
+          num13.negative = 1;
           return r._normSign();
         }
         var a, b;
-        if (this.length > num12.length) {
+        if (this.length > num13.length) {
           a = this;
-          b = num12;
+          b = num13;
         } else {
-          a = num12;
+          a = num13;
           b = this;
         }
         var carry = 0;
@@ -101320,35 +101320,35 @@ var require_bn = __commonJS({
         }
         return this;
       };
-      BN.prototype.add = function add(num12) {
+      BN.prototype.add = function add(num13) {
         var res;
-        if (num12.negative !== 0 && this.negative === 0) {
-          num12.negative = 0;
-          res = this.sub(num12);
-          num12.negative ^= 1;
+        if (num13.negative !== 0 && this.negative === 0) {
+          num13.negative = 0;
+          res = this.sub(num13);
+          num13.negative ^= 1;
           return res;
-        } else if (num12.negative === 0 && this.negative !== 0) {
+        } else if (num13.negative === 0 && this.negative !== 0) {
           this.negative = 0;
-          res = num12.sub(this);
+          res = num13.sub(this);
           this.negative = 1;
           return res;
         }
-        if (this.length > num12.length) return this.clone().iadd(num12);
-        return num12.clone().iadd(this);
+        if (this.length > num13.length) return this.clone().iadd(num13);
+        return num13.clone().iadd(this);
       };
-      BN.prototype.isub = function isub(num12) {
-        if (num12.negative !== 0) {
-          num12.negative = 0;
-          var r = this.iadd(num12);
-          num12.negative = 1;
+      BN.prototype.isub = function isub(num13) {
+        if (num13.negative !== 0) {
+          num13.negative = 0;
+          var r = this.iadd(num13);
+          num13.negative = 1;
           return r._normSign();
         } else if (this.negative !== 0) {
           this.negative = 0;
-          this.iadd(num12);
+          this.iadd(num13);
           this.negative = 1;
           return this._normSign();
         }
-        var cmp = this.cmp(num12);
+        var cmp = this.cmp(num13);
         if (cmp === 0) {
           this.negative = 0;
           this.length = 1;
@@ -101358,9 +101358,9 @@ var require_bn = __commonJS({
         var a, b;
         if (cmp > 0) {
           a = this;
-          b = num12;
+          b = num13;
         } else {
-          a = num12;
+          a = num13;
           b = this;
         }
         var carry = 0;
@@ -101385,16 +101385,16 @@ var require_bn = __commonJS({
         }
         return this.strip();
       };
-      BN.prototype.sub = function sub(num12) {
-        return this.clone().isub(num12);
+      BN.prototype.sub = function sub(num13) {
+        return this.clone().isub(num13);
       };
-      function smallMulTo(self2, num12, out) {
-        out.negative = num12.negative ^ self2.negative;
-        var len = self2.length + num12.length | 0;
+      function smallMulTo(self2, num13, out) {
+        out.negative = num13.negative ^ self2.negative;
+        var len = self2.length + num13.length | 0;
         out.length = len;
         len = len - 1 | 0;
         var a = self2.words[0] | 0;
-        var b = num12.words[0] | 0;
+        var b = num13.words[0] | 0;
         var r = a * b;
         var lo = r & 67108863;
         var carry = r / 67108864 | 0;
@@ -101402,11 +101402,11 @@ var require_bn = __commonJS({
         for (var k = 1; k < len; k++) {
           var ncarry = carry >>> 26;
           var rword = carry & 67108863;
-          var maxJ = Math.min(k, num12.length - 1);
+          var maxJ = Math.min(k, num13.length - 1);
           for (var j = Math.max(0, k - self2.length + 1); j <= maxJ; j++) {
             var i = k - j | 0;
             a = self2.words[i] | 0;
-            b = num12.words[j] | 0;
+            b = num13.words[j] | 0;
             r = a * b + rword;
             ncarry += r / 67108864 | 0;
             rword = r & 67108863;
@@ -101421,9 +101421,9 @@ var require_bn = __commonJS({
         }
         return out.strip();
       }
-      var comb10MulTo = function comb10MulTo2(self2, num12, out) {
+      var comb10MulTo = function comb10MulTo2(self2, num13, out) {
         var a = self2.words;
-        var b = num12.words;
+        var b = num13.words;
         var o = out.words;
         var c = 0;
         var lo;
@@ -101489,7 +101489,7 @@ var require_bn = __commonJS({
         var b9 = b[9] | 0;
         var bl9 = b9 & 8191;
         var bh9 = b9 >>> 13;
-        out.negative = self2.negative ^ num12.negative;
+        out.negative = self2.negative ^ num13.negative;
         out.length = 19;
         lo = Math.imul(al0, bl0);
         mid = Math.imul(al0, bh0);
@@ -101976,20 +101976,20 @@ var require_bn = __commonJS({
       if (!Math.imul) {
         comb10MulTo = smallMulTo;
       }
-      function bigMulTo(self2, num12, out) {
-        out.negative = num12.negative ^ self2.negative;
-        out.length = self2.length + num12.length;
+      function bigMulTo(self2, num13, out) {
+        out.negative = num13.negative ^ self2.negative;
+        out.length = self2.length + num13.length;
         var carry = 0;
         var hncarry = 0;
         for (var k = 0; k < out.length - 1; k++) {
           var ncarry = hncarry;
           hncarry = 0;
           var rword = carry & 67108863;
-          var maxJ = Math.min(k, num12.length - 1);
+          var maxJ = Math.min(k, num13.length - 1);
           for (var j = Math.max(0, k - self2.length + 1); j <= maxJ; j++) {
             var i = k - j;
             var a = self2.words[i] | 0;
-            var b = num12.words[j] | 0;
+            var b = num13.words[j] | 0;
             var r = a * b;
             var lo = r & 67108863;
             ncarry = ncarry + (r / 67108864 | 0) | 0;
@@ -102010,21 +102010,21 @@ var require_bn = __commonJS({
         }
         return out.strip();
       }
-      function jumboMulTo(self2, num12, out) {
+      function jumboMulTo(self2, num13, out) {
         var fftm = new FFTM();
-        return fftm.mulp(self2, num12, out);
+        return fftm.mulp(self2, num13, out);
       }
-      BN.prototype.mulTo = function mulTo(num12, out) {
+      BN.prototype.mulTo = function mulTo(num13, out) {
         var res;
-        var len = this.length + num12.length;
-        if (this.length === 10 && num12.length === 10) {
-          res = comb10MulTo(this, num12, out);
+        var len = this.length + num13.length;
+        if (this.length === 10 && num13.length === 10) {
+          res = comb10MulTo(this, num13, out);
         } else if (len < 63) {
-          res = smallMulTo(this, num12, out);
+          res = smallMulTo(this, num13, out);
         } else if (len < 1024) {
-          res = bigMulTo(this, num12, out);
+          res = bigMulTo(this, num13, out);
         } else {
-          res = jumboMulTo(this, num12, out);
+          res = jumboMulTo(this, num13, out);
         }
         return res;
       };
@@ -102169,25 +102169,25 @@ var require_bn = __commonJS({
         out.length = x.length + y.length;
         return out.strip();
       };
-      BN.prototype.mul = function mul(num12) {
+      BN.prototype.mul = function mul(num13) {
         var out = new BN(null);
-        out.words = new Array(this.length + num12.length);
-        return this.mulTo(num12, out);
+        out.words = new Array(this.length + num13.length);
+        return this.mulTo(num13, out);
       };
-      BN.prototype.mulf = function mulf(num12) {
+      BN.prototype.mulf = function mulf(num13) {
         var out = new BN(null);
-        out.words = new Array(this.length + num12.length);
-        return jumboMulTo(this, num12, out);
+        out.words = new Array(this.length + num13.length);
+        return jumboMulTo(this, num13, out);
       };
-      BN.prototype.imul = function imul(num12) {
-        return this.clone().mulTo(num12, this);
+      BN.prototype.imul = function imul(num13) {
+        return this.clone().mulTo(num13, this);
       };
-      BN.prototype.imuln = function imuln(num12) {
-        assert(typeof num12 === "number");
-        assert(num12 < 67108864);
+      BN.prototype.imuln = function imuln(num13) {
+        assert(typeof num13 === "number");
+        assert(num13 < 67108864);
         var carry = 0;
         for (var i = 0; i < this.length; i++) {
-          var w = (this.words[i] | 0) * num12;
+          var w = (this.words[i] | 0) * num13;
           var lo = (w & 67108863) + (carry & 67108863);
           carry >>= 26;
           carry += w / 67108864 | 0;
@@ -102198,14 +102198,14 @@ var require_bn = __commonJS({
           this.words[i] = carry;
           this.length++;
         }
-        if (num12 === 0) {
+        if (num13 === 0) {
           this.length = 1;
           this._normSign();
         }
         return this;
       };
-      BN.prototype.muln = function muln(num12) {
-        return this.clone().imuln(num12);
+      BN.prototype.muln = function muln(num13) {
+        return this.clone().imuln(num13);
       };
       BN.prototype.sqr = function sqr() {
         return this.mul(this);
@@ -102213,8 +102213,8 @@ var require_bn = __commonJS({
       BN.prototype.isqr = function isqr() {
         return this.imul(this.clone());
       };
-      BN.prototype.pow = function pow(num12) {
-        var w = toBitArray(num12);
+      BN.prototype.pow = function pow(num13) {
+        var w = toBitArray(num13);
         if (w.length === 0) return new BN(1);
         var res = this;
         for (var i = 0; i < w.length; i++, res = res.sqr()) {
@@ -102357,25 +102357,25 @@ var require_bn = __commonJS({
       BN.prototype.maskn = function maskn(bits) {
         return this.clone().imaskn(bits);
       };
-      BN.prototype.iaddn = function iaddn(num12) {
-        assert(typeof num12 === "number");
-        assert(num12 < 67108864);
-        if (num12 < 0) return this.isubn(-num12);
+      BN.prototype.iaddn = function iaddn(num13) {
+        assert(typeof num13 === "number");
+        assert(num13 < 67108864);
+        if (num13 < 0) return this.isubn(-num13);
         if (this.negative !== 0) {
-          if (this.length === 1 && (this.words[0] | 0) < num12) {
-            this.words[0] = num12 - (this.words[0] | 0);
+          if (this.length === 1 && (this.words[0] | 0) < num13) {
+            this.words[0] = num13 - (this.words[0] | 0);
             this.negative = 0;
             return this;
           }
           this.negative = 0;
-          this.isubn(num12);
+          this.isubn(num13);
           this.negative = 1;
           return this;
         }
-        return this._iaddn(num12);
+        return this._iaddn(num13);
       };
-      BN.prototype._iaddn = function _iaddn(num12) {
-        this.words[0] += num12;
+      BN.prototype._iaddn = function _iaddn(num13) {
+        this.words[0] += num13;
         for (var i = 0; i < this.length && this.words[i] >= 67108864; i++) {
           this.words[i] -= 67108864;
           if (i === this.length - 1) {
@@ -102387,17 +102387,17 @@ var require_bn = __commonJS({
         this.length = Math.max(this.length, i + 1);
         return this;
       };
-      BN.prototype.isubn = function isubn(num12) {
-        assert(typeof num12 === "number");
-        assert(num12 < 67108864);
-        if (num12 < 0) return this.iaddn(-num12);
+      BN.prototype.isubn = function isubn(num13) {
+        assert(typeof num13 === "number");
+        assert(num13 < 67108864);
+        if (num13 < 0) return this.iaddn(-num13);
         if (this.negative !== 0) {
           this.negative = 0;
-          this.iaddn(num12);
+          this.iaddn(num13);
           this.negative = 1;
           return this;
         }
-        this.words[0] -= num12;
+        this.words[0] -= num13;
         if (this.length === 1 && this.words[0] < 0) {
           this.words[0] = -this.words[0];
           this.negative = 1;
@@ -102409,11 +102409,11 @@ var require_bn = __commonJS({
         }
         return this.strip();
       };
-      BN.prototype.addn = function addn(num12) {
-        return this.clone().iaddn(num12);
+      BN.prototype.addn = function addn(num13) {
+        return this.clone().iaddn(num13);
       };
-      BN.prototype.subn = function subn(num12) {
-        return this.clone().isubn(num12);
+      BN.prototype.subn = function subn(num13) {
+        return this.clone().isubn(num13);
       };
       BN.prototype.iabs = function iabs() {
         this.negative = 0;
@@ -102422,15 +102422,15 @@ var require_bn = __commonJS({
       BN.prototype.abs = function abs() {
         return this.clone().iabs();
       };
-      BN.prototype._ishlnsubmul = function _ishlnsubmul(num12, mul, shift) {
-        var len = num12.length + shift;
+      BN.prototype._ishlnsubmul = function _ishlnsubmul(num13, mul, shift) {
+        var len = num13.length + shift;
         var i;
         this._expand(len);
         var w;
         var carry = 0;
-        for (i = 0; i < num12.length; i++) {
+        for (i = 0; i < num13.length; i++) {
           w = (this.words[i + shift] | 0) + carry;
-          var right = (num12.words[i] | 0) * mul;
+          var right = (num13.words[i] | 0) * mul;
           w -= right & 67108863;
           carry = (w >> 26) - (right / 67108864 | 0);
           this.words[i + shift] = w & 67108863;
@@ -102451,10 +102451,10 @@ var require_bn = __commonJS({
         this.negative = 1;
         return this.strip();
       };
-      BN.prototype._wordDiv = function _wordDiv(num12, mode) {
-        var shift = this.length - num12.length;
+      BN.prototype._wordDiv = function _wordDiv(num13, mode) {
+        var shift = this.length - num13.length;
         var a = this.clone();
-        var b = num12;
+        var b = num13;
         var bhi = b.words[b.length - 1] | 0;
         var bhiBits = this._countBits(bhi);
         shift = 26 - bhiBits;
@@ -102508,8 +102508,8 @@ var require_bn = __commonJS({
           mod: a
         };
       };
-      BN.prototype.divmod = function divmod(num12, mode, positive3) {
-        assert(!num12.isZero());
+      BN.prototype.divmod = function divmod(num13, mode, positive3) {
+        assert(!num13.isZero());
         if (this.isZero()) {
           return {
             div: new BN(0),
@@ -102517,15 +102517,15 @@ var require_bn = __commonJS({
           };
         }
         var div, mod, res;
-        if (this.negative !== 0 && num12.negative === 0) {
-          res = this.neg().divmod(num12, mode);
+        if (this.negative !== 0 && num13.negative === 0) {
+          res = this.neg().divmod(num13, mode);
           if (mode !== "mod") {
             div = res.div.neg();
           }
           if (mode !== "div") {
             mod = res.mod.neg();
             if (positive3 && mod.negative !== 0) {
-              mod.iadd(num12);
+              mod.iadd(num13);
             }
           }
           return {
@@ -102533,8 +102533,8 @@ var require_bn = __commonJS({
             mod
           };
         }
-        if (this.negative === 0 && num12.negative !== 0) {
-          res = this.divmod(num12.neg(), mode);
+        if (this.negative === 0 && num13.negative !== 0) {
+          res = this.divmod(num13.neg(), mode);
           if (mode !== "mod") {
             div = res.div.neg();
           }
@@ -102543,12 +102543,12 @@ var require_bn = __commonJS({
             mod: res.mod
           };
         }
-        if ((this.negative & num12.negative) !== 0) {
-          res = this.neg().divmod(num12.neg(), mode);
+        if ((this.negative & num13.negative) !== 0) {
+          res = this.neg().divmod(num13.neg(), mode);
           if (mode !== "div") {
             mod = res.mod.neg();
             if (positive3 && mod.negative !== 0) {
-              mod.isub(num12);
+              mod.isub(num13);
             }
           }
           return {
@@ -102556,74 +102556,74 @@ var require_bn = __commonJS({
             mod
           };
         }
-        if (num12.length > this.length || this.cmp(num12) < 0) {
+        if (num13.length > this.length || this.cmp(num13) < 0) {
           return {
             div: new BN(0),
             mod: this
           };
         }
-        if (num12.length === 1) {
+        if (num13.length === 1) {
           if (mode === "div") {
             return {
-              div: this.divn(num12.words[0]),
+              div: this.divn(num13.words[0]),
               mod: null
             };
           }
           if (mode === "mod") {
             return {
               div: null,
-              mod: new BN(this.modn(num12.words[0]))
+              mod: new BN(this.modn(num13.words[0]))
             };
           }
           return {
-            div: this.divn(num12.words[0]),
-            mod: new BN(this.modn(num12.words[0]))
+            div: this.divn(num13.words[0]),
+            mod: new BN(this.modn(num13.words[0]))
           };
         }
-        return this._wordDiv(num12, mode);
+        return this._wordDiv(num13, mode);
       };
-      BN.prototype.div = function div(num12) {
-        return this.divmod(num12, "div", false).div;
+      BN.prototype.div = function div(num13) {
+        return this.divmod(num13, "div", false).div;
       };
-      BN.prototype.mod = function mod(num12) {
-        return this.divmod(num12, "mod", false).mod;
+      BN.prototype.mod = function mod(num13) {
+        return this.divmod(num13, "mod", false).mod;
       };
-      BN.prototype.umod = function umod(num12) {
-        return this.divmod(num12, "mod", true).mod;
+      BN.prototype.umod = function umod(num13) {
+        return this.divmod(num13, "mod", true).mod;
       };
-      BN.prototype.divRound = function divRound(num12) {
-        var dm = this.divmod(num12);
+      BN.prototype.divRound = function divRound(num13) {
+        var dm = this.divmod(num13);
         if (dm.mod.isZero()) return dm.div;
         var mod = dm.mod.abs();
-        var half = num12.abs().iushrn(1);
-        var r26 = num12.words[0] & 1;
+        var half = num13.abs().iushrn(1);
+        var r27 = num13.words[0] & 1;
         var cmp = mod.cmp(half);
-        if (cmp < 0 || r26 === 1 && cmp === 0) return dm.div;
+        if (cmp < 0 || r27 === 1 && cmp === 0) return dm.div;
         var up = new BN(1);
-        up.negative = this.negative ^ num12.negative;
+        up.negative = this.negative ^ num13.negative;
         return dm.div.iadd(up);
       };
-      BN.prototype.modn = function modn(num12) {
-        assert(num12 <= 67108863);
-        var p = (1 << 26) % num12;
+      BN.prototype.modn = function modn(num13) {
+        assert(num13 <= 67108863);
+        var p = (1 << 26) % num13;
         var acc = 0;
         for (var i = this.length - 1; i >= 0; i--) {
-          acc = (p * acc + (this.words[i] | 0)) % num12;
+          acc = (p * acc + (this.words[i] | 0)) % num13;
         }
         return acc;
       };
-      BN.prototype.idivn = function idivn(num12) {
-        assert(num12 <= 67108863);
+      BN.prototype.idivn = function idivn(num13) {
+        assert(num13 <= 67108863);
         var carry = 0;
         for (var i = this.length - 1; i >= 0; i--) {
           var w = (this.words[i] | 0) + carry * 67108864;
-          this.words[i] = w / num12 | 0;
-          carry = w % num12;
+          this.words[i] = w / num13 | 0;
+          carry = w % num13;
         }
         return this.strip();
       };
-      BN.prototype.divn = function divn(num12) {
-        return this.clone().idivn(num12);
+      BN.prototype.divn = function divn(num13) {
+        return this.clone().idivn(num13);
       };
       BN.prototype.egcd = function egcd(p) {
         assert(p.negative === 0);
@@ -102635,7 +102635,7 @@ var require_bn = __commonJS({
         } else {
           x = x.clone();
         }
-        var A = new BN(1);
+        var A2 = new BN(1);
         var B = new BN(0);
         var C = new BN(0);
         var D = new BN(1);
@@ -102652,11 +102652,11 @@ var require_bn = __commonJS({
           if (i > 0) {
             x.iushrn(i);
             while (i-- > 0) {
-              if (A.isOdd() || B.isOdd()) {
-                A.iadd(yp);
+              if (A2.isOdd() || B.isOdd()) {
+                A2.iadd(yp);
                 B.isub(xp);
               }
-              A.iushrn(1);
+              A2.iushrn(1);
               B.iushrn(1);
             }
           }
@@ -102674,11 +102674,11 @@ var require_bn = __commonJS({
           }
           if (x.cmp(y) >= 0) {
             x.isub(y);
-            A.isub(C);
+            A2.isub(C);
             B.isub(D);
           } else {
             y.isub(x);
-            C.isub(A);
+            C.isub(A2);
             D.isub(B);
           }
         }
@@ -102741,11 +102741,11 @@ var require_bn = __commonJS({
         }
         return res;
       };
-      BN.prototype.gcd = function gcd(num12) {
-        if (this.isZero()) return num12.abs();
-        if (num12.isZero()) return this.abs();
+      BN.prototype.gcd = function gcd(num13) {
+        if (this.isZero()) return num13.abs();
+        if (num13.isZero()) return this.abs();
         var a = this.clone();
-        var b = num12.clone();
+        var b = num13.clone();
         a.negative = 0;
         b.negative = 0;
         for (var shift = 0; a.isEven() && b.isEven(); shift++) {
@@ -102771,8 +102771,8 @@ var require_bn = __commonJS({
         } while (true);
         return b.iushln(shift);
       };
-      BN.prototype.invm = function invm(num12) {
-        return this.egcd(num12).a.umod(num12);
+      BN.prototype.invm = function invm(num13) {
+        return this.egcd(num13).a.umod(num13);
       };
       BN.prototype.isEven = function isEven() {
         return (this.words[0] & 1) === 0;
@@ -102780,8 +102780,8 @@ var require_bn = __commonJS({
       BN.prototype.isOdd = function isOdd() {
         return (this.words[0] & 1) === 1;
       };
-      BN.prototype.andln = function andln(num12) {
-        return this.words[0] & num12;
+      BN.prototype.andln = function andln(num13) {
+        return this.words[0] & num13;
       };
       BN.prototype.bincn = function bincn(bit) {
         assert(typeof bit === "number");
@@ -102810,8 +102810,8 @@ var require_bn = __commonJS({
       BN.prototype.isZero = function isZero() {
         return this.length === 1 && this.words[0] === 0;
       };
-      BN.prototype.cmpn = function cmpn(num12) {
-        var negative = num12 < 0;
+      BN.prototype.cmpn = function cmpn(num13) {
+        var negative = num13 < 0;
         if (this.negative !== 0 && !negative) return -1;
         if (this.negative === 0 && negative) return 1;
         this.strip();
@@ -102820,29 +102820,29 @@ var require_bn = __commonJS({
           res = 1;
         } else {
           if (negative) {
-            num12 = -num12;
+            num13 = -num13;
           }
-          assert(num12 <= 67108863, "Number is too big");
+          assert(num13 <= 67108863, "Number is too big");
           var w = this.words[0] | 0;
-          res = w === num12 ? 0 : w < num12 ? -1 : 1;
+          res = w === num13 ? 0 : w < num13 ? -1 : 1;
         }
         if (this.negative !== 0) return -res | 0;
         return res;
       };
-      BN.prototype.cmp = function cmp(num12) {
-        if (this.negative !== 0 && num12.negative === 0) return -1;
-        if (this.negative === 0 && num12.negative !== 0) return 1;
-        var res = this.ucmp(num12);
+      BN.prototype.cmp = function cmp(num13) {
+        if (this.negative !== 0 && num13.negative === 0) return -1;
+        if (this.negative === 0 && num13.negative !== 0) return 1;
+        var res = this.ucmp(num13);
         if (this.negative !== 0) return -res | 0;
         return res;
       };
-      BN.prototype.ucmp = function ucmp(num12) {
-        if (this.length > num12.length) return 1;
-        if (this.length < num12.length) return -1;
+      BN.prototype.ucmp = function ucmp(num13) {
+        if (this.length > num13.length) return 1;
+        if (this.length < num13.length) return -1;
         var res = 0;
         for (var i = this.length - 1; i >= 0; i--) {
           var a = this.words[i] | 0;
-          var b = num12.words[i] | 0;
+          var b = num13.words[i] | 0;
           if (a === b) continue;
           if (a < b) {
             res = -1;
@@ -102853,38 +102853,38 @@ var require_bn = __commonJS({
         }
         return res;
       };
-      BN.prototype.gtn = function gtn(num12) {
-        return this.cmpn(num12) === 1;
+      BN.prototype.gtn = function gtn(num13) {
+        return this.cmpn(num13) === 1;
       };
-      BN.prototype.gt = function gt(num12) {
-        return this.cmp(num12) === 1;
+      BN.prototype.gt = function gt(num13) {
+        return this.cmp(num13) === 1;
       };
-      BN.prototype.gten = function gten(num12) {
-        return this.cmpn(num12) >= 0;
+      BN.prototype.gten = function gten(num13) {
+        return this.cmpn(num13) >= 0;
       };
-      BN.prototype.gte = function gte(num12) {
-        return this.cmp(num12) >= 0;
+      BN.prototype.gte = function gte(num13) {
+        return this.cmp(num13) >= 0;
       };
-      BN.prototype.ltn = function ltn(num12) {
-        return this.cmpn(num12) === -1;
+      BN.prototype.ltn = function ltn(num13) {
+        return this.cmpn(num13) === -1;
       };
-      BN.prototype.lt = function lt(num12) {
-        return this.cmp(num12) === -1;
+      BN.prototype.lt = function lt(num13) {
+        return this.cmp(num13) === -1;
       };
-      BN.prototype.lten = function lten(num12) {
-        return this.cmpn(num12) <= 0;
+      BN.prototype.lten = function lten(num13) {
+        return this.cmpn(num13) <= 0;
       };
-      BN.prototype.lte = function lte(num12) {
-        return this.cmp(num12) <= 0;
+      BN.prototype.lte = function lte(num13) {
+        return this.cmp(num13) <= 0;
       };
-      BN.prototype.eqn = function eqn(num12) {
-        return this.cmpn(num12) === 0;
+      BN.prototype.eqn = function eqn(num13) {
+        return this.cmpn(num13) === 0;
       };
-      BN.prototype.eq = function eq(num12) {
-        return this.cmp(num12) === 0;
+      BN.prototype.eq = function eq(num13) {
+        return this.cmp(num13) === 0;
       };
-      BN.red = function red(num12) {
-        return new Red(num12);
+      BN.red = function red(num13) {
+        return new Red(num13);
       };
       BN.prototype.toRed = function toRed(ctx) {
         assert(!this.red, "Already a number in reduction context");
@@ -102903,35 +102903,35 @@ var require_bn = __commonJS({
         assert(!this.red, "Already a number in reduction context");
         return this._forceRed(ctx);
       };
-      BN.prototype.redAdd = function redAdd(num12) {
+      BN.prototype.redAdd = function redAdd(num13) {
         assert(this.red, "redAdd works only with red numbers");
-        return this.red.add(this, num12);
+        return this.red.add(this, num13);
       };
-      BN.prototype.redIAdd = function redIAdd(num12) {
+      BN.prototype.redIAdd = function redIAdd(num13) {
         assert(this.red, "redIAdd works only with red numbers");
-        return this.red.iadd(this, num12);
+        return this.red.iadd(this, num13);
       };
-      BN.prototype.redSub = function redSub(num12) {
+      BN.prototype.redSub = function redSub(num13) {
         assert(this.red, "redSub works only with red numbers");
-        return this.red.sub(this, num12);
+        return this.red.sub(this, num13);
       };
-      BN.prototype.redISub = function redISub(num12) {
+      BN.prototype.redISub = function redISub(num13) {
         assert(this.red, "redISub works only with red numbers");
-        return this.red.isub(this, num12);
+        return this.red.isub(this, num13);
       };
-      BN.prototype.redShl = function redShl(num12) {
+      BN.prototype.redShl = function redShl(num13) {
         assert(this.red, "redShl works only with red numbers");
-        return this.red.shl(this, num12);
+        return this.red.shl(this, num13);
       };
-      BN.prototype.redMul = function redMul(num12) {
+      BN.prototype.redMul = function redMul(num13) {
         assert(this.red, "redMul works only with red numbers");
-        this.red._verify2(this, num12);
-        return this.red.mul(this, num12);
+        this.red._verify2(this, num13);
+        return this.red.mul(this, num13);
       };
-      BN.prototype.redIMul = function redIMul(num12) {
+      BN.prototype.redIMul = function redIMul(num13) {
         assert(this.red, "redMul works only with red numbers");
-        this.red._verify2(this, num12);
-        return this.red.imul(this, num12);
+        this.red._verify2(this, num13);
+        return this.red.imul(this, num13);
       };
       BN.prototype.redSqr = function redSqr() {
         assert(this.red, "redSqr works only with red numbers");
@@ -102958,10 +102958,10 @@ var require_bn = __commonJS({
         this.red._verify1(this);
         return this.red.neg(this);
       };
-      BN.prototype.redPow = function redPow(num12) {
-        assert(this.red && !num12.red, "redPow(normalNum)");
+      BN.prototype.redPow = function redPow(num13) {
+        assert(this.red && !num13.red, "redPow(normalNum)");
         this.red._verify1(this);
-        return this.red.pow(this, num12);
+        return this.red.pow(this, num13);
       };
       var primes = {
         k256: null,
@@ -102981,8 +102981,8 @@ var require_bn = __commonJS({
         tmp.words = new Array(Math.ceil(this.n / 13));
         return tmp;
       };
-      MPrime.prototype.ireduce = function ireduce(num12) {
-        var r = num12;
+      MPrime.prototype.ireduce = function ireduce(num13) {
+        var r = num13;
         var rlen;
         do {
           this.split(r, this.tmp);
@@ -103008,8 +103008,8 @@ var require_bn = __commonJS({
       MPrime.prototype.split = function split2(input, out) {
         input.iushrn(this.n, 0, out);
       };
-      MPrime.prototype.imulK = function imulK(num12) {
-        return num12.imul(this.k);
+      MPrime.prototype.imulK = function imulK(num13) {
+        return num13.imul(this.k);
       };
       function K256() {
         MPrime.call(
@@ -103046,24 +103046,24 @@ var require_bn = __commonJS({
           input.length -= 9;
         }
       };
-      K256.prototype.imulK = function imulK(num12) {
-        num12.words[num12.length] = 0;
-        num12.words[num12.length + 1] = 0;
-        num12.length += 2;
+      K256.prototype.imulK = function imulK(num13) {
+        num13.words[num13.length] = 0;
+        num13.words[num13.length + 1] = 0;
+        num13.length += 2;
         var lo = 0;
-        for (var i = 0; i < num12.length; i++) {
-          var w = num12.words[i] | 0;
+        for (var i = 0; i < num13.length; i++) {
+          var w = num13.words[i] | 0;
           lo += w * 977;
-          num12.words[i] = lo & 67108863;
+          num13.words[i] = lo & 67108863;
           lo = w * 64 + (lo / 67108864 | 0);
         }
-        if (num12.words[num12.length - 1] === 0) {
-          num12.length--;
-          if (num12.words[num12.length - 1] === 0) {
-            num12.length--;
+        if (num13.words[num13.length - 1] === 0) {
+          num13.length--;
+          if (num13.words[num13.length - 1] === 0) {
+            num13.length--;
           }
         }
-        return num12;
+        return num13;
       };
       function P224() {
         MPrime.call(
@@ -103089,19 +103089,19 @@ var require_bn = __commonJS({
         );
       }
       inherits(P25519, MPrime);
-      P25519.prototype.imulK = function imulK(num12) {
+      P25519.prototype.imulK = function imulK(num13) {
         var carry = 0;
-        for (var i = 0; i < num12.length; i++) {
-          var hi = (num12.words[i] | 0) * 19 + carry;
+        for (var i = 0; i < num13.length; i++) {
+          var hi = (num13.words[i] | 0) * 19 + carry;
           var lo = hi & 67108863;
           hi >>>= 26;
-          num12.words[i] = lo;
+          num13.words[i] = lo;
           carry = hi;
         }
         if (carry !== 0) {
-          num12.words[num12.length++] = carry;
+          num13.words[num13.length++] = carry;
         }
-        return num12;
+        return num13;
       };
       BN._prime = function prime(name) {
         if (primes[name]) return primes[name];
@@ -103184,9 +103184,9 @@ var require_bn = __commonJS({
         }
         return res;
       };
-      Red.prototype.shl = function shl(a, num12) {
+      Red.prototype.shl = function shl(a, num13) {
         this._verify1(a);
-        return this.imod(a.ushln(num12));
+        return this.imod(a.ushln(num13));
       };
       Red.prototype.imul = function imul(a, b) {
         this._verify2(a, b);
@@ -103252,9 +103252,9 @@ var require_bn = __commonJS({
           return this.imod(inv);
         }
       };
-      Red.prototype.pow = function pow(a, num12) {
-        if (num12.isZero()) return new BN(1).toRed(this);
-        if (num12.cmpn(1) === 0) return a.clone();
+      Red.prototype.pow = function pow(a, num13) {
+        if (num13.isZero()) return new BN(1).toRed(this);
+        if (num13.cmpn(1) === 0) return a.clone();
         var windowSize = 4;
         var wnd = new Array(1 << windowSize);
         wnd[0] = new BN(1).toRed(this);
@@ -103265,12 +103265,12 @@ var require_bn = __commonJS({
         var res = wnd[0];
         var current = 0;
         var currentLen = 0;
-        var start = num12.bitLength() % 26;
+        var start = num13.bitLength() % 26;
         if (start === 0) {
           start = 26;
         }
-        for (i = num12.length - 1; i >= 0; i--) {
-          var word = num12.words[i];
+        for (i = num13.length - 1; i >= 0; i--) {
+          var word = num13.words[i];
           for (var j = start - 1; j >= 0; j--) {
             var bit = word >> j & 1;
             if (res !== wnd[0]) {
@@ -103292,17 +103292,17 @@ var require_bn = __commonJS({
         }
         return res;
       };
-      Red.prototype.convertTo = function convertTo(num12) {
-        var r = num12.umod(this.m);
-        return r === num12 ? r.clone() : r;
+      Red.prototype.convertTo = function convertTo(num13) {
+        var r = num13.umod(this.m);
+        return r === num13 ? r.clone() : r;
       };
-      Red.prototype.convertFrom = function convertFrom(num12) {
-        var res = num12.clone();
+      Red.prototype.convertFrom = function convertFrom(num13) {
+        var res = num13.clone();
         res.red = null;
         return res;
       };
-      BN.mont = function mont(num12) {
-        return new Mont(num12);
+      BN.mont = function mont(num13) {
+        return new Mont(num13);
       };
       function Mont(m) {
         Red.call(this, m);
@@ -103318,11 +103318,11 @@ var require_bn = __commonJS({
         this.minv = this.r.sub(this.minv);
       }
       inherits(Mont, Red);
-      Mont.prototype.convertTo = function convertTo(num12) {
-        return this.imod(num12.ushln(this.shift));
+      Mont.prototype.convertTo = function convertTo(num13) {
+        return this.imod(num13.ushln(this.shift));
       };
-      Mont.prototype.convertFrom = function convertFrom(num12) {
-        var r = this.imod(num12.mul(this.rinv));
+      Mont.prototype.convertFrom = function convertFrom(num13) {
+        var r = this.imod(num13.mul(this.rinv));
         r.red = null;
         return r;
       };
@@ -103852,16 +103852,16 @@ var require_node2 = __commonJS({
       state.optional = true;
       return this;
     };
-    Node.prototype.explicit = function explicit(num12) {
+    Node.prototype.explicit = function explicit(num13) {
       const state = this._baseState;
       assert(state.explicit === null && state.implicit === null);
-      state.explicit = num12;
+      state.explicit = num13;
       return this;
     };
-    Node.prototype.implicit = function implicit(num12) {
+    Node.prototype.implicit = function implicit(num13) {
       const state = this._baseState;
       assert(state.explicit === null && state.implicit === null);
-      state.implicit = num12;
+      state.implicit = num13;
       return this;
     };
     Node.prototype.obj = function obj() {
@@ -104340,11 +104340,11 @@ var require_der2 = __commonJS({
       }
       return this._createEncoderBuffer(objid);
     };
-    function two(num12) {
-      if (num12 < 10)
-        return "0" + num12;
+    function two(num13) {
+      if (num13 < 10)
+        return "0" + num13;
       else
-        return num12;
+        return num13;
     }
     DERNode.prototype._encodeTime = function encodeTime(time3, tag) {
       let str8;
@@ -104377,43 +104377,43 @@ var require_der2 = __commonJS({
     DERNode.prototype._encodeNull = function encodeNull() {
       return this._createEncoderBuffer("");
     };
-    DERNode.prototype._encodeInt = function encodeInt(num12, values2) {
-      if (typeof num12 === "string") {
+    DERNode.prototype._encodeInt = function encodeInt(num13, values2) {
+      if (typeof num13 === "string") {
         if (!values2)
           return this.reporter.error("String int or enum given, but no values map");
-        if (!values2.hasOwnProperty(num12)) {
-          return this.reporter.error("Values map doesn't contain: " + JSON.stringify(num12));
+        if (!values2.hasOwnProperty(num13)) {
+          return this.reporter.error("Values map doesn't contain: " + JSON.stringify(num13));
         }
-        num12 = values2[num12];
+        num13 = values2[num13];
       }
-      if (typeof num12 !== "number" && !Buffer2.isBuffer(num12)) {
-        const numArray = num12.toArray();
-        if (!num12.sign && numArray[0] & 128) {
+      if (typeof num13 !== "number" && !Buffer2.isBuffer(num13)) {
+        const numArray = num13.toArray();
+        if (!num13.sign && numArray[0] & 128) {
           numArray.unshift(0);
         }
-        num12 = Buffer2.from(numArray);
+        num13 = Buffer2.from(numArray);
       }
-      if (Buffer2.isBuffer(num12)) {
-        let size2 = num12.length;
-        if (num12.length === 0)
+      if (Buffer2.isBuffer(num13)) {
+        let size2 = num13.length;
+        if (num13.length === 0)
           size2++;
         const out2 = Buffer2.alloc(size2);
-        num12.copy(out2);
-        if (num12.length === 0)
+        num13.copy(out2);
+        if (num13.length === 0)
           out2[0] = 0;
         return this._createEncoderBuffer(out2);
       }
-      if (num12 < 128)
-        return this._createEncoderBuffer(num12);
-      if (num12 < 256)
-        return this._createEncoderBuffer([0, num12]);
+      if (num13 < 128)
+        return this._createEncoderBuffer(num13);
+      if (num13 < 256)
+        return this._createEncoderBuffer([0, num13]);
       let size = 1;
-      for (let i = num12; i >= 256; i >>= 8)
+      for (let i = num13; i >= 256; i >>= 8)
         size++;
       const out = new Array(size);
       for (let i = out.length - 1; i >= 0; i--) {
-        out[i] = num12 & 255;
-        num12 >>= 8;
+        out[i] = num13 & 255;
+        num13 >>= 8;
       }
       if (out[0] & 128) {
         out.unshift(0);
@@ -104755,11 +104755,11 @@ var require_der3 = __commonJS({
       if ((len & 128) === 0) {
         return len;
       }
-      const num12 = len & 127;
-      if (num12 > 4)
+      const num13 = len & 127;
+      if (num13 > 4)
         return buf.error("length octect is too long");
       len = 0;
-      for (let i = 0; i < num12; i++) {
+      for (let i = 0; i < num13; i++) {
         len <<= 8;
         const j = buf.readUInt8(fail29);
         if (buf.isError(j))
@@ -106045,24 +106045,24 @@ var require_dist6 = __commonJS({
     var DAY5 = HOUR2 * 24;
     var YEAR = DAY5 * 365.25;
     function parse4(val) {
-      var num12, arr = val.toLowerCase().match(RGX);
-      if (arr != null && (num12 = parseFloat(arr[1]))) {
-        if (arr[3] != null) return num12 * SEC;
-        if (arr[4] != null) return num12 * MIN;
-        if (arr[5] != null) return num12 * HOUR2;
-        if (arr[6] != null) return num12 * DAY5;
-        if (arr[7] != null) return num12 * DAY5 * 7;
-        if (arr[8] != null) return num12 * YEAR;
-        return num12;
+      var num13, arr = val.toLowerCase().match(RGX);
+      if (arr != null && (num13 = parseFloat(arr[1]))) {
+        if (arr[3] != null) return num13 * SEC;
+        if (arr[4] != null) return num13 * MIN;
+        if (arr[5] != null) return num13 * HOUR2;
+        if (arr[6] != null) return num13 * DAY5;
+        if (arr[7] != null) return num13 * DAY5 * 7;
+        if (arr[8] != null) return num13 * YEAR;
+        return num13;
       }
     }
     function fmt2(val, pfx, str8, long) {
-      var num12 = (val | 0) === val ? val : ~~(val + 0.5);
-      return pfx + num12 + (long ? " " + str8 + (num12 != 1 ? "s" : "") : str8[0]);
+      var num13 = (val | 0) === val ? val : ~~(val + 0.5);
+      return pfx + num13 + (long ? " " + str8 + (num13 != 1 ? "s" : "") : str8[0]);
     }
-    function format(num12, long) {
-      var pfx = num12 < 0 ? "-" : "", abs = num12 < 0 ? -num12 : num12;
-      if (abs < SEC) return num12 + (long ? " ms" : "ms");
+    function format(num13, long) {
+      var pfx = num13 < 0 ? "-" : "", abs = num13 < 0 ? -num13 : num13;
+      if (abs < SEC) return num13 + (long ? " ms" : "ms");
       if (abs < MIN) return fmt2(abs / SEC, pfx, "second", long);
       if (abs < HOUR2) return fmt2(abs / MIN, pfx, "minute", long);
       if (abs < DAY5) return fmt2(abs / HOUR2, pfx, "hour", long);
@@ -122946,12 +122946,54 @@ ${TODO}:root:root body :where(.legal){font-size:12px!important;line-height:1.4!i
   }
 });
 
+// packages/api/dist/interfaces/ui/vidrio.js
+var TODO2, A, TARJETAS4, VIDRIO_CSS;
+var init_vidrio = __esm({
+  "packages/api/dist/interfaces/ui/vidrio.js"() {
+    "use strict";
+    TODO2 = "html:not(#a):not(#b):not(#c):root:root body";
+    A = "var(--c-accent)";
+    TARJETAS4 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
+    VIDRIO_CSS = `
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
+    radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
+    radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)}
+${TODO2} ${TARJETAS4}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
+  backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%);
+  border-color:color-mix(in srgb,var(--c-ink) 9%,transparent)!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,${A} 22%,transparent),inset 0 0 0 1px color-mix(in srgb,#000 18%,transparent),0 18px 36px -20px color-mix(in srgb,#000 75%,transparent)!important}
+${TODO2} :is(.card,.pcard) > h2{position:relative;padding-bottom:9px}
+${TODO2} :is(.card,.pcard) > h2::after{content:"";position:absolute;left:0;right:30%;bottom:0;height:1px;
+  background:linear-gradient(90deg,color-mix(in srgb,${A} 85%,transparent),color-mix(in srgb,${A} 25%,transparent) 55%,transparent)}
+${TODO2} .tool-block > :is(h3,h4):first-child{color:color-mix(in srgb,${A} 70%,var(--c-ink))!important}
+${TODO2} .kpi{background-color:color-mix(in srgb,var(--c-surface) 40%,transparent)!important;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--c-ink) 8%,transparent)!important}
+${TODO2} .kpi :where(b,strong,.kv){color:color-mix(in srgb,${A} 35%,var(--c-ink))!important}
+${TODO2} main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:color-mix(in srgb,var(--c-field) 72%,transparent)!important;
+  border-color:color-mix(in srgb,var(--c-ink) 12%,transparent)!important}
+${TODO2} :is(input,select,textarea):focus-visible{border-color:color-mix(in srgb,${A} 70%,transparent)!important;box-shadow:0 0 0 3px color-mix(in srgb,${A} 18%,transparent)!important}
+${TODO2} :is(button,a.btn,.btn).primary:not(.hidden){background-image:linear-gradient(180deg,color-mix(in srgb,${A} 70%,#fff),${A} 52%,color-mix(in srgb,${A} 82%,#000))!important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),0 8px 20px -10px color-mix(in srgb,${A} 75%,transparent)!important}
+${TODO2} :is(button,a.btn,.btn).ghost:not(.hidden){background-color:color-mix(in srgb,var(--c-surface) 35%,transparent)!important;border-color:color-mix(in srgb,var(--c-ink) 16%,transparent)!important}
+${TODO2} :is(button,a.btn,.btn).ghost:not(.hidden):hover{border-color:color-mix(in srgb,${A} 60%,transparent)!important}
+${TODO2} ${TARJETAS4} table th{background-color:color-mix(in srgb,${A} 7%,transparent)!important}
+${TODO2} ${TARJETAS4} table tr:hover td{background-color:color-mix(in srgb,var(--c-ink) 3%,transparent)}
+@media (prefers-reduced-transparency:reduce){
+${TODO2} :is(${TARJETAS4},.kpi){background-color:var(--c-surface)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media print{body::before{display:none}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none!important}}
+`;
+  }
+});
+
 // packages/api/dist/interfaces/ui/theme.js
 var conPaleta, LIGHT_BASE, LIGHT, DARK_BASE, DARK, FONTS, THEME_TOKENS, THEME_COLOR, THEME_COLOR_LIGHT, THEME_COLOR_META;
 var init_theme = __esm({
   "packages/api/dist/interfaces/ui/theme.js"() {
     "use strict";
     init_tipografia();
+    init_vidrio();
     init_negro_ambar();
     conPaleta = (base, p) => base.map((e9) => {
       const m = /^--c-([a-z-]+):/.exec(e9);
@@ -123048,7 +123090,8 @@ ${FUENTES_CSS}
 :root{${LIGHT};${FONTS};--c-r:12px;--c-r-sm:10px;--c-pill:999px}
 @media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){${DARK}}}
 :root[data-tema="oscuro"]{${DARK}}
-${ESCALA_CSS}`;
+${ESCALA_CSS}
+${VIDRIO_CSS}`;
     THEME_COLOR = "#2a2b2e";
     THEME_COLOR_LIGHT = "#e6e7ea";
     THEME_COLOR_META = `<meta name="theme-color" media="(prefers-color-scheme: light)" content="${THEME_COLOR_LIGHT}"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="${THEME_COLOR}">`;
@@ -131691,9 +131734,9 @@ var require_bit_buffer = __commonJS({
         const bufIndex = Math.floor(index / 8);
         return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) === 1;
       },
-      put: function(num12, length) {
+      put: function(num13, length) {
         for (let i = 0; i < length; i++) {
-          this.putBit((num12 >>> length - i - 1 & 1) === 1);
+          this.putBit((num13 >>> length - i - 1 & 1) === 1);
         }
       },
       getLengthInBits: function() {
@@ -138811,8 +138854,8 @@ function toRow2(row2) {
     userRole: str2(row2.userRole),
     plan: String(row2.plan),
     status: String(row2.status),
-    months: num8(row2.months),
-    amountUsd: num8(row2.amountUsd),
+    months: num9(row2.months),
+    amountUsd: num9(row2.amountUsd),
     method: str2(row2.method),
     reference: str2(row2.reference),
     notes: str2(row2.notes),
@@ -138822,22 +138865,22 @@ function toRow2(row2) {
     decisionReason: str2(row2.decisionReason),
     createdAt: row2.createdAt,
     period: str2(row2.period),
-    units: num8(row2.units),
-    subtotalUsd: num8(row2.subtotalUsd),
-    ivaUsd: num8(row2.ivaUsd),
+    units: num9(row2.units),
+    subtotalUsd: num9(row2.subtotalUsd),
+    ivaUsd: num9(row2.ivaUsd),
     invoiceNumber: str2(row2.invoiceNumber),
     source: str2(row2.source),
     reportedAt: row2.reportedAt ?? null
   };
 }
-var PAGE_SIZE5, str2, num8, SELECT, MysqlPlanStore;
+var PAGE_SIZE5, str2, num9, SELECT, MysqlPlanStore;
 var init_plan_store = __esm({
   "packages/api/dist/infrastructure/plans/plan-store.js"() {
     "use strict";
     init_plans();
     PAGE_SIZE5 = 25;
     str2 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
-    num8 = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
+    num9 = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     SELECT = "SELECT s.*, s.expiresAt AS endsAt, u.name AS userName, u.role AS userRole FROM `Subscription` s JOIN `User` u ON u.id = s.userId";
     MysqlPlanStore = class {
       connect;
@@ -139019,13 +139062,13 @@ function revenueCsv(report, planLabel) {
   return `\uFEFF${[head.join(";"), ...lines].join("\r\n")}\r
 `;
 }
-var num9, str3, MysqlBillingStore;
+var num10, str3, MysqlBillingStore;
 var init_billing_store = __esm({
   "packages/api/dist/infrastructure/plans/billing-store.js"() {
     "use strict";
     init_catalog_store();
     init_subscription_chat();
-    num9 = (v) => v === null || v === void 0 ? null : Number(v);
+    num10 = (v) => v === null || v === void 0 ? null : Number(v);
     str3 = (v) => v === null || v === void 0 ? null : String(v);
     MysqlBillingStore = class {
       connect;
@@ -139087,11 +139130,11 @@ var init_billing_store = __esm({
             plan: String(r.plan),
             status: String(r.status),
             period: str3(r.period),
-            units: num9(r.units),
-            months: num9(r.months),
-            subtotalUsd: num9(r.subtotalUsd),
-            ivaUsd: num9(r.ivaUsd),
-            amountUsd: num9(r.amountUsd),
+            units: num10(r.units),
+            months: num10(r.months),
+            subtotalUsd: num10(r.subtotalUsd),
+            ivaUsd: num10(r.ivaUsd),
+            amountUsd: num10(r.amountUsd),
             method: str3(r.method),
             reference: str3(r.reference),
             notes: str3(r.notes),
@@ -143953,10 +143996,10 @@ var require_generateId = __commonJS({
       return HEX[255 * random() | 0] + HEX[255 * random() | 0] + HEX[255 * random() | 0] + HEX[255 * random() | 0] + HEX[255 * random() | 0] + HEX[255 * random() | 0] + HEX[255 * random() | 0];
     }
     module.exports.generateId = (function generateIdFn() {
-      let num12 = 0;
+      let num13 = 0;
       let str8 = seed();
       return function generateId() {
-        return num12 === 255 ? (str8 = seed()) + HEX[num12 = 0] : str8 + HEX[++num12];
+        return num13 === 255 ? (str8 = seed()) + HEX[num13 = 0] : str8 + HEX[++num13];
       };
     })();
   }
@@ -147709,15 +147752,15 @@ var init_component_import2 = __esm({
 });
 
 // packages/api/dist/infrastructure/admin/metrics-store.js
-var DAY4, num10, counts, MISSING15, MysqlMetricsStore;
+var DAY4, num11, counts, MISSING15, MysqlMetricsStore;
 var init_metrics_store = __esm({
   "packages/api/dist/infrastructure/admin/metrics-store.js"() {
     "use strict";
     init_apply();
     init_workflow();
     DAY4 = 864e5;
-    num10 = (value2) => Number(value2 ?? 0) || 0;
-    counts = (r) => ({ total: num10(r?.total), last7: num10(r?.last7), last30: num10(r?.last30) });
+    num11 = (value2) => Number(value2 ?? 0) || 0;
+    counts = (r) => ({ total: num11(r?.total), last7: num11(r?.last7), last30: num11(r?.last30) });
     MISSING15 = /* @__PURE__ */ new Set(["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"]);
     MysqlMetricsStore = class {
       connect;
@@ -147744,20 +147787,20 @@ var init_metrics_store = __esm({
           const requests = await part(async () => counts((await rows81("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `LocalRequest`", [d7, d30]))[0]));
           const appointments = await part(async () => {
             const total = counts((await rows81("SELECT COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30 FROM `Appointment`", [d7, d30]))[0]);
-            const byStatus = Object.fromEntries((await rows81("SELECT status, COUNT(*) AS n FROM `Appointment` GROUP BY status")).map((r) => [String(r.status), num10(r.n)]));
+            const byStatus = Object.fromEntries((await rows81("SELECT status, COUNT(*) AS n FROM `Appointment` GROUP BY status")).map((r) => [String(r.status), num11(r.n)]));
             return { ...total, byStatus };
           });
           const orders = await part(async () => {
             const [open2] = await rows81("SELECT COUNT(*) AS n FROM `WorkOrder` WHERE status IN (?)", [OPEN_STATUSES]);
             const closed = counts((await rows81("SELECT COUNT(*) AS total, COALESCE(SUM(closedAt >= ?), 0) AS last7, COALESCE(SUM(closedAt >= ?), 0) AS last30 FROM `WorkOrder` WHERE status = 'cerrada'", [d7, d30]))[0]);
-            return { open: num10(open2?.n), closed };
+            return { open: num11(open2?.n), closed };
           });
           const shopResponse = await part(async () => {
             const base = "SELECT AVG(TIMESTAMPDIFF(MINUTE, r.createdAt, o.createdAt)) AS avgMin, COUNT(*) AS n FROM `LocalOffer` o JOIN `LocalRequest` r ON r.id = o.requestId WHERE r.kind = 'servicio' AND o.priceUsd IS NOT NULL AND o.createdAt >= r.createdAt";
-            const hours2 = (r) => ({ avgHours: r && r.avgMin !== null && r.avgMin !== void 0 && num10(r.n) > 0 ? Math.round(num10(r.avgMin) / 6) / 10 : null, samples: num10(r?.n) });
+            const hours2 = (r) => ({ avgHours: r && r.avgMin !== null && r.avgMin !== void 0 && num11(r.n) > 0 ? Math.round(num11(r.avgMin) / 6) / 10 : null, samples: num11(r?.n) });
             return { overall: hours2((await rows81(base))[0]), last30: hours2((await rows81(`${base} AND o.createdAt >= ?`, [d30]))[0]) };
           });
-          const claimsOpen = await part(async () => num10((await rows81("SELECT COUNT(*) AS n FROM `WorkOrderClaim` WHERE status IN ('abierto','respondido','en_admin')"))[0]?.n));
+          const claimsOpen = await part(async () => num11((await rows81("SELECT COUNT(*) AS n FROM `WorkOrderClaim` WHERE status IN ('abierto','respondido','en_admin')"))[0]?.n));
           const signupFunnel = await part(async () => {
             const window3 = "COUNT(*) AS total, COALESCE(SUM(createdAt >= ?), 0) AS last7, COALESCE(SUM(createdAt >= ?), 0) AS last30";
             const visits = counts((await rows81(`SELECT ${window3} FROM \`Visit\``, [d7, d30]))[0]);
@@ -154492,12 +154535,12 @@ function toQuote(r) {
     storeUserId: String(r.storeUserId),
     storePhone: String(r.storePhone),
     status: String(r.status),
-    unitPrice: num11(r.unitPrice),
+    unitPrice: num12(r.unitPrice),
     brand: text19(r.brand),
     availability: text19(r.availability),
-    warrantyDays: num11(r.warrantyDays),
+    warrantyDays: num12(r.warrantyDays),
     deliveryTime: text19(r.deliveryTime),
-    validDays: num11(r.validDays),
+    validDays: num12(r.validDays),
     notes: text19(r.notes),
     lossReason: text19(r.lossReason),
     respondedAt: r.respondedAt ?? null
@@ -154523,12 +154566,12 @@ function toOrder(r) {
     requesterId: String(r.requesterId),
     requesterName: String(r.requesterName),
     requesterPhone: String(r.requesterPhone),
-    unitPrice: num11(r.unitPrice),
+    unitPrice: num12(r.unitPrice),
     brand: text19(r.brand),
     deliveryTime: text19(r.deliveryTime)
   };
 }
-var PAGE_SIZE10, SELECT_REQUESTS3, SELECT_QUOTES, SELECT_ORDERS, LIST_OPEN, LIST_ORDERED, LIST_ALL2, text19, num11, label5, MysqlQuoteStore;
+var PAGE_SIZE10, SELECT_REQUESTS3, SELECT_QUOTES, SELECT_ORDERS, LIST_OPEN, LIST_ORDERED, LIST_ALL2, text19, num12, label5, MysqlQuoteStore;
 var init_quote_store = __esm({
   "packages/api/dist/infrastructure/quotes/quote-store.js"() {
     "use strict";
@@ -154542,7 +154585,7 @@ var init_quote_store = __esm({
     LIST_ORDERED = `${SELECT_REQUESTS3} WHERE q.status = 'con_pedido' ORDER BY q.createdAt DESC LIMIT ? OFFSET ?`;
     LIST_ALL2 = `${SELECT_REQUESTS3} ORDER BY q.createdAt DESC LIMIT ? OFFSET ?`;
     text19 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
-    num11 = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
+    num12 = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     label5 = (r) => {
       const parts = [r.make, r.model, r.year].filter((v) => v !== null && v !== void 0 && v !== "");
       return parts.length > 0 ? parts.join(" ") : null;
@@ -160438,6 +160481,75 @@ function shopAgentCard(d){
 
 // packages/api/dist/interfaces/shop-tools-panel-script.js
 var SHOP_TOOLS_STYLES = `
+/* Cotizador y seguimiento en la bah\xEDa */
+#panel .seg{display:grid;gap:4px;margin-top:6px}
+#panel .seg progress{width:100%;height:6px;accent-color:var(--c-accent)}
+#panel .imprevisto{margin-top:4px}
+#panel .imprevisto > summary{cursor:pointer;color:var(--c-accent);font-size:13px}
+
+/* Textura del panel: lo com\xFAn (fondo con brillo dorado, tarjetas transl\xFAcidas, l\xEDneas doradas, botones) est\xE1 en ui/vidrio.ts y
+   llega a todas las p\xE1ginas. Aqu\xED queda solo lo propio del panel: el men\xFA lateral y la franja del supervisor. */
+html:not(#a):not(#b):not(#c):root:root body #accountMenu{background-color:color-mix(in srgb,var(--c-surface) 62%,transparent)!important;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-right:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-line))!important}
+html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 85%)!important}
+html:not(#a):not(#b):not(#c):root:root body #panel #supervisor-franja [role=status]{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* Diagrama BPMN 2.0 del mapa del proceso */
+#panel .bp-marco{overflow-x:auto;border:1px solid var(--c-line);border-radius:10px;background:var(--c-sunk);padding:6px;margin-top:8px}
+.bpmn{display:block;font-family:var(--c-font)}
+.bpmn .bp-pool{fill:none;stroke:var(--c-ink);stroke-width:1.2}
+.bpmn .bp-carril{fill:none;stroke:var(--c-line);stroke-width:1}
+.bpmn .bp-pooltxt{fill:var(--c-ink);font-size:12px}
+.bpmn .bp-carriltxt{fill:var(--c-muted);font-size:11px}
+.bpmn .bp-txt{fill:var(--c-ink);font-size:10.5px}
+.bpmn .bp-etq,.bpmn .bp-etq-nodo{fill:var(--c-muted);font-size:10px}
+.bpmn .bp-tarea{fill:var(--c-card,var(--c-bg));stroke:var(--c-ink);stroke-width:1.3}
+.bpmn .bp-tarea.bp-atasco{stroke:var(--c-bad,#c0392b);stroke-width:2.4}
+.bpmn .bp-compuerta{fill:var(--c-card,var(--c-bg));stroke:var(--c-ink);stroke-width:1.3}
+.bpmn .bp-x{stroke:var(--c-ink);stroke-width:2;fill:none}
+.bpmn .bp-inicio{fill:var(--c-card,var(--c-bg));stroke:var(--c-ok,#2e8b57);stroke-width:1.6}
+.bpmn .bp-fin{fill:var(--c-card,var(--c-bg));stroke:var(--c-bad,#c0392b);stroke-width:3.2}
+.bpmn .bp-sobre{fill:none;stroke:var(--c-ink);stroke-width:1.1}
+.bpmn .bp-flujo{fill:none;stroke:var(--c-ink);stroke-width:1.3}
+.bpmn .bp-msg{fill:none;stroke:var(--c-muted);stroke-width:1.2;stroke-dasharray:5 4}
+.bpmn .bp-punta{fill:var(--c-ink)}
+.bpmn .bp-punta-msg{fill:var(--c-card,var(--c-bg));stroke:var(--c-muted);stroke-width:1.2}
+.bpmn .bp-cifra{fill:var(--c-accent)}
+.bpmn .bp-cifra-mal{fill:var(--c-bad,#c0392b)}
+.bpmn .bp-cifratxt{fill:#111;font-size:11px}
+.bpmn .bp-ir{cursor:pointer}
+.bpmn .bp-ir:hover .bp-tarea,.bpmn .bp-ir:focus .bp-tarea{stroke:var(--c-accent);stroke-width:2.4}
+.bpmn .bp-ir:focus{outline:none}
+
+/* Panel compacto (19/12/2026, pedido de Pedro: \xABreducir\xEDa los espacios y tama\xF1os de todo\xBB). Solo dentro del panel y su men\xFA:
+   menos relleno y separaci\xF3n, campos y botones m\xE1s bajos, cifras m\xE1s chicas. Texto 14 px y notas 12,5 px para seguir legible;
+   en el tel\xE9fono los campos siguen a 16 px (con menos el iPhone acerca la pantalla) y los toques miden al menos 40 px. */
+html:not(#a):not(#b):not(#c):root:root body #panel :where(p,li,dd,dt,td,th,label,summary,blockquote,button,.btn,a.btn){font-size:14px!important;line-height:1.45!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :where(small,.small,.muted,.hint,.note,.sub,.detail,.line small,.kv small,figcaption,.kh,.kpi span){font-size:12.5px!important;line-height:1.4!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :where(h3,h4){font-size:14.5px!important;line-height:1.3!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .pcard > h2{font-size:18px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .pcard > h2 small{font-size:12.5px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .pcard{padding:12px!important;gap:10px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .tool-block{padding:8px 14px 14px!important;margin:8px 0 10px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :where(input:not([type=checkbox]):not([type=radio]),select){min-height:38px!important;height:38px;padding:6px 10px!important;font-size:14px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel textarea{padding:6px 10px!important;font-size:14px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden){min-height:36px!important;padding:7px 14px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel label{margin-top:8px!important;margin-bottom:2px!important;gap:3px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :where(.ev-campos,.ev-texto,.acciones,.ev-barra){gap:8px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .kpis{gap:6px!important;margin-top:10px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .kpi{padding:8px 10px!important;gap:2px!important;border-radius:10px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .kpi :where(b,strong,.kv){font-size:19px!important;line-height:1.2!important}
+html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link{min-height:34px!important;font-size:13.5px!important}
+html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link.sub{min-height:30px!important;font-size:13px!important}
+@media (max-width:640px){
+html:not(#a):not(#b):not(#c):root:root body #panel :where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-height:40px!important;height:auto}
+html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden){min-height:40px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .pcard{padding:10px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel .tool-block{padding:8px 10px 12px!important}
+}
+#panel .resumen p{margin:0 0 6px}#panel .resumen ul{margin:0 0 6px;padding-left:18px}#panel .resumen h4{margin:8px 0 4px}#panel .resumen > :last-child{margin-bottom:0}
+
 .ev-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ev-nav{display:flex;flex-wrap:wrap;gap:6px}.ev-nav button{border:1px solid var(--c-line);background:var(--c-surface);border-radius:16px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer;color:var(--c-ink)}
 .ev-nav button[aria-current="true"]{border-color:var(--c-accent);color:var(--c-accent);font-weight:600}
@@ -160479,7 +160591,7 @@ var SHOP_TOOLS_STYLES = `
 .tool-block{border-top:1px solid var(--c-line);padding-top:10px;margin-top:10px}.tool-block>h3{font:600 15px/1.3 var(--c-font);margin:0 0 6px}
 .ev-tabla{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.ev-tabla th,.ev-tabla td{border-bottom:1px solid var(--c-line);padding:6px;text-align:right}.ev-tabla th:first-child,.ev-tabla td:first-child{text-align:left}.ev-tabla input,.ev-tabla select{width:100%;min-width:60px}
 .ev-scroll{overflow-x:auto}.acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.lista{margin:6px 0 0;padding-left:20px}.etapa{font-size:12px;color:var(--c-muted)}
-.resumen{white-space:pre-wrap;background:var(--c-sunk);border-radius:10px;padding:12px;margin-top:10px}.col.toca{border-color:var(--c-accent)}.espera{color:var(--c-warn, #9a6200)}.error{color:var(--c-bad)}
+.resumen{white-space:normal;background:var(--c-sunk);border-radius:10px;padding:12px;margin-top:10px}.col.toca{border-color:var(--c-accent)}.espera{color:var(--c-warn, #9a6200)}.error{color:var(--c-bad)}
 .cifra{font-size:22px;font-weight:700}
 @media (min-width:900px){body.pilot-menu #evaluacion .ev-nav,body.pilot-menu #operacion-taller .ev-nav{display:none}}
 `;
@@ -160577,9 +160689,24 @@ function evSeccionPanel() {
   ];
 }
 
+// El texto de la IA llega con formato de chat (**negritas**, vi\xF1etas, # t\xEDtulos): se pinta como p\xE1rrafos y listas, sin asteriscos.
+function textoIA(t) {
+  const out = []; let lista = null;
+  String(t || '').split(String.fromCharCode(10)).forEach(linea => {
+    let l = linea.trim().split('**').join('').split('__').join('');
+    if (!l) { lista = null; return; }
+    const vineta = l.startsWith('- ') || l.startsWith('* ') || l.startsWith('\u2022 ');
+    if (vineta) { if (!lista) { lista = h('ul', { class: 'lista' }); out.push(lista); } lista.append(h('li', { text: l.slice(2).trim() })); return; }
+    lista = null;
+    if (l.startsWith('#')) { out.push(h('h4', { text: l.replace(/^#+ */, '') })); return; }
+    out.push(h('p', { text: l }));
+  });
+  return out;
+}
+
 function botonIA(tema, texto) {
   const salida = h('div', { class: 'resumen', hidden: true });
-  const b = boton(texto, ev2 => { const x = ev2.currentTarget; x.disabled = true; salida.hidden = false; salida.textContent = 'Un momento\u2026'; pedirIA(tema).then(r => { salida.textContent = r.texto; }).catch(err => { salida.textContent = err.message; }).finally(() => { x.disabled = false; }); });
+  const b = boton(texto, ev2 => { const x = ev2.currentTarget; x.disabled = true; salida.hidden = false; salida.textContent = 'Un momento\u2026'; pedirIA(tema).then(r => { salida.replaceChildren(...textoIA(r.texto)); }).catch(err => { salida.textContent = err.message; }).finally(() => { x.disabled = false; }); });
   return h('span', {}, b, salida);
 }
 
@@ -160730,7 +160857,7 @@ function renderEvaluacion(main) {
   const secciones = [['panel', 'Panel']].concat(evPasos.map(p => [p.id, p.id])).concat([['plan', 'Plan general'], ['asesor', 'Revisi\xF3n del asesor']]);
   const nav = h('nav', { class: 'ev-nav', 'aria-label': 'Pasos de la evaluaci\xF3n' }, secciones.map(([id, t]) => h('button', { type: 'button', 'aria-current': evSeccion === id ? 'true' : 'false', title: id === 'panel' || id === 'plan' || id === 'asesor' ? t : (evPasos.find(p => p.id === id) || {}).titulo, onclick: () => { evSeccion = id; renderEvaluacion(main); } }, t)));
   const archivo = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onchange: e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => cargarCopia(t)).then(aplicar).catch(err => showResult(err.message || 'No se pudo leer la copia.')); } });
-  const barra = tarjeta('Evaluaci\xF3n de la operaci\xF3n actual', h('p', { text: '\xBFTu taller es rentable? \xBFFue bien dise\xF1ado antes de abrir? Cada paso compara c\xF3mo est\xE1 hoy con c\xF3mo debi\xF3 dise\xF1arse. Todo se guarda en la cuenta del taller.' }),
+  const barra = tarjeta('Optimizar el taller', h('p', { text: '\xBFTu taller es rentable? \xBFFue bien dise\xF1ado antes de abrir? Cada paso compara c\xF3mo est\xE1 hoy con c\xF3mo debi\xF3 dise\xF1arse. Todo se guarda en la cuenta del taller.' }),
     h('div', { class: 'ev-barra' },
       boton('Restablecer al ejemplo', () => { if (confirm('\xBFCargar el ejemplo? Se reemplaza lo que escribiste en esta pesta\xF1a.')) pedir('/pilot/tools/evaluacion', { accion: 'ejemplo' }).then(aplicar).catch(err => showResult(err.message)); }),
       boton('Limpiar esta pesta\xF1a', () => { if (confirm('\xBFEmpezar en blanco? Se borra lo que escribiste en esta pesta\xF1a.')) pedir('/pilot/tools/evaluacion', { accion: 'limpiar' }).then(aplicar).catch(err => showResult(err.message)); }),
@@ -160793,11 +160920,148 @@ function opSupervisor() {
   ];
 }
 
+// Mapa del proceso en BPMN 2.0 (19/12/2026, pedido de Pedro, como la gu\xEDa de referencia): un pool \xABTaller\xBB con un carril por puesto,
+// Cliente y Proveedor de repuestos como pools externos, compuertas, flujo de secuencia y flujo de mensajes. Cada tarea abre su herramienta.
+const BPMN_CARRILES = [['dueno', 'Due\xF1o'], ['asesor', 'Asesor de servicio'], ['tecnico', 'T\xE9cnico'], ['jefe', 'Jefe de taller'], ['almacen', 'Repuestos'], ['caja', 'Caja']];
+const BPMN_PASOS = [
+  { id: 'p0', t: 'inicioMsg', n: 'Llega el cliente o pide cita', c: 'asesor', x: 0, etapa: 'Cita' },
+  { id: 'p1', t: 'tarea', n: 'Recepci\xF3n e inspecci\xF3n con fotos', c: 'asesor', x: 1, ir: 'bahias', etapa: 'Recepci\xF3n y diagn\xF3stico' },
+  { id: 'p2', t: 'tarea', n: 'Asignar bah\xEDa y t\xE9cnico', c: 'jefe', x: 2, ir: 'bahias' },
+  { id: 'p3', t: 'tarea', n: 'Diagn\xF3stico asistido', c: 'tecnico', x: 3, ir: 'diagnostico' },
+  { id: 'p4', t: 'tarea', n: 'Cotizar y presupuestar', c: 'asesor', x: 4, ir: 'cotizador', etapa: 'Presupuesto y aprobaci\xF3n' },
+  { id: 'p5', t: 'compuerta', n: '\xBFAprueba?', c: 'asesor', x: 5 },
+  { id: 'p6', t: 'fin', n: 'Retira sin reparar', c: 'asesor', x: 6 },
+  { id: 'p7', t: 'compuerta', n: '\xBFHay repuestos?', c: 'almacen', x: 6 },
+  { id: 'p8', t: 'tarea', n: 'Pedir repuestos', c: 'almacen', x: 7, ir: 'repuestos', etapa: 'Esperando repuesto' },
+  { id: 'p9', t: 'tarea', n: 'Reparar con cron\xF3metro', c: 'tecnico', x: 8, ir: 'taller', etapa: 'Ejecuci\xF3n' },
+  { id: 'p10', t: 'tarea', n: 'Control de calidad', c: 'jefe', x: 9, ir: 'calidad', etapa: 'Control de calidad' },
+  { id: 'p11', t: 'compuerta', n: '\xBFPasa calidad?', c: 'jefe', x: 10 },
+  { id: 'p12', t: 'tarea', n: 'Cobrar y facturar', c: 'caja', x: 11, ir: 'caja', etapa: 'Entrega y cobro' },
+  { id: 'p13', t: 'tarea', n: 'Entregar el veh\xEDculo', c: 'asesor', x: 12, ir: 'flotas' },
+  { id: 'p14', t: 'tarea', n: 'Posventa y recordatorio', c: 'asesor', x: 13, ir: 'clientes' },
+  { id: 'p15', t: 'tarea', n: 'Real contra plan', c: 'dueno', x: 14, ir: 'realplan' },
+  { id: 'p16', t: 'fin', n: 'Ciclo cerrado: vuelve a mejorar', c: 'dueno', x: 15 },
+];
+const BPMN_FLUJOS = [['p0', 'p1'], ['p1', 'p2'], ['p2', 'p3'], ['p3', 'p4'], ['p4', 'p5'], ['p5', 'p6', 'No'], ['p5', 'p7', 'S\xED'], ['p7', 'p8', 'No'], ['p7', 'p9', 'S\xED'], ['p8', 'p9'], ['p9', 'p10'], ['p10', 'p11'], ['p11', 'p9', 'No: reproceso'], ['p11', 'p12', 'S\xED'], ['p12', 'p13'], ['p13', 'p14'], ['p14', 'p15'], ['p15', 'p16']];
+const BPMN_MENSAJES = [['cliente', 'p0', 'Pide cita'], ['p4', 'cliente', 'Presupuesto'], ['cliente', 'p5', 'Aprobaci\xF3n'], ['p8', 'proveedor', 'Orden de compra'], ['proveedor', 'p9', 'Repuestos y factura'], ['p13', 'cliente', 'Veh\xEDculo y comprobante'], ['p14', 'cliente', 'Recordatorio']];
+const BPMN_G = { etiqueta: 110, col: 118, x0: 130, externo: 56, hueco: 16, carril: 86, tw: 100, th: 54, r: 16, d: 21 };
+function bpmnGeo() {
+  const G = BPMN_G; const yTaller = G.externo + G.hueco; const alto = yTaller + BPMN_CARRILES.length * G.carril;
+  const ancho = G.x0 + 16 * G.col + 10;
+  const fila = c => BPMN_CARRILES.findIndex(l => l[0] === c);
+  const nodos = {};
+  BPMN_PASOS.forEach(p => {
+    const cx = G.x0 + p.x * G.col + G.tw / 2; const cy = yTaller + fila(p.c) * G.carril + G.carril / 2;
+    const w = p.t === 'tarea' ? G.tw : p.t === 'compuerta' ? G.d * 2 : G.r * 2; const hh = p.t === 'tarea' ? G.th : w;
+    nodos[p.id] = Object.assign({}, p, { cx, cy, w, h: hh, izq: cx - w / 2, der: cx + w / 2, arr: cy - hh / 2, aba: cy + hh / 2 });
+  });
+  return { ancho, alto: alto + G.hueco + G.externo, yTaller, altoTaller: BPMN_CARRILES.length * G.carril, yProv: alto + G.hueco, nodos };
+}
+function bpmnRuta(g, a, b) {
+  const A = g.nodos[a], B = g.nodos[b];
+  if (B.cx < A.cx) { const y = Math.min(A.arr, B.arr) - 14; return [[A.cx, A.arr], [A.cx, y], [B.cx, y], [B.cx, B.arr]]; }
+  if (Math.abs(A.cy - B.cy) < 1) return [[A.der, A.cy], [B.izq, B.cy]];
+  if (A.t === 'compuerta') { return B.cy > A.cy ? [[A.cx, A.aba], [A.cx, B.cy], [B.izq, B.cy]] : [[A.cx, A.arr], [A.cx, B.cy], [B.izq, B.cy]]; }
+  const m = Math.round((A.der + B.izq) / 2); return [[A.der, A.cy], [m, A.cy], [m, B.cy], [B.izq, B.cy]];
+}
+function bpmnMensaje(g, de, a) {
+  const G = BPMN_G; const nodo = g.nodos[de] || g.nodos[a]; const x = nodo.cx + (de === 'cliente' || de === 'proveedor' ? -14 : 14);
+  const yCli = G.externo, yPro = g.yProv;
+  if (de === 'cliente') return [[x, yCli], [x, nodo.arr]];
+  if (a === 'cliente') return [[x, nodo.arr], [x, yCli]];
+  if (de === 'proveedor') return [[x, yPro], [x, nodo.aba]];
+  return [[x, nodo.aba], [x, yPro]];
+}
+function bpmnEsc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+// BPMN 2.0 XML (con su diagrama BPMNDI) para abrirlo en Camunda Modeler, bpmn.io u otra herramienta BPMN.
+function bpmnXML() {
+  const g = bpmnGeo(); const G = BPMN_G; const L = []; const nl = String.fromCharCode(10); const add = s => L.push(s);
+  const tipo = { inicioMsg: 'startEvent', tarea: 'userTask', compuerta: 'exclusiveGateway', fin: 'endEvent' };
+  add('<?xml version="1.0" encoding="UTF-8"?>');
+  add('<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Def_Taller" targetNamespace="https://automantpro.app/bpmn/taller">');
+  add('  <bpmn:collaboration id="Colab_Taller">');
+  add('    <bpmn:participant id="Part_Cliente" name="Cliente (due\xF1o del veh\xEDculo)" />');
+  add('    <bpmn:participant id="Part_Taller" name="Taller" processRef="Proc_Taller" />');
+  add('    <bpmn:participant id="Part_Proveedor" name="Proveedor de repuestos" />');
+  BPMN_MENSAJES.forEach((m, i) => { const ref = v => v === 'cliente' ? 'Part_Cliente' : v === 'proveedor' ? 'Part_Proveedor' : v; add('    <bpmn:messageFlow id="Msg_' + i + '" name="' + bpmnEsc(m[2]) + '" sourceRef="' + ref(m[0]) + '" targetRef="' + ref(m[1]) + '" />'); });
+  add('  </bpmn:collaboration>');
+  add('  <bpmn:process id="Proc_Taller" name="Ciclo operativo del taller" isExecutable="false">');
+  add('    <bpmn:laneSet id="Carriles">');
+  BPMN_CARRILES.forEach(([id, n]) => { add('      <bpmn:lane id="Lane_' + id + '" name="' + bpmnEsc(n) + '">'); BPMN_PASOS.filter(p => p.c === id).forEach(p => add('        <bpmn:flowNodeRef>' + p.id + '</bpmn:flowNodeRef>')); add('      </bpmn:lane>'); });
+  add('    </bpmn:laneSet>');
+  BPMN_PASOS.forEach(p => { const t = tipo[p.t]; add('    <bpmn:' + t + ' id="' + p.id + '" name="' + bpmnEsc(p.n) + '"' + (p.t === 'inicioMsg' ? '><bpmn:messageEventDefinition id="' + p.id + '_msg" /></bpmn:' + t + '>' : ' />')); });
+  BPMN_FLUJOS.forEach((f, i) => add('    <bpmn:sequenceFlow id="Flujo_' + i + '"' + (f[2] ? ' name="' + bpmnEsc(f[2]) + '"' : '') + ' sourceRef="' + f[0] + '" targetRef="' + f[1] + '" />'));
+  add('  </bpmn:process>');
+  add('  <bpmndi:BPMNDiagram id="Diag_Taller"><bpmndi:BPMNPlane id="Plano_Taller" bpmnElement="Colab_Taller">');
+  const caja = (id, el, x, y, w, hh, extra) => add('    <bpmndi:BPMNShape id="' + id + '" bpmnElement="' + el + '"' + (extra || '') + '><dc:Bounds x="' + Math.round(x) + '" y="' + Math.round(y) + '" width="' + Math.round(w) + '" height="' + Math.round(hh) + '" /></bpmndi:BPMNShape>');
+  caja('S_Cliente', 'Part_Cliente', 0, 0, g.ancho, G.externo, ' isHorizontal="true"');
+  caja('S_Taller', 'Part_Taller', 0, g.yTaller, g.ancho, g.altoTaller, ' isHorizontal="true"');
+  caja('S_Proveedor', 'Part_Proveedor', 0, g.yProv, g.ancho, G.externo, ' isHorizontal="true"');
+  BPMN_CARRILES.forEach(([id], i) => caja('S_Lane_' + id, 'Lane_' + id, 30, g.yTaller + i * G.carril, g.ancho - 30, G.carril, ' isHorizontal="true"'));
+  Object.values(g.nodos).forEach(n => caja('S_' + n.id, n.id, n.izq, n.arr, n.w, n.h, n.t === 'compuerta' ? ' isMarkerVisible="true"' : ''));
+  const arista = (id, el, pts) => add('    <bpmndi:BPMNEdge id="' + id + '" bpmnElement="' + el + '">' + pts.map(p => '<di:waypoint x="' + Math.round(p[0]) + '" y="' + Math.round(p[1]) + '" />').join('') + '</bpmndi:BPMNEdge>');
+  BPMN_FLUJOS.forEach((f, i) => arista('E_Flujo_' + i, 'Flujo_' + i, bpmnRuta(g, f[0], f[1])));
+  BPMN_MENSAJES.forEach((m, i) => arista('E_Msg_' + i, 'Msg_' + i, bpmnMensaje(g, m[0], m[1])));
+  add('  </bpmndi:BPMNPlane></bpmndi:BPMNDiagram>');
+  add('</bpmn:definitions>');
+  return L.join(nl);
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, ...kids) { const n = document.createElementNS(SVGNS, tag); Object.entries(attrs || {}).forEach(([k, v]) => { if (v !== null && v !== undefined) n.setAttribute(k, String(v)); }); kids.flat().forEach(k => { if (k === null || k === undefined) return; n.append(typeof k === 'string' ? document.createTextNode(k) : k); }); return n; }
+function bpmnLineas(t, max) { const out = []; let cur = ''; String(t).split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > max && cur) { out.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }); if (cur) out.push(cur); return out.slice(0, 3); }
+function bpmnTexto(x, y, t, max, clase) { const ls = bpmnLineas(t, max); const t0 = y - (ls.length - 1) * 6.5; return sv('text', { x, y: t0, class: clase || 'bp-txt', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, ls.map((l, i) => sv('tspan', { x, y: t0 + i * 13 }, l))); }
+function bpmnSVG(mapa, abrir) {
+  const g = bpmnGeo(); const G = BPMN_G;
+  const cuenta = {}; (mapa && mapa.etapas || []).forEach(e => { cuenta[e.titulo] = e; });
+  const svg = sv('svg', { xmlns: SVGNS, viewBox: '0 0 ' + g.ancho + ' ' + g.alto, width: g.ancho, height: g.alto, class: 'bpmn', role: 'img', 'aria-label': 'Diagrama BPMN 2.0 del ciclo operativo del taller' });
+  svg.append(sv('defs', {}, sv('marker', { id: 'bp-flecha', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, sv('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-punta' })),
+    sv('marker', { id: 'bp-abierta', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 8, markerHeight: 8, orient: 'auto-start-reverse' }, sv('path', { d: 'M0,0 L10,5 L0,10 z', class: 'bp-punta-msg' })),
+    sv('marker', { id: 'bp-origen', viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 6, markerHeight: 6 }, sv('circle', { cx: 5, cy: 5, r: 4, class: 'bp-punta-msg' }))));
+  const pool = (y, alto, nombre) => [sv('rect', { x: 0.5, y: y + 0.5, width: g.ancho - 1, height: alto - 1, class: 'bp-pool' }), sv('line', { x1: 30, y1: y, x2: 30, y2: y + alto, class: 'bp-pool' }), sv('text', { x: 15, y: y + alto / 2, class: 'bp-pooltxt', 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: 'rotate(-90 15 ' + (y + alto / 2) + ')' }, nombre)];
+  svg.append(...pool(0, G.externo, 'Cliente'), ...pool(g.yTaller, g.altoTaller, 'Taller'), ...pool(g.yProv, G.externo, 'Proveedor'));
+  BPMN_CARRILES.forEach(([, n], i) => { const y = g.yTaller + i * G.carril; svg.append(sv('rect', { x: 30, y, width: g.ancho - 30.5, height: G.carril, class: 'bp-carril' }), bpmnTexto(70, y + G.carril / 2, n, 12, 'bp-carriltxt')); });
+  BPMN_FLUJOS.forEach(f => { const pts = bpmnRuta(g, f[0], f[1]); svg.append(sv('polyline', { points: pts.map(p => p.join(',')).join(' '), class: 'bp-flujo', 'marker-end': 'url(#bp-flecha)' })); if (f[2]) { const p = pts[Math.min(1, pts.length - 1)]; svg.append(sv('text', { x: p[0] + 6, y: p[1] - 5, class: 'bp-etq' }, f[2])); } });
+  BPMN_MENSAJES.forEach(m => { const pts = bpmnMensaje(g, m[0], m[1]); svg.append(sv('polyline', { points: pts.map(p => p.join(',')).join(' '), class: 'bp-msg', 'marker-end': 'url(#bp-abierta)', 'marker-start': 'url(#bp-origen)' })); const ym = (pts[0][1] + pts[1][1]) / 2; svg.append(sv('text', { x: pts[0][0] + 5, y: ym, class: 'bp-etq' }, m[2])); });
+  Object.values(g.nodos).forEach(n => {
+    const grupo = sv('g', { class: 'bp-nodo' + (n.ir && abrir ? ' bp-ir' : ''), tabindex: n.ir && abrir ? 0 : null, role: n.ir && abrir ? 'button' : null, 'aria-label': n.ir && abrir ? 'Abrir ' + n.n : null });
+    const e = n.etapa ? cuenta[n.etapa] : null; const atasco = e && mapa && mapa.atasco === n.etapa;
+    if (n.t === 'tarea') grupo.append(sv('rect', { x: n.izq, y: n.arr, width: n.w, height: n.h, rx: 9, class: 'bp-tarea' + (atasco ? ' bp-atasco' : '') }), bpmnTexto(n.cx, n.cy, n.n, 15));
+    else if (n.t === 'compuerta') grupo.append(sv('path', { d: 'M' + n.cx + ',' + n.arr + ' L' + n.der + ',' + n.cy + ' L' + n.cx + ',' + n.aba + ' L' + n.izq + ',' + n.cy + ' z', class: 'bp-compuerta' }), sv('path', { d: 'M' + (n.cx - 7) + ',' + (n.cy - 7) + ' L' + (n.cx + 7) + ',' + (n.cy + 7) + ' M' + (n.cx + 7) + ',' + (n.cy - 7) + ' L' + (n.cx - 7) + ',' + (n.cy + 7), class: 'bp-x' }), bpmnTexto(n.cx, n.aba + 14, n.n, 16, 'bp-etq-nodo'));
+    else { grupo.append(sv('circle', { cx: n.cx, cy: n.cy, r: G.r, class: n.t === 'fin' ? 'bp-fin' : 'bp-inicio' })); if (n.t === 'inicioMsg') grupo.append(sv('path', { d: 'M' + (n.cx - 8) + ',' + (n.cy - 5) + ' h16 v11 h-16 z M' + (n.cx - 8) + ',' + (n.cy - 5) + ' l8,6 l8,-6', class: 'bp-sobre' })); grupo.append(bpmnTexto(n.cx, n.aba + 16, n.n, 16, 'bp-etq-nodo')); }
+    if (e && e.cantidad) grupo.append(sv('circle', { cx: n.der - 2, cy: n.arr + 2, r: 10, class: e.atrasadas ? 'bp-cifra bp-cifra-mal' : 'bp-cifra' }), sv('text', { x: n.der - 2, y: n.arr + 2, class: 'bp-cifratxt', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, String(e.cantidad)));
+    if (n.ir && abrir) { grupo.addEventListener('click', () => abrir(n.ir)); grupo.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(n.ir); } }); grupo.append(sv('title', {}, 'Abrir ' + n.n)); }
+    svg.append(grupo);
+  });
+  return svg;
+}
+// Para el .svg descargado: los colores del tema se copian al archivo, que no tiene las variables del panel.
+function bpmnSVGArchivo(svg) {
+  const copia = svg.cloneNode(true); const a = svg.querySelectorAll('*'), b = copia.querySelectorAll('*');
+  a.forEach((n, i) => { const cs = getComputedStyle(n); ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'font-size', 'font-family', 'opacity'].forEach(p => { const v = cs.getPropertyValue(p); if (v) b[i].style.setProperty(p, v); }); b[i].removeAttribute('class'); b[i].removeAttribute('tabindex'); });
+  copia.insertBefore(sv('rect', { x: 0, y: 0, width: '100%', height: '100%', fill: getComputedStyle(svg.parentElement || document.body).backgroundColor || '#ffffff' }), copia.firstChild.nextSibling);
+  return '<?xml version="1.0" encoding="UTF-8"?>' + String.fromCharCode(10) + new XMLSerializer().serializeToString(copia);
+}
+let mapaVista = 'etapas'; let mapaReal = false;
+const BPMN_SOLO_DUENO = ['cotizador', 'panel15', 'caja', 'jefe', 'nomina', 'cuentas', 'obligaciones', 'equipos', 'realplan', 'repuestos', 'servicios', 'personal', 'marketing', 'clientes', 'flotas', 'whatsapp', 'repositorio'];
 function opMapa() {
   const m = op.mapa;
+  const cambiar = v => { mapaVista = v; renderOperacion(opMain()); };
+  const selector = h('div', { class: 'ev-barra', role: 'group', 'aria-label': 'Vista del mapa' },
+    boton('Por etapas', () => cambiar('etapas'), mapaVista === 'etapas'), boton('Diagrama BPMN 2.0', () => cambiar('bpmn'), mapaVista === 'bpmn'));
+  if (mapaVista === 'bpmn') {
+    const abrir = destino => { if (!op.canManage && BPMN_SOLO_DUENO.includes(destino)) { showResult('Esa herramienta la ve el due\xF1o o el administrador del taller.'); return; } opIr(destino); };
+    const svg = bpmnSVG(m, abrir);
+    if (!mapaReal) { svg.removeAttribute('width'); svg.removeAttribute('height'); svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.minWidth = '760px'; }
+    const marco = h('div', { class: 'bp-marco' }); marco.append(svg);
+    return [tarjeta('Mapa del proceso', h('p', { text: 'El ciclo completo del taller en BPMN 2.0, de la cita a la posventa y de vuelta a la mejora. Toca una tarea para abrir su herramienta; las cifras son los veh\xEDculos que hay hoy en esa etapa.' }), selector, marco,
+      h('p', { class: 'note', text: 'Notaci\xF3n BPMN 2.0: un pool \xABTaller\xBB con un carril por puesto y dos pools externos (Cliente y Proveedor). C\xEDrculo = inicio (con sobre: lo inicia un mensaje); c\xEDrculo grueso = fin; rect\xE1ngulo redondeado = tarea; rombo con X = decisi\xF3n; flecha continua = secuencia; flecha punteada = mensaje entre pools.' + (m.atasco ? ' Borde rojo: hoy se atasca en ' + m.atasco + '.' : '') }),
+      h('div', { class: 'acciones' }, boton(mapaReal ? 'Ajustar al ancho' : 'Ver tama\xF1o real (desplazable)', () => { mapaReal = !mapaReal; renderOperacion(opMain()); }),
+        boton('Descargar diagrama (.svg)', () => descargar('mapa-proceso-taller.svg', 'image/svg+xml', bpmnSVGArchivo(svg))),
+        boton('Descargar BPMN 2.0 (.bpmn)', () => descargar('mapa-proceso-taller.bpmn', 'application/xml', bpmnXML()))))];
+  }
   const kids = [];
   m.etapas.forEach((e, i) => { if (i) kids.push(h('span', { class: 'flecha', text: '\u2192' })); kids.push(h('div', { class: m.atasco === e.titulo ? 'etapa atasco' : 'etapa' }, h('h3', { text: e.titulo }), h('div', { class: 'cifra', text: String(e.cantidad) }), e.atrasadas ? h('div', { class: 'ev-neg', text: e.atrasadas + ' atrasada(s)' }) : null, h('div', { class: 'note', text: e.codigos.slice(0, 4).join(', ') }))); });
-  return [tarjeta('Mapa del proceso', h('p', { text: 'Del pedido de cita a la entrega y el cobro: cu\xE1ntos veh\xEDculos hay en cada etapa y d\xF3nde se atasca el taller.' }), h('div', { class: 'mapa' }, kids),
+  return [tarjeta('Mapa del proceso', h('p', { text: 'Del pedido de cita a la entrega y el cobro: cu\xE1ntos veh\xEDculos hay en cada etapa y d\xF3nde se atasca el taller.' }), selector, h('div', { class: 'mapa' }, kids),
     h('p', { class: m.atasco ? 'espera' : 'nota', text: m.atasco ? 'Hoy se atasca en: ' + m.atasco + '.' : 'No hay atascos con los datos actuales.' }))];
 }
 
@@ -160813,19 +161077,109 @@ function opPanel() {
   ];
 }
 
+// Cotizador con datos reales (costo de la hora, inventario y tarifario) y seguimiento de la orden en la bah\xEDa.
+let cotLineas = []; let cotRes = null; let cotCode = ''; let cotCont = 10;
+const COT_TIPOS = { servicio: 'Servicio (mano de obra)', repuesto: 'Repuesto', insumo: 'Insumo o material' };
+const COT_GRUPOS = { manoObra: 'Mano de obra', fijos: 'Costos fijos', operacion: 'Operaci\xF3n' };
+const ABIERTAS_COT = ['recepcion', 'presupuesto_enviado', 'rechazado', 'aprobado', 'en_ejecucion', 'esperando_repuesto'];
+const IMPREVISTOS = { repuesto: 'Repuesto demorado', falla: 'Falla nueva encontrada', otro: 'Otro imprevisto' };
+const SEGUIMIENTO = { a_tiempo: ['A tiempo', 'ev-pos'], en_riesgo: ['En riesgo', 'espera'], atrasada: ['Atrasada', 'ev-neg'], terminada: ['Terminada', 'ev-pos'], sin_plan: ['Sin plan', 'note'] };
+function cotCampo(l, k, tipo) { return h('input', { type: tipo, step: 'any', min: tipo === 'number' ? 0 : null, value: l[k] === undefined ? '' : l[k], 'aria-label': k, oninput: e => { l[k] = tipo === 'number' ? Number(e.target.value) || 0 : e.target.value; } }); }
+function cotResultado(r) {
+  return h('div', { class: 'tool-block' }, h('h4', { text: 'Resultado de la cotizaci\xF3n' }),
+    cifras([['Costo real (USD)', usd(r.costo.total)], ['Precio sugerido (USD)', usd(r.precio.total)], ['M\xEDnimo para no perder (USD)', usd(r.minimo)], ['Ganancia (USD)', usd(r.ganancia) + (r.margenPct === null ? '' : ' \xB7 ' + r.margenPct + ' %')], ['Horas de trabajo', String(r.horas)], ['Plazo', r.plazo.diasTrabajo + ' d\xEDa(s) de trabajo' + (r.plazo.diasEspera ? ' + ' + r.plazo.diasEspera + ' de espera' : '')]]),
+    tabla(['Concepto', 'Costo real (USD)', 'Precio sugerido (USD)'], [
+      ['Mano de obra', usd(r.costo.manoObra), usd(r.precio.manoObra)], ['Costos fijos de esas horas', usd(r.costo.fijos), 'incluido en la mano de obra'], ['Costo de operaci\xF3n (equipos)', usd(r.costo.operacion), 'incluido en la mano de obra'],
+      ['Repuestos', usd(r.costo.repuestos), usd(r.precio.repuestos)], ['Insumos y materiales', usd(r.costo.insumos), usd(r.precio.insumos)],
+      ['Reserva para imprevistos (' + r.contingenciaPct + ' %)', '\u2014', usd(r.precio.reserva)], ['Total', usd(r.costo.total), usd(r.precio.total)]]),
+    r.avisos.length ? h('ul', { class: 'lista' }, r.avisos.map(a => h('li', { class: 'espera', text: a }))) : null,
+    h('p', { class: 'note', text: 'Precios referenciales: el sistema sugiere y t\xFA decides. La reserva cubre imprevistos chicos; una falla nueva se cobra aparte con una novedad que el cliente aprueba.' }));
+}
+function opCotizador() {
+  const c = op.cotizador;
+  if (!c) return [tarjeta('Cotizador', h('p', { class: 'note', text: 'El cotizador lo usa el due\xF1o o el administrador del taller.' }))];
+  const d = c.desglose;
+  const ordenes = (op.hoy.orders || []).filter(o => ABIERTAS_COT.includes(o.status));
+  const lista = h('div', {}); const salida = h('div', {});
+  const pintar = () => lista.replaceChildren(cotLineas.length ? tabla(['Tipo', 'Detalle', 'Horas o cantidad', 'Costo unitario (USD)', 'D\xEDas de espera', ''], cotLineas.map((l, i) => [COT_TIPOS[l.tipo], cotCampo(l, 'nombre', 'text'), l.tipo === 'servicio' ? cotCampo(l, 'horas', 'number') : cotCampo(l, 'cantidad', 'number'), l.tipo === 'servicio' ? 'del costo por hora' : cotCampo(l, 'costoUnit', 'number'), l.tipo === 'repuesto' ? cotCampo(l, 'diasEspera', 'number') : '\u2014', boton('Quitar', () => { cotLineas.splice(i, 1); pintar(); })])) : h('p', { class: 'note', text: 'Agrega los servicios, repuestos e insumos del trabajo.' }));
+  const pintarRes = () => salida.replaceChildren(cotRes ? cotResultado(cotRes) : '');
+  const servicios = [].concat((c.servicios || []).map(s => ({ nombre: s.nombre, horas: s.horas })), (c.tarifario || []).map(t => ({ nombre: t.servicio, horas: t.horas })));
+  const selServ = h('select', { 'aria-label': 'Servicio' }, [h('option', { value: '', text: 'Servicio\u2026' })].concat(servicios.map((s, i) => h('option', { value: String(i), text: s.nombre + ' \xB7 ' + s.horas + ' h' }))));
+  const selInv = h('select', { 'aria-label': 'Repuesto o insumo del inventario' }, [h('option', { value: '', text: 'Del inventario\u2026' })].concat((c.inventario || []).map((x, i) => h('option', { value: String(i), text: x.nombre + (x.costo === null ? ' \xB7 sin costo' : ' \xB7 ' + usd(x.costo) + ' por ' + x.unidad) + ' \xB7 stock ' + x.stock }))));
+  const deInv = tipo => { const x = (c.inventario || [])[Number(selInv.value)]; cotLineas.push({ tipo, nombre: x ? x.nombre : (tipo === 'repuesto' ? 'Repuesto' : 'Insumo'), cantidad: 1, costoUnit: x && x.costo !== null ? x.costo : 0, diasEspera: 0 }); pintar(); };
+  const selOT = h('select', { 'aria-label': 'Orden', onchange: e => { cotCode = e.target.value; } }, [h('option', { value: '', text: 'Sin orden (solo calcular)' })].concat(ordenes.map(o => h('option', { value: o.code, selected: o.code === cotCode, text: o.code + ' \xB7 ' + o.vehicle }))));
+  const cont = h('input', { type: 'number', min: 0, max: 50, value: cotCont, 'aria-label': 'Reserva para imprevistos (%)', oninput: e => { cotCont = Number(e.target.value) || 0; } });
+  const calcular = guardar => pedir('/pilot/tools/cotizar', Object.assign({ lineas: cotLineas, contingenciaPct: cotCont }, guardar ? { code: cotCode, guardar: true } : {})).then(r => {
+    cotRes = r.cotizacion; pintarRes();
+    if (r.guardada) { showResult('Cotizaci\xF3n guardada como plan de ' + cotCode + ': su bah\xEDa mostrar\xE1 el avance y el plazo.'); return pedir('/pilot/tools/operacion').then(o => { op = o; }); }
+  }).catch(err => showResult(err.message));
+  pintar(); pintarRes();
+  return [
+    tarjeta('Cotizador', h('p', { text: 'Arma la cotizaci\xF3n con datos reales: la mano de obra sale del costo de una hora de tu taller (sueldos, costos fijos y equipos) y los repuestos e insumos de tu inventario con su costo. Al guardarla, queda como el plan de la orden y su bah\xEDa muestra lo presupuestado contra lo real.' }),
+      h('div', { class: 'ev-campos' }, h('label', {}, 'Orden', selOT), h('label', {}, 'Reserva para imprevistos (%)', cont)),
+      h('div', { class: 'acciones' }, selServ, boton('Agregar servicio', () => { const s = servicios[Number(selServ.value)]; cotLineas.push({ tipo: 'servicio', nombre: s ? s.nombre : 'Servicio', horas: s ? s.horas : 1 }); pintar(); })),
+      h('div', { class: 'acciones' }, selInv, boton('Agregar repuesto', () => deInv('repuesto')), boton('Agregar insumo', () => deInv('insumo'))),
+      lista,
+      h('div', { class: 'acciones' }, boton('Calcular', () => calcular(false), true), boton('Guardar como plan de la orden', () => { if (!cotCode) { showResult('Elige la orden para guardar la cotizaci\xF3n.'); return; } calcular(true); }), boton('Empezar de nuevo', () => { cotLineas = []; cotRes = null; pintar(); pintarRes(); })),
+      salida),
+    tarjeta('Costo real de una hora del taller', h('p', { text: 'Mano de obra, costos fijos y costo de operaci\xF3n (depreciaci\xF3n de los equipos), repartidos en las ' + d.horasFacturables + ' horas que se pueden cobrar al mes. Fuente: ' + d.fuente + '.' }),
+      d.partidas.length ? tabla(['Partida', 'Grupo', 'Al mes (USD)', 'Por hora (USD)', 'De d\xF3nde sale'], d.partidas.map(p => [p.nombre, COT_GRUPOS[p.grupo], usd(p.mes), usd(p.hora), p.fuente])) : h('p', { class: 'espera', text: 'Todav\xEDa no hay costos: llena el paso 4 de \xABOptimizar el taller\xBB o registra gastos en la caja.' }),
+      cifras([['Mano de obra por hora', usd(d.manoObraHora)], ['Fijos por hora', usd(d.fijosHora)], ['Operaci\xF3n por hora', usd(d.operacionHora)], ['Costo por hora', usd(d.costoHora)], ['Tarifa sugerida (' + Math.round(d.margenManoObra * 100) + ' % de margen)', usd(d.tarifaSugerida)]])),
+    tarjeta('Precios sugeridos de tus servicios', h('p', { text: 'Para cada servicio de tu tarifario: su duraci\xF3n por el costo real de la hora, m\xE1s los repuestos e insumos que anotaste en el paso 4. T\xFA decides el precio.' }),
+      (c.tarifario || []).length ? tabla(['Servicio', 'Horas', 'Costo real (USD)', 'Precio actual (USD)', 'Sugerido (USD)', 'Diferencia'], c.tarifario.map(t => [t.servicio, String(t.horas), usd(t.costo), t.actual === null ? '\u2014' : usd(t.actual), usd(t.sugerido), t.diferencia === null ? '\u2014' : h('span', { class: t.bajoCosto ? 'ev-neg' : (t.diferencia > 0 ? 'espera' : 'ev-pos'), text: (t.diferencia > 0 ? '+' : '') + usd(t.diferencia) + (t.bajoCosto ? ' \xB7 cobras menos de lo que cuesta' : '') })])) : h('p', { class: 'note', text: 'Tu tarifario todav\xEDa no tiene servicios con duraci\xF3n.' })),
+  ];
+}
+function segFecha(iso) { const d = new Date(iso); return isNaN(d.getTime()) ? '\u2014' : d.toLocaleString('es-EC', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+function formImprevisto(code) {
+  const clase = h('select', { 'aria-label': 'Tipo de imprevisto' }, Object.keys(IMPREVISTOS).map(k => h('option', { value: k, text: IMPREVISTOS[k] })));
+  const nota = h('input', { type: 'text', maxlength: 200, placeholder: 'Qu\xE9 pas\xF3 (sin datos del cliente)', 'aria-label': 'Qu\xE9 pas\xF3' });
+  const num = etiqueta => h('input', { type: 'number', min: 0, step: 'any', value: 0, 'aria-label': etiqueta });
+  const horas = num('Horas extra'), costo = num('Costo extra (USD)'), dias = num('D\xEDas de espera');
+  return h('details', { class: 'imprevisto' }, h('summary', { text: 'Registrar imprevisto' }),
+    h('div', { class: 'ev-campos' }, h('label', {}, 'Tipo', clase), h('label', {}, 'Horas extra', horas), h('label', {}, 'Costo extra (USD)', costo), h('label', {}, 'D\xEDas de espera', dias)),
+    h('label', {}, 'Qu\xE9 pas\xF3', nota),
+    h('div', { class: 'acciones' }, boton('Guardar imprevisto', () => opAccion({ tipo: 'imprevisto', code, clase: clase.value, nota: nota.value, horas: Number(horas.value) || 0, costo: Number(costo.value) || 0, dias: Math.round(Number(dias.value) || 0) }), true)),
+    h('p', { class: 'note', text: 'El plazo y el costo previsto se recalculan solos. Si es una falla nueva que el cliente paga, cr\xE9ala tambi\xE9n como novedad en la orden para que la apruebe.' }));
+}
+function segBahia(code) {
+  const s = op.seguimiento && op.seguimiento[code];
+  if (!s || !s.plan) return h('div', { class: 'seg' }, h('span', { class: 'note', text: 'Sin cotizaci\xF3n ni plazo.' }), op.canManage ? boton('Cotizar', () => { cotCode = code; opIr('cotizador'); }) : null, formImprevisto(code));
+  const e = SEGUIMIENTO[s.estado] || SEGUIMIENTO.a_tiempo;
+  const restante = s.restanteH === null ? '' : s.restanteH >= 0 ? ' \xB7 faltan ' + s.restanteH + ' h' : ' \xB7 ' + Math.abs(s.restanteH) + ' h de atraso';
+  const avance = h('progress', { max: 100, value: Math.min(100, s.avancePct || 0), 'aria-label': 'Horas usadas: ' + (s.avancePct || 0) + ' %' });
+  return h('div', { class: 'seg' },
+    h('span', { class: e[1], text: e[0] + restante }),
+    h('span', { class: 'note', text: 'Plazo: ' + segFecha(s.plazoNuevo) + (s.plazoNuevo !== s.plan.plazo ? ' (era ' + segFecha(s.plan.plazo) + ')' : '') }),
+    h('span', { class: 'note', text: 'Horas: ' + s.horasReales + ' de ' + s.horasPrevistas + (s.extra.horas ? ' (+' + s.extra.horas + ' por imprevistos)' : '') }), avance,
+    op.canManage && s.costoPrevisto !== null ? h('span', { class: s.sobrecosto > 0 ? 'ev-neg' : 'note', text: 'Costo previsto ' + usd(s.costoPrevisto) + ' de ' + usd(s.plan.precio) + ' cotizado' + (s.sobrecosto > 0 ? ' \xB7 ' + usd(s.sobrecosto) + ' sobre lo cotizado' : '') }) : null,
+    s.sinRegistrarEspera ? h('span', { class: 'espera', text: 'Espera un repuesto: registra cu\xE1ntos d\xEDas para corregir el plazo.' }) : null,
+    (s.imprevistos || []).length ? h('ul', { class: 'lista' }, s.imprevistos.map(i => h('li', {}, IMPREVISTOS[i.clase] + (i.nota ? ': ' + i.nota : '') + [i.horas ? ' +' + i.horas + ' h' : '', i.costo ? ' +' + usd(i.costo) : '', i.dias ? ' +' + i.dias + ' d\xEDa(s)' : ''].join(''), op.canManage ? boton('Quitar', () => opAccion({ tipo: 'quitarImprevisto', code, id: i.id })) : null))) : null,
+    formImprevisto(code));
+}
+function opSeguimientoTabla() {
+  const filas = Object.values(op.seguimiento || {});
+  if (!filas.length) return null;
+  return tarjeta('Presupuestado contra real', h('p', { text: 'Cada orden con cotizaci\xF3n: horas, plazo y costo previstos contra lo real, con sus imprevistos.' }),
+    tabla(['Orden', 'Estado', 'Plazo', 'Horas (real / previstas)'].concat(op.canManage ? ['Costo previsto / cotizado (USD)'] : []), filas.map(s => {
+      const e = SEGUIMIENTO[s.estado] || SEGUIMIENTO.a_tiempo;
+      return [s.code, h('span', { class: e[1], text: e[0] }), s.plazoNuevo ? segFecha(s.plazoNuevo) : '\u2014', s.plan ? s.horasReales + ' / ' + s.horasPrevistas : String(s.horasReales)].concat(op.canManage ? [s.plan ? usd(s.costoPrevisto) + ' / ' + usd(s.plan.precio) : '\u2014'] : []);
+    })));
+}
+
 function opBahias() {
   const p = op.plano;
   const abiertas = (op.hoy.orders || []).filter(o => ['recepcion', 'presupuesto_enviado', 'rechazado', 'aprobado', 'en_ejecucion', 'esperando_repuesto'].includes(o.status));
   const cantidad = h('input', { type: 'number', min: 1, max: 30, value: p.cantidad, 'aria-label': 'N\xFAmero de bah\xEDas' });
   const plano = h('div', { class: 'plano' }, p.bahias.map((b, i) => h('div', { class: 'bahia ' + b.estado },
     h('strong', { text: 'Bah\xEDa ' + b.numero }), h('span', { class: 'note', text: ESTADOS_BAHIA[b.estado] + (b.atrasada ? ' \xB7 atrasada' : '') }),
-    b.code ? h('span', { text: b.code + ' \xB7 ' + b.vehiculo }) : null, b.tecnico ? h('span', { class: 'note', text: 'T\xE9cnico: ' + b.tecnico }) : null,
+    b.code ? h('span', { text: b.code + ' \xB7 ' + b.vehiculo }) : null, b.tecnico ? h('span', { class: 'note', text: 'T\xE9cnico: ' + b.tecnico }) : null, b.code ? segBahia(b.code) : null,
     h('select', { 'aria-label': 'Orden en la bah\xEDa ' + b.numero, onchange: e => opAccion({ tipo: 'bahia', bahia: i, code: e.target.value || null }) },
       [h('option', { value: '', text: b.code ? 'Liberar la bah\xEDa' : 'Poner una orden\u2026' })].concat(abiertas.map(o => h('option', { value: o.code, selected: o.code === b.code, text: o.code + ' \xB7 ' + o.vehicle })))))));
   return [
     tarjeta('16 \xB7 Bah\xEDas y recepci\xF3n', h('p', { text: 'Toca una bah\xEDa para poner o liberar una orden. El color muestra el estado: verde libre, morado diagn\xF3stico, \xE1mbar en reparaci\xF3n, rojo esperando repuesto, azul lista y violeta por entregar.' }),
       h('div', { class: 'acciones' }, h('label', {}, 'Bah\xEDas del taller: ', cantidad), boton('Guardar', () => opAccion({ tipo: 'bahias', cantidad: Number(cantidad.value) }))),
       cifras(Object.keys(ESTADOS_BAHIA).map(k => [ESTADOS_BAHIA[k], String(p.conteo[k] || 0)])), plano),
+    opSeguimientoTabla(),
     tarjeta('\xD3rdenes abiertas sin bah\xEDa (' + p.sinBahia.length + ')', p.sinBahia.length ? tabla(['Orden', 'Veh\xEDculo', 'Estado'], p.sinBahia.map(o => [o.code, o.vehiculo, o.estado])) : h('p', { class: 'note', text: 'Todas las \xF3rdenes abiertas tienen bah\xEDa.' })),
     tarjeta('Citas de hoy', (op.hoy.today || []).length ? tabla(['Hora', 'Veh\xEDculo', 'Estado'], op.hoy.today.map(c => [String(c.time || '\u2014'), c.vehicle, c.status])) : h('p', { class: 'note', text: 'No hay citas hoy.' })),
   ];
@@ -160859,13 +161213,14 @@ const OP_PROXIMAS = [['35 \xB7 Repositorio y conexiones', 'E6']];
 
 function renderOperacion(main) {
   if (!op) return;
-  const secciones = [['supervisor', 'Agente supervisor'], ['mapa', 'Mapa del proceso'], ['panel15', '15 \xB7 Panel'], ['bahias', '16 \xB7 Bah\xEDas'], ['caja', '17 \xB7 Caja y cobros'], ['taller', '18 \xB7 Taller en ejecuci\xF3n'], ['diagnostico', 'Diagn\xF3stico asistido'], ['jefe', '19 \xB7 Jefe de taller'], ['repuestos', '20 \xB7 Repuestos'], ['servicios', '21 \xB7 Servicios y paquetes'], ['calidad', '22 \xB7 Calidad'], ['personal', '23 \xB7 Personal'], ['nomina', '24 \xB7 N\xF3mina'], ['cuentas', '25 \xB7 Cuentas y finanzas'], ['obligaciones', '26 \xB7 Obligaciones'], ['equipos', '27 \xB7 Equipos'], ['marketing', '28\u201329 \xB7 Marketing y redes'], ['clientes', '30 \xB7 Clientes'], ['flotas', '31 \xB7 Flotas'], ['whatsapp', '32\u201333 \xB7 WhatsApp y campa\xF1as'], ['realplan', '34 \xB7 Real contra plan'], ['repositorio', '35 \xB7 Repositorio y conexiones']].filter(([id]) => op.canManage || !['panel15', 'caja', 'jefe', 'nomina', 'cuentas', 'obligaciones', 'equipos', 'realplan', 'repuestos', 'servicios', 'personal', 'marketing', 'clientes', 'flotas', 'whatsapp', 'repositorio'].includes(id));
+  const secciones = [['supervisor', 'Agente supervisor'], ['mapa', 'Mapa del proceso'], ['panel15', '15 \xB7 Panel'], ['bahias', '16 \xB7 Bah\xEDas'], ['caja', '17 \xB7 Caja y cobros'], ['taller', '18 \xB7 Taller en ejecuci\xF3n'], ['diagnostico', 'Diagn\xF3stico asistido'], ['cotizador', 'Cotizador'], ['jefe', '19 \xB7 Jefe de taller'], ['repuestos', '20 \xB7 Repuestos'], ['servicios', '21 \xB7 Servicios y paquetes'], ['calidad', '22 \xB7 Calidad'], ['personal', '23 \xB7 Personal'], ['nomina', '24 \xB7 N\xF3mina'], ['cuentas', '25 \xB7 Cuentas y finanzas'], ['obligaciones', '26 \xB7 Obligaciones'], ['equipos', '27 \xB7 Equipos'], ['marketing', '28\u201329 \xB7 Marketing y redes'], ['clientes', '30 \xB7 Clientes'], ['flotas', '31 \xB7 Flotas'], ['whatsapp', '32\u201333 \xB7 WhatsApp y campa\xF1as'], ['realplan', '34 \xB7 Real contra plan'], ['repositorio', '35 \xB7 Repositorio y conexiones']].filter(([id]) => op.canManage || !['cotizador', 'panel15', 'caja', 'jefe', 'nomina', 'cuentas', 'obligaciones', 'equipos', 'realplan', 'repuestos', 'servicios', 'personal', 'marketing', 'clientes', 'flotas', 'whatsapp', 'repositorio'].includes(id));
   const nav = h('nav', { class: 'ev-nav', 'aria-label': 'M\xF3dulos de operaci\xF3n' }, secciones.map(([id, t]) => h('button', { type: 'button', 'aria-current': opSeccion === id ? 'true' : 'false', onclick: () => { opSeccion = id; renderOperacion(main); } }, t)));
   const cabeza = h('div', {}, nav);
   let cuerpo;
   if (opSeccion === 'mapa') cuerpo = opMapa();
   else if (opSeccion === 'panel15') cuerpo = opPanel();
   else if (opSeccion === 'bahias') cuerpo = opBahias();
+  else if (opSeccion === 'cotizador') cuerpo = opCotizador();
   else if (opSeccion === 'taller') cuerpo = opTaller();
   else if (opSeccion === 'jefe') cuerpo = opJefe();
   else if (SECCIONES_GESTION.includes(opSeccion)) cuerpo = [seccionGestion(opSeccion)];
@@ -161118,7 +161473,7 @@ function clAccion(body) { return pedir('/pilot/tools/clientes', body).then(r => 
 function clEjemplo() { return h('div', { class: 'ev-barra' }, boton('Restablecer al ejemplo', () => { if (confirm('\xBFCargar el ejemplo? Se reemplaza el plan, el contenido, las campa\xF1as y los convenios.')) clAccion({ accion: 'ejemplo' }); }), boton('Limpiar', () => { if (confirm('\xBFEmpezar en blanco?')) clAccion({ accion: 'limpiar' }); })); }
 function clIA(tema, texto, extra) {
   const salida = h('div', { class: 'resumen', hidden: true });
-  const b = boton(texto, ev2 => { const x = ev2.currentTarget; x.disabled = true; salida.hidden = false; salida.textContent = 'Un momento\u2026'; pedir('/pilot/tools/ia', Object.assign({ tema }, extra ? extra() : {})).then(r => r.texto ? r : esperarIA(r.id, 0)).then(r => { salida.textContent = r.texto; }).catch(err => { salida.textContent = err.message; }).finally(() => { x.disabled = false; }); });
+  const b = boton(texto, ev2 => { const x = ev2.currentTarget; x.disabled = true; salida.hidden = false; salida.textContent = 'Un momento\u2026'; pedir('/pilot/tools/ia', Object.assign({ tema }, extra ? extra() : {})).then(r => r.texto ? r : esperarIA(r.id, 0)).then(r => { salida.replaceChildren(...textoIA(r.texto)); }).catch(err => { salida.textContent = err.message; }).finally(() => { x.disabled = false; }); });
   return h('span', {}, b, salida);
 }
 function copiar(texto) { if (navigator.clipboard) navigator.clipboard.writeText(texto).then(() => showResult('Copiado.')).catch(() => {}); }
@@ -161187,7 +161542,7 @@ function dgAccion(body, caja) { return pedir('/pilot/tools/diagnostico', body).t
 function dgCaso(c, caja) {
   const nota = h('input', { type: 'text', maxlength: 400, placeholder: 'Qu\xE9 encontraste de verdad (opcional)' });
   const estado = c.estado === 'pendiente' ? h('p', { class: 'espera', text: 'Esperando a la IA de tu taller\u2026' })
-    : c.estado === 'listo' ? h('div', { class: 'resumen', text: c.respuesta || '' })
+    : c.estado === 'listo' ? h('div', { class: 'resumen' }, textoIA(c.respuesta))
     : h('p', { class: 'note', text: c.error || 'Sin respuesta de la IA.' });
   const decision = c.decision ? h('p', { class: c.decision === 'aplica' ? 'ev-pos' : 'note', text: (c.decision === 'aplica' ? 'Aplic\xF3' : 'Descartado') + (c.nota ? ': ' + c.nota : '') })
     : c.estado === 'pendiente' ? null
@@ -161272,13 +161627,15 @@ window.shopToolsCards = function (d) {
   const franja = h('div', { id: 'supervisor-franja' });
   const opCard = card('Operaci\xF3n del taller', 'Supervisor, bah\xEDas, tiempos y dinero', h('div', { id: 'operacion-cuerpo' }, h('p', { class: 'note', text: 'Cargando la operaci\xF3n\u2026' })));
   opCard.id = 'operacion-taller';
-  out.push(franja, opCard);
+  // Orden pedido por el titular (19/12/2026): primero \xABOptimizar el taller\xBB (la evaluaci\xF3n), luego la operaci\xF3n.
+  out.push(franja);
   if (d.canManage) {
-    const evCard = card('Evaluaci\xF3n de la operaci\xF3n actual', '\xBFEs rentable? \xBFFue bien dise\xF1ado?', h('div', { id: 'evaluacion-cuerpo' }, h('p', { class: 'note', text: 'Tu costo por hora, precios sugeridos, finanzas y plan de mejoras.' }),
-      btn('Abrir la evaluaci\xF3n', 'primary', e => { e.currentTarget.disabled = true; cargarEvaluacion(evMain()).catch(err => { evMain().replaceChildren(h('p', { class: 'note', text: err.message })); }); })));
+    const evCard = card('Optimizar el taller', '\xBFEs rentable? \xBFFue bien dise\xF1ado? \xBFQu\xE9 mejorar?', h('div', { id: 'evaluacion-cuerpo' }, h('p', { class: 'note', text: 'Tu costo por hora, precios sugeridos, finanzas y plan de mejoras.' }),
+      btn('Abrir \xABOptimizar el taller\xBB', 'primary', e => { e.currentTarget.disabled = true; cargarEvaluacion(evMain()).catch(err => { evMain().replaceChildren(h('p', { class: 'note', text: err.message })); }); })));
     evCard.id = 'evaluacion';
     out.push(evCard);
   }
+  out.push(opCard);
   setTimeout(() => {
     if (!opMain()) return;
     cargarOperacion(opMain()).then(() => {
@@ -162286,7 +162643,7 @@ function myPlanCard(){const body=h('div',{class:'stack'});const c=card('Mi plan'
  if(myPlanData&&myPlanData.token===token)fill().catch(()=>{});else body.append(h('p',{class:'note',text:'Tu plan, tus contratos, el pago con comprobante y la renovaci\xF3n.'}),btn('Ver mi plan','ghost',ev=>{ev.currentTarget.disabled=true;body.replaceChildren(h('p',{class:'note',text:'Cargando tu plan\u2026'}));fill().catch(()=>{});}));return c;}
 function renderShop(root,d){
  // Herramientas del taller: quien no gestiona el taller no ve la Evaluaci\xF3n ni el dinero en el men\xFA.
- if(d.canManage===false){for(const a of document.querySelectorAll('[data-menu-group="ev"],[data-menu-target="op-panel15"],[data-menu-target="op-caja"],[data-menu-target="op-jefe"],[data-menu-target="op-nomina"],[data-menu-target="op-cuentas"],[data-menu-target="op-obligaciones"],[data-menu-target="op-equipos"],[data-menu-target="op-realplan"],[data-menu-target="op-repuestos"],[data-menu-target="op-servicios"],[data-menu-target="op-personal"],[data-menu-target="op-marketing"],[data-menu-target="op-clientes"],[data-menu-target="op-flotas"],[data-menu-target="op-whatsapp"],[data-menu-target="op-repositorio"]'))a.remove();}
+ if(d.canManage===false){for(const a of document.querySelectorAll('[data-menu-group="ev"],[data-menu-target="op-panel15"],[data-menu-target="op-caja"],[data-menu-target="op-jefe"],[data-menu-target="op-nomina"],[data-menu-target="op-cuentas"],[data-menu-target="op-obligaciones"],[data-menu-target="op-equipos"],[data-menu-target="op-realplan"],[data-menu-target="op-repuestos"],[data-menu-target="op-servicios"],[data-menu-target="op-personal"],[data-menu-target="op-marketing"],[data-menu-target="op-clientes"],[data-menu-target="op-flotas"],[data-menu-target="op-whatsapp"],[data-menu-target="op-repositorio"],[data-menu-target="op-cotizador"]'))a.remove();}
  if(d.canManage===false){for(const target of ['offerTools','appointmentTools']){for(const a of document.querySelectorAll('[data-menu-target="'+target+'"]'))a.remove();const tools=el(target);if(tools)tools.hidden=true;}}
  if(d.verificationStatus==='pending'||d.verificationStatus==='rejected')root.append(card('Tu taller',d.verificationStatus==='pending'?'En revisi\xF3n':'No aprobado',h('p',{class:'note',text:d.verificationStatus==='pending'?'Tu taller est\xE1 en revisi\xF3n: verificamos RUC y direcci\xF3n. Mientras tanto no apareces en la lista de talleres; te avisamos aqu\xED cuando est\xE9 listo.':'Tu taller no fue aprobado. Corrige tus datos y escribe al equipo para revisarlo de nuevo.'})));
  const k=d.kpis;root.append(card('Hoy en '+d.shopName,ecDate(new Date(),{weekday:'long',day:'numeric',month:'long'}),d.canManage===false?null:h('div',{class:'kpis'},
@@ -162295,7 +162652,8 @@ function renderShop(root,d){
   d.today.length?h('div',{class:'list'},...d.today.map(a=>{const st=a.status==='confirmed'?'al_dia':'pronto';return h('div',{class:'line st-'+st},h('div',{class:'who'},h('span',{class:'time',text:ecDate(a.time,{hour:'2-digit',minute:'2-digit'})}),h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+(a.plate?' \xB7 '+a.plate:'')}))),h('span',{class:'pill'},st==='al_dia'?'Confirmada':'Por confirmar'));})):h('p',{class:'note',text:'No hay citas para hoy.'}),
   d.canManage?abtn('Ver resumen del d\xEDa','ghost',['Resumen hoy']):null));
  if(typeof shopToolsCards==='function'){for(const c of shopToolsCards(d))root.append(c);}
- if(d.appointments?.length)root.append(anchor(shopAppointmentsCard(d,()=>loadPanel(generation,panelVehicle)),'citas'));
+ /* Citas con la confirmaci\xF3n dentro (19/12/2026, pedido del titular): el formulario \xABConfirmar una cita solicitada\xBB vive en la tarjeta Citas. */
+ {const ct=d.appointments?.length?shopAppointmentsCard(d,()=>loadPanel(generation,panelVehicle)):card('Citas',null,h('p',{class:'note',text:'No hay citas pendientes. Las que pidan tus clientes aparecen aqu\xED para confirmarlas.'}));const conf=window.__confirmarCitas||(window.__confirmarCitas=el('appointmentTools'));if(conf&&d.canManage!==false){conf.classList.remove('hidden');conf.hidden=false;ct.append(conf);}root.append(anchor(ct,'citas'));}
  {const wi=shopWalkInCard(d);if(wi)root.append(anchor(wi,'sin-cita'));}
  {const ops=opsBoardCard(d);if(ops)root.append(anchor(ops,'tablero'));}
  if(d.orders?.length){const bar=ordersFilterBar(d);if(bar)root.append(bar);root.append(anchor(shopOrdersCard(ordersView(d)),'ordenes'));}
@@ -162548,29 +162906,8 @@ const MENU_ITEMS={
  taller:[
   {label:'Conversaci\xF3n',icon:'chat',target:'chat'},
   {label:'Enviar oferta',icon:'tag',target:'offerTools'},
-  {label:'Confirmar citas',icon:'check',target:'appointmentTools'},
-  {label:'Operaci\xF3n del taller',icon:'scale',target:'op-supervisor',group:'op'},
-  {label:'Mapa del proceso',target:'op-mapa',group:'op',sub:true},
-  {label:'15 \xB7 Panel de operaci\xF3n',target:'op-panel15',group:'op',sub:true},
-  {label:'16 \xB7 Bah\xEDas y recepci\xF3n',target:'op-bahias',group:'op',sub:true},
-  {label:'17 \xB7 Caja y cobros',target:'op-caja',group:'op',sub:true},
-  {label:'18 \xB7 Taller en ejecuci\xF3n',target:'op-taller',group:'op',sub:true},{label:'Diagn\xF3stico asistido',target:'op-diagnostico',group:'op',sub:true},
-  {label:'19 \xB7 Jefe de taller',target:'op-jefe',group:'op',sub:true},
-  {label:'20 \xB7 Repuestos e inventario',target:'op-repuestos',group:'op',sub:true},
-  {label:'21 \xB7 Servicios y paquetes',target:'op-servicios',group:'op',sub:true},
-  {label:'22 \xB7 Calidad y seguridad',target:'op-calidad',group:'op',sub:true},
-  {label:'23 \xB7 Personal y competencias',target:'op-personal',group:'op',sub:true},
-  {label:'24 \xB7 N\xF3mina',target:'op-nomina',group:'op',sub:true},
-  {label:'25 \xB7 Cuentas y finanzas',target:'op-cuentas',group:'op',sub:true},
-  {label:'26 \xB7 Obligaciones',target:'op-obligaciones',group:'op',sub:true},
-  {label:'27 \xB7 Equipos del taller',target:'op-equipos',group:'op',sub:true},
-  {label:'28\u201329 \xB7 Marketing y redes',target:'op-marketing',group:'op',sub:true},
-  {label:'30 \xB7 Clientes y fidelizaci\xF3n',target:'op-clientes',group:'op',sub:true},
-  {label:'31 \xB7 Retiro y entrega; flotas',target:'op-flotas',group:'op',sub:true},
-  {label:'32\u201333 \xB7 WhatsApp y campa\xF1as',target:'op-whatsapp',group:'op',sub:true},
-  {label:'34 \xB7 Real contra plan',target:'op-realplan',group:'op',sub:true},
-  {label:'35 \xB7 Repositorio y conexiones',target:'op-repositorio',group:'op',sub:true},
-  {label:'Evaluaci\xF3n del taller',icon:'book',target:'ev-panel',group:'ev'},
+  {label:'Citas',icon:'cal',target:'citas'},
+  {label:'Optimizar el taller',icon:'book',target:'ev-panel',group:'ev'},
   {label:'1 \xB7 Qu\xE9 taller es hoy',target:'ev-1',group:'ev',sub:true},
   {label:'2 \xB7 Mercado y riesgos',target:'ev-2',group:'ev',sub:true},
   {label:'3 \xB7 Modelo e inversi\xF3n',target:'ev-3',group:'ev',sub:true},
@@ -162587,7 +162924,28 @@ const MENU_ITEMS={
   {label:'14 \xB7 Plan de correcci\xF3n a 90 d\xEDas',target:'ev-14',group:'ev',sub:true},
   {label:'Plan general',target:'ev-plan',group:'ev',sub:true},
   {label:'Revisi\xF3n del asesor',target:'ev-asesor',group:'ev',sub:true},
-  {label:'Citas',icon:'cal',target:'citas'},
+  {label:'Operaci\xF3n del taller',icon:'scale',target:'op-supervisor',group:'op'},
+  {label:'Mapa del proceso',target:'op-mapa',group:'op',sub:true},
+  {label:'15 \xB7 Panel de operaci\xF3n',target:'op-panel15',group:'op',sub:true},
+  {label:'16 \xB7 Bah\xEDas y recepci\xF3n',target:'op-bahias',group:'op',sub:true},
+  {label:'17 \xB7 Caja y cobros',target:'op-caja',group:'op',sub:true},
+  {label:'18 \xB7 Taller en ejecuci\xF3n',target:'op-taller',group:'op',sub:true},{label:'Diagn\xF3stico asistido',target:'op-diagnostico',group:'op',sub:true},
+  {label:'Cotizador',target:'op-cotizador',group:'op',sub:true},
+  {label:'19 \xB7 Jefe de taller',target:'op-jefe',group:'op',sub:true},
+  {label:'20 \xB7 Repuestos e inventario',target:'op-repuestos',group:'op',sub:true},
+  {label:'21 \xB7 Servicios y paquetes',target:'op-servicios',group:'op',sub:true},
+  {label:'22 \xB7 Calidad y seguridad',target:'op-calidad',group:'op',sub:true},
+  {label:'23 \xB7 Personal y competencias',target:'op-personal',group:'op',sub:true},
+  {label:'24 \xB7 N\xF3mina',target:'op-nomina',group:'op',sub:true},
+  {label:'25 \xB7 Cuentas y finanzas',target:'op-cuentas',group:'op',sub:true},
+  {label:'26 \xB7 Obligaciones',target:'op-obligaciones',group:'op',sub:true},
+  {label:'27 \xB7 Equipos del taller',target:'op-equipos',group:'op',sub:true},
+  {label:'28\u201329 \xB7 Marketing y redes',target:'op-marketing',group:'op',sub:true},
+  {label:'30 \xB7 Clientes y fidelizaci\xF3n',target:'op-clientes',group:'op',sub:true},
+  {label:'31 \xB7 Retiro y entrega; flotas',target:'op-flotas',group:'op',sub:true},
+  {label:'32\u201333 \xB7 WhatsApp y campa\xF1as',target:'op-whatsapp',group:'op',sub:true},
+  {label:'34 \xB7 Real contra plan',target:'op-realplan',group:'op',sub:true},
+  {label:'35 \xB7 Repositorio y conexiones',target:'op-repositorio',group:'op',sub:true},
   {label:'Avisos',icon:'bell',target:'avisos'},
   {label:'Historial de mensajes',icon:'hist',target:'historial'}
  ],
@@ -165813,7 +166171,7 @@ function presupuesto(sim, { inversion = sim.inversion, imprevistosPct = 10, colc
   const inv = num4(inversion), imprevistos = inv * num4(imprevistosPct) / 100, colchon = sim.fijosMes * num4(colchonMeses);
   const totalFinanciar = inv + imprevistos + colchon;
   const cuota = cuotaPrestamo(prestamo, tasaAnual, plazoMeses);
-  const A = { inversion: r22(inv), imprevistos: r22(imprevistos), colchon: r22(colchon), totalFinanciar: r22(totalFinanciar), aporte: r22(num4(aporte)), prestamo: r22(num4(prestamo)), excedente: r22(num4(aporte) + num4(prestamo) - totalFinanciar), cuota: r22(cuota) };
+  const A2 = { inversion: r22(inv), imprevistos: r22(imprevistos), colchon: r22(colchon), totalFinanciar: r22(totalFinanciar), aporte: r22(num4(aporte)), prestamo: r22(num4(prestamo)), excedente: r22(num4(aporte) + num4(prestamo) - totalFinanciar), cuota: r22(cuota) };
   const dep = depreciacionMensual(equipos);
   const i = num4(tasaAnual) / 100 / 12;
   let saldo = num4(prestamo), acumulado = 0, caja = num4(aporte) + num4(prestamo) - inv - imprevistos, cajaMinima = Infinity, mesCajaMinima = null;
@@ -165873,7 +166231,7 @@ function presupuesto(sim, { inversion = sim.inversion, imprevistosPct = 10, colc
   const vanF = van(tasaDescuentoPct, flujos), tirF = tir(flujos);
   const F = { flujos: flujos.map(r22), van: r22(vanF), tirPct: tirF === null ? null : r22(tirF), recuperacionAnio, superaTasa: vanF > 0 };
   return {
-    A,
+    A: A2,
     B,
     C,
     anio: Object.fromEntries(Object.entries(anio).map(([k, v]) => [k, r22(v)])),
@@ -166161,7 +166519,7 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
 }
 function alertasDeDinero(calc, now = /* @__PURE__ */ new Date()) {
   const out = [];
-  const add = (nivel, id6, area, texto6, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto6, hacer, ir });
+  const add = (nivel, id6, area, texto7, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto7, hacer, ir });
   for (const o of calc.obligaciones.lista) {
     if (o.estado === "vencida")
       add("critica", `obligacion:${o.id}`, "Obligaciones", `Venci\xF3 \xAB${o.nombre}\xBB hace ${Math.abs(o.dias)} d\xEDa(s).`, "C\xFAmplela hoy y m\xE1rcala hecha.", "obligaciones");
@@ -166389,15 +166747,191 @@ function calcularEvaluacion(ev, { finance = null, hoy = null } = {}) {
   };
 }
 
-// packages/api/dist/application/shop-tools/operacion.js
+// packages/api/dist/application/shop-tools/cotizador.js
+var r24 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+var num6 = (v, min = 0, max = 1e7) => {
+  const n3 = Number(v);
+  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : min;
+};
+var texto3 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 var HORA = 36e5;
+var DIA2 = 24 * HORA;
+var OT = /^OT-\d{1,10}$/;
+function desgloseHora({ costos = {}, equipos = [], finance = null, hoy = null } = {}) {
+  const c = costos ?? {};
+  const base = costoPorHora({ ...c, tecnicos: num6(c.tecnicos) || 1 });
+  const horas = base.horasFacturables > 0 ? base.horasFacturables : 144;
+  const partidas = [];
+  const add = (nombre, grupo, mes, fuente2) => {
+    if (mes > 0)
+      partidas.push({ nombre, grupo, mes: r24(mes), hora: r24(mes / horas), fuente: fuente2 });
+  };
+  const deEvaluacion = num6(c.sueldos) + num6(c.sueldoDueno) + num6(c.gastosFijos) > 0;
+  let fuente = "Optimizar el taller (paso 4)";
+  if (deEvaluacion) {
+    add("Sueldos y cargas del equipo", "manoObra", num6(c.sueldos), fuente);
+    add("Sueldo del due\xF1o", "manoObra", num6(c.sueldoDueno), fuente);
+    add("Gastos fijos (arriendo, servicios, contador\u2026)", "fijos", num6(c.gastosFijos), fuente);
+  } else {
+    const real = sugerirDesdeReales(finance, hoy);
+    fuente = real ? "Caja real del taller (promedio mensual)" : "Sin datos de costos";
+    for (const f of real?.fijos ?? [])
+      add(f.nombre, /sueldo/i.test(f.nombre) ? "manoObra" : "fijos", num6(f.monto), fuente);
+  }
+  for (const e9 of Array.isArray(equipos) ? equipos : []) {
+    const vida = num6(e9?.vidaAnios);
+    if (num6(e9?.costo) > 0 && vida > 0)
+      add("Depreciaci\xF3n: " + texto3(e9.nombre, 60), "operacion", num6(e9.costo) / (vida * 12), "Equipos del taller");
+  }
+  const suma2 = (g) => r24(partidas.filter((p) => p.grupo === g).reduce((s, p) => s + p.hora, 0));
+  const manoObraHora = suma2("manoObra"), fijosHora = suma2("fijos"), operacionHora = suma2("operacion");
+  const costoHora = r24(manoObraHora + fijosHora + operacionHora);
+  const margen = Math.min(0.9, Math.max(0, Number(c.margenObjetivo ?? 0.35)));
+  return { horasFacturables: r24(horas), horasDia: num6(c.horasDia) || 8, partidas, manoObraHora, fijosHora, operacionHora, costoHora, margenManoObra: margen, tarifaSugerida: costoHora > 0 ? r24(costoHora / (1 - margen)) : 0, fuente };
+}
+function normalizarLineas(lineas) {
+  return (Array.isArray(lineas) ? lineas : []).slice(0, 60).map((l) => ({
+    tipo: ["servicio", "repuesto", "insumo"].includes(l?.tipo) ? l.tipo : "servicio",
+    nombre: texto3(l?.nombre, 120) || "Sin nombre",
+    horas: r24(num6(l?.horas, 0, 200)),
+    cantidad: r24(num6(l?.cantidad ?? 1, 0, 1e4)),
+    costoUnit: r24(num6(l?.costoUnit, 0, 1e5)),
+    diasEspera: Math.round(num6(l?.diasEspera, 0, 120))
+  }));
+}
+function cotizar({ lineas = [], desglose, contingenciaPct = 10, margenInsumos = 0.2, now = /* @__PURE__ */ new Date() }) {
+  const ls = normalizarLineas(lineas);
+  const d = desglose;
+  const cont = Math.min(50, Math.max(0, num6(contingenciaPct))) / 100;
+  const filas2 = ls.map((l) => {
+    if (l.tipo === "servicio") {
+      const h = l.horas ?? 0;
+      const costo3 = r24(h * d.costoHora);
+      return { ...l, costo: costo3, precio: r24(h * d.tarifaSugerida), detalle: { manoObra: r24(h * d.manoObraHora), fijos: r24(h * d.fijosHora), operacion: r24(h * d.operacionHora) } };
+    }
+    const cant = l.cantidad ?? 1, cu = l.costoUnit ?? 0;
+    const costo2 = r24(cant * cu);
+    const precio2 = l.tipo === "repuesto" ? r24(cant * precioRepuesto(cu).precio) : r24(costo2 * (1 + margenInsumos));
+    return { ...l, costo: costo2, precio: precio2, detalle: null };
+  });
+  const sum = (f) => r24(filas2.reduce((s, x) => s + f(x), 0));
+  const horas = sum((x) => x.tipo === "servicio" ? x.horas ?? 0 : 0);
+  const costo = {
+    manoObra: sum((x) => x.detalle?.manoObra ?? 0),
+    fijos: sum((x) => x.detalle?.fijos ?? 0),
+    operacion: sum((x) => x.detalle?.operacion ?? 0),
+    repuestos: sum((x) => x.tipo === "repuesto" ? x.costo : 0),
+    insumos: sum((x) => x.tipo === "insumo" ? x.costo : 0),
+    total: 0
+  };
+  costo.total = r24(costo.manoObra + costo.fijos + costo.operacion + costo.repuestos + costo.insumos);
+  const precioBase = sum((x) => x.precio);
+  const reserva = r24(costo.total * cont);
+  const precio = { manoObra: sum((x) => x.tipo === "servicio" ? x.precio : 0), repuestos: sum((x) => x.tipo === "repuesto" ? x.precio : 0), insumos: sum((x) => x.tipo === "insumo" ? x.precio : 0), reserva, total: r24(precioBase + reserva) };
+  const espera = Math.max(0, ...ls.map((l) => l.diasEspera ?? 0));
+  const diasTrabajo = horas > 0 ? Math.ceil(horas / d.horasDia) : 0;
+  const plazo = new Date(now.getTime() + (diasTrabajo + espera) * DIA2).toISOString();
+  return {
+    lineas: filas2,
+    horas,
+    costo,
+    precio,
+    minimo: costo.total,
+    ganancia: r24(precio.total - costo.total),
+    margenPct: precio.total > 0 ? Math.round((precio.total - costo.total) / precio.total * 1e3) / 10 : null,
+    plazo: { diasTrabajo, diasEspera: espera, fecha: plazo },
+    contingenciaPct: Math.round(cont * 100),
+    avisos: [
+      ...d.costoHora > 0 ? [] : ["Faltan tus costos: llena el paso 4 de \xABOptimizar el taller\xBB o registra gastos en la caja para que el costo por hora sea real."],
+      ...filas2.filter((f) => f.tipo !== "servicio" && !(f.costoUnit ?? 0)).map((f) => `\xAB${f.nombre}\xBB no tiene costo: escr\xEDbelo o el\xEDgelo del inventario.`)
+    ]
+  };
+}
+function sugerirTarifario(tarifario = [], desglose, servicios2 = []) {
+  const porNombre = new Map((servicios2 ?? []).map((s) => [String(s.nombre ?? "").toLowerCase(), s]));
+  return (tarifario ?? []).filter((t) => Number(t?.durationMin) > 0).slice(0, 80).map((t) => {
+    const horas = r24(Number(t.durationMin) / 60);
+    const ev = porNombre.get(String(t.name ?? "").toLowerCase());
+    const repuestos2 = (ev?.repuestos ?? []).reduce((s, c) => s + num6(c), 0);
+    const insumos2 = num6(ev?.insumos);
+    const costo = r24(horas * desglose.costoHora + repuestos2 + insumos2);
+    const sugerido = r24(horas * desglose.tarifaSugerida + (ev?.repuestos ?? []).reduce((s, c) => s + precioRepuesto(c).precio, 0) + insumos2 * 1.2);
+    const actual = Number(t.priceFromUsd) > 0 ? r24(Number(t.priceFromUsd)) : null;
+    return { id: String(t.id ?? ""), servicio: texto3(t.name, 120), horas, costo, sugerido, actual, bajoCosto: actual !== null && actual < costo, diferencia: actual === null ? null : r24(sugerido - actual) };
+  });
+}
+function inventarioParaCotizar(finance) {
+  return (Array.isArray(finance?.supplies) ? finance.supplies : []).slice(0, 300).map((s) => ({
+    nombre: texto3(s.name, 120),
+    unidad: texto3(s.unit, 20),
+    stock: num6(s.stock),
+    costo: s.unitPriceUsd === null || s.unitPriceUsd === void 0 ? null : r24(num6(s.unitPriceUsd))
+  }));
+}
+function normalizarSeguimiento(base = {}) {
+  const planes = {};
+  for (const [code6, p] of Object.entries(base?.planes ?? {})) {
+    if (!OT.test(code6) || !p || Number.isNaN(Date.parse(p.plazo)))
+      continue;
+    const x = p;
+    planes[code6] = { horas: r24(num6(x.horas, 0, 500)), costo: r24(num6(x.costo)), precio: r24(num6(x.precio)), plazo: new Date(x.plazo).toISOString(), creado: Number.isNaN(Date.parse(x.creado)) ? new Date(x.plazo).toISOString() : x.creado, lineas: normalizarLineas(x.lineas) };
+  }
+  const imprevistos = {};
+  for (const [code6, lista] of Object.entries(base?.imprevistos ?? {})) {
+    if (!OT.test(code6) || !Array.isArray(lista))
+      continue;
+    imprevistos[code6] = lista.slice(-30).map((i, k) => ({
+      id: /^[a-z0-9-]{1,40}$/i.test(String(i?.id)) ? String(i.id) : "im" + k,
+      clase: ["falla", "repuesto", "otro"].includes(i?.clase) ? i.clase : "otro",
+      nota: texto3(i?.nota, 200),
+      horas: r24(num6(i?.horas, 0, 200)),
+      costo: r24(num6(i?.costo)),
+      dias: Math.round(num6(i?.dias, 0, 120)),
+      fecha: Number.isNaN(Date.parse(i?.fecha)) ? (/* @__PURE__ */ new Date(0)).toISOString() : i.fecha
+    }));
+  }
+  return { planes, imprevistos };
+}
+function seguimientoOrden(code6, { plan: plan2, imprevistos = [], horasReales = 0, costoHora = 0, horasDia = 8, order = null, now = /* @__PURE__ */ new Date() }) {
+  const extra = { horas: r24(imprevistos.reduce((s, i) => s + i.horas, 0)), costo: r24(imprevistos.reduce((s, i) => s + i.costo, 0)), dias: imprevistos.reduce((s, i) => s + i.dias, 0) };
+  const esperandoRepuesto = order?.status === "esperando_repuesto";
+  const sinRegistrarEspera = esperandoRepuesto && !imprevistos.some((i) => i.clase === "repuesto");
+  if (!plan2)
+    return { code: code6, plan: null, estado: "sin_plan", extra, horasReales: r24(horasReales), esperandoRepuesto, sinRegistrarEspera, plazoNuevo: null, restanteH: null, avancePct: null, costoPrevisto: null, sobrecosto: 0 };
+  const horasPrevistas = r24(plan2.horas + extra.horas);
+  const plazoNuevo = new Date(new Date(plan2.plazo).getTime() + extra.dias * DIA2 + extra.horas * HORA);
+  const restanteH = Math.round((plazoNuevo.getTime() - now.getTime()) / HORA * 10) / 10;
+  const avancePct = horasPrevistas > 0 ? Math.min(999, Math.round(horasReales / horasPrevistas * 100)) : null;
+  const costoPrevisto = r24(plan2.costo + extra.costo + Math.max(0, horasReales - horasPrevistas) * costoHora);
+  const sobrecosto = r24(Math.max(0, costoPrevisto - plan2.precio));
+  const terminada = order ? ["lista", "revisada"].includes(order.ready) || ["entregado", "cerrado", "cancelado"].includes(order.status) : false;
+  const estado = terminada ? "terminada" : restanteH < 0 ? "atrasada" : avancePct !== null && avancePct > 100 || restanteH < Math.max(2, horasDia / 2) || sobrecosto > 0 ? "en_riesgo" : "a_tiempo";
+  return { code: code6, plan: plan2, estado, extra, horasReales: r24(horasReales), horasPrevistas, esperandoRepuesto, sinRegistrarEspera, plazoNuevo: plazoNuevo.toISOString(), restanteH, avancePct, costoPrevisto, sobrecosto };
+}
+function alertasDeSeguimiento(seguimientos) {
+  const out = [];
+  for (const s of seguimientos) {
+    if (s.estado === "atrasada")
+      out.push({ id: `plazo:${s.code}`, nivel: "critica", area: "Bah\xEDas", texto: `${s.code} pas\xF3 su plazo (${Math.abs(s.restanteH ?? 0)} h de atraso).`, hacer: "Avisa al cliente la nueva fecha y registra el imprevisto que lo demor\xF3.", ir: "bahias" });
+    else if (s.estado === "en_riesgo" && s.sobrecosto > 0)
+      out.push({ id: `sobrecosto:${s.code}`, nivel: "atencion", area: "Bah\xEDas", texto: `${s.code} ya cuesta $${s.costoPrevisto} y se cotiz\xF3 en $${s.plan?.precio}.`, hacer: "Si es una falla nueva, pide su aprobaci\xF3n al cliente con una novedad en la orden.", ir: "bahias" });
+    else if (s.estado === "en_riesgo")
+      out.push({ id: `riesgo:${s.code}`, nivel: "atencion", area: "Bah\xEDas", texto: `${s.code} est\xE1 cerca de su plazo (${s.restanteH} h) o pas\xF3 las horas previstas.`, hacer: "Revisa con el t\xE9cnico si llega; si no, avisa al cliente.", ir: "bahias" });
+    if (s.sinRegistrarEspera)
+      out.push({ id: `espera:${s.code}`, nivel: "informativa", area: "Bah\xEDas", texto: `${s.code} espera un repuesto y el plazo no lo refleja.`, hacer: "Registra el imprevisto \xABrepuesto demorado\xBB con los d\xEDas de espera.", ir: "bahias" });
+  }
+  return out;
+}
+
+// packages/api/dist/application/shop-tools/operacion.js
+var HORA2 = 36e5;
 var NIVELES = Object.freeze(["critica", "atencion", "informativa"]);
 var listaParaEntregar = (o) => o.ready === "lista" || o.ready === "revisada" || /listo/i.test(String(o.statusText || ""));
 var abierta = (o) => ["recepcion", "presupuesto_enviado", "rechazado", "aprobado", "en_ejecucion", "esperando_repuesto"].includes(o.status);
 var AREAS_DE_GESTION = Object.freeze(["Clientes", "Por cobrar", "Dinero", "Caja", "Flotas", "Redes", "Repositorio"]);
 function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras = [], { soloEquipo = false } = {}) {
   const out = [...extras];
-  const add = (nivel, id6, area, texto6, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto6, hacer, ir });
+  const add = (nivel, id6, area, texto7, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto7, hacer, ir });
   const orders = Array.isArray(hoy?.orders) ? hoy.orders : [];
   for (const o of orders) {
     if (o.pace?.late)
@@ -166429,7 +166963,7 @@ function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras
     if (code6 && !abiertas.has(code6))
       add("informativa", `bahia:${bahia}:${code6}`, "Bah\xEDas", `La bah\xEDa ${Number(bahia) + 1} sigue con ${code6}, que ya no est\xE1 abierta.`, "Libera la bah\xEDa.", "bahias");
   for (const [code6, t] of Object.entries(local.cronometros ?? {}))
-    if (t?.inicio && now.getTime() - new Date(t.inicio).getTime() > 4 * HORA)
+    if (t?.inicio && now.getTime() - new Date(t.inicio).getTime() > 4 * HORA2)
       add("atencion", `crono:${code6}`, "Tiempos", `El cron\xF3metro de ${code6} lleva m\xE1s de 4 horas corriendo.`, "Detenlo si el t\xE9cnico ya termin\xF3 o hizo una pausa.", "taller");
   const pospuestas = local.pospuestas ?? {};
   const vigentes = out.filter((a) => !(pospuestas[a.id] && new Date(pospuestas[a.id]) > now) && !(soloEquipo && AREAS_DE_GESTION.includes(a.area)));
@@ -166500,14 +167034,16 @@ function loQueGanaste(preciosAplicados = []) {
   const porServicio = Math.round(subidas.reduce((s, p) => s + Number(p.despues) - Number(p.antes), 0) * 100) / 100;
   return { cambios: preciosAplicados.length, subidas: subidas.length, extraPorVenta: porServicio, ultimos: preciosAplicados.slice(-5).reverse() };
 }
-var OPERACION_INICIAL = Object.freeze({ bahias: { cantidad: 4, asignaciones: {} }, cronometros: {}, pospuestas: {}, preciosAplicados: [] });
+var OPERACION_INICIAL = Object.freeze({ bahias: { cantidad: 4, asignaciones: {} }, cronometros: {}, pospuestas: {}, preciosAplicados: [], planes: {}, imprevistos: {} });
 function normalizarOperacion(v = {}, now = /* @__PURE__ */ new Date()) {
   const base = v && typeof v === "object" ? v : {};
   return {
     bahias: { cantidad: Math.min(30, Math.max(1, Number(base.bahias?.cantidad) || 4)), asignaciones: Object.fromEntries(Object.entries(base.bahias?.asignaciones ?? {}).filter(([k, c]) => /^\d+$/.test(k) && /^OT-\d{1,10}$/.test(String(c)))) },
     cronometros: Object.fromEntries(Object.entries(base.cronometros ?? {}).filter(([k]) => /^OT-\d{1,10}$/.test(k)).map(([k, t]) => [k, { inicio: t?.inicio && !Number.isNaN(Date.parse(t.inicio)) ? t.inicio : null, acumuladoMs: Math.max(0, Number(t?.acumuladoMs) || 0) }])),
     pospuestas: Object.fromEntries(Object.entries(base.pospuestas ?? {}).filter(([, h]) => !Number.isNaN(Date.parse(h)) && new Date(h) > now)),
-    preciosAplicados: (Array.isArray(base.preciosAplicados) ? base.preciosAplicados : []).slice(-200)
+    preciosAplicados: (Array.isArray(base.preciosAplicados) ? base.preciosAplicados : []).slice(-200),
+    // Cotización guardada como plan de cada orden e imprevistos (repuesto demorado, falla nueva): ver cotizador.ts.
+    ...normalizarSeguimiento(base)
   };
 }
 function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
@@ -166539,7 +167075,19 @@ function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
     }
     v.cronometros[accion.code] = t;
   } else if (accion.tipo === "posponer") {
-    v.pospuestas[accion.id] = new Date(now.getTime() + HORA).toISOString();
+    v.pospuestas[accion.id] = new Date(now.getTime() + HORA2).toISOString();
+  } else if (accion.tipo === "plan") {
+    v.planes[accion.code] = { horas: Number(accion.horas) || 0, costo: Number(accion.costo) || 0, precio: Number(accion.precio) || 0, plazo: new Date(accion.plazo).toISOString(), creado: now.toISOString(), lineas: accion.lineas ?? [] };
+    Object.assign(v, normalizarSeguimiento(v));
+  } else if (accion.tipo === "quitarPlan") {
+    delete v.planes[accion.code];
+  } else if (accion.tipo === "imprevisto") {
+    const lista = v.imprevistos[accion.code] ?? [];
+    lista.push({ id: "im" + now.getTime().toString(36), clase: accion.clase, nota: accion.nota ?? "", horas: Number(accion.horas) || 0, costo: Number(accion.costo) || 0, dias: Number(accion.dias) || 0, fecha: now.toISOString() });
+    v.imprevistos[accion.code] = lista;
+    Object.assign(v, normalizarSeguimiento(v));
+  } else if (accion.tipo === "quitarImprevisto") {
+    v.imprevistos[accion.code] = (v.imprevistos[accion.code] ?? []).filter((i) => i.id !== accion.id);
   } else if (accion.tipo === "precio") {
     v.preciosAplicados.push({ servicio: String(accion.servicio ?? "").slice(0, 120), antes: Number(accion.antes) || 0, despues: Number(accion.despues) || 0, fecha: now.toISOString() });
   }
@@ -166608,8 +167156,8 @@ var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
 var PLACA = /\b[A-Z]{2,3}-?\d{3,4}\b/g;
 var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function ocultarDatos(texto6, { nombres = [] } = {}) {
-  let out = String(texto6 ?? "");
+function ocultarDatos(texto7, { nombres = [] } = {}) {
+  let out = String(texto7 ?? "");
   for (const nombre of nombres) {
     const limpio = String(nombre ?? "").trim();
     if (limpio.length >= 3)
@@ -166619,7 +167167,11 @@ function ocultarDatos(texto6, { nombres = [] } = {}) {
 }
 
 // packages/api/dist/application/shop-tools/diagnostico.js
-var texto3 = (v, max = 160) => String(v ?? "").slice(0, max);
+var FRENO_INSEGURO = /pedal[^.]{0,30}esponjos|esponjos[^.]{0,30}pedal|no frena|frena (muy )?poco|l[ií]quido de frenos?[^.]{0,30}(bajo|m[ií]nimo)|fuga[^.]{0,20}l[ií]quido de frenos?/i;
+function esUrgente(sintomas) {
+  return emergencies.test(sintomas) || FRENO_INSEGURO.test(sintomas);
+}
+var texto4 = (v, max = 160) => String(v ?? "").slice(0, max);
 var diaLocal2 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 var OBD = /^[PBCU][0-9A-F]{4}$/;
@@ -166639,21 +167191,21 @@ function normalizarDiagnostico(v = {}) {
     casos: casos.map((c) => ({
       id: /^[A-Za-z0-9-]{1,40}$/.test(String(c.id ?? "")) ? String(c.id) : nuevoId(),
       code: String(c.code),
-      vehiculo: texto3(c.vehiculo, 120),
+      vehiculo: texto4(c.vehiculo, 120),
       km: Number.isFinite(Number(c.km)) && c.km !== null && c.km !== "" ? Math.max(0, Math.min(2e6, Math.round(Number(c.km)))) : null,
       sistema: SISTEMAS3.includes(c.sistema) ? c.sistema : "motor",
-      sintomas: texto3(c.sintomas, 800),
+      sintomas: texto4(c.sintomas, 800),
       codigos: limpiarCodigos(c.codigos),
       urgente: c.urgente === true,
       pedidoId: UUID.test(String(c.pedidoId ?? "")) ? String(c.pedidoId) : null,
       estado: ["pendiente", "listo", "error", "sin_ia"].includes(c.estado) ? c.estado : "pendiente",
-      respuesta: c.respuesta == null ? null : texto3(c.respuesta, 4e3),
-      error: c.error == null ? null : texto3(c.error, 300),
+      respuesta: c.respuesta == null ? null : texto4(c.respuesta, 4e3),
+      error: c.error == null ? null : texto4(c.error, 300),
       decision: DECISIONES.includes(c.decision) ? c.decision : null,
-      nota: texto3(c.nota, 400),
-      tecnico: texto3(c.tecnico, 80),
+      nota: texto4(c.nota, 400),
+      tecnico: texto4(c.tecnico, 80),
       creado: /^\d{4}-\d{2}-\d{2}/.test(String(c.creado ?? "")) ? String(c.creado).slice(0, 24) : "",
-      decidido: c.decidido ? texto3(c.decidido, 24) : null
+      decidido: c.decidido ? texto4(c.decidido, 24) : null
     }))
   };
 }
@@ -166681,7 +167233,7 @@ function promptDiagnostico(caso, nombres = []) {
 }
 function abrirCaso(d, entrada, now = /* @__PURE__ */ new Date()) {
   const out = normalizarDiagnostico(structuredClone(d));
-  const sintomas = texto3(entrada.sintomas, 800);
+  const sintomas = texto4(entrada.sintomas, 800);
   const caso = normalizarDiagnostico({ casos: [{
     id: nuevoId(),
     code: entrada.code,
@@ -166690,7 +167242,7 @@ function abrirCaso(d, entrada, now = /* @__PURE__ */ new Date()) {
     sistema: entrada.sistema,
     sintomas,
     codigos: entrada.codigos,
-    urgente: emergencies.test(sintomas),
+    urgente: esUrgente(sintomas),
     estado: "pendiente",
     tecnico: entrada.tecnico ?? "",
     creado: now.toISOString()
@@ -166739,7 +167291,7 @@ function decidir(d, casoId, decision, nota, now = /* @__PURE__ */ new Date()) {
   if (!caso)
     return { doc: out, ok: false };
   caso.decision = decision;
-  caso.nota = texto3(nota, 400);
+  caso.nota = texto4(nota, 400);
   caso.decidido = now.toISOString();
   return { doc: out, ok: true };
 }
@@ -166766,14 +167318,14 @@ function alertasDeDiagnostico(calc) {
 }
 
 // packages/api/dist/application/shop-tools/gestion.js
-var r24 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
-var num6 = (v, min = -1e9, max = 1e9) => {
+var r25 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+var num7 = (v, min = -1e9, max = 1e9) => {
   const n3 = Number(v);
   return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
 };
-var texto4 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto5 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha2 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
-var DIA2 = 864e5;
+var DIA3 = 864e5;
 var diaLocal3 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var contador2 = 0;
 var id4 = (v) => /^[A-Za-z0-9-]{1,40}$/.test(String(v ?? "")) ? String(v) : `g${Date.now().toString(36)}${(contador2++).toString(36)}`;
@@ -166802,64 +167354,64 @@ function gestionEjemplo() {
 }
 function normalizarGestion(v = {}) {
   const base = v && typeof v === "object" ? v : {};
-  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto4(x, 120)).filter(Boolean);
+  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto5(x, 120)).filter(Boolean);
   return {
-    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto4(p.nombre, 120), km: Math.round(num6(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto4(s, 120)).filter(Boolean), descuentoPct: num6(p.descuentoPct, 0, 50) })),
+    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto5(p.nombre, 120), km: Math.round(num7(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto5(s, 120)).filter(Boolean), descuentoPct: num7(p.descuentoPct, 0, 50) })),
     checklist,
-    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto4(r.responsable, 80), marcados: Math.round(num6(r.marcados, 0, 30)), total: Math.round(num6(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
-    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto4(r.servicio, 120), tecnico: texto4(r.tecnico, 80), causa: texto4(r.causa, 200), horas: num6(r.horas, 0, 200), repuestosUsd: r24(num6(r.repuestosUsd, 0)) })),
-    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto4(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num6(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
-    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto4(c.tecnico, 80), tema: texto4(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
+    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto5(r.responsable, 80), marcados: Math.round(num7(r.marcados, 0, 30)), total: Math.round(num7(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
+    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto5(r.servicio, 120), tecnico: texto5(r.tecnico, 80), causa: texto5(r.causa, 200), horas: num7(r.horas, 0, 200), repuestosUsd: r25(num7(r.repuestosUsd, 0)) })),
+    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto5(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num7(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
+    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto5(c.tecnico, 80), tema: texto5(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
   };
 }
 function registrarRevision(g, input, now = /* @__PURE__ */ new Date()) {
   const out = normalizarGestion(structuredClone(g));
   const total = out.checklist.length;
   const marcados = Math.min(total, Math.max(0, Math.round(input.marcados)));
-  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto4(input.responsable, 80), marcados, total, ok: marcados === total }]);
+  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto5(input.responsable, 80), marcados, total, ok: marcados === total }]);
   return out;
 }
 function repuestos({ finance, caja, hoy = null, now = /* @__PURE__ */ new Date() }) {
   const consumos = Array.isArray(caja?.consumption) ? caja.consumption : [];
-  const desde = diaLocal3(new Date(now.getTime() - 30 * DIA2));
+  const desde = diaLocal3(new Date(now.getTime() - 30 * DIA3));
   const porInsumo = /* @__PURE__ */ new Map();
   for (const c of consumos)
     if (String(c.day) >= desde)
-      porInsumo.set(String(c.supply), (porInsumo.get(String(c.supply)) ?? 0) + num6(c.qty, 0));
+      porInsumo.set(String(c.supply), (porInsumo.get(String(c.supply)) ?? 0) + num7(c.qty, 0));
   const lowRefs = new Set((Array.isArray(hoy?.lowSupplies) ? hoy.lowSupplies : []).map((s) => String(s.ref)));
   const items = (Array.isArray(finance?.supplies) ? finance.supplies : []).map((s) => {
     const usado30 = porInsumo.get(String(s.name)) ?? 0;
     const diario = usado30 / 30;
-    const stock = num6(s.stock, 0);
+    const stock = num7(s.stock, 0);
     const cobertura = diario > 0 ? Math.floor(stock / diario) : null;
     const pedido = diario > 0 ? Math.max(0, Math.ceil(diario * 30 - stock)) : 0;
-    const precio = s.unitPriceUsd === null || s.unitPriceUsd === void 0 ? null : num6(s.unitPriceUsd, 0);
-    return { ref: String(s.ref), nombre: String(s.name), unidad: String(s.unit), stock, usado30: r24(usado30), coberturaDias: cobertura, pedidoSugerido: pedido, costoPedido: precio === null ? null : r24(pedido * precio), valor: precio === null ? null : r24(stock * precio), parado: stock > 0 && usado30 === 0, bajo: lowRefs.has(String(s.ref)) };
+    const precio = s.unitPriceUsd === null || s.unitPriceUsd === void 0 ? null : num7(s.unitPriceUsd, 0);
+    return { ref: String(s.ref), nombre: String(s.name), unidad: String(s.unit), stock, usado30: r25(usado30), coberturaDias: cobertura, pedidoSugerido: pedido, costoPedido: precio === null ? null : r25(pedido * precio), valor: precio === null ? null : r25(stock * precio), parado: stock > 0 && usado30 === 0, bajo: lowRefs.has(String(s.ref)) };
   }).sort((a, b) => (a.coberturaDias ?? 1e9) - (b.coberturaDias ?? 1e9));
   return {
     items,
-    valorInventario: r24(items.reduce((s, x) => s + (x.valor ?? 0), 0)),
-    costoPedido: r24(items.reduce((s, x) => s + (x.costoPedido ?? 0), 0)),
+    valorInventario: r25(items.reduce((s, x) => s + (x.valor ?? 0), 0)),
+    costoPedido: r25(items.reduce((s, x) => s + (x.costoPedido ?? 0), 0)),
     parados: items.filter((x) => x.parado),
     margenRepuestos: MARGEN_REPUESTOS.map(([hasta, margen]) => ({ hasta: Number.isFinite(hasta) ? hasta : null, margenPct: Math.round((margen ?? 0) * 100), ejemplo: precioRepuesto(Number.isFinite(hasta) ? hasta : 400) }))
   };
 }
 function servicios(g, { finance, costoHora, tarifaSugerida }) {
   const tarifario = (Array.isArray(finance?.tariff) ? finance.tariff : []).map((t) => {
-    const horas = num6(t.durationMin, 0) / 60;
-    const costo = costoHora && horas ? r24(horas * costoHora) : null;
-    const sugerido = tarifaSugerida && horas ? r24(horas * tarifaSugerida) : null;
-    const precio = num6(t.priceFromUsd, 0);
-    return { id: String(t.id), nombre: String(t.name), minutos: t.durationMin ?? null, precio, costoManoObra: costo, sugerido, margen: costo === null ? null : r24(precio - costo), bajoCosto: costo !== null && precio < costo };
+    const horas = num7(t.durationMin, 0) / 60;
+    const costo = costoHora && horas ? r25(horas * costoHora) : null;
+    const sugerido = tarifaSugerida && horas ? r25(horas * tarifaSugerida) : null;
+    const precio = num7(t.priceFromUsd, 0);
+    return { id: String(t.id), nombre: String(t.name), minutos: t.durationMin ?? null, precio, costoManoObra: costo, sugerido, margen: costo === null ? null : r25(precio - costo), bajoCosto: costo !== null && precio < costo };
   });
   const porNombre = new Map(tarifario.map((t) => [t.nombre, t]));
   const paquetes = g.paquetes.map((p) => {
     const incluidos = p.servicios.map((n3) => porNombre.get(n3));
     const faltan = p.servicios.filter((_, i) => !incluidos[i]);
-    const lista = r24(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
-    const precio = r24(lista * (1 - p.descuentoPct / 100));
-    const costo = incluidos.every((t) => t && t.costoManoObra !== null) ? r24(incluidos.reduce((s, t) => s + (t?.costoManoObra ?? 0), 0)) : null;
-    return { ...p, precioLista: lista, precio, costoManoObra: costo, margen: costo === null ? null : r24(precio - costo), faltan };
+    const lista = r25(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
+    const precio = r25(lista * (1 - p.descuentoPct / 100));
+    const costo = incluidos.every((t) => t && t.costoManoObra !== null) ? r25(incluidos.reduce((s, t) => s + (t?.costoManoObra ?? 0), 0)) : null;
+    return { ...p, precioLista: lista, precio, costoManoObra: costo, margen: costo === null ? null : r25(precio - costo), faltan };
   });
   return { tarifario, paquetes, bajoCosto: tarifario.filter((t) => t.bajoCosto).length };
 }
@@ -166867,17 +167419,17 @@ function calidad(g, { hoy, costoHora, now = /* @__PURE__ */ new Date() }) {
   const revisadas = new Set(g.revisiones.filter((r) => r.ok).map((r) => r.code));
   const listas = (Array.isArray(hoy?.orders) ? hoy.orders : []).filter((o) => o.ready === "lista" || o.ready === "revisada" || /listo/i.test(String(o.statusText || "")));
   const sinRevision = listas.filter((o) => !revisadas.has(o.code)).map((o) => ({ code: o.code, vehiculo: o.vehicle, tecnico: o.technician ?? null }));
-  const desde = diaLocal3(new Date(now.getTime() - 90 * DIA2));
+  const desde = diaLocal3(new Date(now.getTime() - 90 * DIA3));
   const recientes = g.reprocesos.filter((r) => !r.fecha || r.fecha >= desde);
-  const costo = (r) => r24(r.horas * (costoHora ?? 0) + r.repuestosUsd);
-  const agrupar = (clave) => [...recientes.reduce((m, r) => m.set(r[clave] || "\u2014", { veces: (m.get(r[clave] || "\u2014")?.veces ?? 0) + 1, costo: r24((m.get(r[clave] || "\u2014")?.costo ?? 0) + costo(r)) }), /* @__PURE__ */ new Map())].map(([nombre, v]) => ({ nombre, ...v })).sort((a, b) => b.veces - a.veces);
+  const costo = (r) => r25(r.horas * (costoHora ?? 0) + r.repuestosUsd);
+  const agrupar = (clave) => [...recientes.reduce((m, r) => m.set(r[clave] || "\u2014", { veces: (m.get(r[clave] || "\u2014")?.veces ?? 0) + 1, costo: r25((m.get(r[clave] || "\u2014")?.costo ?? 0) + costo(r)) }), /* @__PURE__ */ new Map())].map(([nombre, v]) => ({ nombre, ...v })).sort((a, b) => b.veces - a.veces);
   const ind = hoy?.indicators;
   return {
     checklist: g.checklist,
     sinRevision,
     revisiones: g.revisiones.slice(-20).reverse(),
     reprocesos: recientes.map((r) => ({ ...r, costo: costo(r) })),
-    costoReprocesos: r24(recientes.reduce((s, r) => s + costo(r), 0)),
+    costoReprocesos: r25(recientes.reduce((s, r) => s + costo(r), 0)),
     porServicio: agrupar("servicio"),
     porTecnico: agrupar("tecnico"),
     garantias30: ind ? { reclamos: ind.warrantyClaims ?? null, tasaPct: ind.warrantyRate ?? null } : null
@@ -166927,14 +167479,14 @@ function alertasDeGestion(calc) {
 }
 
 // packages/api/dist/application/shop-tools/clientes.js
-var r25 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
-var num7 = (v, min = -1e9, max = 1e9) => {
+var r26 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+var num8 = (v, min = -1e9, max = 1e9) => {
   const n3 = Number(v);
   return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
 };
-var texto5 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto6 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha3 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
-var DIA3 = 864e5;
+var DIA4 = 864e5;
 var diaLocal4 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var contador3 = 0;
 var id5 = (v) => /^[A-Za-z0-9-]{1,40}$/.test(String(v ?? "")) ? String(v) : `c${Date.now().toString(36)}${(contador3++).toString(36)}`;
@@ -166958,11 +167510,11 @@ function normalizarClientes(v = {}) {
   const b = v && typeof v === "object" ? v : {};
   const p = b.plan ?? {};
   return {
-    plan: { metaVehiculosMes: Math.round(num7(p.metaVehiculosMes, 0, 1e5)), metaTicket: r25(num7(p.metaTicket, 0, 1e5)), presupuestoMes: r25(num7(p.presupuestoMes, 0, 1e6)), canales: texto5(p.canales, 300), propuesta: texto5(p.propuesta, 300) },
-    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto5(c.tema, 160), texto: texto5(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
-    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto5(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto5(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
-    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto5(c.flota, 120), contacto: texto5(c.contacto, 120), descuentoPct: num7(c.descuentoPct, 0, 50), condiciones: texto5(c.condiciones, 300), vehiculos: Math.round(num7(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
-    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto5(x.nota, 200) }))
+    plan: { metaVehiculosMes: Math.round(num8(p.metaVehiculosMes, 0, 1e5)), metaTicket: r26(num8(p.metaTicket, 0, 1e5)), presupuestoMes: r26(num8(p.presupuestoMes, 0, 1e6)), canales: texto6(p.canales, 300), propuesta: texto6(p.propuesta, 300) },
+    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto6(c.tema, 160), texto: texto6(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
+    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto6(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto6(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
+    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto6(c.flota, 120), contacto: texto6(c.contacto, 120), descuentoPct: num8(c.descuentoPct, 0, 50), condiciones: texto6(c.condiciones, 300), vehiculos: Math.round(num8(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
+    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto6(x.nota, 200) }))
   };
 }
 function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date()) {
@@ -166974,7 +167526,7 @@ function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date(
 }
 function registrarPosventa(c, code6, nota, now = /* @__PURE__ */ new Date()) {
   const out = normalizarClientes(structuredClone(c));
-  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto5(nota, 200) }]);
+  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto6(nota, 200) }]);
   return out;
 }
 function calcularClientes(c, { hoy, recontacto = [], now = /* @__PURE__ */ new Date() }) {
@@ -166999,11 +167551,11 @@ function calcularClientes(c, { hoy, recontacto = [], now = /* @__PURE__ */ new D
     ...c.plan,
     realVehiculos30: ind?.closedOrders ?? null,
     realTicket: ind?.avgTicketUsd ?? null,
-    avanceVehiculosPct: c.plan.metaVehiculosMes > 0 && ind?.closedOrders != null ? r25(ind.closedOrders / c.plan.metaVehiculosMes * 100) : null,
-    avanceTicketPct: c.plan.metaTicket > 0 && ind?.avgTicketUsd != null ? r25(ind.avgTicketUsd / c.plan.metaTicket * 100) : null
+    avanceVehiculosPct: c.plan.metaVehiculosMes > 0 && ind?.closedOrders != null ? r26(ind.closedOrders / c.plan.metaVehiculosMes * 100) : null,
+    avanceTicketPct: c.plan.metaTicket > 0 && ind?.avgTicketUsd != null ? r26(ind.avgTicketUsd / c.plan.metaTicket * 100) : null
   };
   const contenido = { piezas: [...c.contenido].sort((a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999")), pendientesHoy: c.contenido.filter((p) => p.fecha && p.fecha <= hoyDia && p.estado !== "publicada").length, porEstado: Object.fromEntries(ESTADOS_PIEZA.map((e9) => [e9, c.contenido.filter((p) => p.estado === e9).length])) };
-  const convenios = c.convenios.map((k) => ({ ...k, dias: k.vence ? Math.round((Date.parse(k.vence + "T12:00:00Z") - Date.parse(hoyDia + "T12:00:00Z")) / DIA3) : null }));
+  const convenios = c.convenios.map((k) => ({ ...k, dias: k.vence ? Math.round((Date.parse(k.vence + "T12:00:00Z") - Date.parse(hoyDia + "T12:00:00Z")) / DIA4) : null }));
   return { datos: c, plan: plan2, contenido, retorno, posventa, campanas, convenios, segmentos: SEGMENTOS, redes: REDES };
 }
 function alertasDeClientes(calc) {
@@ -167023,7 +167575,7 @@ function alertasDeClientes(calc) {
 function promptContenido(tema, plan2) {
   return [
     "Eres el asesor de contenido de un taller automotriz. Escribe en espa\xF1ol sencillo, sin inventar datos ni precios exactos.",
-    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto5(tema, 160)}\xBB. Propuesta del taller: \xAB${texto5(plan2.propuesta, 300)}\xBB.`,
+    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto6(tema, 160)}\xBB. Propuesta del taller: \xAB${texto6(plan2.propuesta, 300)}\xBB.`,
     "Da: 1) un texto de m\xE1ximo 4 l\xEDneas, 2) una idea de foto o video, 3) una llamada a la acci\xF3n para agendar. Sin datos de clientes."
   ].join("\n");
 }
@@ -167100,7 +167652,7 @@ function alertasDeRepositorio(calc) {
 // packages/api/dist/interfaces/shop-tools.routes.js
 var forbidden = (reply) => reply.code(403).send({ data: null, error: { code: "FORBIDDEN", message: "Solo el due\xF1o o el administrador del taller ven esta parte." } });
 var invalid3 = (reply, message2) => reply.code(422).send({ data: null, error: { code: "INVALID_INPUT", message: message2 } });
-var OT = /^OT-\d{1,10}$/;
+var OT2 = /^OT-\d{1,10}$/;
 function registerShopToolsRoutes(app2, deps) {
   const service = deps.service ?? new ShopToolsService();
   const now = deps.now ?? (() => /* @__PURE__ */ new Date());
@@ -167253,7 +167805,21 @@ function registerShopToolsRoutes(app2, deps) {
       }
     }
     const ahora = now();
+    let evSeg = EVALUACION_VACIA;
+    try {
+      evSeg = normalizarEvaluacion(await service.read(ctx.shop.id, "evaluacion") ?? EVALUACION_VACIA);
+    } catch {
+    }
+    const desglose = desgloseHora({ costos: evSeg.costos, equipos: evSeg.equipos, finance: ctx.finance, hoy: ctx.hoy });
+    const ordenes = new Map((ctx.hoy?.orders ?? []).map((o) => [o.code, o]));
+    const codigos = /* @__PURE__ */ new Set([...Object.keys(local.planes), ...Object.keys(local.imprevistos), ...Object.values(local.bahias.asignaciones).map(String)]);
+    const seguimientos = [...codigos].filter((c) => ordenes.has(c)).map((c) => seguimientoOrden(c, { plan: local.planes[c] ?? null, imprevistos: local.imprevistos[c] ?? [], horasReales: tiempoCronometro(local.cronometros[c], ahora) / 36e5, costoHora: desglose.costoHora, horasDia: desglose.horasDia, order: ordenes.get(c), now: ahora }));
+    const alertasSeg = alertasDeSeguimiento(seguimientos).filter((a) => ctx.shop.canManage || !a.id.startsWith("sobrecosto:"));
+    extras = [...extras, ...alertasSeg];
+    const sinDinero = (x) => ctx.shop.canManage ? x : { ...x, costoPrevisto: null, sobrecosto: 0, plan: x.plan ? { horas: x.plan.horas, plazo: x.plan.plazo, creado: x.plan.creado } : null, extra: { horas: x.extra.horas, dias: x.extra.dias, costo: 0 } };
     return {
+      seguimiento: Object.fromEntries(seguimientos.map((x) => [x.code, sinDinero({ ...x, imprevistos: (local.imprevistos[x.code] ?? []).map((i) => ctx.shop.canManage ? i : { ...i, costo: 0 }) })])),
+      cotizador: ctx.shop.canManage ? { desglose, inventario: inventarioParaCotizar(ctx.finance), tarifario: sugerirTarifario(ctx.finance?.tariff ?? [], desglose, evSeg.costos.servicios), servicios: (evSeg.costos.servicios ?? []).map((x) => ({ nombre: x.nombre, horas: x.horas, repuestos: x.repuestos, insumos: x.insumos })) } : null,
       canManage: ctx.shop.canManage,
       hoy: ctx.hoy,
       vista: vistaDeRol(ctx.shop.canManage ? "dueno" : "tecnico", ctx.hoy),
@@ -167285,7 +167851,7 @@ function registerShopToolsRoutes(app2, deps) {
     }
   });
   app2.post("/pilot/tools/gestion", { ...pre, bodyLimit: 512 * 1024 }, async (request, reply) => {
-    const body = external_exports.object({ gestion: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "revision"]).optional(), code: external_exports.string().regex(OT).optional(), marcados: external_exports.number().int().min(0).max(30).optional(), responsable: external_exports.string().max(80).optional() }).strict().safeParse(request.body);
+    const body = external_exports.object({ gestion: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "revision"]).optional(), code: external_exports.string().regex(OT2).optional(), marcados: external_exports.number().int().min(0).max(30).optional(), responsable: external_exports.string().max(80).optional() }).strict().safeParse(request.body);
     if (!body.success)
       return invalid3(reply, "Revisa los datos.");
     try {
@@ -167325,7 +167891,7 @@ function registerShopToolsRoutes(app2, deps) {
     }
   });
   app2.post("/pilot/tools/clientes", { ...pre, bodyLimit: 512 * 1024 }, async (request, reply) => {
-    const body = external_exports.object({ clientes: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "posventa", "enviar"]).optional(), code: external_exports.string().regex(OT).optional(), nota: external_exports.string().max(200).optional(), campanaId: external_exports.string().max(40).optional(), vehicleId: external_exports.string().uuid().optional() }).strict().safeParse(request.body);
+    const body = external_exports.object({ clientes: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "posventa", "enviar"]).optional(), code: external_exports.string().regex(OT2).optional(), nota: external_exports.string().max(200).optional(), campanaId: external_exports.string().max(40).optional(), vehicleId: external_exports.string().uuid().optional() }).strict().safeParse(request.body);
     if (!body.success)
       return invalid3(reply, "Revisa los datos.");
     try {
@@ -167442,7 +168008,7 @@ function registerShopToolsRoutes(app2, deps) {
   });
   app2.post("/pilot/tools/diagnostico", { ...pre, bodyLimit: 64 * 1024 }, async (request, reply) => {
     const body = external_exports.discriminatedUnion("accion", [
-      external_exports.object({ accion: external_exports.literal("pedir"), code: external_exports.string().regex(OT), sistema: external_exports.enum(SISTEMAS3), sintomas: external_exports.string().trim().min(5).max(800), codigos: external_exports.string().max(200).optional(), km: external_exports.number().int().min(0).max(2e6).nullable().optional(), tecnico: external_exports.string().max(80).optional() }).strict(),
+      external_exports.object({ accion: external_exports.literal("pedir"), code: external_exports.string().regex(OT2), sistema: external_exports.enum(SISTEMAS3), sintomas: external_exports.string().trim().min(5).max(800), codigos: external_exports.string().max(200).optional(), km: external_exports.number().int().min(0).max(2e6).nullable().optional(), tecnico: external_exports.string().max(80).optional() }).strict(),
       external_exports.object({ accion: external_exports.literal("decidir"), id: external_exports.string().regex(/^[A-Za-z0-9-]{1,40}$/), decision: external_exports.enum(["aplica", "descartado"]), nota: external_exports.string().max(400).optional() }).strict()
     ]).safeParse(request.body);
     if (!body.success)
@@ -167533,6 +168099,29 @@ function registerShopToolsRoutes(app2, deps) {
       return fail29(err4, reply);
     }
   });
+  app2.post("/pilot/tools/cotizar", { ...pre, bodyLimit: 128 * 1024 }, async (request, reply) => {
+    const body = external_exports.object({ lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60), contingenciaPct: external_exports.number().min(0).max(50).optional(), code: external_exports.string().regex(OT2).optional(), guardar: external_exports.boolean().optional() }).strict().safeParse(request.body);
+    if (!body.success)
+      return invalid3(reply, "Revisa las l\xEDneas de la cotizaci\xF3n.");
+    try {
+      const ctx = await service.context(request.userId, role(request), { dinero: true });
+      if (!ctx.shop.canManage)
+        return forbidden(reply);
+      const ev = normalizarEvaluacion(await service.read(ctx.shop.id, "evaluacion") ?? EVALUACION_VACIA);
+      const desglose = desgloseHora({ costos: ev.costos, equipos: ev.equipos, finance: ctx.finance, hoy: ctx.hoy });
+      const cotizacion = cotizar({ lineas: body.data.lineas, desglose, contingenciaPct: body.data.contingenciaPct ?? 10, now: now() });
+      if (body.data.guardar) {
+        const code6 = body.data.code;
+        if (!code6 || !(ctx.hoy?.orders ?? []).some((o) => o.code === code6))
+          return invalid3(reply, "Elige una orden abierta para guardar la cotizaci\xF3n.");
+        const doc = aplicarAccionOperacion(await service.read(ctx.shop.id, "operacion"), { tipo: "plan", code: code6, horas: cotizacion.horas, costo: cotizacion.costo.total, precio: cotizacion.precio.total, plazo: cotizacion.plazo.fecha, lineas: normalizarLineas(body.data.lineas) }, now());
+        await service.write(ctx.shop.id, "operacion", doc, request.userId);
+      }
+      return { data: { cotizacion, desglose, guardada: !!body.data.guardar }, error: null };
+    } catch (err4) {
+      return fail29(err4, reply);
+    }
+  });
   app2.get("/pilot/tools/operacion", pre, async (request, reply) => {
     try {
       return { data: await operacion(request), error: null };
@@ -167543,17 +168132,22 @@ function registerShopToolsRoutes(app2, deps) {
   app2.post("/pilot/tools/operacion", pre, async (request, reply) => {
     const accion = external_exports.discriminatedUnion("tipo", [
       external_exports.object({ tipo: external_exports.literal("bahias"), cantidad: external_exports.number().int().min(1).max(30) }).strict(),
-      external_exports.object({ tipo: external_exports.literal("bahia"), bahia: external_exports.number().int().min(0).max(29), code: external_exports.string().regex(OT).nullable() }).strict(),
-      external_exports.object({ tipo: external_exports.literal("cronometro"), code: external_exports.string().regex(OT), accion: external_exports.enum(["iniciar", "detener", "reiniciar"]) }).strict(),
-      external_exports.object({ tipo: external_exports.literal("posponer"), id: external_exports.string().regex(/^[a-zA-Z]+:[A-Za-z0-9:_-]{1,80}$/) }).strict()
+      external_exports.object({ tipo: external_exports.literal("bahia"), bahia: external_exports.number().int().min(0).max(29), code: external_exports.string().regex(OT2).nullable() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("cronometro"), code: external_exports.string().regex(OT2), accion: external_exports.enum(["iniciar", "detener", "reiniciar"]) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("posponer"), id: external_exports.string().regex(/^[a-zA-Z]+:[A-Za-z0-9:_-]{1,80}$/) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("plan"), code: external_exports.string().regex(OT2), horas: external_exports.number().min(0).max(500), costo: external_exports.number().min(0).max(1e6), precio: external_exports.number().min(0).max(1e6), plazo: external_exports.string().datetime(), lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60).optional() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("quitarPlan"), code: external_exports.string().regex(OT2) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("imprevisto"), code: external_exports.string().regex(OT2), clase: external_exports.enum(["falla", "repuesto", "otro"]), nota: external_exports.string().trim().max(200).optional(), horas: external_exports.number().min(0).max(200).optional(), costo: external_exports.number().min(0).max(1e5).optional(), dias: external_exports.number().int().min(0).max(120).optional() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("quitarImprevisto"), code: external_exports.string().regex(OT2), id: external_exports.string().regex(/^[a-z0-9-]{1,40}$/i) }).strict()
     ]).safeParse(request.body);
     if (!accion.success)
       return invalid3(reply, "Esa acci\xF3n no es v\xE1lida.");
     try {
       const shop = await service.shop(request.userId, role(request));
-      if ((accion.data.tipo === "bahias" || accion.data.tipo === "posponer") && !shop.canManage)
+      if (["bahias", "posponer", "plan", "quitarPlan", "quitarImprevisto"].includes(accion.data.tipo) && !shop.canManage)
         return forbidden(reply);
-      const doc = aplicarAccionOperacion(await service.read(shop.id, "operacion"), accion.data, now());
+      const datos = accion.data.tipo === "plan" ? { ...accion.data, lineas: normalizarLineas(accion.data.lineas) } : accion.data;
+      const doc = aplicarAccionOperacion(await service.read(shop.id, "operacion"), datos, now());
       await service.write(shop.id, "operacion", doc, request.userId);
       return { data: await operacion(request), error: null };
     } catch (err4) {

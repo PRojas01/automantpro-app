@@ -146,7 +146,7 @@ Un perfil completo da confianza a los clientes. Todo está en **Más → Mis dat
 
 ![Resumen Hoy en el taller con citas, órdenes y presupuestos](img/taller/27-hoy-en-el-taller.png)
 
-**Paso 2.** En **Más → Citas por atender** ves las citas nuevas. Toca **Confirmar cita** y acepta el aviso: el dueño recibe tu confirmación.
+**Paso 2.** En **Citas** ves las citas nuevas. Toca **Confirmar cita** y acepta el aviso: el dueño recibe tu confirmación. En la misma tarjeta, **Confirmar una cita solicitada** te deja elegir una cita pendiente y confirmarla con su hora (antes estaba aparte, en «Confirmar citas»).
 
 ![Cita por atender con el botón Confirmar cita marcado](img/taller/28-citas-por-atender.png)
 
@@ -326,7 +326,7 @@ Están en tu panel, en el menú de la izquierda (en el celular, en **Más**). So
 
 **Paso 1.** Arriba del panel, la franja del **Agente supervisor** te avisa lo urgente: órdenes atrasadas, presupuestos sin respuesta, órdenes sin técnico, insumos bajos, citas sin confirmar, cobros pendientes y obligaciones por vencer. Toca **Ver todas**: cada alerta dice qué hacer, con **Ir** y **Posponer 1 h**.
 
-**Paso 2.** En **Evaluación del taller** responde dos preguntas: **¿tu taller es rentable?** y **¿fue bien diseñado antes de abrir?** Recorre los 14 pasos del menú. Las calculadoras te dan el **costo por hora** de tu taller (incluye tu sueldo), la **tarifa mínima y la sugerida**, el **simulador de 12 meses** y el **presupuesto, caja y punto de equilibrio**. El **Panel** muestra el veredicto: rentable, rentable con ajustes o no rentable con el diseño actual. Con **Restablecer al ejemplo** ves un taller ficticio para conocerla.
+**Paso 2.** En **Optimizar el taller** (antes «Evaluación del taller», primero en el menú, antes de la operación) responde dos preguntas: **¿tu taller es rentable?** y **¿fue bien diseñado antes de abrir?** Recorre los 14 pasos del menú. Las calculadoras te dan el **costo por hora** de tu taller (incluye tu sueldo), la **tarifa mínima y la sugerida**, el **simulador de 12 meses** y el **presupuesto, caja y punto de equilibrio**. El **Panel** muestra el veredicto: rentable, rentable con ajustes o no rentable con el diseño actual. Con **Restablecer al ejemplo** ves un taller ficticio para conocerla.
 
 **Paso 3.** En el paso 4, **Tu tarifario en AutoMantPro** muestra el precio sugerido de cada servicio. **El sistema sugiere y tú defines**: escribe tu precio, toca **Aplicar** y confírmalo; recién entonces cambia tu tarifario. Con **Guardar copia (.json)** llevas la evaluación a tu asesor.
 
@@ -341,6 +341,10 @@ Están en tu panel, en el menú de la izquierda (en el celular, en **Más**). So
 **Paso 8.** **Diagnóstico asistido** (cualquier persona del equipo): elige la orden, el sistema (motor, frenos…), el kilometraje y los códigos de falla, describe los síntomas y toca **Pedir diagnóstico a la IA**. La IA de tu taller propone causas posibles con su **fuente**, la **prueba** para confirmarlas y su **confianza**. **Tú decides**: toca **Aplicó** (y anota qué encontraste) o **Descartar**. Si los síntomas indican un riesgo de seguridad, como un pedal de freno que se va al fondo, el supervisor lo marca como crítico. Necesita la IA del taller en tu computador.
 
 **Paso 9.** **35 · Repositorio y conexiones** (dueño o administrador): ve qué está conectado y toca **Descargar copia (.json)** para guardar tus herramientas (evaluación, dinero, operación, repuestos, clientes y diagnósticos) en tu computador o tu nube. Con **Cargar una copia** las recuperas; reemplaza lo que trae el archivo. El supervisor te recuerda hacer una copia cada 30 días.
+
+**Paso 10.** **Cotizador** (dueño o administrador, en Operación del taller): arma la cotización con datos reales. Agrega los **servicios** (sus horas), los **repuestos** e **insumos** de tu inventario con su costo y la **reserva para imprevistos**. Toca **Calcular**: ves el costo real (mano de obra, costos fijos y equipos de esas horas, repuestos e insumos), el **precio sugerido**, el mínimo para no perder, la ganancia y el plazo. Los precios son referenciales: tú decides. Con **Guardar como plan de la orden**, esa cotización queda como el plan de la orden. Más abajo ves el **costo real de una hora** de tu taller y los **precios sugeridos de tus servicios**, con los que cobras por debajo de su costo.
+
+**Paso 11.** En **16 · Bahías y recepción**, cada bahía con plan muestra si va **a tiempo, en riesgo o atrasada**, el plazo, las horas usadas contra las previstas y, para el dueño, el costo previsto contra lo cotizado. Si sale algo, toca **Registrar imprevisto**: **repuesto demorado** (días de espera), **falla nueva encontrada** (horas y costo extra) u **otro**. El plazo y el costo se recalculan solos y el supervisor te avisa. Una falla nueva que paga el cliente créala también como **novedad** en la orden, para que la apruebe. El técnico puede registrar imprevistos, pero no ve costos.
 
 ## IA del taller en tu computador
 
