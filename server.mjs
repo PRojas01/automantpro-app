@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1112f320536fbf4abba943c828a1d454fa9bc0b8'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='28584a831d314e4c791785cdba5074b0732cdccf'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -122951,7 +122951,7 @@ var TODO2, A, TARJETAS4, VIDRIO_CSS;
 var init_vidrio = __esm({
   "packages/api/dist/interfaces/ui/vidrio.js"() {
     "use strict";
-    TODO2 = "html:not(#a):not(#b):not(#c):root:root body";
+    TODO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):root:root body";
     A = "var(--c-accent)";
     TARJETAS4 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
     VIDRIO_CSS = `
@@ -122960,15 +122960,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
     radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)}
 ${TODO2} ${TARJETAS4}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
-  backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%);
+  background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-ink) 6%,transparent),color-mix(in srgb,var(--c-ink) 1%,transparent) 55%,transparent)!important;
   border-color:color-mix(in srgb,var(--c-ink) 9%,transparent)!important;
   box-shadow:inset 0 1px 0 color-mix(in srgb,${A} 22%,transparent),inset 0 0 0 1px color-mix(in srgb,#000 18%,transparent),0 18px 36px -20px color-mix(in srgb,#000 75%,transparent)!important}
 ${TODO2} :is(.card,.pcard) > h2{position:relative;padding-bottom:9px}
 ${TODO2} :is(.card,.pcard) > h2::after{content:"";position:absolute;left:0;right:30%;bottom:0;height:1px;
   background:linear-gradient(90deg,color-mix(in srgb,${A} 85%,transparent),color-mix(in srgb,${A} 25%,transparent) 55%,transparent)}
 ${TODO2} .tool-block > :is(h3,h4):first-child{color:color-mix(in srgb,${A} 70%,var(--c-ink))!important}
-${TODO2} .kpi{background-color:color-mix(in srgb,var(--c-surface) 40%,transparent)!important;
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:color-mix(in srgb,var(--c-ink) 8%,transparent)!important}
+${TODO2} .kpi{background-color:color-mix(in srgb,var(--c-surface) 40%,transparent)!important;border-color:color-mix(in srgb,var(--c-ink) 8%,transparent)!important}
 ${TODO2} .kpi :where(b,strong,.kv){color:color-mix(in srgb,${A} 35%,var(--c-ink))!important}
 ${TODO2} main :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background-color:color-mix(in srgb,var(--c-field) 72%,transparent)!important;
   border-color:color-mix(in srgb,var(--c-ink) 12%,transparent)!important}
@@ -122980,9 +122979,9 @@ ${TODO2} :is(button,a.btn,.btn).ghost:not(.hidden):hover{border-color:color-mix(
 ${TODO2} ${TARJETAS4} table th{background-color:color-mix(in srgb,${A} 7%,transparent)!important}
 ${TODO2} ${TARJETAS4} table tr:hover td{background-color:color-mix(in srgb,var(--c-ink) 3%,transparent)}
 @media (prefers-reduced-transparency:reduce){
-${TODO2} :is(${TARJETAS4},.kpi){background-color:var(--c-surface)!important;backdrop-filter:none;-webkit-backdrop-filter:none}
+${TODO2} :is(${TARJETAS4},.kpi){background-color:var(--c-surface)!important;background-image:none!important}
 }
-@media print{body::before{display:none}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none!important}}
+@media print{body::before{display:none}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;box-shadow:none!important}}
 `;
   }
 });
@@ -160489,11 +160488,9 @@ var SHOP_TOOLS_STYLES = `
 
 /* Textura del panel: lo com\xFAn (fondo con brillo dorado, tarjetas transl\xFAcidas, l\xEDneas doradas, botones) est\xE1 en ui/vidrio.ts y
    llega a todas las p\xE1ginas. Aqu\xED queda solo lo propio del panel: el men\xFA lateral y la franja del supervisor. */
-html:not(#a):not(#b):not(#c):root:root body #accountMenu{background-color:color-mix(in srgb,var(--c-surface) 62%,transparent)!important;
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):root:root body #accountMenu{background-color:color-mix(in srgb,var(--c-surface) 62%,transparent)!important;
   border-right:1px solid color-mix(in srgb,var(--c-accent) 16%,var(--c-line))!important}
 html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link[aria-current="page"]{background:linear-gradient(90deg,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 85%)!important}
-html:not(#a):not(#b):not(#c):root:root body #panel #supervisor-franja [role=status]{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 
 /* Diagrama BPMN 2.0 del mapa del proceso */
 #panel .bp-marco{overflow-x:auto;border:1px solid var(--c-line);border-radius:10px;background:var(--c-sunk);padding:6px;margin-top:8px}
@@ -162652,8 +162649,8 @@ function renderShop(root,d){
   d.today.length?h('div',{class:'list'},...d.today.map(a=>{const st=a.status==='confirmed'?'al_dia':'pronto';return h('div',{class:'line st-'+st},h('div',{class:'who'},h('span',{class:'time',text:ecDate(a.time,{hour:'2-digit',minute:'2-digit'})}),h('div',{},h('b',{text:a.vehicle}),h('small',{class:'mono',text:a.ref+(a.plate?' \xB7 '+a.plate:'')}))),h('span',{class:'pill'},st==='al_dia'?'Confirmada':'Por confirmar'));})):h('p',{class:'note',text:'No hay citas para hoy.'}),
   d.canManage?abtn('Ver resumen del d\xEDa','ghost',['Resumen hoy']):null));
  if(typeof shopToolsCards==='function'){for(const c of shopToolsCards(d))root.append(c);}
- /* Citas con la confirmaci\xF3n dentro (19/12/2026, pedido del titular): el formulario \xABConfirmar una cita solicitada\xBB vive en la tarjeta Citas. */
- {const ct=d.appointments?.length?shopAppointmentsCard(d,()=>loadPanel(generation,panelVehicle)):card('Citas',null,h('p',{class:'note',text:'No hay citas pendientes. Las que pidan tus clientes aparecen aqu\xED para confirmarlas.'}));const conf=window.__confirmarCitas||(window.__confirmarCitas=el('appointmentTools'));if(conf&&d.canManage!==false){conf.classList.remove('hidden');conf.hidden=false;ct.append(conf);}root.append(anchor(ct,'citas'));}
+ /* Citas con la confirmaci\xF3n dentro (19/12/2026, pedido del titular): el formulario \xABConfirmar una cita solicitada\xBB vive en la tarjeta Citas. Solo en el panel real: la copia de ejemplo (withExamples) se arma en un div suelto y se quedaba con el formulario. */
+ {const ct=d.appointments?.length?shopAppointmentsCard(d,()=>loadPanel(generation,panelVehicle)):card('Citas',null,h('p',{class:'note',text:'No hay citas pendientes. Las que pidan tus clientes aparecen aqu\xED para confirmarlas.'}));const conf=window.__confirmarCitas||(window.__confirmarCitas=el('appointmentTools'));if(conf&&d.canManage!==false&&root.isConnected){conf.classList.remove('hidden');conf.hidden=false;ct.append(conf);}root.append(anchor(ct,'citas'));}
  {const wi=shopWalkInCard(d);if(wi)root.append(anchor(wi,'sin-cita'));}
  {const ops=opsBoardCard(d);if(ops)root.append(anchor(ops,'tablero'));}
  if(d.orders?.length){const bar=ordersFilterBar(d);if(bar)root.append(bar);root.append(anchor(shopOrdersCard(ordersView(d)),'ordenes'));}
@@ -167123,6 +167120,21 @@ function vistaDeRol(rolId, hoy) {
   return { rol: rol.id, nombre: rol.nombre, pendientes, pasos };
 }
 
+// packages/api/dist/application/shop-tools/privacidad.js
+var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
+var PLACA = /\b(?!OT-)[A-Z]{2,3}-?\d{3,4}\b/g;
+var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function ocultarDatos(texto7, { nombres = [] } = {}) {
+  let out = String(texto7 ?? "");
+  for (const nombre of nombres) {
+    const limpio = String(nombre ?? "").trim();
+    if (limpio.length >= 3)
+      out = out.replace(new RegExp(escapar3(limpio), "gi"), "[cliente]");
+  }
+  return out.replace(CORREO, "[correo]").replace(PLACA, "[placa]").replace(TELEFONO, "[tel\xE9fono]");
+}
+
 // packages/api/dist/application/shop-tools/ia-prompts.js
 var TEMAS_IA = ["presupuesto", "precios", "veredicto", "supervisor", "contenido", "campana"];
 function promptRevision(tema, calculo) {
@@ -167144,29 +167156,12 @@ function promptSupervisor(alertas, kpis) {
   return [
     "Eres el asistente de un taller automotriz. Escribe en espa\xF1ol sencillo, sin inventar datos.",
     "Con estas alertas del agente supervisor y los indicadores del d\xEDa, di en 6 l\xEDneas qu\xE9 hacer primero y por qu\xE9, para no perder dinero ni clientes.",
-    JSON.stringify({ indicadores: kpis, alertas: alertas.slice(0, 20).map((a) => ({ nivel: a.nivel, area: a.area, alerta: a.texto.replace(/[A-Z]{2,3}-?\d{3,4}/g, "[placa]") })) })
+    JSON.stringify({ indicadores: kpis, alertas: alertas.slice(0, 20).map((a) => ({ nivel: a.nivel, area: a.area, alerta: ocultarDatos(a.texto) })) })
   ].join("\n");
 }
 
 // packages/api/dist/application/shop-tools/diagnostico.js
 init_diagnosis();
-
-// packages/api/dist/application/shop-tools/privacidad.js
-var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
-var PLACA = /\b[A-Z]{2,3}-?\d{3,4}\b/g;
-var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function ocultarDatos(texto7, { nombres = [] } = {}) {
-  let out = String(texto7 ?? "");
-  for (const nombre of nombres) {
-    const limpio = String(nombre ?? "").trim();
-    if (limpio.length >= 3)
-      out = out.replace(new RegExp(escapar3(limpio), "gi"), "[cliente]");
-  }
-  return out.replace(CORREO, "[correo]").replace(PLACA, "[placa]").replace(TELEFONO, "[tel\xE9fono]");
-}
-
-// packages/api/dist/application/shop-tools/diagnostico.js
 var FRENO_INSEGURO = /pedal[^.]{0,30}esponjos|esponjos[^.]{0,30}pedal|no frena|frena (muy )?poco|l[ií]quido de frenos?[^.]{0,30}(bajo|m[ií]nimo)|fuga[^.]{0,20}l[ií]quido de frenos?/i;
 function esUrgente(sintomas) {
   return emergencies.test(sintomas) || FRENO_INSEGURO.test(sintomas);
