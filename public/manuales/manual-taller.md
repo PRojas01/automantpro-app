@@ -17,10 +17,12 @@ Con AutoMantPro tu taller recibe citas, atiende órdenes con fotos, cobra y llev
 9. [Vehículos de tus clientes](#vehiculos-de-tus-clientes)
 10. [Insumos, equipo y avisos a clientes](#insumos-equipo-y-avisos-a-clientes)
 11. [Tu plan y pagos](#tu-plan-y-pagos)
-12. [Tu rutina del día a día](#tu-rutina-del-dia-a-dia)
-13. [Problemas frecuentes](#problemas-frecuentes)
-14. [¿Necesitas ayuda?](#necesitas-ayuda)
-15. [Lo que no pudimos verificar](#lo-que-no-pudimos-verificar)
+12. [Evaluación, operación y dinero del taller](#evaluacion-operacion-y-dinero-del-taller)
+13. [IA del taller en tu computador](#ia-del-taller-en-tu-computador)
+14. [Tu rutina del día a día](#tu-rutina-del-dia-a-dia)
+15. [Problemas frecuentes](#problemas-frecuentes)
+16. [¿Necesitas ayuda?](#necesitas-ayuda)
+17. [Lo que no pudimos verificar](#lo-que-no-pudimos-verificar)
 
 ## Crear la cuenta del taller
 
@@ -317,6 +319,42 @@ Al guardar el ingreso se crea la orden (por ejemplo, OT-00002). Está en **Más 
 **Paso 3.** Haz la transferencia y escribe en la descripción el código del contrato. Luego escribe el **número de comprobante**, sube la foto o el PDF y toca **Reportar pago**. Activamos el plan cuando verifiquemos el pago, normalmente el mismo día hábil.
 
 ![Formulario para reportar el pago con comprobante](img/taller/66-reportar-pago.png)
+
+## Evaluación, operación y dinero del taller
+
+Están en tu panel, en el menú de la izquierda (en el celular, en **Más**). Solo el dueño o el administrador ven la Evaluación y el dinero; los técnicos ven su trabajo y el cronómetro.
+
+**Paso 1.** Arriba del panel, la franja del **Agente supervisor** te avisa lo urgente: órdenes atrasadas, presupuestos sin respuesta, órdenes sin técnico, insumos bajos, citas sin confirmar, cobros pendientes y obligaciones por vencer. Toca **Ver todas**: cada alerta dice qué hacer, con **Ir** y **Posponer 1 h**.
+
+**Paso 2.** En **Evaluación del taller** responde dos preguntas: **¿tu taller es rentable?** y **¿fue bien diseñado antes de abrir?** Recorre los 14 pasos del menú. Las calculadoras te dan el **costo por hora** de tu taller (incluye tu sueldo), la **tarifa mínima y la sugerida**, el **simulador de 12 meses** y el **presupuesto, caja y punto de equilibrio**. El **Panel** muestra el veredicto: rentable, rentable con ajustes o no rentable con el diseño actual. Con **Restablecer al ejemplo** ves un taller ficticio para conocerla.
+
+**Paso 3.** En el paso 4, **Tu tarifario en AutoMantPro** muestra el precio sugerido de cada servicio. **El sistema sugiere y tú defines**: escribe tu precio, toca **Aplicar** y confírmalo; recién entonces cambia tu tarifario. Con **Guardar copia (.json)** llevas la evaluación a tu asesor.
+
+**Paso 4.** En **Operación del taller**: **16 · Bahías** (pon cada orden en su bahía y mira su estado por color), **18 · Taller en ejecución** (el técnico toca **Iniciar** y **Detener** para medir el tiempo) y **19 · Jefe de taller** (carga de cada técnico y órdenes sin asignar). El **Mapa del proceso** te dice dónde se atasca el taller.
+
+**Paso 5.** **20 · Repuestos e inventario** te dice cuántos días alcanza cada insumo con lo que se usó en las órdenes y cuánto pedir para el mes. **21 · Servicios y paquetes** muestra el costo de la mano de obra de cada servicio y arma paquetes (por ejemplo, el mantenimiento de 10 000 km) con su margen. En **22 · Calidad y seguridad** cualquier persona del equipo marca la lista de verificación antes de entregar; anota también los trabajos que volvieron para ver cuánto cuestan. **23 · Personal y competencias** muestra qué domina cada técnico y avisa si una especialidad depende de una sola persona.
+
+**Paso 6.** Clientes y ventas: en **30 · Clientes y fidelización** ves a quién le toca su mantenimiento y las entregas recientes para hacer seguimiento. En **32–33 · WhatsApp y campañas** armas una campaña por segmento y envías el aviso **uno por uno** con **Enviar**: se respeta a quien no quiere avisos y máximo un aviso cada 30 días por vehículo. En **28–29 · Marketing y redes** pones tus metas del mes y planificas tus publicaciones (tú publicas desde tus cuentas). En **31 · Flotas** llevas tus convenios y su vencimiento.
+
+**Paso 7.** El dinero: **17 · Caja y cobros** (cobros, ventas por día, consumos de insumos, asientos para el contador en CSV y cierre de caja), **25 · Cuentas y finanzas** (cuentas y saldos, lo que te deben y lo que debes, estado de resultados, balance, indicadores y flujo de las próximas 4 semanas), **24 · Nómina**, **26 · Obligaciones**, **27 · Equipos** y **34 · Real contra plan**. Los cobros y gastos de tu Caja del taller entran solos. Todo es referencial: confírmalo con tu contador.
+
+**Paso 8.** **Diagnóstico asistido** (cualquier persona del equipo): elige la orden, el sistema (motor, frenos…), el kilometraje y los códigos de falla, describe los síntomas y toca **Pedir diagnóstico a la IA**. La IA de tu taller propone causas posibles con su **fuente**, la **prueba** para confirmarlas y su **confianza**. **Tú decides**: toca **Aplicó** (y anota qué encontraste) o **Descartar**. Si los síntomas indican un riesgo de seguridad, como un pedal de freno que se va al fondo, el supervisor lo marca como crítico. Necesita la IA del taller en tu computador.
+
+**Paso 9.** **35 · Repositorio y conexiones** (dueño o administrador): ve qué está conectado y toca **Descargar copia (.json)** para guardar tus herramientas (evaluación, dinero, operación, repuestos, clientes y diagnósticos) en tu computador o tu nube. Con **Cargar una copia** las recuperas; reemplaza lo que trae el archivo. El supervisor te recuerda hacer una copia cada 30 días.
+
+## IA del taller en tu computador
+
+Es opcional. Sirve para que la IA de tu propia cuenta prepare los análisis del panel: **Explicar con IA**, **Revisar presupuesto con IA**, **Revisar precios con IA**, **Analizar todo con IA**, los borradores de redes y campañas, y el **Diagnóstico asistido**.
+
+**Paso 1.** En tu panel, en **IA del taller en tu computador**, toca **Generar clave**. La clave se muestra **una sola vez**: cópiala y guárdala en privado.
+
+**Paso 2.** Toca **Descargar la versión del computador**, descomprime el archivo y abre `scripts\instalar-taller.ps1` con clic derecho → **Ejecutar con PowerShell**. Necesitas Node.js 22.
+
+**Paso 3.** Pega la clave y elige la IA: **Ollama** en ese computador (gratis) o **tu cuenta de Claude**. El uso y el costo de la IA son de tu cuenta, no de AutoMantPro. A la IA solo le llegan números, nombres de servicios y, en el diagnóstico, el modelo del vehículo y los síntomas sin placas ni teléfonos; nunca datos de tus clientes.
+
+**Paso 4.** Abre **AutoMantPro Taller** en el escritorio: abre la app y deja encendida la IA. Mientras esa ventana esté abierta, los botones de IA del panel funcionan, también desde tu celular.
+
+> **Consejo:** Si cambias de computador o crees que alguien vio la clave, toca **Generar clave nueva** (la anterior deja de funcionar) o **Revocar clave**.
 
 ## Tu rutina del día a día
 
