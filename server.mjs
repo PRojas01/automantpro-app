@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='28584a831d314e4c791785cdba5074b0732cdccf'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4793209d4f36fd3cf0e895602a1da1e6af87c8df'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -122955,10 +122955,12 @@ var init_vidrio = __esm({
     A = "var(--c-accent)";
     TARJETAS4 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
     VIDRIO_CSS = `
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
+/* Brillo dorado del fondo: va en <html>, que no tiene imagen; body::before queda oculto por otra capa y la textura
+   diagonal de <body> va encima (19/12/2026). El tema oscuro fija el fondo de <html> con 6 #no y un atributo: aqu\xED van 7. */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{background-attachment:fixed!important;
+  background-image:radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
     radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
-    radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)}
+    radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)!important}
 ${TODO2} ${TARJETAS4}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
   background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-ink) 6%,transparent),color-mix(in srgb,var(--c-ink) 1%,transparent) 55%,transparent)!important;
   border-color:color-mix(in srgb,var(--c-ink) 9%,transparent)!important;
@@ -122981,7 +122983,7 @@ ${TODO2} ${TARJETAS4} table tr:hover td{background-color:color-mix(in srgb,var(-
 @media (prefers-reduced-transparency:reduce){
 ${TODO2} :is(${TARJETAS4},.kpi){background-color:var(--c-surface)!important;background-image:none!important}
 }
-@media print{body::before{display:none}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;box-shadow:none!important}}
+@media print{html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{background-image:none!important}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;box-shadow:none!important}}
 `;
   }
 });
@@ -123106,7 +123108,7 @@ function itemMenu(href, icono, label6, cls = "") {
 }
 function menuSitio(actual = "", base = "") {
   const item2 = itemMenu;
-  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}<details class="menu-mas"><summary>${iconoLinea("mas")}<span>M\xE1s</span></summary><div class="menu-mas-lista">${item2("/soluciones", "soluciones", "Soluciones")}${item2("/servicios", "servicios", "Servicios")}${item2("/instalar", "instalar", "Instalar app")}</div></details></nav>`;
+  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/quienes-somos", "info", "Qui\xE9nes somos")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}<details class="menu-mas"><summary>${iconoLinea("mas")}<span>M\xE1s</span></summary><div class="menu-mas-lista">${item2("/soluciones", "soluciones", "Soluciones")}${item2("/servicios", "servicios", "Servicios")}${item2("/instalar", "instalar", "Instalar app")}${item2("/quienes-somos", "info", "Qui\xE9nes somos")}</div></details></nav>`;
   const marcado = actual ? html.replace(`href="${actual}"`, `href="${actual}" aria-current="page"`) : html;
   if (!base)
     return marcado;
@@ -123155,6 +123157,7 @@ var init_navegacion = __esm({
       estrella: '<path d="m12 3.8 2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/>',
       llave: '<circle cx="8" cy="8" r="3.5"/><path d="M10.5 10.5 20 20M16 16l2-2M13.5 13.5l2-2"/>',
       mas: '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>',
+      info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8h.01"/>',
       campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
     };
     SVG = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -125161,7 +125164,7 @@ ${seoHead({
   <footer class="pie">
   ${siteLinksNav(site3)}
   ${socialLinks()}
-  <p class="legal">Aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
+  <p class="legal"><a href="/quienes-somos">Qui\xE9nes somos</a> \xB7 Aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
   ${copyrightLine()}
   </footer>
 </main>
