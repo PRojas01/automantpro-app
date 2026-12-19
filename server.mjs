@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4793209d4f36fd3cf0e895602a1da1e6af87c8df'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='15277c0b6706af6fad0348321c258a90704384b4'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -121630,14 +121630,17 @@ function siteLinks(site3) {
       { href: marketingUrl(site3, MARKETING_PATHS.planes), label: "Planes" },
       { href: marketingUrl(site3, MARKETING_PATHS.servicios), label: "Servicios" },
       { href: marketingUrl(site3, MARKETING_PATHS.ciudades), label: "Talleres por ciudad" },
-      { href: marketingUrl(site3, MARKETING_PATHS.preguntas), label: "Preguntas frecuentes" }
+      { href: marketingUrl(site3, MARKETING_PATHS.preguntas), label: "Preguntas frecuentes" },
+      { href: "/quienes-somos", label: "Qui\xE9nes somos" }
     ];
   }
   return [
     { href: "/soluciones", label: "Soluciones" },
     { href: "/planes", label: "Planes" },
     { href: "/servicios", label: "Servicios" },
-    { href: "/talleres", label: "Talleres por ciudad" }
+    { href: "/talleres", label: "Talleres por ciudad" },
+    // Junto a los demás enlaces del pie en todas las páginas (pedido de Pedro, 19/12/2026).
+    { href: "/quienes-somos", label: "Qui\xE9nes somos" }
   ];
 }
 function siteLinksNav(site3) {
@@ -123108,7 +123111,7 @@ function itemMenu(href, icono, label6, cls = "") {
 }
 function menuSitio(actual = "", base = "") {
   const item2 = itemMenu;
-  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/quienes-somos", "info", "Qui\xE9nes somos")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}<details class="menu-mas"><summary>${iconoLinea("mas")}<span>M\xE1s</span></summary><div class="menu-mas-lista">${item2("/soluciones", "soluciones", "Soluciones")}${item2("/servicios", "servicios", "Servicios")}${item2("/instalar", "instalar", "Instalar app")}${item2("/quienes-somos", "info", "Qui\xE9nes somos")}</div></details></nav>`;
+  const html = `<nav class="menu-sitio" aria-label="Men\xFA del sitio"><div class="menu-desliza">${item2("/", "inicio", "Inicio")}${item2("/soluciones", "soluciones", "Soluciones")}${item2("/planes", "planes", "Planes")}${item2("/servicios", "servicios", "Servicios")}${item2("/talleres", "talleres", "Talleres")}${item2("/instalar", "instalar", "Instalar app")}</div>${item2("/cuenta#entrar", "persona", "Ingresar", "ingresar")}<details class="menu-mas"><summary>${iconoLinea("mas")}<span>M\xE1s</span></summary><div class="menu-mas-lista">${item2("/soluciones", "soluciones", "Soluciones")}${item2("/servicios", "servicios", "Servicios")}${item2("/instalar", "instalar", "Instalar app")}${item2("/quienes-somos", "info", "Qui\xE9nes somos")}</div></details></nav>`;
   const marcado = actual ? html.replace(`href="${actual}"`, `href="${actual}" aria-current="page"`) : html;
   if (!base)
     return marcado;
@@ -123131,7 +123134,7 @@ function cabeceraSitio(nonce2 = "", conScript = true, extra = "") {
   return `<a class="saltar" href="#contenido">Saltar al contenido</a><header class="cabecera-sitio"><a class="marca" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a><p class="titulo-sitio">Sistema de <em>mantenimiento automotriz</em></p><span class="acciones-sitio"><a class="pill" href="/cuenta#crear">Registro gratis</a>${extra}${tema}</span>${menuSitio()}</header>${script}`;
 }
 function pieSitio(nav = siteLinksNav(null)) {
-  return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal"><a href="/quienes-somos">Qui\xE9nes somos</a> \xB7 Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
+  return `<footer class="pie-sitio">${nav}${socialLinks()}<p class="legal">Consulta los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>${copyrightLine()}</footer>`;
 }
 function noEncontradaHtml(nonce2) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>P\xE1gina no encontrada \xB7 AutoMantPro</title><style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.5 var(--c-font)}main a{color:var(--c-link)}main{max-width:1272px;margin:auto;padding:16px}${SISTEMA}`)}</style></head><body><main>${cabeceraSitio(nonce2)}<h1>No encontramos esa p\xE1gina</h1><p>Puede que el enlace haya cambiado. <a href="/">Volver al inicio</a></p>${pieSitio()}</main></body></html>`;
@@ -125164,7 +125167,7 @@ ${seoHead({
   <footer class="pie">
   ${siteLinksNav(site3)}
   ${socialLinks()}
-  <p class="legal"><a href="/quienes-somos">Qui\xE9nes somos</a> \xB7 Aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
+  <p class="legal">Aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
   ${copyrightLine()}
   </footer>
 </main>
@@ -160534,7 +160537,7 @@ html:not(#a):not(#b):not(#c):root:root body #panel .pcard{padding:12px!important
 html:not(#a):not(#b):not(#c):root:root body #panel .tool-block{padding:8px 14px 14px!important;margin:8px 0 10px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel :where(input:not([type=checkbox]):not([type=radio]),select){min-height:38px!important;height:38px;padding:6px 10px!important;font-size:14px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel textarea{padding:6px 10px!important;font-size:14px!important}
-html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden){min-height:36px!important;padding:7px 14px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden):not(.pt):not(.leyenda button){min-height:36px!important;padding:7px 14px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel label{margin-top:8px!important;margin-bottom:2px!important;gap:3px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel :where(.ev-campos,.ev-texto,.acciones,.ev-barra){gap:8px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel .kpis{gap:6px!important;margin-top:10px!important}
@@ -160544,7 +160547,7 @@ html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link{min-height:34px
 html:not(#a):not(#b):not(#c):root:root body .side-nav .side-link.sub{min-height:30px!important;font-size:13px!important}
 @media (max-width:640px){
 html:not(#a):not(#b):not(#c):root:root body #panel :where(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px!important;min-height:40px!important;height:auto}
-html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden){min-height:40px!important}
+html:not(#a):not(#b):not(#c):root:root body #panel :is(button,a.btn,summary.btn):not(.hidden):not(.pt):not(.leyenda button){min-height:40px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel .pcard{padding:10px!important}
 html:not(#a):not(#b):not(#c):root:root body #panel .tool-block{padding:8px 10px 12px!important}
 }
@@ -161689,7 +161692,21 @@ var PANEL_STYLES = `
 .board.ficha .ficha-auto .leyenda li{display:block;padding:0}
 .board.ficha .ficha-auto .leyenda{gap:0 12px}
 .board.ficha .ficha-auto .leyenda button{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:3px 6px;background:none;border:0;color:var(--c-ink);font:400 13px/1.2 var(--c-font);text-align:left;cursor:pointer}
-.board.ficha .ficha-auto .leyenda button.sel{background:var(--c-sunk)}.pcard{grid-template-columns:minmax(0,1fr)}.pcard>.acts{grid-column:1/-1}@media(max-width:480px){.gasto .scan{flex-wrap:wrap;justify-content:center}.gasto .scan>.sys{flex-basis:100%;min-width:0}}.leyenda button{flex-wrap:wrap}.leyenda button .nm{white-space:normal;overflow:visible}.leyenda button b{flex-basis:100%;padding-left:22px}
+.board.ficha .ficha-auto .leyenda button.sel{background:var(--c-sunk)}
+/* Leyenda del informe por sistemas como el ejemplo del home (19/12/2026): n\xFAmero, testigo del tablero, nombre y estado corto;
+   el detalle (\xAB2 de 2 al d\xEDa\xBB) queda en el t\xEDtulo. En el tel\xE9fono el nombre no se corta. */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda button{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:6px!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda button .tg{width:14px;height:14px;flex:none}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda button .nm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;min-width:0}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda button b{flex-basis:auto!important;padding-left:0!important;white-space:nowrap;text-align:right}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda .e-ok .tg{color:var(--c-ok)}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda .e-observar .tg{color:var(--c-warn)}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda .e-cambiar .tg{color:var(--c-bad)}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda .e-sd .tg{color:var(--c-muted)}
+@media (max-width:420px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda{grid-template-columns:1fr!important}}
+/* Marcadores de la foto del veh\xEDculo como en el ejemplo del home: etiqueta de 24 px con el testigo y el n\xFAmero, color del estado.
+   Son botones en el panel (se tocan para ver el sistema) y no deben tomar el tama\xF1o de los botones del panel compacto. */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt{display:inline-flex!important;align-items:center;gap:3px;height:24px;min-height:24px!important;width:auto;min-width:0;padding:0 6px 0 4px!important;border-radius:12px!important;border:0!important;font:600 12px/1 var(--c-font)!important;color:#111!important;background:var(--c-muted)!important;background-image:none!important;box-shadow:0 2px 6px color-mix(in srgb,#000 45%,transparent)!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt .tg{width:14px;height:14px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt.e-ok{background:var(--c-ok)!important}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt.e-observar{background:var(--c-warn)!important}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt.e-cambiar{background:var(--c-bad)!important;color:#fff!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) #panel .ficha-auto .auto .pt.sel{outline:2px solid var(--c-accent);outline-offset:1px}.pcard{grid-template-columns:minmax(0,1fr)}.pcard>.acts{grid-column:1/-1}@media(max-width:480px){.gasto .scan{flex-wrap:wrap;justify-content:center}.gasto .scan>.sys{flex-basis:100%;min-width:0}}.leyenda button{flex-wrap:wrap}.leyenda button .nm{white-space:normal;overflow:visible}.leyenda button b{flex-basis:100%;padding-left:22px}
 .board.ficha .ficha-auto .leyenda .e-sd .n{background:var(--c-muted)}
 .board.ficha .ficha-auto .leyenda .e-sd b{color:var(--c-muted)}
 @media (max-width:650px){.board.ficha .ficha-auto .leyenda{gap:0 4px}.board.ficha .ficha-auto .leyenda button{gap:4px;padding:2px;min-height:30px;font-size:12px}.board.ficha .ficha-auto .leyenda b{font-size:12px}}
@@ -161972,7 +161989,7 @@ function sheetBoard(s,reload){const r=s.recommendations;const b=h('div',{class:'
 if(r.next&&s.editor==='dueno')top.push(btn('Agendar '+r.next.serviceName.toLowerCase(),'primary full',()=>{booking.service=r.next.serviceName;renderPanel();(el('talleres')||el('book')).scrollIntoView({behavior:'smooth',block:'start'});status('Elige el taller para agendar '+r.next.serviceName.toLowerCase()+'.');}));
  const next=planBlock(s,r,reload);const order={urgente:0,pronto:1,sin_dato:2,al_dia:3};let selected=sheetSelected[s.id]||[...s.systems].sort((x,y)=>order[x.state]-order[y.state])[0]?.n||1;const det=h('div',{class:'fic-det sec-fic'});const pts=[],rowsBtn=[];
  const show=()=>{sheetSelected[s.id]=selected;pts.forEach(x=>x.el.classList.toggle('sel',x.n===selected));rowsBtn.forEach(x=>x.el.classList.toggle('sel',x.n===selected));const sys=s.systems.find(x=>x.n===selected);det.replaceChildren(h('h3',{text:(sys.code||sys.n)+' \xB7 '+sys.name+' \xB7 '+sysState(sys)}));for(const f of sys.findings||[])det.append(h('p',{class:'note',text:f}));if(next.rowsFor){det.append(next.rowsFor(sys));}else if(sys.services.length){const ul=h('ul',{});for(const it of sys.services)ul.append(...svcRow(s,it,reload,true));det.append(ul);}else det.append(h('p',{class:'note',text:'El plan de este veh\xEDculo no tiene servicios en este sistema.'}));};
- const pick=n=>{selected=n;show();};const leg=h('ol',{class:'leyenda'});const NOW=s.systems;for(const sys of NOW){const row=h('button',{type:'button',onclick:()=>pick(sys.n)},h('span',{class:'n',text:String(sys.n)}),h('span',{class:'nm',text:(sys.code?sys.code+' \xB7 ':'')+sys.name}),h('b',{text:sysState(sys)}));rowsBtn.push({n:sys.n,el:row});leg.append(h('li',{class:SHEET_PT[sys.state]},row));}
+ const pick=n=>{selected=n;show();};const leg=h('ol',{class:'leyenda'});const NOW=s.systems;for(const sys of NOW){const row=h('button',{type:'button',title:sysState(sys),onclick:()=>pick(sys.n)},h('span',{class:'n',text:String(sys.n)}),testigoDe(sys.n),h('span',{class:'nm',text:(sys.code?sys.code+' \xB7 ':'')+sys.name}),h('b',{text:STATE_NAME[sys.state]}));rowsBtn.push({n:sys.n,el:row});leg.append(h('li',{class:SHEET_PT[sys.state]},row));}
  const scan=h('section',{class:'escaner ficha-auto','aria-label':'Sistemas de '+s.label});if(s.image){const car=h('div',{class:'auto'},h('img',{src:s.image,alt:'',width:'1000',height:'500',decoding:'async'}));const mask=h('span',{class:'mascara'},h('span',{class:'haz'}));const url='url("'+s.image+'")';mask.style.setProperty('mask-image',url);mask.style.setProperty('-webkit-mask-image',url);car.append(mask);NOW.forEach((sys,i)=>{const at=s.points[i];if(!at)return;const pt=h('button',{type:'button',class:'pt '+SHEET_PT[sys.state],'aria-label':sys.n+' '+sys.name+': '+STATE_NAME[sys.state],onclick:()=>pick(sys.n)},testigoDe(sys.n),String(sys.n));pt.style.setProperty('left',at[0]+'%');pt.style.setProperty('top',at[1]+'%');pt.style.setProperty('--d',(6.4*at[0]/145).toFixed(2)+'s');pts.push({n:sys.n,el:pt});car.append(pt);});scan.append(car);if('IntersectionObserver' in window)new IntersectionObserver(e=>scan.classList.toggle('corre',e[0].isIntersecting&&!document.hidden)).observe(scan);}
  scan.append(h('h3',{text:'Informe por sistemas'}),leg);next.redraw=show;
  // Un solo bloque (26/11/2026): niveles y marcado arriba, el sistema elegido con todo su plan y sus componentes, y el pie.
