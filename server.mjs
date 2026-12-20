@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='15277c0b6706af6fad0348321c258a90704384b4'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1499f65c96b20629650df1782c3273b1bb1db7a5'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -46961,7 +46961,7 @@ var require_bcrypt = __commonJS({
           } else
             throw err4;
         }
-        var r1 = parseInt(salt.substring(offset2, offset2 + 1), 10) * 10, r27 = parseInt(salt.substring(offset2 + 1, offset2 + 2), 10), rounds = r1 + r27, real_salt = salt.substring(offset2 + 3, offset2 + 25);
+        var r12 = parseInt(salt.substring(offset2, offset2 + 1), 10) * 10, r29 = parseInt(salt.substring(offset2 + 1, offset2 + 2), 10), rounds = r12 + r29, real_salt = salt.substring(offset2 + 3, offset2 + 25);
         s += minor >= "a" ? "\0" : "";
         var passwordb = stringToBytes(s), saltb = base64_decode(real_salt, BCRYPT_SALT_LEN);
         function finish(bytes) {
@@ -92188,10 +92188,10 @@ var require_intersects = __commonJS({
   "node_modules/semver/ranges/intersects.js"(exports, module) {
     "use strict";
     var Range = require_range();
-    var intersects = (r1, r27, options) => {
-      r1 = new Range(r1, options);
-      r27 = new Range(r27, options);
-      return r1.intersects(r27, options);
+    var intersects = (r12, r29, options) => {
+      r12 = new Range(r12, options);
+      r29 = new Range(r29, options);
+      return r12.intersects(r29, options);
     };
     module.exports = intersects;
   }
@@ -102596,9 +102596,9 @@ var require_bn = __commonJS({
         if (dm.mod.isZero()) return dm.div;
         var mod = dm.mod.abs();
         var half = num13.abs().iushrn(1);
-        var r27 = num13.words[0] & 1;
+        var r29 = num13.words[0] & 1;
         var cmp = mod.cmp(half);
-        if (cmp < 0 || r27 === 1 && cmp === 0) return dm.div;
+        if (cmp < 0 || r29 === 1 && cmp === 0) return dm.div;
         var up = new BN(1);
         up.negative = this.negative ^ num13.negative;
         return dm.div.iadd(up);
@@ -160486,6 +160486,15 @@ function shopAgentCard(d){
 
 // packages/api/dist/interfaces/shop-tools-panel-script.js
 var SHOP_TOOLS_STYLES = `
+/* Organigrama, solicitudes e inicio guiado */
+#panel .organigrama,#panel .organigrama ul{list-style:none;margin:0;padding:0}
+#panel .organigrama ul{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--c-accent) 35%,transparent)}
+#panel .organigrama > li{display:flex;flex-direction:column;align-items:center}
+#panel .organigrama li{display:flex;flex-direction:column;align-items:center}
+#panel .org-caja{display:grid;gap:2px;min-width:150px;max-width:220px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--c-ink) 14%,transparent);border-top:2px solid var(--c-accent);border-radius:10px;background:color-mix(in srgb,var(--c-surface) 55%,transparent);text-align:center}
+#panel .inicio li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}
+#panel progress{width:100%;height:6px;accent-color:var(--c-accent)}
+
 /* Cotizador y seguimiento en la bah\xEDa */
 #panel .seg{display:grid;gap:4px;margin-top:6px}
 #panel .seg progress{width:100%;height:6px;accent-color:var(--c-accent)}
@@ -160908,6 +160917,90 @@ function opIr(destino) {
 }
 function opAccion(body) { return pedir('/pilot/tools/operacion', body).then(r => { op = r; renderOperacion(opMain()); }).catch(err => showResult(err.message)); }
 
+// Salud del negocio y protecci\xF3n contra quiebra, revisi\xF3n de todo el taller y an\xE1lisis con IA cada hora (19/12/2026).
+const NIVEL_SALUD = { ok: ['Bien', 'ev-pos'], atencion: ['Atenci\xF3n', 'espera'], critico: ['Cr\xEDtico', 'ev-neg'], sin_dato: ['Sin dato', 'note'] };
+function irHerramienta(destino) { if (typeof window.shopToolsIr === 'function') window.shopToolsIr(destino); }
+function valorSalud(i) { return i.valor === null ? '\u2014' : (i.unidad === '%' ? i.valor + ' %' : i.valor + ' ' + i.unidad); }
+function opSalud() {
+  const sa = op.salud;
+  if (!sa) return [tarjeta('Salud del negocio', h('p', { class: 'note', text: 'La salud del negocio la ve el due\xF1o o el administrador del taller.' }))];
+  const e = sa.estres;
+  const estres = e.resultadoMes === null ? h('p', { class: 'note', text: 'Para calcularlo llena el paso 8 de \xABOptimizar el taller\xBB (presupuesto y equilibrio) y registra ventas en la caja.' })
+    : h('div', {}, cifras([['Resultado del mes con 20 % menos de ventas (USD)', usd(e.resultadoMes)], ['Meses que aguanta la caja', e.mesesQueAguanta === null ? 'sin p\xE9rdida' : String(e.mesesQueAguanta)]]),
+      h('p', { class: (NIVEL_SALUD[e.nivel] || NIVEL_SALUD.sin_dato)[1], text: e.resultadoMes >= 0 ? 'Aun vendiendo 20 % menos, el taller cubre sus costos.' : 'Con 20 % menos de ventas el taller pierde dinero cada mes: arma un colch\xF3n de 3 meses de gastos fijos y baja costos fijos antes de que pase.' }));
+  return [
+    tarjeta('Salud del negocio y protecci\xF3n contra quiebra', h('p', { text: 'Los indicadores que avisan a tiempo si el taller va bien, con su valor de referencia para un taller peque\xF1o. Se calculan con tu caja, tu n\xF3mina, tu estado de resultados y \xABOptimizar el taller\xBB. Las referencias son orientativas: t\xFA decides.' }),
+      cifras([['Puntaje de salud', sa.puntaje === null ? '\u2014' : sa.puntaje + ' de 100'], ['Cr\xEDticos', String(sa.conteo.critico || 0)], ['Atenci\xF3n', String(sa.conteo.atencion || 0)], ['Bien', String(sa.conteo.ok || 0)]]),
+      tabla(['\xC1rea', 'Indicador', 'Hoy', 'Referencia', 'Estado', 'Qu\xE9 hacer', ''], sa.indicadores.map(i => { const n = NIVEL_SALUD[i.nivel] || NIVEL_SALUD.sin_dato; return [i.area, i.nombre, valorSalud(i), i.referencia, h('span', { class: n[1], text: n[0] }), i.nivel === 'ok' ? '\u2014' : i.hacer, boton('Ir', () => irHerramienta(i.ir))]; }))),
+    tarjeta('Si las ventas bajan 20 %', h('p', { text: 'Prueba de resistencia: con el margen de contribuci\xF3n y los gastos fijos de tu presupuesto, cu\xE1nto pierdes al mes si vendes 20 % menos y cu\xE1ntos meses te sostiene la caja.' }), estres),
+  ];
+}
+function opRevision() {
+  const rv = op.revision;
+  if (!rv) return null;
+  return tarjeta('Revisi\xF3n y optimizaci\xF3n de todo el negocio', h('p', { text: 'Adem\xE1s del d\xEDa a d\xEDa, el agente revisa todas las \xE1reas (caja, costos, ventas, calidad, repuestos, personal y datos) y te dice qu\xE9 optimizar. \xABOptimizar todo mi negocio con IA\xBB arma un plan de 30 d\xEDas con ahorros e ingresos por medir.' }),
+    cifras([['Hallazgos', String(rv.hallazgos.length)], ['Cr\xEDticos', String(rv.criticos)], ['\xC1reas con hallazgos', String(rv.areas)]]),
+    rv.hallazgos.length ? tabla(['\xC1rea', 'Hallazgo', 'Qu\xE9 hacer', ''], rv.hallazgos.map(x => [x.area, h('span', { class: x.nivel === 'critico' ? 'ev-neg' : 'espera', text: x.hallazgo }), x.hacer, boton('Ir', () => irHerramienta(x.ir))])) : h('p', { class: 'ev-pos', text: 'No hay hallazgos con los datos actuales.' }),
+    h('div', { class: 'acciones' }, botonIA('optimizar', 'Optimizar todo mi negocio con IA')));
+}
+let iaHoraTimer = null;
+function iaCadaHora() {
+  const salida = h('div', { class: 'resumen', hidden: true });
+  const estado = h('span', { class: 'note' });
+  const activo = (() => { try { return localStorage.getItem('amp-ia-hora') === '1'; } catch (e) { return false; } })();
+  const correr = () => { estado.textContent = 'Analizando con la IA de tu taller\u2026'; pedirIA('supervisor').then(r => { salida.hidden = false; salida.replaceChildren(...textoIA(r.texto)); estado.textContent = '\xDAltimo an\xE1lisis: ' + new Date().toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit' }) + '. El pr\xF3ximo, en una hora.'; }).catch(err => { estado.textContent = err.message; }); };
+  const programar = on => { if (iaHoraTimer) { clearInterval(iaHoraTimer); iaHoraTimer = null; } if (on) iaHoraTimer = setInterval(correr, 3600000); };
+  const caja = h('input', { type: 'checkbox', checked: activo, 'aria-label': 'Repetir el an\xE1lisis con IA cada hora', onchange: e => { const on = e.target.checked; try { localStorage.setItem('amp-ia-hora', on ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } programar(on); estado.textContent = on ? 'Se repetir\xE1 cada hora mientras el panel est\xE9 abierto.' : 'Repetici\xF3n apagada.'; } });
+  if (activo && !iaHoraTimer) programar(true);
+  return h('div', { class: 'tool-block' }, h('h4', { text: 'An\xE1lisis del agente con IA' }),
+    h('label', { class: 'check' }, caja, ' Repetir el an\xE1lisis con IA cada hora mientras el panel est\xE9 abierto'),
+    estado, salida,
+    h('p', { class: 'note', text: 'Corre solo con el panel abierto y la IA de tu taller encendida en su computador. No env\xEDa mensajes.' }));
+}
+
+// Solicitudes y aprobaciones internas, organigrama e inicio guiado (19/12/2026).
+const ESTADO_SOL = { abierta: ['Esperando', 'espera'], aprobada: ['Aprobada', 'ev-pos'], rechazada: ['Rechazada', 'ev-neg'] };
+function opSolicitudes() {
+  const so = op.solicitudes || { abiertas: [], cerradas: [], tipos: {} };
+  const tipos = so.tipos || {};
+  const clase = h('select', { 'aria-label': 'Qu\xE9 pides' }, Object.keys(tipos).map(k => h('option', { value: k, text: tipos[k] })));
+  const detalle = h('input', { type: 'text', maxlength: 200, placeholder: 'Qu\xE9 necesitas y por qu\xE9 (sin datos del cliente)', 'aria-label': 'Detalle' });
+  const ordenes = (op.hoy.orders || []).filter(o => ABIERTAS_COT.includes(o.status));
+  const code = h('select', { 'aria-label': 'Orden' }, [h('option', { value: '', text: 'Sin orden' })].concat(ordenes.map(o => h('option', { value: o.code, text: o.code + ' \xB7 ' + o.vehicle }))));
+  const monto = h('input', { type: 'number', min: 0, step: 'any', value: 0, 'aria-label': 'Monto (USD)' });
+  const quien = h('input', { type: 'text', maxlength: 80, placeholder: 'Tu nombre o cargo', 'aria-label': 'Qui\xE9n pide' });
+  const enviar = () => { if (detalle.value.trim().length < 3) { showResult('Escribe qu\xE9 necesitas.'); return; } opAccion(Object.assign({ tipo: 'solicitud', clase: clase.value, detalle: detalle.value.trim(), monto: Number(monto.value) || 0, quien: quien.value.trim() }, code.value ? { code: code.value } : {})); };
+  const fila = s => {
+    const e = ESTADO_SOL[s.estado] || ESTADO_SOL.abierta;
+    const base = [s.nombreTipo, s.detalle + (s.code ? ' \xB7 ' + s.code : '') + (s.monto ? ' \xB7 ' + usd(s.monto) + ' USD' : ''), s.quien, h('span', { class: e[1], text: e[0] + (s.horasEsperando !== null && s.horasEsperando !== undefined ? ' \xB7 ' + s.horasEsperando + ' h' : '') })];
+    if (s.estado !== 'abierta') return base.concat([s.respuesta || '\u2014']);
+    if (!op.canManage) return base.concat(['\u2014']);
+    const resp = h('input', { type: 'text', maxlength: 200, placeholder: 'Respuesta (opcional)', 'aria-label': 'Respuesta' });
+    return base.concat([h('div', { class: 'acciones' }, resp, boton('Aprobar', () => opAccion({ tipo: 'resolverSolicitud', id: s.id, decision: 'aprobada', respuesta: resp.value }), true), boton('Rechazar', () => opAccion({ tipo: 'resolverSolicitud', id: s.id, decision: 'rechazada', respuesta: resp.value })))]);
+  };
+  return [
+    tarjeta('Solicitudes y aprobaciones', h('p', { text: 'El equipo pide aqu\xED lo que necesita aprobar el due\xF1o: un repuesto, un descuento, una herramienta o un cambio de turno. Queda registrado qui\xE9n pidi\xF3, cu\xE1ndo y qu\xE9 se respondi\xF3. Si una solicitud lleva m\xE1s de 24 horas sin respuesta, el supervisor avisa.' }),
+      h('div', { class: 'ev-campos' }, h('label', {}, 'Qu\xE9 pides', clase), h('label', {}, 'Orden', code), h('label', {}, 'Monto (USD)', monto), h('label', {}, 'Qui\xE9n pide', quien)),
+      h('div', { class: 'ev-texto' }, h('label', {}, 'Detalle', detalle)), h('div', { class: 'acciones' }, boton('Enviar solicitud', enviar, true))),
+    tarjeta('Esperando respuesta (' + so.abiertas.length + ')', so.abiertas.length ? tabla(['Tipo', 'Detalle', 'Qui\xE9n', 'Estado', op.canManage ? 'Decidir' : ''], so.abiertas.map(fila)) : h('p', { class: 'note', text: 'No hay solicitudes esperando.' })),
+    so.cerradas.length ? tarjeta('Respondidas', tabla(['Tipo', 'Detalle', 'Qui\xE9n', 'Estado', 'Respuesta'], so.cerradas.map(fila))) : null,
+  ];
+}
+function vistaOrganigrama() {
+  const org = op.organigrama || [];
+  const hijos = id => org.filter(p => p.depende === id);
+  const nodo = p => h('li', {}, h('div', { class: 'org-caja' }, h('strong', { text: p.nombre }), h('span', { class: 'note', text: p.cantidad ? p.cantidad + ' persona(s)' : (p.id === 'dueno' ? 'Decide precios, compras y aprobaciones' : 'Sin personas en la n\xF3mina') }), p.personas && p.personas.length ? h('span', { text: p.personas.join(', ') }) : null), hijos(p.id).length ? h('ul', {}, hijos(p.id).map(nodo)) : null);
+  const raiz = org.filter(p => !p.depende);
+  return h('div', {}, h('ul', { class: 'organigrama' }, raiz.map(nodo)), h('p', { class: 'note', text: 'Los puestos son los carriles del diagrama BPMN. Las personas salen de \xAB24 \xB7 N\xF3mina\xBB seg\xFAn su cargo' + (op.canManage ? '.' : '; los nombres los ve el due\xF1o.') }));
+}
+function tarjetaInicio() {
+  const ig = op.inicio;
+  if (!ig) return null;
+  return tarjeta('Pon el taller a trabajar: ' + ig.hechos + ' de ' + ig.total + ' pasos', h('p', { text: 'Cada paso te lleva a la herramienta donde se hace. Con estos datos las cifras, los precios sugeridos y las alertas son las de tu taller.' }),
+    h('progress', { max: 100, value: ig.pct, 'aria-label': 'Avance: ' + ig.pct + ' %' }),
+    h('ol', { class: 'lista inicio' }, ig.pasos.map(p => h('li', { class: p.hecho ? 'ev-pos' : '' }, (p.hecho ? '\u2713 ' : '') + p.titulo, p.hecho ? null : boton('Hacer', () => irHerramienta(p.ir))))));
+}
+
 function opSupervisor() {
   const s = op.supervisor;
   const grupo = nivel => {
@@ -160916,9 +161009,11 @@ function opSupervisor() {
       h('span', { class: 'acciones' }, boton(a.ir === 'panel' ? 'Ir al panel' : 'Ir', () => opIr(a.ir), true), boton('Posponer 1 h', () => opAccion({ tipo: 'posponer', id: a.id })))])) : h('p', { class: 'note', text: 'Nada por ahora.' }));
   };
   return [
+    op.canManage && op.inicio && op.inicio.hechos < op.inicio.total ? tarjetaInicio() : null,
     tarjeta('Agente supervisor', h('p', { text: 'Vigila las \xF3rdenes, los presupuestos, las citas, los insumos, las bah\xEDas y los cron\xF3metros, y te avisa qu\xE9 hacer. Las reglas se vuelven a revisar cada 20 segundos mientras tienes el panel abierto.' }),
       cifras([['Cr\xEDticas', String(s.conteo.critica)], ['Atenci\xF3n', String(s.conteo.atencion)], ['Informativas', String(s.conteo.informativa)], ['Pospuestas', String(s.pospuestas)]]),
-      h('div', { class: 'acciones' }, botonIA('supervisor', 'Analizar todo con IA')), h('p', { class: 'note', text: 'No env\xEDa mensajes por s\xED solo. \xABAnalizar todo con IA\xBB usa la IA de tu taller, en su computador.' })),
+      h('div', { class: 'acciones' }, botonIA('supervisor', 'Analizar todo con IA')), h('p', { class: 'note', text: 'No env\xEDa mensajes por s\xED solo. \xABAnalizar todo con IA\xBB usa la IA de tu taller, en su computador.' }), op.canManage ? iaCadaHora() : null),
+    opRevision(),
     grupo('critica'), grupo('atencion'), grupo('informativa'),
   ];
 }
@@ -161050,7 +161145,8 @@ function opMapa() {
   const m = op.mapa;
   const cambiar = v => { mapaVista = v; renderOperacion(opMain()); };
   const selector = h('div', { class: 'ev-barra', role: 'group', 'aria-label': 'Vista del mapa' },
-    boton('Por etapas', () => cambiar('etapas'), mapaVista === 'etapas'), boton('Diagrama BPMN 2.0', () => cambiar('bpmn'), mapaVista === 'bpmn'));
+    boton('Por etapas', () => cambiar('etapas'), mapaVista === 'etapas'), boton('Diagrama BPMN 2.0', () => cambiar('bpmn'), mapaVista === 'bpmn'), boton('Organigrama', () => cambiar('organigrama'), mapaVista === 'organigrama'));
+  if (mapaVista === 'organigrama') return [tarjeta('Mapa del proceso', h('p', { text: 'Qui\xE9n responde a qui\xE9n en el taller: los mismos puestos del diagrama BPMN.' }), selector, vistaOrganigrama())];
   if (mapaVista === 'bpmn') {
     const abrir = destino => { if (!op.canManage && BPMN_SOLO_DUENO.includes(destino)) { showResult('Esa herramienta la ve el due\xF1o o el administrador del taller.'); return; } opIr(destino); };
     const svg = bpmnSVG(m, abrir);
@@ -161216,7 +161312,7 @@ const OP_PROXIMAS = [['35 \xB7 Repositorio y conexiones', 'E6']];
 
 function renderOperacion(main) {
   if (!op) return;
-  const secciones = [['supervisor', 'Agente supervisor'], ['mapa', 'Mapa del proceso'], ['panel15', '15 \xB7 Panel'], ['bahias', '16 \xB7 Bah\xEDas'], ['caja', '17 \xB7 Caja y cobros'], ['taller', '18 \xB7 Taller en ejecuci\xF3n'], ['diagnostico', 'Diagn\xF3stico asistido'], ['cotizador', 'Cotizador'], ['jefe', '19 \xB7 Jefe de taller'], ['repuestos', '20 \xB7 Repuestos'], ['servicios', '21 \xB7 Servicios y paquetes'], ['calidad', '22 \xB7 Calidad'], ['personal', '23 \xB7 Personal'], ['nomina', '24 \xB7 N\xF3mina'], ['cuentas', '25 \xB7 Cuentas y finanzas'], ['obligaciones', '26 \xB7 Obligaciones'], ['equipos', '27 \xB7 Equipos'], ['marketing', '28\u201329 \xB7 Marketing y redes'], ['clientes', '30 \xB7 Clientes'], ['flotas', '31 \xB7 Flotas'], ['whatsapp', '32\u201333 \xB7 WhatsApp y campa\xF1as'], ['realplan', '34 \xB7 Real contra plan'], ['repositorio', '35 \xB7 Repositorio y conexiones']].filter(([id]) => op.canManage || !['cotizador', 'panel15', 'caja', 'jefe', 'nomina', 'cuentas', 'obligaciones', 'equipos', 'realplan', 'repuestos', 'servicios', 'personal', 'marketing', 'clientes', 'flotas', 'whatsapp', 'repositorio'].includes(id));
+  const secciones = [['supervisor', 'Agente supervisor'], ['salud', 'Salud del negocio'], ['solicitudes', 'Solicitudes'], ['mapa', 'Mapa del proceso'], ['panel15', '15 \xB7 Panel'], ['bahias', '16 \xB7 Bah\xEDas'], ['caja', '17 \xB7 Caja y cobros'], ['taller', '18 \xB7 Taller en ejecuci\xF3n'], ['diagnostico', 'Diagn\xF3stico asistido'], ['cotizador', 'Cotizador'], ['jefe', '19 \xB7 Jefe de taller'], ['repuestos', '20 \xB7 Repuestos'], ['servicios', '21 \xB7 Servicios y paquetes'], ['calidad', '22 \xB7 Calidad'], ['personal', '23 \xB7 Personal'], ['nomina', '24 \xB7 N\xF3mina'], ['cuentas', '25 \xB7 Cuentas y finanzas'], ['obligaciones', '26 \xB7 Obligaciones'], ['equipos', '27 \xB7 Equipos'], ['marketing', '28\u201329 \xB7 Marketing y redes'], ['clientes', '30 \xB7 Clientes'], ['flotas', '31 \xB7 Flotas'], ['whatsapp', '32\u201333 \xB7 WhatsApp y campa\xF1as'], ['realplan', '34 \xB7 Real contra plan'], ['repositorio', '35 \xB7 Repositorio y conexiones']].filter(([id]) => op.canManage || !['salud', 'cotizador', 'panel15', 'caja', 'jefe', 'nomina', 'cuentas', 'obligaciones', 'equipos', 'realplan', 'repuestos', 'servicios', 'personal', 'marketing', 'clientes', 'flotas', 'whatsapp', 'repositorio'].includes(id));
   const nav = h('nav', { class: 'ev-nav', 'aria-label': 'M\xF3dulos de operaci\xF3n' }, secciones.map(([id, t]) => h('button', { type: 'button', 'aria-current': opSeccion === id ? 'true' : 'false', onclick: () => { opSeccion = id; renderOperacion(main); } }, t)));
   const cabeza = h('div', {}, nav);
   let cuerpo;
@@ -161224,6 +161320,8 @@ function renderOperacion(main) {
   else if (opSeccion === 'panel15') cuerpo = opPanel();
   else if (opSeccion === 'bahias') cuerpo = opBahias();
   else if (opSeccion === 'cotizador') cuerpo = opCotizador();
+  else if (opSeccion === 'salud') cuerpo = opSalud();
+  else if (opSeccion === 'solicitudes') cuerpo = opSolicitudes();
   else if (opSeccion === 'taller') cuerpo = opTaller();
   else if (opSeccion === 'jefe') cuerpo = opJefe();
   else if (SECCIONES_GESTION.includes(opSeccion)) cuerpo = [seccionGestion(opSeccion)];
@@ -162660,7 +162758,7 @@ function myPlanCard(){const body=h('div',{class:'stack'});const c=card('Mi plan'
  if(myPlanData&&myPlanData.token===token)fill().catch(()=>{});else body.append(h('p',{class:'note',text:'Tu plan, tus contratos, el pago con comprobante y la renovaci\xF3n.'}),btn('Ver mi plan','ghost',ev=>{ev.currentTarget.disabled=true;body.replaceChildren(h('p',{class:'note',text:'Cargando tu plan\u2026'}));fill().catch(()=>{});}));return c;}
 function renderShop(root,d){
  // Herramientas del taller: quien no gestiona el taller no ve la Evaluaci\xF3n ni el dinero en el men\xFA.
- if(d.canManage===false){for(const a of document.querySelectorAll('[data-menu-group="ev"],[data-menu-target="op-panel15"],[data-menu-target="op-caja"],[data-menu-target="op-jefe"],[data-menu-target="op-nomina"],[data-menu-target="op-cuentas"],[data-menu-target="op-obligaciones"],[data-menu-target="op-equipos"],[data-menu-target="op-realplan"],[data-menu-target="op-repuestos"],[data-menu-target="op-servicios"],[data-menu-target="op-personal"],[data-menu-target="op-marketing"],[data-menu-target="op-clientes"],[data-menu-target="op-flotas"],[data-menu-target="op-whatsapp"],[data-menu-target="op-repositorio"],[data-menu-target="op-cotizador"]'))a.remove();}
+ if(d.canManage===false){for(const a of document.querySelectorAll('[data-menu-group="ev"],[data-menu-target="op-panel15"],[data-menu-target="op-caja"],[data-menu-target="op-jefe"],[data-menu-target="op-nomina"],[data-menu-target="op-cuentas"],[data-menu-target="op-obligaciones"],[data-menu-target="op-equipos"],[data-menu-target="op-realplan"],[data-menu-target="op-repuestos"],[data-menu-target="op-servicios"],[data-menu-target="op-personal"],[data-menu-target="op-marketing"],[data-menu-target="op-clientes"],[data-menu-target="op-flotas"],[data-menu-target="op-whatsapp"],[data-menu-target="op-repositorio"],[data-menu-target="op-cotizador"],[data-menu-target="op-salud"]'))a.remove();}
  if(d.canManage===false){for(const target of ['offerTools','appointmentTools']){for(const a of document.querySelectorAll('[data-menu-target="'+target+'"]'))a.remove();const tools=el(target);if(tools)tools.hidden=true;}}
  if(d.verificationStatus==='pending'||d.verificationStatus==='rejected')root.append(card('Tu taller',d.verificationStatus==='pending'?'En revisi\xF3n':'No aprobado',h('p',{class:'note',text:d.verificationStatus==='pending'?'Tu taller est\xE1 en revisi\xF3n: verificamos RUC y direcci\xF3n. Mientras tanto no apareces en la lista de talleres; te avisamos aqu\xED cuando est\xE9 listo.':'Tu taller no fue aprobado. Corrige tus datos y escribe al equipo para revisarlo de nuevo.'})));
  const k=d.kpis;root.append(card('Hoy en '+d.shopName,ecDate(new Date(),{weekday:'long',day:'numeric',month:'long'}),d.canManage===false?null:h('div',{class:'kpis'},
@@ -162942,6 +163040,8 @@ const MENU_ITEMS={
   {label:'Plan general',target:'ev-plan',group:'ev',sub:true},
   {label:'Revisi\xF3n del asesor',target:'ev-asesor',group:'ev',sub:true},
   {label:'Operaci\xF3n del taller',icon:'scale',target:'op-supervisor',group:'op'},
+  {label:'Salud del negocio',target:'op-salud',group:'op',sub:true},
+  {label:'Solicitudes y aprobaciones',target:'op-solicitudes',group:'op',sub:true},
   {label:'Mapa del proceso',target:'op-mapa',group:'op',sub:true},
   {label:'15 \xB7 Panel de operaci\xF3n',target:'op-panel15',group:'op',sub:true},
   {label:'16 \xB7 Bah\xEDas y recepci\xF3n',target:'op-bahias',group:'op',sub:true},
@@ -166536,7 +166636,7 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
 }
 function alertasDeDinero(calc, now = /* @__PURE__ */ new Date()) {
   const out = [];
-  const add = (nivel, id6, area, texto7, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto7, hacer, ir });
+  const add = (nivel, id6, area, texto8, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto8, hacer, ir });
   for (const o of calc.obligaciones.lista) {
     if (o.estado === "vencida")
       add("critica", `obligacion:${o.id}`, "Obligaciones", `Venci\xF3 \xAB${o.nombre}\xBB hace ${Math.abs(o.dias)} d\xEDa(s).`, "C\xFAmplela hoy y m\xE1rcala hecha.", "obligaciones");
@@ -166940,15 +167040,99 @@ function alertasDeSeguimiento(seguimientos) {
   return out;
 }
 
-// packages/api/dist/application/shop-tools/operacion.js
+// packages/api/dist/application/shop-tools/equipo.js
 var HORA2 = 36e5;
+var OT2 = /^OT-\d{1,10}$/;
+var texto4 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+var r25 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+var TIPOS_SOLICITUD = Object.freeze({
+  repuesto: "Compra de repuesto",
+  descuento: "Descuento al cliente",
+  herramienta: "Herramienta o equipo",
+  horas: "Horas extra o cambio de turno",
+  otro: "Otro pedido"
+});
+function normalizarSolicitudes(lista) {
+  return (Array.isArray(lista) ? lista : []).slice(-200).map((s, i) => ({
+    id: /^[a-z0-9-]{1,40}$/i.test(String(s?.id)) ? String(s.id) : "so" + i,
+    tipo: Object.keys(TIPOS_SOLICITUD).includes(s?.tipo) ? s.tipo : "otro",
+    detalle: texto4(s?.detalle, 200),
+    code: OT2.test(String(s?.code ?? "")) ? String(s.code) : null,
+    monto: r25(Math.min(1e6, Math.max(0, Number(s?.monto) || 0))),
+    quien: texto4(s?.quien, 80) || "Equipo",
+    creada: Number.isNaN(Date.parse(s?.creada)) ? (/* @__PURE__ */ new Date(0)).toISOString() : new Date(s.creada).toISOString(),
+    estado: ["abierta", "aprobada", "rechazada"].includes(s?.estado) ? s.estado : "abierta",
+    respuesta: texto4(s?.respuesta, 200),
+    resuelta: s?.resuelta && !Number.isNaN(Date.parse(s.resuelta)) ? new Date(s.resuelta).toISOString() : null
+  }));
+}
+function crearSolicitud(lista, entrada, now = /* @__PURE__ */ new Date()) {
+  const nueva = { id: "so" + now.getTime().toString(36), tipo: entrada.tipo, detalle: entrada.detalle, code: entrada.code ?? null, monto: entrada.monto ?? 0, quien: entrada.quien ?? "", creada: now.toISOString(), estado: "abierta", respuesta: "", resuelta: null };
+  return normalizarSolicitudes([...lista, nueva]);
+}
+function resolverSolicitud(lista, id6, decision, respuesta, now = /* @__PURE__ */ new Date()) {
+  const s = lista.find((x) => x.id === id6);
+  if (!s || s.estado !== "abierta")
+    return null;
+  return normalizarSolicitudes(lista.map((x) => x.id === id6 ? { ...x, estado: decision, respuesta, resuelta: now.toISOString() } : x));
+}
+function calcularSolicitudes(lista, now = /* @__PURE__ */ new Date()) {
+  const con = lista.map((s) => ({ ...s, nombreTipo: TIPOS_SOLICITUD[s.tipo], horasEsperando: s.estado === "abierta" ? Math.max(0, Math.round((now.getTime() - new Date(s.creada).getTime()) / HORA2)) : null }));
+  const abiertas = con.filter((s) => s.estado === "abierta").sort((a, b) => a.creada.localeCompare(b.creada));
+  const cerradas = con.filter((s) => s.estado !== "abierta").sort((a, b) => String(b.resuelta).localeCompare(String(a.resuelta))).slice(0, 30);
+  return { abiertas, cerradas, tipos: TIPOS_SOLICITUD, totalAbiertas: abiertas.length };
+}
+function alertasDeSolicitudes(calc) {
+  return calc.abiertas.filter((s) => (s.horasEsperando ?? 0) >= 24).map((s) => ({
+    id: `solicitud:${s.id}`,
+    nivel: (s.horasEsperando ?? 0) >= 72 ? "critica" : "atencion",
+    area: "Solicitudes",
+    texto: `${s.nombreTipo} de ${s.quien}${s.code ? " para " + s.code : ""} lleva ${s.horasEsperando} h sin respuesta.`,
+    hacer: "Apru\xE9bala o rech\xE1zala con un motivo.",
+    ir: "solicitudes"
+  }));
+}
+var PUESTOS = Object.freeze([
+  { id: "dueno", nombre: "Due\xF1o o administrador", depende: null, patron: /due[ñn]o|gerente|administra/i },
+  { id: "asesor", nombre: "Asesor de servicio", depende: "dueno", patron: /asesor|recepci|atenci/i },
+  { id: "jefe", nombre: "Jefe de taller", depende: "dueno", patron: /jefe|supervisor|maestro/i },
+  { id: "tecnico", nombre: "T\xE9cnicos", depende: "jefe", patron: /t[ée]cnico|mec[áa]nico|ayudante|electric/i },
+  { id: "repuestos", nombre: "Repuestos y bodega", depende: "dueno", patron: /repuest|bodega|almac/i },
+  { id: "caja", nombre: "Caja", depende: "dueno", patron: /caja|cajer|contab/i }
+]);
+function organigrama(nomina2 = [], { conNombres = true } = {}) {
+  const personas = Object.fromEntries(PUESTOS.map((p) => [p.id, []]));
+  for (const f of nomina2 ?? []) {
+    const rol = String(f?.rol ?? "");
+    const puesto = PUESTOS.find((p) => p.patron.test(rol)) ?? PUESTOS.find((p) => p.id === "tecnico");
+    personas[puesto.id].push(texto4(f?.nombre, 80) || rol || "Sin nombre");
+  }
+  return PUESTOS.map((p) => ({ id: p.id, nombre: p.nombre, depende: p.depende, cantidad: personas[p.id].length, personas: conNombres ? personas[p.id] : [] }));
+}
+function inicioGuiado({ evaluacion = null, tarifario = [], cuentas = null, nomina: nomina2 = [], planes = {}, iaConectada = false, ultimaCopia = null } = {}) {
+  const c = evaluacion?.costos ?? {};
+  const pasos = [
+    { id: "costos", titulo: "Tus costos del taller (sueldos y gastos fijos)", hecho: Number(c.sueldos) + Number(c.gastosFijos) + Number(c.sueldoDueno) > 0, ir: "ev-4" },
+    { id: "servicios", titulo: "Duraci\xF3n y precio de tus servicios", hecho: (tarifario ?? []).some((t) => Number(t?.durationMin) > 0 && Number(t?.priceFromUsd) > 0), ir: "op-cotizador" },
+    { id: "cuentas", titulo: "Saldos de caja y banco", hecho: (cuentas?.cuentas ?? cuentas?.estado?.cuentas ?? []).some((x) => Number(x?.saldoInicial) > 0 || Number(x?.saldo) > 0), ir: "op-cuentas" },
+    { id: "equipo", titulo: "Tu equipo y sus cargos", hecho: (nomina2 ?? []).length > 0, ir: "op-nomina" },
+    { id: "cotizacion", titulo: "Tu primera cotizaci\xF3n guardada en una orden", hecho: Object.keys(planes ?? {}).length > 0, ir: "op-cotizador" },
+    { id: "ia", titulo: "La IA del taller conectada en tu computador", hecho: iaConectada === true, ir: "op-repositorio" },
+    { id: "copia", titulo: "Una copia de seguridad guardada", hecho: !!ultimaCopia, ir: "op-repositorio" }
+  ];
+  const hechos = pasos.filter((p) => p.hecho).length;
+  return { pasos, hechos, total: pasos.length, pct: Math.round(hechos / pasos.length * 100) };
+}
+
+// packages/api/dist/application/shop-tools/operacion.js
+var HORA3 = 36e5;
 var NIVELES = Object.freeze(["critica", "atencion", "informativa"]);
 var listaParaEntregar = (o) => o.ready === "lista" || o.ready === "revisada" || /listo/i.test(String(o.statusText || ""));
 var abierta = (o) => ["recepcion", "presupuesto_enviado", "rechazado", "aprobado", "en_ejecucion", "esperando_repuesto"].includes(o.status);
 var AREAS_DE_GESTION = Object.freeze(["Clientes", "Por cobrar", "Dinero", "Caja", "Flotas", "Redes", "Repositorio"]);
 function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras = [], { soloEquipo = false } = {}) {
   const out = [...extras];
-  const add = (nivel, id6, area, texto7, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto7, hacer, ir });
+  const add = (nivel, id6, area, texto8, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto8, hacer, ir });
   const orders = Array.isArray(hoy?.orders) ? hoy.orders : [];
   for (const o of orders) {
     if (o.pace?.late)
@@ -166980,7 +167164,7 @@ function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras
     if (code6 && !abiertas.has(code6))
       add("informativa", `bahia:${bahia}:${code6}`, "Bah\xEDas", `La bah\xEDa ${Number(bahia) + 1} sigue con ${code6}, que ya no est\xE1 abierta.`, "Libera la bah\xEDa.", "bahias");
   for (const [code6, t] of Object.entries(local.cronometros ?? {}))
-    if (t?.inicio && now.getTime() - new Date(t.inicio).getTime() > 4 * HORA2)
+    if (t?.inicio && now.getTime() - new Date(t.inicio).getTime() > 4 * HORA3)
       add("atencion", `crono:${code6}`, "Tiempos", `El cron\xF3metro de ${code6} lleva m\xE1s de 4 horas corriendo.`, "Detenlo si el t\xE9cnico ya termin\xF3 o hizo una pausa.", "taller");
   const pospuestas = local.pospuestas ?? {};
   const vigentes = out.filter((a) => !(pospuestas[a.id] && new Date(pospuestas[a.id]) > now) && !(soloEquipo && AREAS_DE_GESTION.includes(a.area)));
@@ -167051,7 +167235,7 @@ function loQueGanaste(preciosAplicados = []) {
   const porServicio = Math.round(subidas.reduce((s, p) => s + Number(p.despues) - Number(p.antes), 0) * 100) / 100;
   return { cambios: preciosAplicados.length, subidas: subidas.length, extraPorVenta: porServicio, ultimos: preciosAplicados.slice(-5).reverse() };
 }
-var OPERACION_INICIAL = Object.freeze({ bahias: { cantidad: 4, asignaciones: {} }, cronometros: {}, pospuestas: {}, preciosAplicados: [], planes: {}, imprevistos: {} });
+var OPERACION_INICIAL = Object.freeze({ bahias: { cantidad: 4, asignaciones: {} }, cronometros: {}, pospuestas: {}, preciosAplicados: [], planes: {}, imprevistos: {}, solicitudes: [] });
 function normalizarOperacion(v = {}, now = /* @__PURE__ */ new Date()) {
   const base = v && typeof v === "object" ? v : {};
   return {
@@ -167060,7 +167244,8 @@ function normalizarOperacion(v = {}, now = /* @__PURE__ */ new Date()) {
     pospuestas: Object.fromEntries(Object.entries(base.pospuestas ?? {}).filter(([, h]) => !Number.isNaN(Date.parse(h)) && new Date(h) > now)),
     preciosAplicados: (Array.isArray(base.preciosAplicados) ? base.preciosAplicados : []).slice(-200),
     // Cotización guardada como plan de cada orden e imprevistos (repuesto demorado, falla nueva): ver cotizador.ts.
-    ...normalizarSeguimiento(base)
+    ...normalizarSeguimiento(base),
+    solicitudes: normalizarSolicitudes(base.solicitudes)
   };
 }
 function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
@@ -167092,7 +167277,7 @@ function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
     }
     v.cronometros[accion.code] = t;
   } else if (accion.tipo === "posponer") {
-    v.pospuestas[accion.id] = new Date(now.getTime() + HORA2).toISOString();
+    v.pospuestas[accion.id] = new Date(now.getTime() + HORA3).toISOString();
   } else if (accion.tipo === "plan") {
     v.planes[accion.code] = { horas: Number(accion.horas) || 0, costo: Number(accion.costo) || 0, precio: Number(accion.precio) || 0, plazo: new Date(accion.plazo).toISOString(), creado: now.toISOString(), lineas: accion.lineas ?? [] };
     Object.assign(v, normalizarSeguimiento(v));
@@ -167105,10 +167290,129 @@ function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
     Object.assign(v, normalizarSeguimiento(v));
   } else if (accion.tipo === "quitarImprevisto") {
     v.imprevistos[accion.code] = (v.imprevistos[accion.code] ?? []).filter((i) => i.id !== accion.id);
+  } else if (accion.tipo === "solicitud") {
+    v.solicitudes = crearSolicitud(v.solicitudes, { tipo: accion.clase, detalle: accion.detalle, code: accion.code ?? null, monto: accion.monto ?? 0, quien: accion.quien ?? "" }, now);
+  } else if (accion.tipo === "resolverSolicitud") {
+    const r = resolverSolicitud(v.solicitudes, accion.id, accion.decision, accion.respuesta ?? "", now);
+    if (r)
+      v.solicitudes = r;
   } else if (accion.tipo === "precio") {
     v.preciosAplicados.push({ servicio: String(accion.servicio ?? "").slice(0, 120), antes: Number(accion.antes) || 0, despues: Number(accion.despues) || 0, fecha: now.toISOString() });
   }
   return v;
+}
+
+// packages/api/dist/application/shop-tools/privacidad.js
+var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
+var PLACA = /\b(?!OT-)[A-Z]{2,3}-?\d{3,4}\b/g;
+var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function ocultarDatos(texto8, { nombres = [] } = {}) {
+  let out = String(texto8 ?? "");
+  for (const nombre of nombres) {
+    const limpio = String(nombre ?? "").trim();
+    if (limpio.length >= 3)
+      out = out.replace(new RegExp(escapar3(limpio), "gi"), "[cliente]");
+  }
+  return out.replace(CORREO, "[correo]").replace(PLACA, "[placa]").replace(TELEFONO, "[tel\xE9fono]");
+}
+
+// packages/api/dist/application/shop-tools/salud.js
+var r1 = (v) => Math.round((Number(v) || 0) * 10) / 10;
+var r26 = (v) => Math.round((Number(v) || 0) * 100) / 100;
+var DIA3 = 864e5;
+function nivelDe(valor, { bien, critico, mayorEsMejor }) {
+  if (valor === null || !Number.isFinite(valor))
+    return "sin_dato";
+  if (mayorEsMejor)
+    return valor >= bien ? "ok" : valor < critico ? "critico" : "atencion";
+  return valor <= bien ? "ok" : valor > critico ? "critico" : "atencion";
+}
+var dia = (d) => d.toISOString().slice(0, 10);
+function tendenciaVentas(caja, now = /* @__PURE__ */ new Date()) {
+  const pagos = (Array.isArray(caja?.payments) ? caja.payments : []).filter((p) => p?.status !== "anulado");
+  const hoy = /* @__PURE__ */ new Date(now.toISOString().slice(0, 10) + "T12:00:00Z");
+  const suma2 = (desde, hasta) => pagos.filter((p) => {
+    const d = String(p.day ?? "");
+    return d > dia(new Date(hoy.getTime() - desde * DIA3)) && d <= dia(new Date(hoy.getTime() - hasta * DIA3));
+  }).reduce((s, p) => s + (Number(p.amountUsd) || 0), 0);
+  const ultimos = suma2(7, 0), previos = suma2(14, 7);
+  return { ultimos: r26(ultimos), previos: r26(previos), cambioPct: previos > 0 ? r1((ultimos - previos) / previos * 100) : null };
+}
+function saludDelNegocio({ finance = null, caja = null, hoy = null, cuentas = null, evaluacion = null, now = /* @__PURE__ */ new Date() } = {}) {
+  const meses = (finance?.months ?? []).filter((m) => Number(m.incomeUsd) > 0);
+  const prom = (f) => meses.length ? meses.reduce((s, m) => s + f(m), 0) / meses.length : 0;
+  const cat = (m, c) => (m.byCategory ?? []).filter((x) => c.includes(x.category)).reduce((s, x) => s + (Number(x.amountUsd) || 0), 0);
+  const ventas = prom((m) => Number(m.incomeUsd) - (Number(m.refundsUsd) || 0));
+  const pct2 = (v) => ventas > 0 ? r1(v / ventas * 100) : null;
+  const nominaMes = (cuentas?.nomina?.filas ?? []).reduce((s, f) => s + (Number(f.costo) || 0), 0);
+  const personal2 = nominaMes > 0 ? nominaMes : prom((m) => cat(m, ["sueldos"]));
+  const repuestos2 = prom((m) => cat(m, ["compras", "insumos"]));
+  const alquilerFila = (cuentas?.estadoResultados?.filas ?? []).find((f) => /alquiler|arriendo/i.test(String(f.concepto)));
+  const E2 = evaluacion?.presupuesto?.E ?? null;
+  const tendencia = tendenciaVentas(caja, now);
+  const ind = hoy?.indicators ?? null;
+  const porCobrar = Number(cuentas?.resumen?.porCobrar ?? cuentas?.porCobrar?.total ?? 0) || 0;
+  const lista = [];
+  const add = (id6, area, nombre, valor, unidad, umbral, referencia, hacer, ir) => lista.push({ id: id6, area, nombre, valor, unidad, referencia, nivel: nivelDe(valor, umbral), hacer, ir });
+  add("margen-seguridad", "Caja y finanzas", "Margen de seguridad sobre el equilibrio", E2 ? r1(E2.margenSeguridadPct) : null, "%", { bien: 15, critico: 0, mayorEsMejor: true }, "\u2265 15 % (cr\xEDtico < 0)", "Por debajo del equilibrio pierdes dinero cada mes: sube el ticket o los autos por d\xEDa, o baja costos fijos.", "ev-8");
+  add("personal", "Costos y operaci\xF3n", "Personal sobre ventas", pct2(personal2), "%", { bien: 35, critico: 45, mayorEsMejor: false }, "\u2264 35 % (cr\xEDtico > 45 %)", "Ajusta turnos a la demanda, mide la productividad de cada t\xE9cnico y cobra las horas reales.", "op-nomina");
+  add("repuestos", "Costos y operaci\xF3n", "Repuestos e insumos sobre ventas", pct2(repuestos2), "%", { bien: 40, critico: 50, mayorEsMejor: false }, "\u2264 40 % (cr\xEDtico > 50 %)", "Revisa el margen de repuestos, cotiza con dos almacenes y evita compras sin orden.", "op-repuestos");
+  add("costo-primo", "Costos y operaci\xF3n", "Costo primo (repuestos + personal) sobre ventas", pct2(repuestos2 + personal2), "%", { bien: 70, critico: 80, mayorEsMejor: false }, "\u2264 70 % (cr\xEDtico > 80 %)", "Si pasa de 80 % casi no queda para arriendo y ganancia: sube precios bajo costo y controla compras.", "op-cotizador");
+  add("dias-caja", "Caja y finanzas", "D\xEDas de caja", cuentas?.resumen?.diasDeCaja ?? null, "d\xEDas", { bien: 60, critico: 30, mayorEsMejor: true }, "\u2265 60 d\xEDas (cr\xEDtico < 30)", "Cobra lo pendiente, negocia plazos con proveedores y frena gastos que no venden.", "op-cuentas");
+  add("arriendo", "Costos y operaci\xF3n", "Arriendo sobre ventas", alquilerFila && ventas > 0 ? r1(Math.abs(Number(alquilerFila.valor)) / ventas * 100) : null, "%", { bien: 10, critico: 15, mayorEsMejor: false }, "\u2264 10 % (cr\xEDtico > 15 %)", "Un arriendo alto solo se paga con m\xE1s autos por bah\xEDa: extiende horario o renegocia.", "ev-6");
+  add("tendencia", "Ventas y clientes", "Ventas de los \xFAltimos 7 d\xEDas contra los 7 anteriores", tendencia.cambioPct, "%", { bien: -5, critico: -15, mayorEsMejor: true }, "\u2265 \u22125 % (cr\xEDtico < \u221215 %)", "Una ca\xEDda sostenida es la se\xF1al m\xE1s temprana: lanza la campa\xF1a de clientes con mantenimiento vencido.", "op-clientes");
+  const resultadoMes = prom((m) => Number(m.incomeUsd) - (Number(m.refundsUsd) || 0) - (Number(m.expensesUsd) || 0));
+  add("margen-neto", "Caja y finanzas", "Margen neto (promedio mensual)", meses.length ? pct2(resultadoMes) : cuentas?.indicadores?.margenNetoPct ?? null, "%", { bien: 10, critico: 0, mayorEsMejor: true }, "\u2265 10 % (cr\xEDtico < 0)", "Con margen negativo cada mes reduce tu caja: revisa precios, compras y gastos fijos.", "op-cuentas");
+  add("por-cobrar", "Caja y finanzas", "Por cobrar sobre ventas del mes", ventas > 0 ? r1(porCobrar / ventas * 100) : null, "%", { bien: 30, critico: 60, mayorEsMejor: false }, "\u2264 30 % (cr\xEDtico > 60 %)", "Cobra antes de entregar el veh\xEDculo o con anticipo; llama primero a las deudas m\xE1s viejas.", "op-caja");
+  add("aprobacion", "Ventas y clientes", "Presupuestos aprobados", ind?.approvalRate ?? null, "%", { bien: 70, critico: 50, mayorEsMejor: true }, "\u2265 70 % (cr\xEDtico < 50 %)", "Explica con fotos, ofrece opciones por prioridad y responde en el d\xEDa.", "op-servicios");
+  add("garantias", "Calidad", "Garant\xEDas sobre \xF3rdenes cerradas", ind?.warrantyRate ?? null, "%", { bien: 3, critico: 6, mayorEsMejor: false }, "\u2264 3 % (cr\xEDtico > 6 %)", "Cada garant\xEDa es trabajo gratis: usa la lista de calidad antes de entregar.", "op-calidad");
+  const margen = E2 ? Number(E2.margenContribucionPct) / 100 : null;
+  const carga = E2 ? Number(E2.cargaMensual) : null;
+  const saldo = Number(cuentas?.resumen?.saldo ?? 0) || 0;
+  let estres = { caidaPct: 20, resultadoMes: null, mesesQueAguanta: null, nivel: "sin_dato" };
+  if (margen !== null && carga !== null && ventas > 0) {
+    const resultado = r26(ventas * 0.8 * margen - carga);
+    const aguanta = resultado >= 0 ? null : r1(saldo / Math.abs(resultado));
+    estres = { caidaPct: 20, resultadoMes: resultado, mesesQueAguanta: aguanta, nivel: resultado >= 0 ? "ok" : (aguanta ?? 0) < 3 ? "critico" : "atencion" };
+  }
+  const conteo = { ok: 0, atencion: 0, critico: 0, sin_dato: 0 };
+  for (const i of lista)
+    conteo[i.nivel] = (conteo[i.nivel] ?? 0) + 1;
+  const evaluados = lista.filter((i) => i.nivel !== "sin_dato").length;
+  const puntaje = evaluados ? Math.round(((conteo.ok ?? 0) * 100 + (conteo.atencion ?? 0) * 50) / evaluados) : null;
+  return { indicadores: lista, estres, conteo, puntaje, ventasMes: r26(ventas), personalMes: r26(personal2), repuestosMes: r26(repuestos2), tendencia };
+}
+function revisionDelNegocio(salud, alertas = []) {
+  const hallazgos = [];
+  for (const i of salud.indicadores)
+    if (i.nivel === "critico" || i.nivel === "atencion")
+      hallazgos.push({ area: i.area, hallazgo: `${i.nombre}: ${i.valor} ${i.unidad === "%" ? "%" : i.unidad} (referencia ${i.referencia})`, hacer: i.hacer, ir: i.ir, nivel: i.nivel });
+  if (salud.estres.nivel === "critico" || salud.estres.nivel === "atencion")
+    hallazgos.push({ area: "Caja y finanzas", hallazgo: `Si las ventas bajan 20 %, pierdes $${Math.abs(salud.estres.resultadoMes ?? 0)} al mes y la caja aguanta ${salud.estres.mesesQueAguanta ?? 0} mes(es).`, hacer: "Arma un colch\xF3n de 3 meses de gastos fijos y baja costos fijos antes de que pase.", ir: "op-cuentas", nivel: salud.estres.nivel });
+  const vistos = new Set(hallazgos.map((h) => h.hallazgo));
+  for (const a of alertas) {
+    if (a.nivel !== "critica" && a.nivel !== "atencion")
+      continue;
+    if (vistos.has(a.texto))
+      continue;
+    vistos.add(a.texto);
+    hallazgos.push({ area: a.area, hallazgo: a.texto, hacer: a.hacer ?? "", ir: a.ir ? a.ir.includes("-") ? a.ir : "op-" + a.ir : "op-supervisor", nivel: a.nivel === "critica" ? "critico" : "atencion" });
+  }
+  hallazgos.sort((x, y) => x.nivel === y.nivel ? 0 : x.nivel === "critico" ? -1 : 1);
+  return { hallazgos: hallazgos.slice(0, 40), criticos: hallazgos.filter((h) => h.nivel === "critico").length, areas: new Set(hallazgos.map((h) => h.area)).size };
+}
+function promptOptimizar(revision, salud) {
+  return [
+    "Eres el asesor de un taller automotriz peque\xF1o. Escribe en espa\xF1ol sencillo, sin inventar cifras: usa solo las que van abajo.",
+    "Arma un plan de 30 d\xEDas en 3 semanas: cada semana, 2 o 3 acciones concretas, qui\xE9n las hace (due\xF1o, asesor, t\xE9cnico, caja), cu\xE1nto ahorran o cu\xE1nto suben los ingresos (referencial) y c\xF3mo medirlo. Empieza por lo cr\xEDtico. Cierra con 3 indicadores para revisar el d\xEDa 30.",
+    JSON.stringify({
+      ventasPromedioMes: salud.ventasMes,
+      indicadores: salud.indicadores.filter((i) => i.nivel !== "sin_dato").map((i) => ({ nombre: i.nombre, valor: i.valor, unidad: i.unidad, referencia: i.referencia, nivel: i.nivel })),
+      escenarioCaida20: salud.estres,
+      hallazgos: revision.hallazgos.slice(0, 15).map((h) => ({ area: h.area, hallazgo: ocultarDatos(h.hallazgo), nivel: h.nivel }))
+    })
+  ].join("\n");
 }
 
 // packages/api/dist/application/shop-tools/roles.js
@@ -167140,23 +167444,8 @@ function vistaDeRol(rolId, hoy) {
   return { rol: rol.id, nombre: rol.nombre, pendientes, pasos };
 }
 
-// packages/api/dist/application/shop-tools/privacidad.js
-var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
-var PLACA = /\b(?!OT-)[A-Z]{2,3}-?\d{3,4}\b/g;
-var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function ocultarDatos(texto7, { nombres = [] } = {}) {
-  let out = String(texto7 ?? "");
-  for (const nombre of nombres) {
-    const limpio = String(nombre ?? "").trim();
-    if (limpio.length >= 3)
-      out = out.replace(new RegExp(escapar3(limpio), "gi"), "[cliente]");
-  }
-  return out.replace(CORREO, "[correo]").replace(PLACA, "[placa]").replace(TELEFONO, "[tel\xE9fono]");
-}
-
 // packages/api/dist/application/shop-tools/ia-prompts.js
-var TEMAS_IA = ["presupuesto", "precios", "veredicto", "supervisor", "contenido", "campana"];
+var TEMAS_IA = ["presupuesto", "precios", "veredicto", "supervisor", "contenido", "campana", "optimizar"];
 function promptRevision(tema, calculo) {
   const base = ["Eres asesor de talleres automotrices. Escribe en espa\xF1ol sencillo, sin inventar datos. Todo es referencial."];
   const r = calculo ?? {};
@@ -167186,7 +167475,7 @@ var FRENO_INSEGURO = /pedal[^.]{0,30}esponjos|esponjos[^.]{0,30}pedal|no frena|f
 function esUrgente(sintomas) {
   return emergencies.test(sintomas) || FRENO_INSEGURO.test(sintomas);
 }
-var texto4 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto5 = (v, max = 160) => String(v ?? "").slice(0, max);
 var diaLocal2 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 var OBD = /^[PBCU][0-9A-F]{4}$/;
@@ -167206,21 +167495,21 @@ function normalizarDiagnostico(v = {}) {
     casos: casos.map((c) => ({
       id: /^[A-Za-z0-9-]{1,40}$/.test(String(c.id ?? "")) ? String(c.id) : nuevoId(),
       code: String(c.code),
-      vehiculo: texto4(c.vehiculo, 120),
+      vehiculo: texto5(c.vehiculo, 120),
       km: Number.isFinite(Number(c.km)) && c.km !== null && c.km !== "" ? Math.max(0, Math.min(2e6, Math.round(Number(c.km)))) : null,
       sistema: SISTEMAS3.includes(c.sistema) ? c.sistema : "motor",
-      sintomas: texto4(c.sintomas, 800),
+      sintomas: texto5(c.sintomas, 800),
       codigos: limpiarCodigos(c.codigos),
       urgente: c.urgente === true,
       pedidoId: UUID.test(String(c.pedidoId ?? "")) ? String(c.pedidoId) : null,
       estado: ["pendiente", "listo", "error", "sin_ia"].includes(c.estado) ? c.estado : "pendiente",
-      respuesta: c.respuesta == null ? null : texto4(c.respuesta, 4e3),
-      error: c.error == null ? null : texto4(c.error, 300),
+      respuesta: c.respuesta == null ? null : texto5(c.respuesta, 4e3),
+      error: c.error == null ? null : texto5(c.error, 300),
       decision: DECISIONES.includes(c.decision) ? c.decision : null,
-      nota: texto4(c.nota, 400),
-      tecnico: texto4(c.tecnico, 80),
+      nota: texto5(c.nota, 400),
+      tecnico: texto5(c.tecnico, 80),
       creado: /^\d{4}-\d{2}-\d{2}/.test(String(c.creado ?? "")) ? String(c.creado).slice(0, 24) : "",
-      decidido: c.decidido ? texto4(c.decidido, 24) : null
+      decidido: c.decidido ? texto5(c.decidido, 24) : null
     }))
   };
 }
@@ -167248,7 +167537,7 @@ function promptDiagnostico(caso, nombres = []) {
 }
 function abrirCaso(d, entrada, now = /* @__PURE__ */ new Date()) {
   const out = normalizarDiagnostico(structuredClone(d));
-  const sintomas = texto4(entrada.sintomas, 800);
+  const sintomas = texto5(entrada.sintomas, 800);
   const caso = normalizarDiagnostico({ casos: [{
     id: nuevoId(),
     code: entrada.code,
@@ -167306,7 +167595,7 @@ function decidir(d, casoId, decision, nota, now = /* @__PURE__ */ new Date()) {
   if (!caso)
     return { doc: out, ok: false };
   caso.decision = decision;
-  caso.nota = texto4(nota, 400);
+  caso.nota = texto5(nota, 400);
   caso.decidido = now.toISOString();
   return { doc: out, ok: true };
 }
@@ -167333,14 +167622,14 @@ function alertasDeDiagnostico(calc) {
 }
 
 // packages/api/dist/application/shop-tools/gestion.js
-var r25 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+var r27 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 var num7 = (v, min = -1e9, max = 1e9) => {
   const n3 = Number(v);
   return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
 };
-var texto5 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto6 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha2 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
-var DIA3 = 864e5;
+var DIA4 = 864e5;
 var diaLocal3 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var contador2 = 0;
 var id4 = (v) => /^[A-Za-z0-9-]{1,40}$/.test(String(v ?? "")) ? String(v) : `g${Date.now().toString(36)}${(contador2++).toString(36)}`;
@@ -167369,26 +167658,26 @@ function gestionEjemplo() {
 }
 function normalizarGestion(v = {}) {
   const base = v && typeof v === "object" ? v : {};
-  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto5(x, 120)).filter(Boolean);
+  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto6(x, 120)).filter(Boolean);
   return {
-    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto5(p.nombre, 120), km: Math.round(num7(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto5(s, 120)).filter(Boolean), descuentoPct: num7(p.descuentoPct, 0, 50) })),
+    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto6(p.nombre, 120), km: Math.round(num7(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto6(s, 120)).filter(Boolean), descuentoPct: num7(p.descuentoPct, 0, 50) })),
     checklist,
-    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto5(r.responsable, 80), marcados: Math.round(num7(r.marcados, 0, 30)), total: Math.round(num7(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
-    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto5(r.servicio, 120), tecnico: texto5(r.tecnico, 80), causa: texto5(r.causa, 200), horas: num7(r.horas, 0, 200), repuestosUsd: r25(num7(r.repuestosUsd, 0)) })),
-    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto5(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num7(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
-    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto5(c.tecnico, 80), tema: texto5(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
+    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto6(r.responsable, 80), marcados: Math.round(num7(r.marcados, 0, 30)), total: Math.round(num7(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
+    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto6(r.servicio, 120), tecnico: texto6(r.tecnico, 80), causa: texto6(r.causa, 200), horas: num7(r.horas, 0, 200), repuestosUsd: r27(num7(r.repuestosUsd, 0)) })),
+    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto6(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num7(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
+    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto6(c.tecnico, 80), tema: texto6(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
   };
 }
 function registrarRevision(g, input, now = /* @__PURE__ */ new Date()) {
   const out = normalizarGestion(structuredClone(g));
   const total = out.checklist.length;
   const marcados = Math.min(total, Math.max(0, Math.round(input.marcados)));
-  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto5(input.responsable, 80), marcados, total, ok: marcados === total }]);
+  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto6(input.responsable, 80), marcados, total, ok: marcados === total }]);
   return out;
 }
 function repuestos({ finance, caja, hoy = null, now = /* @__PURE__ */ new Date() }) {
   const consumos = Array.isArray(caja?.consumption) ? caja.consumption : [];
-  const desde = diaLocal3(new Date(now.getTime() - 30 * DIA3));
+  const desde = diaLocal3(new Date(now.getTime() - 30 * DIA4));
   const porInsumo = /* @__PURE__ */ new Map();
   for (const c of consumos)
     if (String(c.day) >= desde)
@@ -167401,12 +167690,12 @@ function repuestos({ finance, caja, hoy = null, now = /* @__PURE__ */ new Date()
     const cobertura = diario > 0 ? Math.floor(stock / diario) : null;
     const pedido = diario > 0 ? Math.max(0, Math.ceil(diario * 30 - stock)) : 0;
     const precio = s.unitPriceUsd === null || s.unitPriceUsd === void 0 ? null : num7(s.unitPriceUsd, 0);
-    return { ref: String(s.ref), nombre: String(s.name), unidad: String(s.unit), stock, usado30: r25(usado30), coberturaDias: cobertura, pedidoSugerido: pedido, costoPedido: precio === null ? null : r25(pedido * precio), valor: precio === null ? null : r25(stock * precio), parado: stock > 0 && usado30 === 0, bajo: lowRefs.has(String(s.ref)) };
+    return { ref: String(s.ref), nombre: String(s.name), unidad: String(s.unit), stock, usado30: r27(usado30), coberturaDias: cobertura, pedidoSugerido: pedido, costoPedido: precio === null ? null : r27(pedido * precio), valor: precio === null ? null : r27(stock * precio), parado: stock > 0 && usado30 === 0, bajo: lowRefs.has(String(s.ref)) };
   }).sort((a, b) => (a.coberturaDias ?? 1e9) - (b.coberturaDias ?? 1e9));
   return {
     items,
-    valorInventario: r25(items.reduce((s, x) => s + (x.valor ?? 0), 0)),
-    costoPedido: r25(items.reduce((s, x) => s + (x.costoPedido ?? 0), 0)),
+    valorInventario: r27(items.reduce((s, x) => s + (x.valor ?? 0), 0)),
+    costoPedido: r27(items.reduce((s, x) => s + (x.costoPedido ?? 0), 0)),
     parados: items.filter((x) => x.parado),
     margenRepuestos: MARGEN_REPUESTOS.map(([hasta, margen]) => ({ hasta: Number.isFinite(hasta) ? hasta : null, margenPct: Math.round((margen ?? 0) * 100), ejemplo: precioRepuesto(Number.isFinite(hasta) ? hasta : 400) }))
   };
@@ -167414,19 +167703,19 @@ function repuestos({ finance, caja, hoy = null, now = /* @__PURE__ */ new Date()
 function servicios(g, { finance, costoHora, tarifaSugerida }) {
   const tarifario = (Array.isArray(finance?.tariff) ? finance.tariff : []).map((t) => {
     const horas = num7(t.durationMin, 0) / 60;
-    const costo = costoHora && horas ? r25(horas * costoHora) : null;
-    const sugerido = tarifaSugerida && horas ? r25(horas * tarifaSugerida) : null;
+    const costo = costoHora && horas ? r27(horas * costoHora) : null;
+    const sugerido = tarifaSugerida && horas ? r27(horas * tarifaSugerida) : null;
     const precio = num7(t.priceFromUsd, 0);
-    return { id: String(t.id), nombre: String(t.name), minutos: t.durationMin ?? null, precio, costoManoObra: costo, sugerido, margen: costo === null ? null : r25(precio - costo), bajoCosto: costo !== null && precio < costo };
+    return { id: String(t.id), nombre: String(t.name), minutos: t.durationMin ?? null, precio, costoManoObra: costo, sugerido, margen: costo === null ? null : r27(precio - costo), bajoCosto: costo !== null && precio < costo };
   });
   const porNombre = new Map(tarifario.map((t) => [t.nombre, t]));
   const paquetes = g.paquetes.map((p) => {
     const incluidos = p.servicios.map((n3) => porNombre.get(n3));
     const faltan = p.servicios.filter((_, i) => !incluidos[i]);
-    const lista = r25(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
-    const precio = r25(lista * (1 - p.descuentoPct / 100));
-    const costo = incluidos.every((t) => t && t.costoManoObra !== null) ? r25(incluidos.reduce((s, t) => s + (t?.costoManoObra ?? 0), 0)) : null;
-    return { ...p, precioLista: lista, precio, costoManoObra: costo, margen: costo === null ? null : r25(precio - costo), faltan };
+    const lista = r27(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
+    const precio = r27(lista * (1 - p.descuentoPct / 100));
+    const costo = incluidos.every((t) => t && t.costoManoObra !== null) ? r27(incluidos.reduce((s, t) => s + (t?.costoManoObra ?? 0), 0)) : null;
+    return { ...p, precioLista: lista, precio, costoManoObra: costo, margen: costo === null ? null : r27(precio - costo), faltan };
   });
   return { tarifario, paquetes, bajoCosto: tarifario.filter((t) => t.bajoCosto).length };
 }
@@ -167434,17 +167723,17 @@ function calidad(g, { hoy, costoHora, now = /* @__PURE__ */ new Date() }) {
   const revisadas = new Set(g.revisiones.filter((r) => r.ok).map((r) => r.code));
   const listas = (Array.isArray(hoy?.orders) ? hoy.orders : []).filter((o) => o.ready === "lista" || o.ready === "revisada" || /listo/i.test(String(o.statusText || "")));
   const sinRevision = listas.filter((o) => !revisadas.has(o.code)).map((o) => ({ code: o.code, vehiculo: o.vehicle, tecnico: o.technician ?? null }));
-  const desde = diaLocal3(new Date(now.getTime() - 90 * DIA3));
+  const desde = diaLocal3(new Date(now.getTime() - 90 * DIA4));
   const recientes = g.reprocesos.filter((r) => !r.fecha || r.fecha >= desde);
-  const costo = (r) => r25(r.horas * (costoHora ?? 0) + r.repuestosUsd);
-  const agrupar = (clave) => [...recientes.reduce((m, r) => m.set(r[clave] || "\u2014", { veces: (m.get(r[clave] || "\u2014")?.veces ?? 0) + 1, costo: r25((m.get(r[clave] || "\u2014")?.costo ?? 0) + costo(r)) }), /* @__PURE__ */ new Map())].map(([nombre, v]) => ({ nombre, ...v })).sort((a, b) => b.veces - a.veces);
+  const costo = (r) => r27(r.horas * (costoHora ?? 0) + r.repuestosUsd);
+  const agrupar = (clave) => [...recientes.reduce((m, r) => m.set(r[clave] || "\u2014", { veces: (m.get(r[clave] || "\u2014")?.veces ?? 0) + 1, costo: r27((m.get(r[clave] || "\u2014")?.costo ?? 0) + costo(r)) }), /* @__PURE__ */ new Map())].map(([nombre, v]) => ({ nombre, ...v })).sort((a, b) => b.veces - a.veces);
   const ind = hoy?.indicators;
   return {
     checklist: g.checklist,
     sinRevision,
     revisiones: g.revisiones.slice(-20).reverse(),
     reprocesos: recientes.map((r) => ({ ...r, costo: costo(r) })),
-    costoReprocesos: r25(recientes.reduce((s, r) => s + costo(r), 0)),
+    costoReprocesos: r27(recientes.reduce((s, r) => s + costo(r), 0)),
     porServicio: agrupar("servicio"),
     porTecnico: agrupar("tecnico"),
     garantias30: ind ? { reclamos: ind.warrantyClaims ?? null, tasaPct: ind.warrantyRate ?? null } : null
@@ -167494,14 +167783,14 @@ function alertasDeGestion(calc) {
 }
 
 // packages/api/dist/application/shop-tools/clientes.js
-var r26 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+var r28 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 var num8 = (v, min = -1e9, max = 1e9) => {
   const n3 = Number(v);
   return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
 };
-var texto6 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto7 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha3 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
-var DIA4 = 864e5;
+var DIA5 = 864e5;
 var diaLocal4 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var contador3 = 0;
 var id5 = (v) => /^[A-Za-z0-9-]{1,40}$/.test(String(v ?? "")) ? String(v) : `c${Date.now().toString(36)}${(contador3++).toString(36)}`;
@@ -167525,11 +167814,11 @@ function normalizarClientes(v = {}) {
   const b = v && typeof v === "object" ? v : {};
   const p = b.plan ?? {};
   return {
-    plan: { metaVehiculosMes: Math.round(num8(p.metaVehiculosMes, 0, 1e5)), metaTicket: r26(num8(p.metaTicket, 0, 1e5)), presupuestoMes: r26(num8(p.presupuestoMes, 0, 1e6)), canales: texto6(p.canales, 300), propuesta: texto6(p.propuesta, 300) },
-    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto6(c.tema, 160), texto: texto6(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
-    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto6(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto6(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
-    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto6(c.flota, 120), contacto: texto6(c.contacto, 120), descuentoPct: num8(c.descuentoPct, 0, 50), condiciones: texto6(c.condiciones, 300), vehiculos: Math.round(num8(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
-    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto6(x.nota, 200) }))
+    plan: { metaVehiculosMes: Math.round(num8(p.metaVehiculosMes, 0, 1e5)), metaTicket: r28(num8(p.metaTicket, 0, 1e5)), presupuestoMes: r28(num8(p.presupuestoMes, 0, 1e6)), canales: texto7(p.canales, 300), propuesta: texto7(p.propuesta, 300) },
+    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto7(c.tema, 160), texto: texto7(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
+    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto7(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto7(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
+    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto7(c.flota, 120), contacto: texto7(c.contacto, 120), descuentoPct: num8(c.descuentoPct, 0, 50), condiciones: texto7(c.condiciones, 300), vehiculos: Math.round(num8(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
+    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto7(x.nota, 200) }))
   };
 }
 function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date()) {
@@ -167541,7 +167830,7 @@ function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date(
 }
 function registrarPosventa(c, code6, nota, now = /* @__PURE__ */ new Date()) {
   const out = normalizarClientes(structuredClone(c));
-  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto6(nota, 200) }]);
+  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto7(nota, 200) }]);
   return out;
 }
 function calcularClientes(c, { hoy, recontacto = [], now = /* @__PURE__ */ new Date() }) {
@@ -167566,11 +167855,11 @@ function calcularClientes(c, { hoy, recontacto = [], now = /* @__PURE__ */ new D
     ...c.plan,
     realVehiculos30: ind?.closedOrders ?? null,
     realTicket: ind?.avgTicketUsd ?? null,
-    avanceVehiculosPct: c.plan.metaVehiculosMes > 0 && ind?.closedOrders != null ? r26(ind.closedOrders / c.plan.metaVehiculosMes * 100) : null,
-    avanceTicketPct: c.plan.metaTicket > 0 && ind?.avgTicketUsd != null ? r26(ind.avgTicketUsd / c.plan.metaTicket * 100) : null
+    avanceVehiculosPct: c.plan.metaVehiculosMes > 0 && ind?.closedOrders != null ? r28(ind.closedOrders / c.plan.metaVehiculosMes * 100) : null,
+    avanceTicketPct: c.plan.metaTicket > 0 && ind?.avgTicketUsd != null ? r28(ind.avgTicketUsd / c.plan.metaTicket * 100) : null
   };
   const contenido = { piezas: [...c.contenido].sort((a, b) => (a.fecha || "9999").localeCompare(b.fecha || "9999")), pendientesHoy: c.contenido.filter((p) => p.fecha && p.fecha <= hoyDia && p.estado !== "publicada").length, porEstado: Object.fromEntries(ESTADOS_PIEZA.map((e9) => [e9, c.contenido.filter((p) => p.estado === e9).length])) };
-  const convenios = c.convenios.map((k) => ({ ...k, dias: k.vence ? Math.round((Date.parse(k.vence + "T12:00:00Z") - Date.parse(hoyDia + "T12:00:00Z")) / DIA4) : null }));
+  const convenios = c.convenios.map((k) => ({ ...k, dias: k.vence ? Math.round((Date.parse(k.vence + "T12:00:00Z") - Date.parse(hoyDia + "T12:00:00Z")) / DIA5) : null }));
   return { datos: c, plan: plan2, contenido, retorno, posventa, campanas, convenios, segmentos: SEGMENTOS, redes: REDES };
 }
 function alertasDeClientes(calc) {
@@ -167590,7 +167879,7 @@ function alertasDeClientes(calc) {
 function promptContenido(tema, plan2) {
   return [
     "Eres el asesor de contenido de un taller automotriz. Escribe en espa\xF1ol sencillo, sin inventar datos ni precios exactos.",
-    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto6(tema, 160)}\xBB. Propuesta del taller: \xAB${texto6(plan2.propuesta, 300)}\xBB.`,
+    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto7(tema, 160)}\xBB. Propuesta del taller: \xAB${texto7(plan2.propuesta, 300)}\xBB.`,
     "Da: 1) un texto de m\xE1ximo 4 l\xEDneas, 2) una idea de foto o video, 3) una llamada a la acci\xF3n para agendar. Sin datos de clientes."
   ].join("\n");
 }
@@ -167667,7 +167956,7 @@ function alertasDeRepositorio(calc) {
 // packages/api/dist/interfaces/shop-tools.routes.js
 var forbidden = (reply) => reply.code(403).send({ data: null, error: { code: "FORBIDDEN", message: "Solo el due\xF1o o el administrador del taller ven esta parte." } });
 var invalid3 = (reply, message2) => reply.code(422).send({ data: null, error: { code: "INVALID_INPUT", message: message2 } });
-var OT2 = /^OT-\d{1,10}$/;
+var OT3 = /^OT-\d{1,10}$/;
 function registerShopToolsRoutes(app2, deps) {
   const service = deps.service ?? new ShopToolsService();
   const now = deps.now ?? (() => /* @__PURE__ */ new Date());
@@ -167789,6 +168078,8 @@ function registerShopToolsRoutes(app2, deps) {
   });
   const operacion = async (request) => {
     const ctx = await service.context(request.userId, role(request), { dinero: true });
+    let salud = null;
+    let repo = null, nominaFilas = [], estadoCu = null, evIG = null;
     const local = normalizarOperacion(await service.read(ctx.shop.id, "operacion") ?? {}, now());
     let extras = [];
     try {
@@ -167803,7 +168094,8 @@ function registerShopToolsRoutes(app2, deps) {
     }
     if (ctx.shop.canManage) {
       try {
-        extras = [...extras, ...alertasDeRepositorio(await repositorio(ctx.shop.id))];
+        repo = await repositorio(ctx.shop.id);
+        extras = [...extras, ...alertasDeRepositorio(repo)];
       } catch {
       }
       try {
@@ -167815,7 +168107,12 @@ function registerShopToolsRoutes(app2, deps) {
         const ev = normalizarEvaluacion(await service.read(ctx.shop.id, "evaluacion") ?? EVALUACION_VACIA);
         const calcEv = calcularEvaluacion(ev, { finance: ctx.finance, hoy: ctx.hoy });
         const estado = normalizarCuentas(await service.read(ctx.shop.id, "cuentas") ?? CUENTAS_INICIAL);
-        extras = [...extras, ...alertasDeDinero(calcularCuentas(estado, { caja: ctx.caja, finance: ctx.finance, hoy: ctx.hoy, equipos: ev.equipos, equilibrioDia: calcEv.presupuesto.E.equilibrioDia, B: calcEv.presupuesto.B, now: now() }), now())];
+        estadoCu = estado;
+        evIG = ev;
+        const calcCu = calcularCuentas(estado, { caja: ctx.caja, finance: ctx.finance, hoy: ctx.hoy, equipos: ev.equipos, equilibrioDia: calcEv.presupuesto.E.equilibrioDia, B: calcEv.presupuesto.B, now: now() });
+        extras = [...extras, ...alertasDeDinero(calcCu, now())];
+        nominaFilas = calcCu.nomina?.filas ?? [];
+        salud = saludDelNegocio({ finance: ctx.finance, caja: ctx.caja, hoy: ctx.hoy, cuentas: calcCu, evaluacion: calcEv, now: now() });
       } catch {
       }
     }
@@ -167829,16 +168126,32 @@ function registerShopToolsRoutes(app2, deps) {
     const ordenes = new Map((ctx.hoy?.orders ?? []).map((o) => [o.code, o]));
     const codigos = /* @__PURE__ */ new Set([...Object.keys(local.planes), ...Object.keys(local.imprevistos), ...Object.values(local.bahias.asignaciones).map(String)]);
     const seguimientos = [...codigos].filter((c) => ordenes.has(c)).map((c) => seguimientoOrden(c, { plan: local.planes[c] ?? null, imprevistos: local.imprevistos[c] ?? [], horasReales: tiempoCronometro(local.cronometros[c], ahora) / 36e5, costoHora: desglose.costoHora, horasDia: desglose.horasDia, order: ordenes.get(c), now: ahora }));
+    const solicitudes = calcularSolicitudes(local.solicitudes, ahora);
+    if (ctx.shop.canManage)
+      extras = [...extras, ...alertasDeSolicitudes(solicitudes)];
+    if (!ctx.shop.canManage) {
+      try {
+        nominaFilas = normalizarCuentas(await service.read(ctx.shop.id, "cuentas") ?? CUENTAS_INICIAL).nomina ?? [];
+      } catch {
+        nominaFilas = [];
+      }
+    }
     const alertasSeg = alertasDeSeguimiento(seguimientos).filter((a) => ctx.shop.canManage || !a.id.startsWith("sobrecosto:"));
     extras = [...extras, ...alertasSeg];
     const sinDinero = (x) => ctx.shop.canManage ? x : { ...x, costoPrevisto: null, sobrecosto: 0, plan: x.plan ? { horas: x.plan.horas, plazo: x.plan.plazo, creado: x.plan.creado } : null, extra: { horas: x.extra.horas, dias: x.extra.dias, costo: 0 } };
+    const supervisor = alertasDelDia(ctx.hoy, local, ahora, extras, { soloEquipo: !ctx.shop.canManage });
     return {
+      solicitudes,
+      organigrama: organigrama(nominaFilas, { conNombres: ctx.shop.canManage }),
+      inicio: ctx.shop.canManage ? inicioGuiado({ evaluacion: evIG, tarifario: ctx.finance?.tariff ?? [], cuentas: estadoCu, nomina: nominaFilas, planes: local.planes, iaConectada: !!repo?.conexiones?.find((c) => c.id === "ia")?.ok, ultimaCopia: repo?.estado?.ultimaCopia ?? null }) : null,
+      salud: ctx.shop.canManage ? salud : null,
+      revision: ctx.shop.canManage && salud ? revisionDelNegocio(salud, supervisor.alertas) : null,
       seguimiento: Object.fromEntries(seguimientos.map((x) => [x.code, sinDinero({ ...x, imprevistos: (local.imprevistos[x.code] ?? []).map((i) => ctx.shop.canManage ? i : { ...i, costo: 0 }) })])),
       cotizador: ctx.shop.canManage ? { desglose, inventario: inventarioParaCotizar(ctx.finance), tarifario: sugerirTarifario(ctx.finance?.tariff ?? [], desglose, evSeg.costos.servicios), servicios: (evSeg.costos.servicios ?? []).map((x) => ({ nombre: x.nombre, horas: x.horas, repuestos: x.repuestos, insumos: x.insumos })) } : null,
       canManage: ctx.shop.canManage,
       hoy: ctx.hoy,
       vista: vistaDeRol(ctx.shop.canManage ? "dueno" : "tecnico", ctx.hoy),
-      supervisor: alertasDelDia(ctx.hoy, local, ahora, extras, { soloEquipo: !ctx.shop.canManage }),
+      supervisor,
       mapa: mapaDelProceso(ctx.hoy),
       plano: planoDeBahias(ctx.hoy, local.bahias),
       carga: cargaPorTecnico(ctx.hoy, local.cronometros, ahora),
@@ -167866,7 +168179,7 @@ function registerShopToolsRoutes(app2, deps) {
     }
   });
   app2.post("/pilot/tools/gestion", { ...pre, bodyLimit: 512 * 1024 }, async (request, reply) => {
-    const body = external_exports.object({ gestion: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "revision"]).optional(), code: external_exports.string().regex(OT2).optional(), marcados: external_exports.number().int().min(0).max(30).optional(), responsable: external_exports.string().max(80).optional() }).strict().safeParse(request.body);
+    const body = external_exports.object({ gestion: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "revision"]).optional(), code: external_exports.string().regex(OT3).optional(), marcados: external_exports.number().int().min(0).max(30).optional(), responsable: external_exports.string().max(80).optional() }).strict().safeParse(request.body);
     if (!body.success)
       return invalid3(reply, "Revisa los datos.");
     try {
@@ -167906,7 +168219,7 @@ function registerShopToolsRoutes(app2, deps) {
     }
   });
   app2.post("/pilot/tools/clientes", { ...pre, bodyLimit: 512 * 1024 }, async (request, reply) => {
-    const body = external_exports.object({ clientes: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "posventa", "enviar"]).optional(), code: external_exports.string().regex(OT2).optional(), nota: external_exports.string().max(200).optional(), campanaId: external_exports.string().max(40).optional(), vehicleId: external_exports.string().uuid().optional() }).strict().safeParse(request.body);
+    const body = external_exports.object({ clientes: external_exports.record(external_exports.string(), external_exports.unknown()).optional(), accion: external_exports.enum(["ejemplo", "limpiar", "posventa", "enviar"]).optional(), code: external_exports.string().regex(OT3).optional(), nota: external_exports.string().max(200).optional(), campanaId: external_exports.string().max(40).optional(), vehicleId: external_exports.string().uuid().optional() }).strict().safeParse(request.body);
     if (!body.success)
       return invalid3(reply, "Revisa los datos.");
     try {
@@ -167963,6 +168276,11 @@ function registerShopToolsRoutes(app2, deps) {
       if (body.data.tema === "supervisor") {
         const o = await operacion(request);
         prompt = promptSupervisor(o.supervisor.alertas, o.hoy.kpis);
+      } else if (body.data.tema === "optimizar") {
+        const o = await operacion(request);
+        if (!o.salud || !o.revision)
+          return forbidden(reply);
+        prompt = promptOptimizar(o.revision, o.salud);
       } else if (body.data.tema === "contenido") {
         const c = await clientes(request);
         if (!c)
@@ -168023,7 +168341,7 @@ function registerShopToolsRoutes(app2, deps) {
   });
   app2.post("/pilot/tools/diagnostico", { ...pre, bodyLimit: 64 * 1024 }, async (request, reply) => {
     const body = external_exports.discriminatedUnion("accion", [
-      external_exports.object({ accion: external_exports.literal("pedir"), code: external_exports.string().regex(OT2), sistema: external_exports.enum(SISTEMAS3), sintomas: external_exports.string().trim().min(5).max(800), codigos: external_exports.string().max(200).optional(), km: external_exports.number().int().min(0).max(2e6).nullable().optional(), tecnico: external_exports.string().max(80).optional() }).strict(),
+      external_exports.object({ accion: external_exports.literal("pedir"), code: external_exports.string().regex(OT3), sistema: external_exports.enum(SISTEMAS3), sintomas: external_exports.string().trim().min(5).max(800), codigos: external_exports.string().max(200).optional(), km: external_exports.number().int().min(0).max(2e6).nullable().optional(), tecnico: external_exports.string().max(80).optional() }).strict(),
       external_exports.object({ accion: external_exports.literal("decidir"), id: external_exports.string().regex(/^[A-Za-z0-9-]{1,40}$/), decision: external_exports.enum(["aplica", "descartado"]), nota: external_exports.string().max(400).optional() }).strict()
     ]).safeParse(request.body);
     if (!body.success)
@@ -168115,7 +168433,7 @@ function registerShopToolsRoutes(app2, deps) {
     }
   });
   app2.post("/pilot/tools/cotizar", { ...pre, bodyLimit: 128 * 1024 }, async (request, reply) => {
-    const body = external_exports.object({ lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60), contingenciaPct: external_exports.number().min(0).max(50).optional(), code: external_exports.string().regex(OT2).optional(), guardar: external_exports.boolean().optional() }).strict().safeParse(request.body);
+    const body = external_exports.object({ lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60), contingenciaPct: external_exports.number().min(0).max(50).optional(), code: external_exports.string().regex(OT3).optional(), guardar: external_exports.boolean().optional() }).strict().safeParse(request.body);
     if (!body.success)
       return invalid3(reply, "Revisa las l\xEDneas de la cotizaci\xF3n.");
     try {
@@ -168147,19 +168465,21 @@ function registerShopToolsRoutes(app2, deps) {
   app2.post("/pilot/tools/operacion", pre, async (request, reply) => {
     const accion = external_exports.discriminatedUnion("tipo", [
       external_exports.object({ tipo: external_exports.literal("bahias"), cantidad: external_exports.number().int().min(1).max(30) }).strict(),
-      external_exports.object({ tipo: external_exports.literal("bahia"), bahia: external_exports.number().int().min(0).max(29), code: external_exports.string().regex(OT2).nullable() }).strict(),
-      external_exports.object({ tipo: external_exports.literal("cronometro"), code: external_exports.string().regex(OT2), accion: external_exports.enum(["iniciar", "detener", "reiniciar"]) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("bahia"), bahia: external_exports.number().int().min(0).max(29), code: external_exports.string().regex(OT3).nullable() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("cronometro"), code: external_exports.string().regex(OT3), accion: external_exports.enum(["iniciar", "detener", "reiniciar"]) }).strict(),
       external_exports.object({ tipo: external_exports.literal("posponer"), id: external_exports.string().regex(/^[a-zA-Z]+:[A-Za-z0-9:_-]{1,80}$/) }).strict(),
-      external_exports.object({ tipo: external_exports.literal("plan"), code: external_exports.string().regex(OT2), horas: external_exports.number().min(0).max(500), costo: external_exports.number().min(0).max(1e6), precio: external_exports.number().min(0).max(1e6), plazo: external_exports.string().datetime(), lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60).optional() }).strict(),
-      external_exports.object({ tipo: external_exports.literal("quitarPlan"), code: external_exports.string().regex(OT2) }).strict(),
-      external_exports.object({ tipo: external_exports.literal("imprevisto"), code: external_exports.string().regex(OT2), clase: external_exports.enum(["falla", "repuesto", "otro"]), nota: external_exports.string().trim().max(200).optional(), horas: external_exports.number().min(0).max(200).optional(), costo: external_exports.number().min(0).max(1e5).optional(), dias: external_exports.number().int().min(0).max(120).optional() }).strict(),
-      external_exports.object({ tipo: external_exports.literal("quitarImprevisto"), code: external_exports.string().regex(OT2), id: external_exports.string().regex(/^[a-z0-9-]{1,40}$/i) }).strict()
+      external_exports.object({ tipo: external_exports.literal("plan"), code: external_exports.string().regex(OT3), horas: external_exports.number().min(0).max(500), costo: external_exports.number().min(0).max(1e6), precio: external_exports.number().min(0).max(1e6), plazo: external_exports.string().datetime(), lineas: external_exports.array(external_exports.record(external_exports.string(), external_exports.unknown())).max(60).optional() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("quitarPlan"), code: external_exports.string().regex(OT3) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("imprevisto"), code: external_exports.string().regex(OT3), clase: external_exports.enum(["falla", "repuesto", "otro"]), nota: external_exports.string().trim().max(200).optional(), horas: external_exports.number().min(0).max(200).optional(), costo: external_exports.number().min(0).max(1e5).optional(), dias: external_exports.number().int().min(0).max(120).optional() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("quitarImprevisto"), code: external_exports.string().regex(OT3), id: external_exports.string().regex(/^[a-z0-9-]{1,40}$/i) }).strict(),
+      external_exports.object({ tipo: external_exports.literal("solicitud"), clase: external_exports.enum(Object.keys(TIPOS_SOLICITUD)), detalle: external_exports.string().trim().min(3).max(200), code: external_exports.string().regex(OT3).optional(), monto: external_exports.number().min(0).max(1e6).optional(), quien: external_exports.string().trim().max(80).optional() }).strict(),
+      external_exports.object({ tipo: external_exports.literal("resolverSolicitud"), id: external_exports.string().regex(/^[a-z0-9-]{1,40}$/i), decision: external_exports.enum(["aprobada", "rechazada"]), respuesta: external_exports.string().trim().max(200).optional() }).strict()
     ]).safeParse(request.body);
     if (!accion.success)
       return invalid3(reply, "Esa acci\xF3n no es v\xE1lida.");
     try {
       const shop = await service.shop(request.userId, role(request));
-      if (["bahias", "posponer", "plan", "quitarPlan", "quitarImprevisto"].includes(accion.data.tipo) && !shop.canManage)
+      if (["bahias", "posponer", "plan", "quitarPlan", "quitarImprevisto", "resolverSolicitud"].includes(accion.data.tipo) && !shop.canManage)
         return forbidden(reply);
       const datos = accion.data.tipo === "plan" ? { ...accion.data, lineas: normalizarLineas(accion.data.lineas) } : accion.data;
       const doc = aplicarAccionOperacion(await service.read(shop.id, "operacion"), datos, now());
