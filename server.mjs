@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='451a97696e8fbaaf5155307056d4a48dd8de6818'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='705021c1c132461a592dea9d45e7d7a02bf4b8af'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -56,8 +56,8 @@ function withPremiumQuota(offer) {
 function formatUsd(value2) {
   return `USD ${value2.toFixed(2).replace(".", ",")}`;
 }
-function withIva(net) {
-  return round2(net * (1 + IVA_RATE));
+function withIva(net3) {
+  return round2(net3 * (1 + IVA_RATE));
 }
 function quote(offer, period, units = 1) {
   const count3 = offer.perVehicle ? Math.max(offer.minUnits, Math.floor(units) || 0) : 1;
@@ -12186,9 +12186,9 @@ var require_client = __commonJS({
 var require_auth_41 = __commonJS({
   "node_modules/mysql2/lib/auth_41.js"(exports) {
     "use strict";
-    var crypto = __require("crypto");
+    var crypto2 = __require("crypto");
     function sha1(msg, msg1, msg2) {
-      const hash3 = crypto.createHash("sha1");
+      const hash3 = crypto2.createHash("sha1");
       hash3.update(msg);
       if (msg1) {
         hash3.update(msg1);
@@ -14614,16 +14614,16 @@ var require_sha256_password = __commonJS({
   "node_modules/mysql2/lib/auth_plugins/sha256_password.js"(exports, module) {
     "use strict";
     var PLUGIN_NAME = "sha256_password";
-    var crypto = __require("crypto");
+    var crypto2 = __require("crypto");
     var { xorRotating } = require_auth_41();
     var Tls = __require("tls");
     var REQUEST_SERVER_KEY_PACKET = Buffer.from([1]);
     var STATE_INITIAL = 0;
     var STATE_WAIT_SERVER_KEY = 1;
     var STATE_FINAL = -1;
-    function encrypt(password, scramble, key2) {
+    function encrypt2(password, scramble, key2) {
       const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
-      return crypto.publicEncrypt(
+      return crypto2.publicEncrypt(
         {
           key: key2,
           oaepHash: "sha1"
@@ -14636,7 +14636,7 @@ var require_sha256_password = __commonJS({
       let scramble = null;
       const password = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt2(password, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -14675,7 +14675,7 @@ var require_caching_sha2_password = __commonJS({
   "node_modules/mysql2/lib/auth_plugins/caching_sha2_password.js"(exports, module) {
     "use strict";
     var PLUGIN_NAME = "caching_sha2_password";
-    var crypto = __require("crypto");
+    var crypto2 = __require("crypto");
     var { xor, xorRotating } = require_auth_41();
     var REQUEST_SERVER_KEY_PACKET = Buffer.from([2]);
     var FAST_AUTH_SUCCESS_PACKET = Buffer.from([3]);
@@ -14685,7 +14685,7 @@ var require_caching_sha2_password = __commonJS({
     var STATE_WAIT_SERVER_KEY = 2;
     var STATE_FINAL = -1;
     function sha256(msg) {
-      const hash3 = crypto.createHash("sha256");
+      const hash3 = crypto2.createHash("sha256");
       hash3.update(msg);
       return hash3.digest();
     }
@@ -14698,13 +14698,13 @@ var require_caching_sha2_password = __commonJS({
       const stage3 = sha256(Buffer.concat([stage2, scramble]));
       return xor(stage1, stage3);
     }
-    function encrypt(password, scramble, key2) {
+    function encrypt2(password, scramble, key2) {
       const stage1 = xorRotating(Buffer.from(`${password}\0`, "utf8"), scramble);
-      return crypto.publicEncrypt(
+      return crypto2.publicEncrypt(
         {
           key: key2,
           oaepHash: "sha1",
-          padding: crypto.constants.RSA_PKCS1_OAEP_PADDING
+          padding: crypto2.constants.RSA_PKCS1_OAEP_PADDING
         },
         stage1
       );
@@ -14714,7 +14714,7 @@ var require_caching_sha2_password = __commonJS({
       let scramble = null;
       const password = connection.config.password;
       const authWithKey = (serverKey) => {
-        const _password = encrypt(password, scramble, serverKey);
+        const _password = encrypt2(password, scramble, serverKey);
         state = STATE_FINAL;
         return _password;
       };
@@ -16635,7 +16635,7 @@ var require_ssl_profiles = __commonJS({
 var require_connection_config = __commonJS({
   "node_modules/mysql2/lib/connection_config.js"(exports, module) {
     "use strict";
-    var { URL: URL2 } = __require("url");
+    var { URL: URL4 } = __require("url");
     var ClientConstants = require_client();
     var Charsets = require_charsets();
     var { version } = require_package();
@@ -16918,7 +16918,7 @@ var require_connection_config = __commonJS({
         return ssl;
       }
       static parseUrl(url) {
-        const parsedUrl = new URL2(url);
+        const parsedUrl = new URL4(url);
         const options = {
           host: decodeURIComponent(parsedUrl.hostname),
           port: parseInt(parsedUrl.port, 10),
@@ -24172,8 +24172,8 @@ var init_admin_alerts = __esm({
     MysqlAdminAlerts = class {
       connect;
       log;
-      constructor(connect = openConnection, log = (message2) => console.error(message2)) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, log = (message2) => console.error(message2)) {
+        this.connect = connect3;
         this.log = log;
       }
       async run(work) {
@@ -25234,8 +25234,8 @@ var init_shop_tools_store = __esm({
     };
     MysqlShopToolsDocuments = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -26085,8 +26085,8 @@ var init_apply = __esm({
 
 // packages/api/dist/infrastructure/messaging/flow-extras.js
 import { randomUUID as randomUUID12 } from "node:crypto";
-async function withConnection(connect, work) {
-  const conn = await connect();
+async function withConnection(connect3, work) {
+  const conn = await connect3();
   try {
     return await work(conn);
   } catch (err4) {
@@ -28423,8 +28423,8 @@ var init_component_source_store = __esm({
     });
     MysqlComponentSourceStore = class {
       connect;
-      constructor(connect = () => openConnection()) {
-        this.connect = connect;
+      constructor(connect3 = () => openConnection()) {
+        this.connect = connect3;
       }
       async list(shopId = "") {
         const conn = await this.connect();
@@ -34411,8 +34411,8 @@ var init_inbound_webhook_store = __esm({
     MysqlInboundWebhookStore = class {
       connect;
       allowSender;
-      constructor(connect = openConnection, allowSender = allowWhatsappMessage) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, allowSender = allowWhatsappMessage) {
+        this.connect = connect3;
         this.allowSender = allowSender;
       }
       async run(work) {
@@ -42421,8 +42421,8 @@ var init_appointment_store = __esm({
     text2 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     MysqlAppointmentStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -42669,9 +42669,9 @@ async function reapplyOrderVat(conn, orderId) {
   const list9 = await rows16(conn, "SELECT w.total, s.chargesVat FROM `WorkOrder` w JOIN `Shop` s ON s.id = w.shopId WHERE w.id = ?", [orderId]).catch(whenMissing([]));
   if (!list9.length)
     return;
-  const net = Number(list9[0].total ?? 0);
-  const vat = Number(list9[0].chargesVat ?? 0) === 1 ? vatOf(net, IVA_RATE) : 0;
-  await conn.query("UPDATE `WorkOrder` SET total = ?, vatUsd = ? WHERE id = ?", [round23(net + vat), vat, orderId]).catch(whenMissing(void 0));
+  const net3 = Number(list9[0].total ?? 0);
+  const vat = Number(list9[0].chargesVat ?? 0) === 1 ? vatOf(net3, IVA_RATE) : 0;
+  await conn.query("UPDATE `WorkOrder` SET total = ?, vatUsd = ? WHERE id = ?", [round23(net3 + vat), vat, orderId]).catch(whenMissing(void 0));
 }
 function vatLines(totalUsd, vatUsd, format) {
   return vatUsd > 0 ? `Subtotal: ${format(round23(totalUsd - vatUsd))}
@@ -43871,8 +43871,8 @@ var init_local_marketplace_store = __esm({
     MysqlLocalMarketplaceStore = class {
       connect;
       care = new VehicleCareStore();
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async execute(userId, key2, command) {
         if (!/^[A-Za-z0-9._:-]{8,120}$/.test(key2))
@@ -49327,8 +49327,8 @@ var init_shop_cover_store = __esm({
     badField = (err4) => String(err4.code) === "ER_BAD_FIELD_ERROR";
     ShopCoverStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -49462,8 +49462,8 @@ var init_shop_photo_store = __esm({
     missing3 = (err4) => ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(String(err4.code));
     ShopPhotoStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -49987,8 +49987,8 @@ var init_shop_catalog_store = __esm({
     toBranch = (r) => ({ id: String(r.id), name: String(r.name), address: String(r.address), phone: opt(r.phone), hours: opt(r.hours), mapUrl: opt(r.mapUrl) });
     ShopCatalogStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       /** Una vista del almacén para un usuario: no comparte estado entre solicitudes. */
       as(userId) {
@@ -49998,8 +49998,8 @@ var init_shop_catalog_store = __esm({
     ShopCatalogView = class {
       connect;
       userId;
-      constructor(connect, userId) {
-        this.connect = connect;
+      constructor(connect3, userId) {
+        this.connect = connect3;
         this.userId = userId;
       }
       async shopOf(c) {
@@ -50164,8 +50164,8 @@ var init_workshop_map_store = __esm({
     LISTED_SQL = "SELECT sh.id, sh.name, sh.address, sh.city, sh.zone, sh.hours, sh.lat, sh.lng, sh.mapPrecision, sh.specialties, sh.ratingAvg, sh.ratingCount FROM `Shop` sh JOIN `User` u ON u.id = sh.userId AND u.deletedAt IS NULL WHERE sh.verificationStatus = 'verified' AND sh.mapListed = TRUE AND sh.mapConsentAt IS NOT NULL " + HIDE_TEST_BUSINESS("sh");
     MysqlWorkshopMapStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -50782,8 +50782,8 @@ var init_courses_store = __esm({
       connect;
       settings;
       boundConnection;
-      constructor(connect, settings, boundConnection) {
-        this.connect = connect;
+      constructor(connect3, settings, boundConnection) {
+        this.connect = connect3;
         this.settings = settings;
         this.boundConnection = boundConnection;
       }
@@ -51716,8 +51716,8 @@ var init_whatsapp_photo = __esm({
     fold18 = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
     MysqlInboundMediaStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async save(wamid, photo) {
         const conn = await this.connect();
@@ -51989,8 +51989,8 @@ var init_founder_store = __esm({
     FounderStore = class {
       connect;
       failedDrafts = /* @__PURE__ */ new Set();
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -52442,13 +52442,13 @@ Usa este mismo n\xFAmero de WhatsApp: te llega un c\xF3digo por aqu\xED y con \x
       accounts = new ChatAccountStore();
       care = new VehicleCareStore();
       founders;
-      constructor(connect = openConnection, mediaFetch, options = {}) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, mediaFetch, options = {}) {
+        this.connect = connect3;
         this.mediaFetch = mediaFetch;
         this.options = options;
-        this.queue = new MysqlInboundWebhookStore(connect);
-        this.marketplace = new MysqlLocalMarketplaceStore(connect);
-        this.founders = new FounderStore(connect);
+        this.queue = new MysqlInboundWebhookStore(connect3);
+        this.marketplace = new MysqlLocalMarketplaceStore(connect3);
+        this.founders = new FounderStore(connect3);
       }
       async run(fn) {
         const conn = await this.connect();
@@ -53097,8 +53097,8 @@ var init_order_technician_store = __esm({
     OrderTechnicianStore = class {
       connect;
       care = new VehicleCareStore();
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       /** `memberId` es el id del técnico en el equipo del taller; null deja la orden sin técnico. */
       async assign(userId, role, number2, memberId) {
@@ -54751,9 +54751,9 @@ Revisa el veh\xEDculo al recibirlo y responde: Acepto entrega ${code6} \xB7 Rech
         }
         command = { ...command, lines: await resolveSupplyLines(conn, shop.id, command.lines, fail18) };
         const lines = command.lines.map((l) => this.lineText(l));
-        const net = Math.round(lines.reduce((a, l) => a + l.subtotal, 0) * 100) / 100;
-        const vat = vatOf(net, await businessVatRate(conn, "Shop", shop.id));
-        const total = Math.round((net + vat) * 100) / 100;
+        const net3 = Math.round(lines.reduce((a, l) => a + l.subtotal, 0) * 100) / 100;
+        const vat = vatOf(net3, await businessVatRate(conn, "Shop", shop.id));
+        const total = Math.round((net3 + vat) * 100) / 100;
         const id6 = randomUUID29();
         const ref4 = short4("N", id6);
         await conn.query("INSERT INTO `WorkOrderChange` (id, workOrderId, kind, description, payload, total, createdBy) VALUES (?, ?, 'novedad', ?, ?, ?, ?)", [id6, order.id, command.description, JSON.stringify({ lines: command.lines, ...vat > 0 ? { vatUsd: vat } : {} }), total, userId]);
@@ -55241,7 +55241,7 @@ var require_queue = __commonJS({
           }
         },
         running,
-        resume,
+        resume: resume2,
         idle,
         length,
         getQueue,
@@ -55277,7 +55277,7 @@ var require_queue = __commonJS({
         }
         return tasks;
       }
-      function resume() {
+      function resume2() {
         if (!self2.paused) return;
         self2.paused = false;
         if (queueHead === null) {
@@ -55798,9 +55798,9 @@ var require_debug = __commonJS({
   "node_modules/avvio/lib/debug.js"(exports, module) {
     "use strict";
     var { debuglog } = __require("node:util");
-    var debug = debuglog("avvio");
+    var debug3 = debuglog("avvio");
     module.exports = {
-      debug
+      debug: debug3
     };
   }
 });
@@ -55870,7 +55870,7 @@ var require_plugin = __commonJS({
     "use strict";
     var { EventEmitter } = __require("node:events");
     var { inherits } = __require("node:util");
-    var { debug } = require_debug();
+    var { debug: debug3 } = require_debug();
     var { createPromise } = require_create_promise();
     var { AVV_ERR_PLUGIN_EXEC_TIMEOUT } = require_errors2();
     var { getPluginName } = require_get_plugin_name();
@@ -55891,7 +55891,7 @@ var require_plugin = __commonJS({
     }
     inherits(Plugin, EventEmitter);
     Plugin.prototype.exec = function(server, callback) {
-      debug("exec", this.name);
+      debug3("exec", this.name);
       this.server = server;
       const func = this.func;
       const name = this.name;
@@ -55900,14 +55900,14 @@ var require_plugin = __commonJS({
       let timer = null;
       const done = (execErr) => {
         if (completed) {
-          debug("loading complete", name);
+          debug3("loading complete", name);
           return;
         }
         this._error = execErr;
         if (execErr) {
-          debug("exec errored", name);
+          debug3("exec errored", name);
         } else {
-          debug("exec completed", name);
+          debug3("exec completed", name);
         }
         completed = true;
         if (timer) {
@@ -55916,9 +55916,9 @@ var require_plugin = __commonJS({
         callback(execErr);
       };
       if (this.timeout > 0) {
-        debug("setting up timeout", name, this.timeout);
+        debug3("setting up timeout", name, this.timeout);
         timer = setTimeout(function() {
-          debug("timed out", name);
+          debug3("timed out", name);
           timer = null;
           const readyTimeoutErr = new AVV_ERR_PLUGIN_EXEC_TIMEOUT(name);
           readyTimeoutErr.fn = func;
@@ -55930,7 +55930,7 @@ var require_plugin = __commonJS({
       this.emit("start", this.server ? this.server.name : null, this.name, Date.now());
       const maybePromiseLike = func(this.server, this.options, done);
       if (isPromiseLike(maybePromiseLike)) {
-        debug("exec: resolving promise", name);
+        debug3("exec: resolving promise", name);
         maybePromiseLike.then(
           () => process.nextTick(done),
           (e9) => process.nextTick(done, e9)
@@ -55940,7 +55940,7 @@ var require_plugin = __commonJS({
       }
     };
     Plugin.prototype.loadedSoFar = function() {
-      debug("loadedSoFar", this.name);
+      debug3("loadedSoFar", this.name);
       if (this.loaded) {
         return Promise.resolve();
       }
@@ -55950,10 +55950,10 @@ var require_plugin = __commonJS({
           this.queue.pause();
           if (this._promise) {
             if (afterErr) {
-              debug("rejecting promise", this.name, afterErr);
+              debug3("rejecting promise", this.name, afterErr);
               this._promise.reject(afterErr);
             } else {
-              debug("resolving promise", this.name);
+              debug3("resolving promise", this.name);
               this._promise.resolve();
             }
             this._promise = null;
@@ -55977,17 +55977,17 @@ var require_plugin = __commonJS({
       return res;
     };
     Plugin.prototype.enqueue = function(plugin, callback) {
-      debug("enqueue", this.name, plugin.name);
+      debug3("enqueue", this.name, plugin.name);
       this.emit("enqueue", this.server ? this.server.name : null, this.name, Date.now());
       this.queue.push(plugin, callback);
     };
     Plugin.prototype.finish = function(err4, callback) {
-      debug("finish", this.name, err4);
+      debug3("finish", this.name, err4);
       const done = () => {
         if (this.loaded) {
           return;
         }
-        debug("loaded", this.name);
+        debug3("loaded", this.name);
         this.emit("loaded", this.server ? this.server.name : null, this.name, Date.now());
         this.loaded = true;
         callback(err4);
@@ -56001,11 +56001,11 @@ var require_plugin = __commonJS({
         return;
       }
       const check = () => {
-        debug("check", this.name, this.queue.length(), this.queue.running(), this._promise);
+        debug3("check", this.name, this.queue.length(), this.queue.running(), this._promise);
         if (this.queue.length() === 0 && this.queue.running() === 0) {
           if (this._promise) {
             const wrap2 = () => {
-              debug("wrap");
+              debug3("wrap");
               queueMicrotask(check);
             };
             this._promise.resolve();
@@ -56015,9 +56015,9 @@ var require_plugin = __commonJS({
             done();
           }
         } else {
-          debug("delayed", this.name);
+          debug3("delayed", this.name);
           this.queue.drain = () => {
-            debug("drain", this.name);
+            debug3("drain", this.name);
             this.queue.drain = noop;
             queueMicrotask(check);
           };
@@ -56073,18 +56073,18 @@ var require_is_bundled_or_typescript_plugin = __commonJS({
 var require_thenify = __commonJS({
   "node_modules/avvio/lib/thenify.js"(exports, module) {
     "use strict";
-    var { debug } = require_debug();
+    var { debug: debug3 } = require_debug();
     var { kThenifyDoNotWrap } = require_symbols();
     function thenify() {
       if (this.booted) {
-        debug("thenify returning undefined because we are already booted");
+        debug3("thenify returning undefined because we are already booted");
         return;
       }
       if (this[kThenifyDoNotWrap]) {
         this[kThenifyDoNotWrap] = false;
         return;
       }
-      debug("thenify");
+      debug3("thenify");
       return (resolve4, reject) => {
         const p = this._loadRegistered();
         return p.then(() => {
@@ -56147,7 +56147,7 @@ var require_avvio = __commonJS({
     } = require_symbols();
     var { TimeTree } = require_time_tree();
     var { Plugin } = require_plugin();
-    var { debug } = require_debug();
+    var { debug: debug3 } = require_debug();
     var { validatePlugin } = require_validate_plugin();
     var { isBundledOrTypescriptPlugin } = require_is_bundled_or_typescript_plugin();
     var { isPromiseLike } = require_is_promise_like();
@@ -56205,7 +56205,7 @@ var require_avvio = __commonJS({
       }, opts, false, 0);
       this._trackPluginLoading(this._root);
       this._loadPlugin(this._root, (err4) => {
-        debug("root plugin ready");
+        debug3("root plugin ready");
         try {
           this.emit("preReady");
           this._root = null;
@@ -56447,7 +56447,7 @@ var require_avvio = __commonJS({
       const last = instance._current[0];
       instance._current.unshift(plugin);
       if (instance._error && !plugin.isAfter) {
-        debug("skipping loading of plugin as instance errored and it is not an after", plugin.name);
+        debug3("skipping loading of plugin as instance errored and it is not an after", plugin.name);
         process.nextTick(execCallback);
         return;
       }
@@ -56456,7 +56456,7 @@ var require_avvio = __commonJS({
         try {
           server = instance.override(server, plugin.func, plugin.options);
         } catch (overrideErr) {
-          debug("override errored", plugin.name);
+          debug3("override errored", plugin.name);
           return execCallback(overrideErr);
         }
       }
@@ -56505,9 +56505,9 @@ var require_avvio = __commonJS({
     }
     function timeoutCall(func, rootErr, context, cb) {
       const name = func.unwrappedName ?? func.name;
-      debug("setting up ready timeout", name, this._opts.timeout);
+      debug3("setting up ready timeout", name, this._opts.timeout);
       let timer = setTimeout(() => {
-        debug("timed out", name);
+        debug3("timed out", name);
         timer = null;
         const toutErr = new AVV_ERR_READY_TIMEOUT(name);
         toutErr.fn = func;
@@ -56540,7 +56540,7 @@ var require_avvio = __commonJS({
           promise = func(this._error);
         }
         if (promise && typeof promise.then === "function") {
-          debug("resolving close/onClose promise");
+          debug3("resolving close/onClose promise");
           promise.then(
             () => process.nextTick(cb),
             (e9) => process.nextTick(cb, e9)
@@ -57827,9 +57827,9 @@ var require_promise2 = __commonJS({
 var require_server = __commonJS({
   "node_modules/fastify/lib/server.js"(exports, module) {
     "use strict";
-    var http = __require("node:http");
-    var https = __require("node:https");
-    var http2 = __require("node:http2");
+    var http2 = __require("node:http");
+    var https2 = __require("node:https");
+    var http22 = __require("node:http2");
     var dns = __require("node:dns");
     var os = __require("node:os");
     var { kState, kOptions, kServerBindings, kHttp2ServerSessions } = require_symbols2();
@@ -58072,7 +58072,7 @@ var require_server = __commonJS({
       }
       const httpsOptions = options.https === true ? {} : options.https;
       if (options.http2) {
-        const server2 = typeof httpsOptions === "object" ? http2.createSecureServer(httpsOptions, httpHandler) : http2.createServer(options.http, httpHandler);
+        const server2 = typeof httpsOptions === "object" ? http22.createSecureServer(httpsOptions, httpHandler) : http22.createServer(options.http, httpHandler);
         server2.on("session", (session) => session.setTimeout(options.http2SessionTimeout, () => {
           session.close();
         }));
@@ -58082,7 +58082,7 @@ var require_server = __commonJS({
         server2.setTimeout(options.connectionTimeout);
         return server2;
       }
-      const server = httpsOptions ? https.createServer(httpsOptions, httpHandler) : http.createServer(options.http, httpHandler);
+      const server = httpsOptions ? https2.createServer(httpsOptions, httpHandler) : http2.createServer(options.http, httpHandler);
       server.keepAliveTimeout = options.keepAliveTimeout;
       server.requestTimeout = options.requestTimeout;
       server.setTimeout(options.connectionTimeout);
@@ -58530,7 +58530,7 @@ var require_validation = __commonJS({
         return false;
       }
     }
-    function validate(context, request, execution) {
+    function validate2(context, request, execution) {
       const runExecution = execution === void 0;
       if (runExecution && context[paramsSchema] === void 0 && context[bodySchema] === void 0 && context[querystringSchema] === void 0 && context[headersSchema] === void 0) {
         return false;
@@ -58589,7 +58589,7 @@ var require_validation = __commonJS({
         if (paramsResult) {
           return wrapValidationError(paramsResult, "params", context.schemaErrorFormatter);
         }
-        return validate(context, request, { skipParams: true });
+        return validate2(context, request, { skipParams: true });
       });
     }
     function validateAsyncBody(validatePromise, context, request) {
@@ -58597,7 +58597,7 @@ var require_validation = __commonJS({
         if (bodyResult) {
           return wrapValidationError(bodyResult, "body", context.schemaErrorFormatter);
         }
-        return validate(context, request, { skipParams: true, skipBody: true });
+        return validate2(context, request, { skipParams: true, skipBody: true });
       });
     }
     function validateAsyncQuery(validatePromise, context, request) {
@@ -58605,7 +58605,7 @@ var require_validation = __commonJS({
         if (queryResult) {
           return wrapValidationError(queryResult, "querystring", context.schemaErrorFormatter);
         }
-        return validate(context, request, { skipParams: true, skipBody: true, skipQuery: true });
+        return validate2(context, request, { skipParams: true, skipBody: true, skipQuery: true });
       });
     }
     function validateAsyncHeaders(validatePromise, context, request) {
@@ -58634,7 +58634,7 @@ var require_validation = __commonJS({
       symbols: { bodySchema, querystringSchema, responseSchema, paramsSchema, headersSchema },
       compileSchemasForValidation,
       compileSchemasForSerialization,
-      validate
+      validate: validate2
     };
   }
 });
@@ -60967,14 +60967,14 @@ var require_rfdc = __commonJS({
 var require_initial_config_validation = __commonJS({
   "node_modules/fastify/lib/initial-config-validation.js"(exports, module) {
     "use strict";
-    var validate = require_config_validator();
+    var validate2 = require_config_validator();
     var deepClone = require_rfdc()({ circles: true, proto: false });
     var { FST_ERR_INIT_OPTS_INVALID } = require_errors3();
     function validateInitialConfig(options) {
       const opts = deepClone(options);
-      if (!validate(opts)) {
-        const error = new FST_ERR_INIT_OPTS_INVALID(JSON.stringify(validate.errors.map((e9) => e9.message)));
-        error.errors = validate.errors;
+      if (!validate2(opts)) {
+        const error = new FST_ERR_INIT_OPTS_INVALID(JSON.stringify(validate2.errors.map((e9) => e9.message)));
+        error.errors = validate2.errors;
         throw error;
       }
       return deepFreezeObject(opts);
@@ -60991,7 +60991,7 @@ var require_initial_config_validation = __commonJS({
       return Object.freeze(object);
     }
     module.exports = validateInitialConfig;
-    module.exports.defaultInitOptions = validate.defaultInitOptions;
+    module.exports.defaultInitOptions = validate2.defaultInitOptions;
     module.exports.utils = { deepFreezeObject };
   }
 });
@@ -62359,7 +62359,7 @@ var require_sonic_boom = __commonJS({
     var inherits = __require("util").inherits;
     var path = __require("path");
     var sleep = require_atomic_sleep();
-    var assert = __require("assert");
+    var assert2 = __require("assert");
     var BUSY_WRITE_TIMEOUT = 100;
     var kEmptyBuffer = Buffer.allocUnsafe(0);
     var MAX_WRITE = 16 * 1024;
@@ -62908,7 +62908,7 @@ var require_sonic_boom = __commonJS({
       sonic.destroyed = true;
       sonic._bufs = [];
       sonic._lens = [];
-      assert(typeof sonic.fd === "number", `sonic.fd must be a number, got ${typeof sonic.fd}`);
+      assert2(typeof sonic.fd === "number", `sonic.fd must be a number, got ${typeof sonic.fd}`);
       try {
         fs.fsync(sonic.fd, closeWrapped);
       } catch {
@@ -63177,7 +63177,7 @@ var require_thread_stream = __commonJS({
       SEQ_INDEX
     } = require_indexes();
     var buffer = __require("buffer");
-    var assert = __require("assert");
+    var assert2 = __require("assert");
     var kImpl = /* @__PURE__ */ Symbol("kImpl");
     var MAX_STRING = buffer.constants.MAX_STRING_LENGTH;
     function noop() {
@@ -63243,7 +63243,7 @@ var require_thread_stream = __commonJS({
       return worker;
     }
     function drain(stream) {
-      assert(!stream[kImpl].sync);
+      assert2(!stream[kImpl].sync);
       if (stream[kImpl].needDrain) {
         stream[kImpl].needDrain = false;
         stream.emit("drain");
@@ -68662,21 +68662,21 @@ var require_request = __commonJS({
         value: function(input, schema, httpPart) {
           httpPart = typeof schema === "string" ? schema : httpPart;
           const symbol = httpPart != null && typeof httpPart === "string" && HTTP_PART_SYMBOL_MAP[httpPart];
-          let validate;
+          let validate2;
           if (symbol) {
-            validate = this[kRouteContext][symbol];
+            validate2 = this[kRouteContext][symbol];
           }
-          if (validate == null && (schema == null || typeof schema !== "object" || Array.isArray(schema))) {
+          if (validate2 == null && (schema == null || typeof schema !== "object" || Array.isArray(schema))) {
             throw new FST_ERR_REQ_INVALID_VALIDATION_INVOCATION(httpPart);
           }
-          if (validate == null) {
+          if (validate2 == null) {
             if (this[kRouteContext][kRequestCacheValidateFns]?.has(schema)) {
-              validate = this[kRouteContext][kRequestCacheValidateFns].get(schema);
+              validate2 = this[kRouteContext][kRequestCacheValidateFns].get(schema);
             } else {
-              validate = this.compileValidationSchema(schema, httpPart);
+              validate2 = this.compileValidationSchema(schema, httpPart);
             }
           }
-          return validate(input);
+          return validate2(input);
         }
       },
       getDecorator: {
@@ -71084,8 +71084,8 @@ var require_keyword = __commonJS({
       var _a;
       const { gen, keyword, schema, parentSchema, $data, it } = cxt;
       checkAsyncKeyword(it, def);
-      const validate = !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate;
-      const validateRef = useKeyword(gen, keyword, validate);
+      const validate2 = !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate;
+      const validateRef = useKeyword(gen, keyword, validate2);
       const valid = gen.let("valid");
       cxt.block$data(valid, validateKeyword);
       cxt.ok((_a = def.valid) !== null && _a !== void 0 ? _a : valid);
@@ -72158,28 +72158,28 @@ var require_compile = __commonJS({
         if (this.opts.code.process)
           sourceCode = this.opts.code.process(sourceCode, sch);
         const makeValidate = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode);
-        const validate = makeValidate(this, this.scope.get());
-        this.scope.value(validateName, { ref: validate });
-        validate.errors = null;
-        validate.schema = sch.schema;
-        validate.schemaEnv = sch;
+        const validate2 = makeValidate(this, this.scope.get());
+        this.scope.value(validateName, { ref: validate2 });
+        validate2.errors = null;
+        validate2.schema = sch.schema;
+        validate2.schemaEnv = sch;
         if (sch.$async)
-          validate.$async = true;
+          validate2.$async = true;
         if (this.opts.code.source === true) {
-          validate.source = { validateName, validateCode, scopeValues: gen._values };
+          validate2.source = { validateName, validateCode, scopeValues: gen._values };
         }
         if (this.opts.unevaluated) {
           const { props, items } = schemaCxt;
-          validate.evaluated = {
+          validate2.evaluated = {
             props: props instanceof codegen_1.Name ? void 0 : props,
             items: items instanceof codegen_1.Name ? void 0 : items,
             dynamicProps: props instanceof codegen_1.Name,
             dynamicItems: items instanceof codegen_1.Name
           };
-          if (validate.source)
-            validate.source.evaluated = (0, codegen_1.stringify)(validate.evaluated);
+          if (validate2.source)
+            validate2.source.evaluated = (0, codegen_1.stringify)(validate2.evaluated);
         }
-        sch.validate = validate;
+        sch.validate = validate2;
         return sch;
       } catch (e9) {
         delete sch.validate;
@@ -72585,8 +72585,8 @@ var require_utils = __commonJS({
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
-    function reescapeHostDelimiters(host, isIP) {
-      const re = isIP ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
+    function reescapeHostDelimiters(host, isIP2) {
+      const re = isIP2 ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
       re.lastIndex = 0;
       return host.replace(re, (ch) => HOST_DELIMS[ch]);
     }
@@ -72978,7 +72978,7 @@ var require_schemes = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -72987,11 +72987,11 @@ var require_schemes = __commonJS({
         serialize: httpSerialize
       }
     );
-    var https = (
+    var https2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -73035,8 +73035,8 @@ var require_schemes = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
-        https,
+        http: http2,
+        https: https2,
         ws,
         wss,
         urn,
@@ -73283,12 +73283,12 @@ var require_fast_uri = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+    function canonicalizeHost(parsed, options, schemeHandler, isIP2) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP2 === false && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -73304,9 +73304,9 @@ var require_fast_uri = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP2 === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
@@ -73329,7 +73329,7 @@ var require_fast_uri = __commonJS({
       let malformedHost = false;
       let malformedIPLiteral = false;
       let malformedScheme = false;
-      let isIP = false;
+      let isIP2 = false;
       if (options.reference === "suffix") {
         if (options.scheme) {
           uri = options.scheme + ":" + uri;
@@ -73391,15 +73391,15 @@ var require_fast_uri = __commonJS({
             const bracketedIPLiteral = isIPLiteral(parsed.host);
             const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            isIP2 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
-            parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
+            parsed.host = isIP2 ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
               parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
-            isIP = true;
+            isIP2 = true;
           }
         }
         if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
@@ -73416,14 +73416,14 @@ var require_fast_uri = __commonJS({
         }
         const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP2);
         }
         if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
-          let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
-          if (!isIP) {
+          let host = isIP2 ? parsed.host : normalizePercentEncoding(parsed.host, true);
+          if (!isIP2) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = isIP2 || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP2) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -78105,8 +78105,8 @@ var require_utils2 = __commonJS({
     }
     var IP_HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23" };
     var IP_HOST_DELIM_RE = /[@/?#]/g;
-    function encodeHost(host, isIP, allowNonAscii = false) {
-      if (!isIP) {
+    function encodeHost(host, isIP2, allowNonAscii = false) {
+      if (!isIP2) {
         if (isLiteralRegName(host)) return host;
         return encodeComponent(host, isRegNameCharacter, allowNonAscii);
       }
@@ -78556,7 +78556,7 @@ var require_schemes2 = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -78565,11 +78565,11 @@ var require_schemes2 = __commonJS({
         serialize: httpSerialize
       }
     );
-    var https = (
+    var https2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -78862,8 +78862,8 @@ var require_schemes2 = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
-        https,
+        http: http2,
+        https: https2,
         ws,
         wss,
         urn,
@@ -79132,13 +79132,13 @@ var require_fast_uri2 = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
+    function canonicalizeHost(parsed, options, schemeHandler, isIP2) {
       const bracketedIPLiteral = parsed.host && parsed.host[0] === "[" && parsed.host[parsed.host.length - 1] === "]";
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && !bracketedIPLiteral && nonSimpleDomain(parsed.host)) {
+      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP2 === false && !bracketedIPLiteral && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -79154,9 +79154,9 @@ var require_fast_uri2 = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP2 === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
@@ -79180,7 +79180,7 @@ var require_fast_uri2 = __commonJS({
       let malformedHost = false;
       let malformedIPLiteral = false;
       let malformedScheme = false;
-      let isIP = false;
+      let isIP2 = false;
       if (options.reference === "suffix") {
         if (options.scheme) {
           uri = options.scheme + ":" + uri;
@@ -79245,10 +79245,10 @@ var require_fast_uri2 = __commonJS({
             const bracketedIPLiteral = isIPLiteral(parsed.host);
             const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            isIP2 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
-            parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
-            if (isIP && ipv6result.isIPV6 === true && parsed.host.indexOf("%") !== -1) {
+            parsed.host = isIP2 ? ipv6result.host : ipv6result.host.toLowerCase();
+            if (isIP2 && ipv6result.isIPV6 === true && parsed.host.indexOf("%") !== -1) {
               parsed.ipv6Zone = parsed.host.slice(parsed.host.indexOf("%") + 1);
             }
             if (malformedIPLiteral) {
@@ -79256,7 +79256,7 @@ var require_fast_uri2 = __commonJS({
               malformedAuthorityOrPort = true;
             }
           } else {
-            isIP = true;
+            isIP2 = true;
           }
         }
         if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
@@ -79273,17 +79273,17 @@ var require_fast_uri2 = __commonJS({
         }
         const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP2);
         }
         if (parsed.host !== void 0 && !malformedIPLiteral) {
           let host = parsed.host;
-          if (uri.indexOf("%") !== -1 && !isIP) {
+          if (uri.indexOf("%") !== -1 && !isIP2) {
             host = normalizePercentEncoding(host, true);
             host = normalizePercentEncoding(host.toLowerCase());
           }
           if (options.scheme !== "null") {
             const allowNonAsciiHost = options.unicodeSupport === true || Boolean(schemeHandler && schemeHandler.unicodeSupport);
-            parsed.host = encodeHost(host, isIP, allowNonAsciiHost);
+            parsed.host = encodeHost(host, isIP2, allowNonAsciiHost);
           } else {
             parsed.host = host;
           }
@@ -79380,8 +79380,8 @@ var require_formats = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
-    function fmtDef(validate, compare) {
-      return { validate, compare };
+    function fmtDef(validate2, compare) {
+      return { validate: validate2, compare };
     }
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
@@ -79822,14 +79822,14 @@ var require_standalone = __commonJS({
             const v = vRef;
             return validateCode(usedValues, v.source);
           } else if ((n3.prefix === "root" || n3.prefix === "wrapper") && typeof vRef == "object") {
-            const { validate, validateName } = vRef;
+            const { validate: validate2, validateName } = vRef;
             if (!validateName)
               throw new Error("ajv internal error");
             const def = ajv.opts.code.es5 ? scope_1.varKinds.var : scope_1.varKinds.const;
             const wrapper = (0, code_1._)`${def} ${n3} = {validate: ${validateName}};`;
             if (usedState(validateName) === scope_1.UsedValueState.Started)
               return wrapper;
-            const vCode = validateCode(usedValues, validate === null || validate === void 0 ? void 0 : validate.source);
+            const vCode = validateCode(usedValues, validate2 === null || validate2 === void 0 ? void 0 : validate2.source);
             return (0, code_1._)`${wrapper}${_n}${vCode}`;
           }
           return void 0;
@@ -82214,8 +82214,8 @@ var require_keyword2 = __commonJS({
       var _a;
       const { gen, keyword, schema, parentSchema, $data, it } = cxt;
       checkAsyncKeyword(it, def);
-      const validate = !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate;
-      const validateRef = useKeyword(gen, keyword, validate);
+      const validate2 = !$data && def.compile ? def.compile.call(it.self, schema, parentSchema, it) : def.validate;
+      const validateRef = useKeyword(gen, keyword, validate2);
       const valid = gen.let("valid");
       cxt.block$data(valid, validateKeyword);
       cxt.ok((_a = def.valid) !== null && _a !== void 0 ? _a : valid);
@@ -83253,28 +83253,28 @@ var require_compile2 = __commonJS({
         if (this.opts.code.process)
           sourceCode = this.opts.code.process(sourceCode, sch);
         const makeValidate = new Function(`${names_1.default.self}`, `${names_1.default.scope}`, sourceCode);
-        const validate = makeValidate(this, this.scope.get());
-        this.scope.value(validateName, { ref: validate });
-        validate.errors = null;
-        validate.schema = sch.schema;
-        validate.schemaEnv = sch;
+        const validate2 = makeValidate(this, this.scope.get());
+        this.scope.value(validateName, { ref: validate2 });
+        validate2.errors = null;
+        validate2.schema = sch.schema;
+        validate2.schemaEnv = sch;
         if (sch.$async)
-          validate.$async = true;
+          validate2.$async = true;
         if (this.opts.code.source === true) {
-          validate.source = { validateName, validateCode, scopeValues: gen._values };
+          validate2.source = { validateName, validateCode, scopeValues: gen._values };
         }
         if (this.opts.unevaluated) {
           const { props, items } = schemaCxt;
-          validate.evaluated = {
+          validate2.evaluated = {
             props: props instanceof codegen_1.Name ? void 0 : props,
             items: items instanceof codegen_1.Name ? void 0 : items,
             dynamicProps: props instanceof codegen_1.Name,
             dynamicItems: items instanceof codegen_1.Name
           };
-          if (validate.source)
-            validate.source.evaluated = (0, codegen_1.stringify)(validate.evaluated);
+          if (validate2.source)
+            validate2.source.evaluated = (0, codegen_1.stringify)(validate2.evaluated);
         }
-        sch.validate = validate;
+        sch.validate = validate2;
         return sch;
       } catch (e9) {
         delete sch.validate;
@@ -83680,8 +83680,8 @@ var require_utils3 = __commonJS({
     var HOST_DELIMS = { "@": "%40", "/": "%2F", "?": "%3F", "#": "%23", ":": "%3A" };
     var HOST_DELIM_RE = /[@/?#:]/g;
     var HOST_DELIM_NO_COLON_RE = /[@/?#]/g;
-    function reescapeHostDelimiters(host, isIP) {
-      const re = isIP ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
+    function reescapeHostDelimiters(host, isIP2) {
+      const re = isIP2 ? HOST_DELIM_NO_COLON_RE : HOST_DELIM_RE;
       re.lastIndex = 0;
       return host.replace(re, (ch) => HOST_DELIMS[ch]);
     }
@@ -84073,7 +84073,7 @@ var require_schemes3 = __commonJS({
       urnComponent.nss = (uuidComponent.uuid || "").toLowerCase();
       return urnComponent;
     }
-    var http = (
+    var http2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "http",
@@ -84082,11 +84082,11 @@ var require_schemes3 = __commonJS({
         serialize: httpSerialize
       }
     );
-    var https = (
+    var https2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "https",
-        domainHost: http.domainHost,
+        domainHost: http2.domainHost,
         parse: httpParse,
         serialize: httpSerialize
       }
@@ -84130,8 +84130,8 @@ var require_schemes3 = __commonJS({
     var SCHEMES = (
       /** @type {Record<SchemeName, SchemeHandler>} */
       {
-        http,
-        https,
+        http: http2,
+        https: https2,
         ws,
         wss,
         urn,
@@ -84378,12 +84378,12 @@ var require_fast_uri3 = __commonJS({
       const host = matches[4];
       return hasMalformedPercentEncoding(matches[3]) || host !== void 0 && !isIPLiteral(host) && hasMalformedPercentEncoding(host) || hasMalformedPercentEncoding(matches[6]) || hasMalformedPercentEncoding(matches[7]) || hasMalformedPercentEncoding(matches[8]);
     }
-    function canonicalizeHost(parsed, options, schemeHandler, isIP) {
-      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP)) {
+    function canonicalizeHost(parsed, options, schemeHandler, isIP2) {
+      if (hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2)) {
         parsed.error = parsed.error || MALFORMED_HOST_ERROR;
         return true;
       }
-      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP === false && nonSimpleDomain(parsed.host)) {
+      if (!options.unicodeSupport && (!schemeHandler || !schemeHandler.unicodeSupport) && parsed.host && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && isIP2 === false && nonSimpleDomain(parsed.host)) {
         let url;
         try {
           url = new URL("http://" + parsed.host);
@@ -84399,9 +84399,9 @@ var require_fast_uri3 = __commonJS({
       }
       return false;
     }
-    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP) {
+    function hasForbiddenDomainHost(parsed, options, schemeHandler, isIP2) {
       return Boolean(
-        parsed.host && isIP === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
+        parsed.host && isIP2 === false && !isIPLiteral(parsed.host) && (options.domainHost || schemeHandler && schemeHandler.domainHost) && FORBIDDEN_DOMAIN_HOST_CHARACTER.test(parsed.host)
       );
     }
     function isHostOnlyURL(url) {
@@ -84424,7 +84424,7 @@ var require_fast_uri3 = __commonJS({
       let malformedHost = false;
       let malformedIPLiteral = false;
       let malformedScheme = false;
-      let isIP = false;
+      let isIP2 = false;
       if (options.reference === "suffix") {
         if (options.scheme) {
           uri = options.scheme + ":" + uri;
@@ -84486,15 +84486,15 @@ var require_fast_uri3 = __commonJS({
             const bracketedIPLiteral = isIPLiteral(parsed.host);
             const hasIPLiteralBracket = parsed.host.indexOf("[") !== -1 || parsed.host.indexOf("]") !== -1;
             const ipv6result = normalizeIPv6(parsed.host);
-            isIP = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
+            isIP2 = ipv6result.isIPV6 || ipv6result.isIPVFuture === true;
             malformedIPLiteral = hasIPLiteralBracket && (!bracketedIPLiteral || ipv6result.error === true);
-            parsed.host = isIP ? ipv6result.host : ipv6result.host.toLowerCase();
+            parsed.host = isIP2 ? ipv6result.host : ipv6result.host.toLowerCase();
             if (malformedIPLiteral) {
               parsed.error = parsed.error || MALFORMED_HOST_ERROR;
               malformedAuthorityOrPort = true;
             }
           } else {
-            isIP = true;
+            isIP2 = true;
           }
         }
         if (parsed.scheme === void 0 && parsed.userinfo === void 0 && parsed.host === void 0 && parsed.port === void 0 && parsed.query === void 0 && !parsed.path) {
@@ -84511,14 +84511,14 @@ var require_fast_uri3 = __commonJS({
         }
         const schemeHandler = getSchemeHandler(options.scheme || parsed.scheme);
         if (!malformedIPLiteral) {
-          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP);
+          malformedHost = canonicalizeHost(parsed, options, schemeHandler, isIP2);
         }
         if (uri.indexOf("%") !== -1 && parsed.host !== void 0 && !malformedIPLiteral) {
-          let host = isIP ? parsed.host : normalizePercentEncoding(parsed.host, true);
-          if (!isIP) {
+          let host = isIP2 ? parsed.host : normalizePercentEncoding(parsed.host, true);
+          if (!isIP2) {
             host = normalizePercentEncoding(host.toLowerCase());
           }
-          parsed.host = isIP || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP) : host;
+          parsed.host = isIP2 || options.scheme !== "null" ? reescapeHostDelimiters(host, isIP2) : host;
         }
         if (!schemeHandler || schemeHandler && !schemeHandler.skipNormalize) {
           if (parsed.path) {
@@ -87253,8 +87253,8 @@ var require_formats2 = __commonJS({
     "use strict";
     Object.defineProperty(exports, "__esModule", { value: true });
     exports.formatNames = exports.fastFormats = exports.fullFormats = void 0;
-    function fmtDef(validate, compare) {
-      return { validate, compare };
+    function fmtDef(validate2, compare) {
+      return { validate: validate2, compare };
     }
     exports.fullFormats = {
       // date: http://tools.ietf.org/html/rfc3339#section-5.6
@@ -89234,7 +89234,7 @@ var require_fast_json_stringify = __commonJS({
     var Serializer = require_serializer2();
     var Validator = require_validator();
     var Location = require_location();
-    var validate = require_schema_validator();
+    var validate2 = require_schema_validator();
     var mergeSchemas = require_merge_schemas();
     var largeArraySize = 2e4;
     var largeArrayMechanism = "default";
@@ -89264,13 +89264,13 @@ const asInteger = serializer.asInteger.bind(serializer)
     ]);
     var schemaIdCounter = 0;
     function isValidSchema(schema, name) {
-      if (!validate(schema)) {
+      if (!validate2(schema)) {
         if (name) {
           name = `"${name}" `;
         } else {
           name = "";
         }
-        const first = validate.errors[0];
+        const first = validate2.errors[0];
         const err4 = new Error(`${name}schema is invalid: data${first.instancePath} ${first.message}`);
         err4.errors = isValidSchema.errors;
         throw err4;
@@ -90548,9 +90548,9 @@ var require_constants2 = __commonJS({
 var require_debug2 = __commonJS({
   "node_modules/semver/internal/debug.js"(exports, module) {
     "use strict";
-    var debug = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
+    var debug3 = typeof process === "object" && process.env && process.env.NODE_DEBUG && /\bsemver\b/i.test(process.env.NODE_DEBUG) ? (...args) => console.error("SEMVER", ...args) : () => {
     };
-    module.exports = debug;
+    module.exports = debug3;
   }
 });
 
@@ -90563,7 +90563,7 @@ var require_re = __commonJS({
       MAX_SAFE_BUILD_LENGTH,
       MAX_LENGTH
     } = require_constants2();
-    var debug = require_debug2();
+    var debug3 = require_debug2();
     exports = module.exports = {};
     var re = exports.re = [];
     var safeRe = exports.safeRe = [];
@@ -90586,7 +90586,7 @@ var require_re = __commonJS({
     var createToken = (name, value2, isGlobal) => {
       const safe = makeSafeRegex(value2);
       const index = R++;
-      debug(name, index, value2);
+      debug3(name, index, value2);
       t[name] = index;
       src[index] = value2;
       safeSrc[index] = safe;
@@ -90690,7 +90690,7 @@ var require_identifiers = __commonJS({
 var require_semver = __commonJS({
   "node_modules/semver/classes/semver.js"(exports, module) {
     "use strict";
-    var debug = require_debug2();
+    var debug3 = require_debug2();
     var { MAX_LENGTH, MAX_SAFE_INTEGER } = require_constants2();
     var { safeRe: re, t } = require_re();
     var parseOptions = require_parse_options();
@@ -90724,7 +90724,7 @@ var require_semver = __commonJS({
             `version is longer than ${MAX_LENGTH} characters`
           );
         }
-        debug("SemVer", version, options);
+        debug3("SemVer", version, options);
         this.options = options;
         this.loose = !!options.loose;
         this.includePrerelease = !!options.includePrerelease;
@@ -90772,7 +90772,7 @@ var require_semver = __commonJS({
         return this.version;
       }
       compare(other) {
-        debug("SemVer.compare", this.version, this.options, other);
+        debug3("SemVer.compare", this.version, this.options, other);
         if (!(other instanceof _SemVer)) {
           if (typeof other === "string" && other === this.version) {
             return 0;
@@ -90823,7 +90823,7 @@ var require_semver = __commonJS({
         do {
           const a = this.prerelease[i];
           const b = other.prerelease[i];
-          debug("prerelease compare", i, a, b);
+          debug3("prerelease compare", i, a, b);
           if (a === void 0 && b === void 0) {
             return 0;
           } else if (b === void 0) {
@@ -90845,7 +90845,7 @@ var require_semver = __commonJS({
         do {
           const a = this.build[i];
           const b = other.build[i];
-          debug("build compare", i, a, b);
+          debug3("build compare", i, a, b);
           if (a === void 0 && b === void 0) {
             return 0;
           } else if (b === void 0) {
@@ -91516,21 +91516,21 @@ var require_range = __commonJS({
         const loose = this.options.loose;
         const hr = loose ? re[t.HYPHENRANGELOOSE] : re[t.HYPHENRANGE];
         range = range.replace(hr, hyphenReplace(this.options.includePrerelease));
-        debug("hyphen replace", range);
+        debug3("hyphen replace", range);
         range = range.replace(re[t.COMPARATORTRIM], comparatorTrimReplace);
-        debug("comparator trim", range);
+        debug3("comparator trim", range);
         range = range.replace(re[t.TILDETRIM], tildeTrimReplace);
-        debug("tilde trim", range);
+        debug3("tilde trim", range);
         range = range.replace(re[t.CARETTRIM], caretTrimReplace);
-        debug("caret trim", range);
+        debug3("caret trim", range);
         let rangeList = range.split(" ").map((comp) => parseComparator(comp, this.options)).join(" ").split(/\s+/).map((comp) => replaceGTE0(comp, this.options));
         if (loose) {
           rangeList = rangeList.filter((comp) => {
-            debug("loose invalid filter", comp, this.options);
+            debug3("loose invalid filter", comp, this.options);
             return !!comp.match(re[t.COMPARATORLOOSE]);
           });
         }
-        debug("range list", rangeList);
+        debug3("range list", rangeList);
         const rangeMap = /* @__PURE__ */ new Map();
         const comparators = rangeList.map((comp) => new Comparator(comp, this.options));
         for (const comp of comparators) {
@@ -91585,7 +91585,7 @@ var require_range = __commonJS({
     var cache2 = new LRU();
     var parseOptions = require_parse_options();
     var Comparator = require_comparator();
-    var debug = require_debug2();
+    var debug3 = require_debug2();
     var SemVer = require_semver();
     var {
       safeRe: re,
@@ -91613,15 +91613,15 @@ var require_range = __commonJS({
     };
     var parseComparator = (comp, options) => {
       comp = comp.replace(re[t.BUILD], "");
-      debug("comp", comp, options);
+      debug3("comp", comp, options);
       comp = replaceCarets(comp, options);
-      debug("caret", comp);
+      debug3("caret", comp);
       comp = replaceTildes(comp, options);
-      debug("tildes", comp);
+      debug3("tildes", comp);
       comp = replaceXRanges(comp, options);
-      debug("xrange", comp);
+      debug3("xrange", comp);
       comp = replaceStars(comp, options);
-      debug("stars", comp);
+      debug3("stars", comp);
       return comp;
     };
     var isX = (id6) => !id6 || id6.toLowerCase() === "x" || id6 === "*";
@@ -91633,7 +91633,7 @@ var require_range = __commonJS({
       const r = options.loose ? re[t.TILDELOOSE] : re[t.TILDE];
       const z = options.includePrerelease ? "-0" : "";
       return comp.replace(r, (_, M, m, p, pr) => {
-        debug("tilde", comp, _, M, m, p, pr);
+        debug3("tilde", comp, _, M, m, p, pr);
         let ret;
         if (isX(M)) {
           ret = "";
@@ -91642,12 +91642,12 @@ var require_range = __commonJS({
         } else if (isX(p)) {
           ret = `>=${M}.${m}.0${z} <${M}.${+m + 1}.0-0`;
         } else if (pr) {
-          debug("replaceTilde pr", pr);
+          debug3("replaceTilde pr", pr);
           ret = `>=${M}.${m}.${p}-${pr} <${M}.${+m + 1}.0-0`;
         } else {
           ret = `>=${M}.${m}.${p} <${M}.${+m + 1}.0-0`;
         }
-        debug("tilde return", ret);
+        debug3("tilde return", ret);
         return ret;
       });
     };
@@ -91655,11 +91655,11 @@ var require_range = __commonJS({
       return comp.trim().split(/\s+/).map((c) => replaceCaret(c, options)).join(" ");
     };
     var replaceCaret = (comp, options) => {
-      debug("caret", comp, options);
+      debug3("caret", comp, options);
       const r = options.loose ? re[t.CARETLOOSE] : re[t.CARET];
       const z = options.includePrerelease ? "-0" : "";
       return comp.replace(r, (_, M, m, p, pr) => {
-        debug("caret", comp, _, M, m, p, pr);
+        debug3("caret", comp, _, M, m, p, pr);
         let ret;
         if (isX(M)) {
           ret = "";
@@ -91672,7 +91672,7 @@ var require_range = __commonJS({
             ret = `>=${M}.${m}.0${z} <${+M + 1}.0.0-0`;
           }
         } else if (pr) {
-          debug("replaceCaret pr", pr);
+          debug3("replaceCaret pr", pr);
           if (M === "0") {
             if (m === "0") {
               ret = `>=${M}.${m}.${p}-${pr} <${M}.${m}.${+p + 1}-0`;
@@ -91683,7 +91683,7 @@ var require_range = __commonJS({
             ret = `>=${M}.${m}.${p}-${pr} <${+M + 1}.0.0-0`;
           }
         } else {
-          debug("no pr");
+          debug3("no pr");
           if (M === "0") {
             if (m === "0") {
               ret = `>=${M}.${m}.${p} <${M}.${m}.${+p + 1}-0`;
@@ -91694,19 +91694,19 @@ var require_range = __commonJS({
             ret = `>=${M}.${m}.${p} <${+M + 1}.0.0-0`;
           }
         }
-        debug("caret return", ret);
+        debug3("caret return", ret);
         return ret;
       });
     };
     var replaceXRanges = (comp, options) => {
-      debug("replaceXRanges", comp, options);
+      debug3("replaceXRanges", comp, options);
       return comp.split(/\s+/).map((c) => replaceXRange(c, options)).join(" ");
     };
     var replaceXRange = (comp, options) => {
       comp = comp.trim();
       const r = options.loose ? re[t.XRANGELOOSE] : re[t.XRANGE];
       return comp.replace(r, (ret, gtlt, M, m, p, pr) => {
-        debug("xRange", comp, ret, gtlt, M, m, p, pr);
+        debug3("xRange", comp, ret, gtlt, M, m, p, pr);
         if (invalidXRangeOrder(M, m, p)) {
           return comp;
         }
@@ -91756,16 +91756,16 @@ var require_range = __commonJS({
         } else if (xp) {
           ret = `>=${M}.${m}.0${pr} <${M}.${+m + 1}.0-0`;
         }
-        debug("xRange return", ret);
+        debug3("xRange return", ret);
         return ret;
       });
     };
     var replaceStars = (comp, options) => {
-      debug("replaceStars", comp, options);
+      debug3("replaceStars", comp, options);
       return comp.trim().replace(re[t.STAR], "");
     };
     var replaceGTE0 = (comp, options) => {
-      debug("replaceGTE0", comp, options);
+      debug3("replaceGTE0", comp, options);
       return comp.trim().replace(re[options.includePrerelease ? t.GTE0PRE : t.GTE0], "");
     };
     var hyphenReplace = (incPr) => ($0, from, fM, fm, fp, fpr, fb, to, tM, tm, tp, tpr) => {
@@ -91803,7 +91803,7 @@ var require_range = __commonJS({
       }
       if (version.prerelease.length && !options.includePrerelease) {
         for (let i = 0; i < set.length; i++) {
-          debug(set[i].semver);
+          debug3(set[i].semver);
           if (set[i].semver === Comparator.ANY) {
             continue;
           }
@@ -91840,7 +91840,7 @@ var require_comparator = __commonJS({
           }
         }
         comp = comp.trim().split(/\s+/).join(" ");
-        debug("comparator", comp, options);
+        debug3("comparator", comp, options);
         this.options = options;
         this.loose = !!options.loose;
         this.parse(comp);
@@ -91849,7 +91849,7 @@ var require_comparator = __commonJS({
         } else {
           this.value = this.operator + this.semver.version;
         }
-        debug("comp", this);
+        debug3("comp", this);
       }
       parse(comp) {
         const r = this.options.loose ? re[t.COMPARATORLOOSE] : re[t.COMPARATOR];
@@ -91871,7 +91871,7 @@ var require_comparator = __commonJS({
         return this.value;
       }
       test(version) {
-        debug("Comparator.test", version, this.options.loose);
+        debug3("Comparator.test", version, this.options.loose);
         if (this.semver === ANY || version === ANY) {
           return true;
         }
@@ -91928,7 +91928,7 @@ var require_comparator = __commonJS({
     var parseOptions = require_parse_options();
     var { safeRe: re, t } = require_re();
     var cmp = require_cmp();
-    var debug = require_debug2();
+    var debug3 = require_debug2();
     var SemVer = require_semver();
     var Range = require_range();
   }
@@ -92511,7 +92511,7 @@ var require_plugin_utils = __commonJS({
   "node_modules/fastify/lib/plugin-utils.js"(exports, module) {
     "use strict";
     var semver = require_semver2();
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var kRegisteredPlugins = /* @__PURE__ */ Symbol.for("registered-plugin");
     var {
       kTestInternals
@@ -92561,7 +92561,7 @@ var require_plugin_utils = __commonJS({
       if (!meta) return;
       const dependencies = meta.dependencies;
       if (!dependencies) return;
-      assert(Array.isArray(dependencies), "The dependencies should be an array of strings");
+      assert2(Array.isArray(dependencies), "The dependencies should be an array of strings");
       dependencies.forEach((dependency) => {
         if (!this[kRegisteredPlugins].includes(dependency)) {
           throw new FST_ERR_PLUGIN_DEPENDENCY_NOT_REGISTERED(dependency, meta.name);
@@ -92583,7 +92583,7 @@ var require_plugin_utils = __commonJS({
       Reply: existReply
     };
     function _checkDecorators(that, instance, decorators, name) {
-      assert(Array.isArray(decorators), "The decorators should be an array of strings");
+      assert2(Array.isArray(decorators), "The decorators should be an array of strings");
       decorators.forEach((decorator) => {
         const withPluginName = typeof name === "string" ? ` required by '${name}'` : "";
         if (!checks[instance].call(that, decorator)) {
@@ -94797,7 +94797,7 @@ var require_node = __commonJS({
 var require_accept_version = __commonJS({
   "node_modules/fastify/node_modules/find-my-way/lib/strategies/accept-version.js"(exports, module) {
     "use strict";
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     function SemVerStore() {
       if (!(this instanceof SemVerStore)) {
         return new SemVerStore();
@@ -94845,7 +94845,7 @@ var require_accept_version = __commonJS({
       mustMatchWhenDerived: true,
       storage: SemVerStore,
       validate(value2) {
-        assert(typeof value2 === "string", "Version should be a string");
+        assert2(typeof value2 === "string", "Version should be a string");
       }
     };
   }
@@ -94855,7 +94855,7 @@ var require_accept_version = __commonJS({
 var require_accept_host = __commonJS({
   "node_modules/fastify/node_modules/find-my-way/lib/strategies/accept-host.js"(exports, module) {
     "use strict";
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     function HostStorage() {
       const hosts = /* @__PURE__ */ new Map();
       const regexHosts = [];
@@ -94892,7 +94892,7 @@ var require_accept_host = __commonJS({
       mustMatchWhenDerived: false,
       storage: HostStorage,
       validate(value2) {
-        assert(typeof value2 === "string" || Object.prototype.toString.call(value2) === "[object RegExp]", "Host should be a string or a RegExp");
+        assert2(typeof value2 === "string" || Object.prototype.toString.call(value2) === "[object RegExp]", "Host should be a string or a RegExp");
       }
     };
   }
@@ -94904,7 +94904,7 @@ var require_constrainer = __commonJS({
     "use strict";
     var acceptVersionStrategy = require_accept_version();
     var acceptHostStrategy = require_accept_host();
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var Constrainer = class {
       constructor(customStrategies) {
         this.strategies = {
@@ -94930,9 +94930,9 @@ var require_constrainer = __commonJS({
         return false;
       }
       addConstraintStrategy(strategy) {
-        assert(typeof strategy.name === "string" && strategy.name !== "", "strategy.name is required.");
-        assert(strategy.storage && typeof strategy.storage === "function", "strategy.storage function is required.");
-        assert(strategy.deriveConstraint && typeof strategy.deriveConstraint === "function", "strategy.deriveConstraint function is required.");
+        assert2(typeof strategy.name === "string" && strategy.name !== "", "strategy.name is required.");
+        assert2(strategy.storage && typeof strategy.storage === "function", "strategy.storage function is required.");
+        assert2(strategy.deriveConstraint && typeof strategy.deriveConstraint === "function", "strategy.deriveConstraint function is required.");
         if (this.strategies[strategy.name] && this.strategies[strategy.name].isCustom) {
           throw new Error(`There already exists a custom constraint with the name ${strategy.name}.`);
         }
@@ -95234,7 +95234,7 @@ var require_url_sanitizer = __commonJS({
 var require_find_my_way = __commonJS({
   "node_modules/fastify/node_modules/find-my-way/index.js"(exports, module) {
     "use strict";
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var querystring = require_lib5();
     var isRegexSafe = require_safe_regex2();
     var deepEqual = require_fast_deep_equal();
@@ -95263,25 +95263,25 @@ var require_find_my_way = __commonJS({
       opts = opts || {};
       this._opts = opts;
       if (opts.defaultRoute) {
-        assert(typeof opts.defaultRoute === "function", "The default route must be a function");
+        assert2(typeof opts.defaultRoute === "function", "The default route must be a function");
         this.defaultRoute = opts.defaultRoute;
       } else {
         this.defaultRoute = null;
       }
       if (opts.onBadUrl) {
-        assert(typeof opts.onBadUrl === "function", "The bad url handler must be a function");
+        assert2(typeof opts.onBadUrl === "function", "The bad url handler must be a function");
         this.onBadUrl = opts.onBadUrl;
       } else {
         this.onBadUrl = null;
       }
       if (opts.buildPrettyMeta) {
-        assert(typeof opts.buildPrettyMeta === "function", "buildPrettyMeta must be a function");
+        assert2(typeof opts.buildPrettyMeta === "function", "buildPrettyMeta must be a function");
         this.buildPrettyMeta = opts.buildPrettyMeta;
       } else {
         this.buildPrettyMeta = defaultBuildPrettyMeta;
       }
       if (opts.querystringParser) {
-        assert(typeof opts.querystringParser === "function", "querystringParser must be a function");
+        assert2(typeof opts.querystringParser === "function", "querystringParser must be a function");
         this.querystringParser = opts.querystringParser;
       } else {
         this.querystringParser = (query) => query.length === 0 ? {} : querystring.parse(query);
@@ -95306,13 +95306,13 @@ var require_find_my_way = __commonJS({
         handler = opts;
         opts = {};
       }
-      assert(typeof path === "string", "Path should be a string");
-      assert(path.length > 0, "The path could not be empty");
-      assert(path[0] === "/" || path[0] === "*", "The first character of a path should be `/` or `*`");
-      assert(typeof handler === "function", "Handler should be a function");
+      assert2(typeof path === "string", "Path should be a string");
+      assert2(path.length > 0, "The path could not be empty");
+      assert2(path[0] === "/" || path[0] === "*", "The first character of a path should be `/` or `*`");
+      assert2(typeof handler === "function", "Handler should be a function");
       const optionalParamMatch = path.match(OPTIONAL_PARAM_REGEXP);
       if (optionalParamMatch) {
-        assert(path.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
+        assert2(path.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
         const pathFull = path.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
         const pathOptional = path.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
         this.on(method, pathFull, opts, handler, store);
@@ -95328,15 +95328,15 @@ var require_find_my_way = __commonJS({
       }
       const methods = Array.isArray(method) ? method : [method];
       for (const method2 of methods) {
-        assert(typeof method2 === "string", "Method should be a string");
-        assert(httpMethods.includes(method2), `Method '${method2}' is not an http method.`);
+        assert2(typeof method2 === "string", "Method should be a string");
+        assert2(httpMethods.includes(method2), `Method '${method2}' is not an http method.`);
         this._on(method2, path, opts, handler, store, route);
       }
     };
     Router.prototype._on = function _on(method, path, opts, handler, store) {
       let constraints = {};
       if (opts.constraints !== void 0) {
-        assert(typeof opts.constraints === "object" && opts.constraints !== null, "Constraints should be an object");
+        assert2(typeof opts.constraints === "object" && opts.constraints !== null, "Constraints should be an object");
         if (Object.keys(opts.constraints).length !== 0) {
           constraints = opts.constraints;
         }
@@ -95394,7 +95394,7 @@ var require_find_my_way = __commonJS({
                 const endOfRegexIndex = getClosingParenthensePosition(pattern, j);
                 const regexString = pattern.slice(j, endOfRegexIndex + 1);
                 if (!this.allowUnsafeRegex) {
-                  assert(isRegexSafe(new RegExp(regexString)), `The regex '${regexString}' is not safe!`);
+                  assert2(isRegexSafe(new RegExp(regexString)), `The regex '${regexString}' is not safe!`);
                 }
                 regexps.push(trimRegExpStartAndEnd(regexString));
                 j = endOfRegexIndex + 1;
@@ -95509,7 +95509,7 @@ var require_find_my_way = __commonJS({
                 const endOfRegexIndex = getClosingParenthensePosition(pattern, j);
                 const regexString = pattern.slice(j, endOfRegexIndex + 1);
                 if (!this.allowUnsafeRegex) {
-                  assert(isRegexSafe(new RegExp(regexString)), `The regex '${regexString}' is not safe!`);
+                  assert2(isRegexSafe(new RegExp(regexString)), `The regex '${regexString}' is not safe!`);
                 }
                 regexps.push(trimRegExpStartAndEnd(regexString));
                 j = endOfRegexIndex + 1;
@@ -95588,16 +95588,16 @@ var require_find_my_way = __commonJS({
       this.routes = [];
     };
     Router.prototype.off = function off2(method, path, constraints) {
-      assert(typeof path === "string", "Path should be a string");
-      assert(path.length > 0, "The path could not be empty");
-      assert(path[0] === "/" || path[0] === "*", "The first character of a path should be `/` or `*`");
-      assert(
+      assert2(typeof path === "string", "Path should be a string");
+      assert2(path.length > 0, "The path could not be empty");
+      assert2(path[0] === "/" || path[0] === "*", "The first character of a path should be `/` or `*`");
+      assert2(
         typeof constraints === "undefined" || typeof constraints === "object" && !Array.isArray(constraints) && constraints !== null,
         "Constraints should be an object or undefined."
       );
       const optionalParamMatch = path.match(OPTIONAL_PARAM_REGEXP);
       if (optionalParamMatch) {
-        assert(path.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
+        assert2(path.length === optionalParamMatch.index + optionalParamMatch[0].length, "Optional Parameter needs to be the last parameter of the path");
         const pathFull = path.replace(OPTIONAL_PARAM_REGEXP, "$1$2");
         const pathOptional = path.replace(OPTIONAL_PARAM_REGEXP, "$2") || "/";
         this.off(method, pathFull, constraints);
@@ -95616,8 +95616,8 @@ var require_find_my_way = __commonJS({
       }
     };
     Router.prototype._off = function _off(method, path, constraints) {
-      assert(typeof method === "string", "Method should be a string");
-      assert(httpMethods.includes(method), `Method '${method}' is not an http method.`);
+      assert2(typeof method === "string", "Method should be a string");
+      assert2(httpMethods.includes(method), `Method '${method}' is not an http method.`);
       function matcherWithoutConstraints(route) {
         return method !== route.method || path !== route.path;
       }
@@ -97077,13 +97077,13 @@ var require_process_warning2 = __commonJS({
 var require_parse_url = __commonJS({
   "node_modules/light-my-request/lib/parse-url.js"(exports, module) {
     "use strict";
-    var { URL: URL2 } = __require("node:url");
+    var { URL: URL4 } = __require("node:url");
     var BASE_URL = "http://localhost";
     module.exports = function parseURL(url, query) {
       if ((typeof url === "string" || Object.prototype.toString.call(url) === "[object String]") && url.startsWith("//")) {
         url = BASE_URL + url;
       }
-      const result = typeof url === "object" ? Object.assign(new URL2(BASE_URL), url) : new URL2(url, BASE_URL);
+      const result = typeof url === "object" ? Object.assign(new URL4(BASE_URL), url) : new URL4(url, BASE_URL);
       if (typeof query === "string") {
         query = new URLSearchParams(query);
         for (const key2 of query.keys()) {
@@ -97173,7 +97173,7 @@ var require_request2 = __commonJS({
     var { Readable, addAbortSignal } = __require("node:stream");
     var util2 = __require("node:util");
     var cookie = require_dist5();
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var { createDeprecation } = require_process_warning2();
     var parseURL = require_parse_url();
     var { isFormDataLike, formDataToStream } = require_form_data();
@@ -97228,7 +97228,7 @@ var require_request2 = __commonJS({
           continue;
         }
         const value2 = headers[field3];
-        assert(value2 !== void 0, 'invalid value "undefined" for header ' + field3);
+        assert2(value2 !== void 0, 'invalid value "undefined" for header ' + field3);
         this.headers[fieldLowerCase] = "" + value2;
       }
       if ("user-agent" in this.headers === false) {
@@ -97544,12 +97544,12 @@ var require_set_cookie = __commonJS({
 var require_response = __commonJS({
   "node_modules/light-my-request/lib/response.js"(exports, module) {
     "use strict";
-    var http = __require("node:http");
+    var http2 = __require("node:http");
     var { Writable, Readable, addAbortSignal } = __require("node:stream");
     var util2 = __require("node:util");
     var setCookie = require_set_cookie();
     function Response(req2, onEnd, reject) {
-      http.ServerResponse.call(this, req2);
+      http2.ServerResponse.call(this, req2);
       if (req2._lightMyRequest?.payloadAsStream) {
         const read = this.emit.bind(this, "drain");
         this._lightMyRequest = { headers: null, trailers: {}, stream: new Readable({ read }) };
@@ -97614,7 +97614,7 @@ var require_response = __commonJS({
       this.once("error", onEndFailure);
       this.once("close", onEndFailure);
     }
-    util2.inherits(Response, http.ServerResponse);
+    util2.inherits(Response, http2.ServerResponse);
     Response.prototype.setTimeout = function(msecs, callback) {
       this.timeoutHandle = setTimeout(() => {
         this.emit("timeout");
@@ -97623,7 +97623,7 @@ var require_response = __commonJS({
       return this;
     };
     Response.prototype.writeHead = function() {
-      const result = http.ServerResponse.prototype.writeHead.apply(this, arguments);
+      const result = http2.ServerResponse.prototype.writeHead.apply(this, arguments);
       copyHeaders(this);
       if (this._lightMyRequest.stream) {
         this._lightMyRequest.onEndSuccess(generatePayload(this));
@@ -97634,7 +97634,7 @@ var require_response = __commonJS({
       if (this.timeoutHandle) {
         clearTimeout(this.timeoutHandle);
       }
-      http.ServerResponse.prototype.write.call(this, data5, encoding, callback);
+      http2.ServerResponse.prototype.write.call(this, data5, encoding, callback);
       if (this._lightMyRequest.stream) {
         return this._lightMyRequest.stream.push(Buffer.from(data5, encoding));
       } else {
@@ -97646,7 +97646,7 @@ var require_response = __commonJS({
       if (data5) {
         this.write(data5, encoding);
       }
-      http.ServerResponse.prototype.end.call(this, callback);
+      http2.ServerResponse.prototype.end.call(this, callback);
       this.emit("finish");
       this.destroy();
     };
@@ -98567,7 +98567,7 @@ var require_config_validator2 = __commonJS({
 var require_light_my_request = __commonJS({
   "node_modules/light-my-request/index.js"(exports, module) {
     "use strict";
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var Request = require_request2();
     var Response = require_response();
     var errorMessage = "The dispatch function has already been invoked";
@@ -98609,7 +98609,7 @@ var require_light_my_request = __commonJS({
     function doInject(dispatchFunc, options, callback) {
       options = typeof options === "string" ? { url: options } : options;
       if (options.validate !== false) {
-        assert(typeof dispatchFunc === "function", "dispatchFunc should be a function");
+        assert2(typeof dispatchFunc === "function", "dispatchFunc should be a function");
         const isOptionValid = optsValidator(options);
         if (!isOptionValid) {
           throw new Error(optsValidator.errors.map((e9) => e9.message));
@@ -98727,7 +98727,7 @@ var require_fastify = __commonJS({
     "use strict";
     var VERSION = "5.12.7";
     var Avvio = require_avvio();
-    var http = __require("node:http");
+    var http2 = __require("node:http");
     var diagnostics = __require("node:diagnostics_channel");
     var lightMyRequest;
     var {
@@ -99414,7 +99414,7 @@ var require_fastify = __commonJS({
         return this;
       }
       function addHttpMethod(method, { hasBody = false, overrideExisting = false } = {}) {
-        if (typeof method !== "string" || http.METHODS.indexOf(method) === -1) {
+        if (typeof method !== "string" || http2.METHODS.indexOf(method) === -1) {
           throw new FST_ERR_ROUTE_METHOD_INVALID();
         }
         const alreadyExists = this[kSupportedHTTPMethods].bodyless.has(method) || this[kSupportedHTTPMethods].bodywith.has(method);
@@ -99517,17 +99517,17 @@ var require_fastify = __commonJS({
       let body, errorCode, errorStatus, errorLabel;
       if (err4.code === "ERR_HTTP_REQUEST_TIMEOUT") {
         errorCode = "408";
-        errorStatus = http.STATUS_CODES[errorCode];
+        errorStatus = http2.STATUS_CODES[errorCode];
         body = `{"error":"${errorStatus}","message":"Client Timeout","statusCode":408}`;
         errorLabel = "timeout";
       } else if (err4.code === "HPE_HEADER_OVERFLOW") {
         errorCode = "431";
-        errorStatus = http.STATUS_CODES[errorCode];
+        errorStatus = http2.STATUS_CODES[errorCode];
         body = `{"error":"${errorStatus}","message":"Exceeded maximum allowed HTTP header size","statusCode":431}`;
         errorLabel = "header_overflow";
       } else {
         errorCode = "400";
-        errorStatus = http.STATUS_CODES[errorCode];
+        errorStatus = http2.STATUS_CODES[errorCode];
         body = `{"error":"${errorStatus}","message":"Client Error","statusCode":400}`;
         errorLabel = "error";
       }
@@ -100549,7 +100549,7 @@ var require_bn = __commonJS({
   "node_modules/bn.js/lib/bn.js"(exports, module) {
     (function(module2, exports2) {
       "use strict";
-      function assert(val, msg) {
+      function assert2(val, msg) {
         if (!val) throw new Error(msg || "Assertion failed");
       }
       function inherits(ctor, superCtor) {
@@ -100616,7 +100616,7 @@ var require_bn = __commonJS({
         if (base === "hex") {
           base = 16;
         }
-        assert(base === (base | 0) && base >= 2 && base <= 36);
+        assert2(base === (base | 0) && base >= 2 && base <= 36);
         number2 = number2.toString().replace(/\s+/g, "");
         var start = 0;
         if (number2[0] === "-") {
@@ -100649,7 +100649,7 @@ var require_bn = __commonJS({
           ];
           this.length = 2;
         } else {
-          assert(number2 < 9007199254740992);
+          assert2(number2 < 9007199254740992);
           this.words = [
             number2 & 67108863,
             number2 / 67108864 & 67108863,
@@ -100661,7 +100661,7 @@ var require_bn = __commonJS({
         this._initArray(this.toArray(), base, endian);
       };
       BN.prototype._initArray = function _initArray(number2, base, endian) {
-        assert(typeof number2.length === "number");
+        assert2(typeof number2.length === "number");
         if (number2.length <= 0) {
           this.words = [0];
           this.length = 1;
@@ -101006,7 +101006,7 @@ var require_bn = __commonJS({
           }
           return out;
         }
-        assert(false, "Base should be between 2 and 36");
+        assert2(false, "Base should be between 2 and 36");
       };
       BN.prototype.toNumber = function toNumber() {
         var ret = this.words[0];
@@ -101015,7 +101015,7 @@ var require_bn = __commonJS({
         } else if (this.length === 3 && this.words[2] === 1) {
           ret += 4503599627370496 + this.words[1] * 67108864;
         } else if (this.length > 2) {
-          assert(false, "Number can only safely store up to 53 bits");
+          assert2(false, "Number can only safely store up to 53 bits");
         }
         return this.negative !== 0 ? -ret : ret;
       };
@@ -101023,7 +101023,7 @@ var require_bn = __commonJS({
         return this.toString(16);
       };
       BN.prototype.toBuffer = function toBuffer(endian, length) {
-        assert(typeof Buffer2 !== "undefined");
+        assert2(typeof Buffer2 !== "undefined");
         return this.toArrayLike(Buffer2, endian, length);
       };
       BN.prototype.toArray = function toArray(endian, length) {
@@ -101032,8 +101032,8 @@ var require_bn = __commonJS({
       BN.prototype.toArrayLike = function toArrayLike(ArrayType, endian, length) {
         var byteLength = this.byteLength();
         var reqLength = length || Math.max(1, byteLength);
-        assert(byteLength <= reqLength, "byte array longer than desired length");
-        assert(reqLength > 0, "Requested array length <= 0");
+        assert2(byteLength <= reqLength, "byte array longer than desired length");
+        assert2(reqLength > 0, "Requested array length <= 0");
         this.strip();
         var littleEndian = endian === "le";
         var res = new ArrayType(reqLength);
@@ -101173,7 +101173,7 @@ var require_bn = __commonJS({
         return this.strip();
       };
       BN.prototype.ior = function ior(num13) {
-        assert((this.negative | num13.negative) === 0);
+        assert2((this.negative | num13.negative) === 0);
         return this.iuor(num13);
       };
       BN.prototype.or = function or(num13) {
@@ -101198,7 +101198,7 @@ var require_bn = __commonJS({
         return this.strip();
       };
       BN.prototype.iand = function iand(num13) {
-        assert((this.negative | num13.negative) === 0);
+        assert2((this.negative | num13.negative) === 0);
         return this.iuand(num13);
       };
       BN.prototype.and = function and(num13) {
@@ -101231,7 +101231,7 @@ var require_bn = __commonJS({
         return this.strip();
       };
       BN.prototype.ixor = function ixor(num13) {
-        assert((this.negative | num13.negative) === 0);
+        assert2((this.negative | num13.negative) === 0);
         return this.iuxor(num13);
       };
       BN.prototype.xor = function xor(num13) {
@@ -101243,7 +101243,7 @@ var require_bn = __commonJS({
         return num13.clone().iuxor(this);
       };
       BN.prototype.inotn = function inotn(width) {
-        assert(typeof width === "number" && width >= 0);
+        assert2(typeof width === "number" && width >= 0);
         var bytesNeeded = Math.ceil(width / 26) | 0;
         var bitsLeft = width % 26;
         this._expand(bytesNeeded);
@@ -101266,7 +101266,7 @@ var require_bn = __commonJS({
         return this.clone().inotn(width);
       };
       BN.prototype.setn = function setn(bit, val) {
-        assert(typeof bit === "number" && bit >= 0);
+        assert2(typeof bit === "number" && bit >= 0);
         var off2 = bit / 26 | 0;
         var wbit = bit % 26;
         this._expand(off2 + 1);
@@ -102130,8 +102130,8 @@ var require_bn = __commonJS({
         for (i = 2 * len; i < N; ++i) {
           rws[i] = 0;
         }
-        assert(carry === 0);
-        assert((carry & ~8191) === 0);
+        assert2(carry === 0);
+        assert2((carry & ~8191) === 0);
       };
       FFTM.prototype.stub = function stub(N) {
         var ph = new Array(N);
@@ -102183,8 +102183,8 @@ var require_bn = __commonJS({
         return this.clone().mulTo(num13, this);
       };
       BN.prototype.imuln = function imuln(num13) {
-        assert(typeof num13 === "number");
-        assert(num13 < 67108864);
+        assert2(typeof num13 === "number");
+        assert2(num13 < 67108864);
         var carry = 0;
         for (var i = 0; i < this.length; i++) {
           var w = (this.words[i] | 0) * num13;
@@ -102229,7 +102229,7 @@ var require_bn = __commonJS({
         return res;
       };
       BN.prototype.iushln = function iushln(bits) {
-        assert(typeof bits === "number" && bits >= 0);
+        assert2(typeof bits === "number" && bits >= 0);
         var r = bits % 26;
         var s = (bits - r) / 26;
         var carryMask = 67108863 >>> 26 - r << 26 - r;
@@ -102259,11 +102259,11 @@ var require_bn = __commonJS({
         return this.strip();
       };
       BN.prototype.ishln = function ishln(bits) {
-        assert(this.negative === 0);
+        assert2(this.negative === 0);
         return this.iushln(bits);
       };
       BN.prototype.iushrn = function iushrn(bits, hint, extended) {
-        assert(typeof bits === "number" && bits >= 0);
+        assert2(typeof bits === "number" && bits >= 0);
         var h;
         if (hint) {
           h = (hint - hint % 26) / 26;
@@ -102308,7 +102308,7 @@ var require_bn = __commonJS({
         return this.strip();
       };
       BN.prototype.ishrn = function ishrn(bits, hint, extended) {
-        assert(this.negative === 0);
+        assert2(this.negative === 0);
         return this.iushrn(bits, hint, extended);
       };
       BN.prototype.shln = function shln(bits) {
@@ -102324,7 +102324,7 @@ var require_bn = __commonJS({
         return this.clone().iushrn(bits);
       };
       BN.prototype.testn = function testn(bit) {
-        assert(typeof bit === "number" && bit >= 0);
+        assert2(typeof bit === "number" && bit >= 0);
         var r = bit % 26;
         var s = (bit - r) / 26;
         var q = 1 << r;
@@ -102333,10 +102333,10 @@ var require_bn = __commonJS({
         return !!(w & q);
       };
       BN.prototype.imaskn = function imaskn(bits) {
-        assert(typeof bits === "number" && bits >= 0);
+        assert2(typeof bits === "number" && bits >= 0);
         var r = bits % 26;
         var s = (bits - r) / 26;
-        assert(this.negative === 0, "imaskn works only with positive numbers");
+        assert2(this.negative === 0, "imaskn works only with positive numbers");
         if (this.length <= s) {
           return this;
         }
@@ -102358,8 +102358,8 @@ var require_bn = __commonJS({
         return this.clone().imaskn(bits);
       };
       BN.prototype.iaddn = function iaddn(num13) {
-        assert(typeof num13 === "number");
-        assert(num13 < 67108864);
+        assert2(typeof num13 === "number");
+        assert2(num13 < 67108864);
         if (num13 < 0) return this.isubn(-num13);
         if (this.negative !== 0) {
           if (this.length === 1 && (this.words[0] | 0) < num13) {
@@ -102388,8 +102388,8 @@ var require_bn = __commonJS({
         return this;
       };
       BN.prototype.isubn = function isubn(num13) {
-        assert(typeof num13 === "number");
-        assert(num13 < 67108864);
+        assert2(typeof num13 === "number");
+        assert2(num13 < 67108864);
         if (num13 < 0) return this.iaddn(-num13);
         if (this.negative !== 0) {
           this.negative = 0;
@@ -102441,7 +102441,7 @@ var require_bn = __commonJS({
           this.words[i + shift] = w & 67108863;
         }
         if (carry === 0) return this.strip();
-        assert(carry === -1);
+        assert2(carry === -1);
         carry = 0;
         for (i = 0; i < this.length; i++) {
           w = -(this.words[i] | 0) + carry;
@@ -102509,7 +102509,7 @@ var require_bn = __commonJS({
         };
       };
       BN.prototype.divmod = function divmod(num13, mode, positive3) {
-        assert(!num13.isZero());
+        assert2(!num13.isZero());
         if (this.isZero()) {
           return {
             div: new BN(0),
@@ -102604,7 +102604,7 @@ var require_bn = __commonJS({
         return dm.div.iadd(up);
       };
       BN.prototype.modn = function modn(num13) {
-        assert(num13 <= 67108863);
+        assert2(num13 <= 67108863);
         var p = (1 << 26) % num13;
         var acc = 0;
         for (var i = this.length - 1; i >= 0; i--) {
@@ -102613,7 +102613,7 @@ var require_bn = __commonJS({
         return acc;
       };
       BN.prototype.idivn = function idivn(num13) {
-        assert(num13 <= 67108863);
+        assert2(num13 <= 67108863);
         var carry = 0;
         for (var i = this.length - 1; i >= 0; i--) {
           var w = (this.words[i] | 0) + carry * 67108864;
@@ -102626,8 +102626,8 @@ var require_bn = __commonJS({
         return this.clone().idivn(num13);
       };
       BN.prototype.egcd = function egcd(p) {
-        assert(p.negative === 0);
-        assert(!p.isZero());
+        assert2(p.negative === 0);
+        assert2(!p.isZero());
         var x = this;
         var y = p.clone();
         if (x.negative !== 0) {
@@ -102689,8 +102689,8 @@ var require_bn = __commonJS({
         };
       };
       BN.prototype._invmp = function _invmp(p) {
-        assert(p.negative === 0);
-        assert(!p.isZero());
+        assert2(p.negative === 0);
+        assert2(!p.isZero());
         var a = this;
         var b = p.clone();
         if (a.negative !== 0) {
@@ -102784,7 +102784,7 @@ var require_bn = __commonJS({
         return this.words[0] & num13;
       };
       BN.prototype.bincn = function bincn(bit) {
-        assert(typeof bit === "number");
+        assert2(typeof bit === "number");
         var r = bit % 26;
         var s = (bit - r) / 26;
         var q = 1 << r;
@@ -102822,7 +102822,7 @@ var require_bn = __commonJS({
           if (negative) {
             num13 = -num13;
           }
-          assert(num13 <= 67108863, "Number is too big");
+          assert2(num13 <= 67108863, "Number is too big");
           var w = this.words[0] | 0;
           res = w === num13 ? 0 : w < num13 ? -1 : 1;
         }
@@ -102887,12 +102887,12 @@ var require_bn = __commonJS({
         return new Red(num13);
       };
       BN.prototype.toRed = function toRed(ctx) {
-        assert(!this.red, "Already a number in reduction context");
-        assert(this.negative === 0, "red works only with positives");
+        assert2(!this.red, "Already a number in reduction context");
+        assert2(this.negative === 0, "red works only with positives");
         return ctx.convertTo(this)._forceRed(ctx);
       };
       BN.prototype.fromRed = function fromRed() {
-        assert(this.red, "fromRed works only with numbers in reduction context");
+        assert2(this.red, "fromRed works only with numbers in reduction context");
         return this.red.convertFrom(this);
       };
       BN.prototype._forceRed = function _forceRed(ctx) {
@@ -102900,66 +102900,66 @@ var require_bn = __commonJS({
         return this;
       };
       BN.prototype.forceRed = function forceRed(ctx) {
-        assert(!this.red, "Already a number in reduction context");
+        assert2(!this.red, "Already a number in reduction context");
         return this._forceRed(ctx);
       };
       BN.prototype.redAdd = function redAdd(num13) {
-        assert(this.red, "redAdd works only with red numbers");
+        assert2(this.red, "redAdd works only with red numbers");
         return this.red.add(this, num13);
       };
       BN.prototype.redIAdd = function redIAdd(num13) {
-        assert(this.red, "redIAdd works only with red numbers");
+        assert2(this.red, "redIAdd works only with red numbers");
         return this.red.iadd(this, num13);
       };
       BN.prototype.redSub = function redSub(num13) {
-        assert(this.red, "redSub works only with red numbers");
+        assert2(this.red, "redSub works only with red numbers");
         return this.red.sub(this, num13);
       };
       BN.prototype.redISub = function redISub(num13) {
-        assert(this.red, "redISub works only with red numbers");
+        assert2(this.red, "redISub works only with red numbers");
         return this.red.isub(this, num13);
       };
       BN.prototype.redShl = function redShl(num13) {
-        assert(this.red, "redShl works only with red numbers");
+        assert2(this.red, "redShl works only with red numbers");
         return this.red.shl(this, num13);
       };
       BN.prototype.redMul = function redMul(num13) {
-        assert(this.red, "redMul works only with red numbers");
+        assert2(this.red, "redMul works only with red numbers");
         this.red._verify2(this, num13);
         return this.red.mul(this, num13);
       };
       BN.prototype.redIMul = function redIMul(num13) {
-        assert(this.red, "redMul works only with red numbers");
+        assert2(this.red, "redMul works only with red numbers");
         this.red._verify2(this, num13);
         return this.red.imul(this, num13);
       };
       BN.prototype.redSqr = function redSqr() {
-        assert(this.red, "redSqr works only with red numbers");
+        assert2(this.red, "redSqr works only with red numbers");
         this.red._verify1(this);
         return this.red.sqr(this);
       };
       BN.prototype.redISqr = function redISqr() {
-        assert(this.red, "redISqr works only with red numbers");
+        assert2(this.red, "redISqr works only with red numbers");
         this.red._verify1(this);
         return this.red.isqr(this);
       };
       BN.prototype.redSqrt = function redSqrt() {
-        assert(this.red, "redSqrt works only with red numbers");
+        assert2(this.red, "redSqrt works only with red numbers");
         this.red._verify1(this);
         return this.red.sqrt(this);
       };
       BN.prototype.redInvm = function redInvm() {
-        assert(this.red, "redInvm works only with red numbers");
+        assert2(this.red, "redInvm works only with red numbers");
         this.red._verify1(this);
         return this.red.invm(this);
       };
       BN.prototype.redNeg = function redNeg() {
-        assert(this.red, "redNeg works only with red numbers");
+        assert2(this.red, "redNeg works only with red numbers");
         this.red._verify1(this);
         return this.red.neg(this);
       };
       BN.prototype.redPow = function redPow(num13) {
-        assert(this.red && !num13.red, "redPow(normalNum)");
+        assert2(this.red && !num13.red, "redPow(normalNum)");
         this.red._verify1(this);
         return this.red.pow(this, num13);
       };
@@ -103126,18 +103126,18 @@ var require_bn = __commonJS({
           this.m = prime.p;
           this.prime = prime;
         } else {
-          assert(m.gtn(1), "modulus must be greater than 1");
+          assert2(m.gtn(1), "modulus must be greater than 1");
           this.m = m;
           this.prime = null;
         }
       }
       Red.prototype._verify1 = function _verify1(a) {
-        assert(a.negative === 0, "red works only with positives");
-        assert(a.red, "red works only with red numbers");
+        assert2(a.negative === 0, "red works only with positives");
+        assert2(a.red, "red works only with red numbers");
       };
       Red.prototype._verify2 = function _verify2(a, b) {
-        assert((a.negative | b.negative) === 0, "red works only with positives");
-        assert(
+        assert2((a.negative | b.negative) === 0, "red works only with positives");
+        assert2(
           a.red && a.red === b.red,
           "red works only with red numbers"
         );
@@ -103205,7 +103205,7 @@ var require_bn = __commonJS({
       Red.prototype.sqrt = function sqrt(a) {
         if (a.isZero()) return a.clone();
         var mod3 = this.m.andln(3);
-        assert(mod3 % 2 === 1);
+        assert2(mod3 % 2 === 1);
         if (mod3 === 3) {
           var pow = this.m.add(new BN(1)).iushrn(2);
           return this.pow(a, pow);
@@ -103216,7 +103216,7 @@ var require_bn = __commonJS({
           s++;
           q.iushrn(1);
         }
-        assert(!q.isZero());
+        assert2(!q.isZero());
         var one = new BN(1).toRed(this);
         var nOne = one.redNeg();
         var lpow = this.m.subn(1).iushrn(1);
@@ -103234,7 +103234,7 @@ var require_bn = __commonJS({
           for (var i = 0; tmp.cmp(one) !== 0; i++) {
             tmp = tmp.redSqr();
           }
-          assert(i < m);
+          assert2(i < m);
           var b = this.pow(c, new BN(1).iushln(m - i - 1));
           r = r.redMul(b);
           c = b.redSqr();
@@ -103631,12 +103631,12 @@ var require_buffer = __commonJS({
 // node_modules/minimalistic-assert/index.js
 var require_minimalistic_assert = __commonJS({
   "node_modules/minimalistic-assert/index.js"(exports, module) {
-    module.exports = assert;
-    function assert(val, msg) {
+    module.exports = assert2;
+    function assert2(val, msg) {
       if (!val)
         throw new Error(msg || "Assertion failed");
     }
-    assert.equal = function assertEqual(l, r, msg) {
+    assert2.equal = function assertEqual(l, r, msg) {
       if (l != r)
         throw new Error(msg || "Assertion failed: " + l + " != " + r);
     };
@@ -103650,7 +103650,7 @@ var require_node2 = __commonJS({
     var Reporter = require_reporter().Reporter;
     var EncoderBuffer = require_buffer().EncoderBuffer;
     var DecoderBuffer = require_buffer().DecoderBuffer;
-    var assert = require_minimalistic_assert();
+    var assert2 = require_minimalistic_assert();
     var tags = [
       "seq",
       "seqof",
@@ -103778,12 +103778,12 @@ var require_node2 = __commonJS({
     };
     Node.prototype._init = function init(body) {
       const state = this._baseState;
-      assert(state.parent === null);
+      assert2(state.parent === null);
       body.call(this);
       state.children = state.children.filter(function(child) {
         return child._baseState.parent === this;
       }, this);
-      assert.equal(state.children.length, 1, "Root node can have only one child");
+      assert2.equal(state.children.length, 1, "Root node can have only one child");
     };
     Node.prototype._useArgs = function useArgs(args) {
       const state = this._baseState;
@@ -103794,14 +103794,14 @@ var require_node2 = __commonJS({
         return !(arg instanceof this.constructor);
       }, this);
       if (children.length !== 0) {
-        assert(state.children === null);
+        assert2(state.children === null);
         state.children = children;
         children.forEach(function(child) {
           child._baseState.parent = this;
         }, this);
       }
       if (args.length !== 0) {
-        assert(state.args === null);
+        assert2(state.args === null);
         state.args = args;
         state.reverseArgs = args.map(function(arg) {
           if (typeof arg !== "object" || arg.constructor !== Object)
@@ -103827,16 +103827,16 @@ var require_node2 = __commonJS({
       Node.prototype[tag] = function _tagMethod() {
         const state = this._baseState;
         const args = Array.prototype.slice.call(arguments);
-        assert(state.tag === null);
+        assert2(state.tag === null);
         state.tag = tag;
         this._useArgs(args);
         return this;
       };
     });
     Node.prototype.use = function use(item2) {
-      assert(item2);
+      assert2(item2);
       const state = this._baseState;
-      assert(state.use === null);
+      assert2(state.use === null);
       state.use = item2;
       return this;
     };
@@ -103847,20 +103847,20 @@ var require_node2 = __commonJS({
     };
     Node.prototype.def = function def(val) {
       const state = this._baseState;
-      assert(state["default"] === null);
+      assert2(state["default"] === null);
       state["default"] = val;
       state.optional = true;
       return this;
     };
     Node.prototype.explicit = function explicit(num13) {
       const state = this._baseState;
-      assert(state.explicit === null && state.implicit === null);
+      assert2(state.explicit === null && state.implicit === null);
       state.explicit = num13;
       return this;
     };
     Node.prototype.implicit = function implicit(num13) {
       const state = this._baseState;
-      assert(state.explicit === null && state.implicit === null);
+      assert2(state.explicit === null && state.implicit === null);
       state.implicit = num13;
       return this;
     };
@@ -103874,7 +103874,7 @@ var require_node2 = __commonJS({
     };
     Node.prototype.key = function key2(newKey) {
       const state = this._baseState;
-      assert(state.key === null);
+      assert2(state.key === null);
       state.key = newKey;
       return this;
     };
@@ -103885,7 +103885,7 @@ var require_node2 = __commonJS({
     };
     Node.prototype.choice = function choice(obj) {
       const state = this._baseState;
-      assert(state.choice === null);
+      assert2(state.choice === null);
       state.choice = obj;
       this._useArgs(Object.keys(obj).map(function(key2) {
         return obj[key2];
@@ -103894,7 +103894,7 @@ var require_node2 = __commonJS({
     };
     Node.prototype.contains = function contains(item2) {
       const state = this._baseState;
-      assert(state.use === null);
+      assert2(state.use === null);
       state.contains = item2;
       return this;
     };
@@ -104021,7 +104021,7 @@ var require_node2 = __commonJS({
     Node.prototype._getUse = function _getUse(entity, obj) {
       const state = this._baseState;
       state.useDecoder = this._use(entity, obj);
-      assert(state.useDecoder._baseState.parent === null);
+      assert2(state.useDecoder._baseState.parent === null);
       state.useDecoder = state.useDecoder._baseState.children[0];
       if (state.implicit !== state.useDecoder._baseState.implicit) {
         state.useDecoder = state.useDecoder.clone();
@@ -104141,7 +104141,7 @@ var require_node2 = __commonJS({
       const state = this._baseState;
       const node = state.choice[data5.type];
       if (!node) {
-        assert(
+        assert2(
           false,
           data5.type + " not found in " + JSON.stringify(Object.keys(state.choice))
         );
@@ -104911,13 +104911,13 @@ var require_constants3 = __commonJS({
 var require_asn1 = __commonJS({
   "node_modules/asn1.js/lib/asn1.js"(exports) {
     "use strict";
-    var asn1 = exports;
-    asn1.bignum = require_bn();
-    asn1.define = require_api().define;
-    asn1.base = require_base();
-    asn1.constants = require_constants3();
-    asn1.decoders = require_decoders();
-    asn1.encoders = require_encoders();
+    var asn12 = exports;
+    asn12.bignum = require_bn();
+    asn12.define = require_api().define;
+    asn12.base = require_base();
+    asn12.constants = require_constants3();
+    asn12.decoders = require_decoders();
+    asn12.encoders = require_encoders();
   }
 });
 
@@ -106940,7 +106940,7 @@ var require_jwt = __commonJS({
     "use strict";
     var fp = require_fastify_plugin();
     var { createSigner, createDecoder, createVerifier, TokenError } = require_src();
-    var assert = __require("node:assert");
+    var assert2 = __require("node:assert");
     var steed = require_steed();
     var { parse: parse4 } = require_dist6();
     var createError = require_error();
@@ -107022,11 +107022,11 @@ var require_jwt = __commonJS({
       return hasNestedOptions;
     }
     function validateOptions(options) {
-      assert(options.secret, "missing secret");
-      assert(!options.options, "options prefix is deprecated");
-      assert(!options.jwtVerify || isString(options.jwtVerify), "Invalid options.jwtVerify");
-      assert(!options.jwtDecode || isString(options.jwtDecode), "Invalid options.jwtDecode");
-      assert(!options.jwtSign || isString(options.jwtSign), "Invalid options.jwtSign");
+      assert2(options.secret, "missing secret");
+      assert2(!options.options, "options prefix is deprecated");
+      assert2(!options.jwtVerify || isString(options.jwtVerify), "Invalid options.jwtVerify");
+      assert2(!options.jwtDecode || isString(options.jwtDecode), "Invalid options.jwtDecode");
+      assert2(!options.jwtSign || isString(options.jwtSign), "Invalid options.jwtSign");
       if (options.sign?.algorithm?.includes("RS") && (typeof options.secret === "string" || options.secret instanceof Buffer)) {
         throw new Error("RSA Signatures set as Algorithm in the options require a private and public key to be set as the secret");
       }
@@ -107166,7 +107166,7 @@ var require_jwt = __commonJS({
         return createVerifier(options2);
       }
       function decode(token2, options2) {
-        assert(token2, "missing token");
+        assert2(token2, "missing token");
         let selectedDecoder = decoder;
         if (options2 && options2 !== decodeOptions && typeof options2 !== "function") {
           selectedDecoder = createDecoder(options2);
@@ -107184,7 +107184,7 @@ var require_jwt = __commonJS({
         }
       }
       function lookupToken(request, options2) {
-        assert(request, "missing request");
+        assert2(request, "missing request");
         options2 = mergeDefinedOptions(verifyOptions, options2);
         let token2;
         const extractToken = options2.extractToken;
@@ -107247,8 +107247,8 @@ var require_jwt = __commonJS({
         return checkAndMergeOptions(options2, verifyOptions, false, callback);
       }
       function sign2(payload, options2, callback) {
-        assert(payload, "missing payload");
-        assert(signer, "unable to sign: secret is configured in verify mode");
+        assert2(payload, "missing payload");
+        assert2(signer, "unable to sign: secret is configured in verify mode");
         let localSigner = signer;
         let localOptions;
         try {
@@ -107269,8 +107269,8 @@ var require_jwt = __commonJS({
         }
       }
       function verify(token2, options2, callback) {
-        assert(token2, "missing token");
-        assert(secretOrPublicKey, "missing secret");
+        assert2(token2, "missing token");
+        assert2(secretOrPublicKey, "missing secret");
         let localVerifier = verifier;
         let localOptions;
         try {
@@ -107291,7 +107291,7 @@ var require_jwt = __commonJS({
         }
       }
       function replySign(payload, options2, next2) {
-        assert(signer, "unable to sign: secret is configured in verify mode");
+        assert2(signer, "unable to sign: secret is configured in verify mode");
         let useLocalSigner = true;
         if (typeof options2 === "function") {
           next2 = options2;
@@ -107559,7 +107559,7 @@ var require_main = __commonJS({
     var fs = __require("fs");
     var path = __require("path");
     var os = __require("os");
-    var crypto = __require("crypto");
+    var crypto2 = __require("crypto");
     var packageJson = require_package3();
     var version = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
@@ -107684,9 +107684,9 @@ var require_main = __commonJS({
       return envPath[0] === "~" ? path.join(os.homedir(), envPath.slice(1)) : envPath;
     }
     function _configVault(options) {
-      const debug = Boolean(options && options.debug);
+      const debug3 = Boolean(options && options.debug);
       const quiet = options && "quiet" in options ? options.quiet : true;
-      if (debug || !quiet) {
+      if (debug3 || !quiet) {
         _log("Loading env from encrypted .env.vault");
       }
       const parsed = DotenvModule._parseVault(options);
@@ -107700,12 +107700,12 @@ var require_main = __commonJS({
     function configDotenv(options) {
       const dotenvPath = path.resolve(process.cwd(), ".env");
       let encoding = "utf8";
-      const debug = Boolean(options && options.debug);
+      const debug3 = Boolean(options && options.debug);
       const quiet = options && "quiet" in options ? options.quiet : true;
       if (options && options.encoding) {
         encoding = options.encoding;
       } else {
-        if (debug) {
+        if (debug3) {
           _debug("No encoding is specified. UTF-8 is used by default");
         }
       }
@@ -107727,7 +107727,7 @@ var require_main = __commonJS({
           const parsed = DotenvModule.parse(fs.readFileSync(path2, { encoding }));
           DotenvModule.populate(parsedAll, parsed, options);
         } catch (e9) {
-          if (debug) {
+          if (debug3) {
             _debug(`Failed to load ${path2} ${e9.message}`);
           }
           lastError = e9;
@@ -107738,7 +107738,7 @@ var require_main = __commonJS({
         processEnv = options.processEnv;
       }
       DotenvModule.populate(processEnv, parsedAll, options);
-      if (debug || !quiet) {
+      if (debug3 || !quiet) {
         const keysCount = Object.keys(parsedAll).length;
         const shortPaths = [];
         for (const filePath of optionPaths) {
@@ -107746,7 +107746,7 @@ var require_main = __commonJS({
             const relative = path.relative(process.cwd(), filePath);
             shortPaths.push(relative);
           } catch (e9) {
-            if (debug) {
+            if (debug3) {
               _debug(`Failed to load ${filePath} ${e9.message}`);
             }
             lastError = e9;
@@ -107778,7 +107778,7 @@ var require_main = __commonJS({
       const authTag = ciphertext.subarray(-16);
       ciphertext = ciphertext.subarray(12, -16);
       try {
-        const aesgcm = crypto.createDecipheriv("aes-256-gcm", key2, nonce2);
+        const aesgcm = crypto2.createDecipheriv("aes-256-gcm", key2, nonce2);
         aesgcm.setAuthTag(authTag);
         return `${aesgcm.update(ciphertext)}${aesgcm.final()}`;
       } catch (error) {
@@ -107799,7 +107799,7 @@ var require_main = __commonJS({
       }
     }
     function populate(processEnv, parsed, options = {}) {
-      const debug = Boolean(options && options.debug);
+      const debug3 = Boolean(options && options.debug);
       const override = Boolean(options && options.override);
       if (typeof parsed !== "object") {
         const err4 = new Error("OBJECT_REQUIRED: Please check the processEnv argument being passed to populate");
@@ -107811,7 +107811,7 @@ var require_main = __commonJS({
           if (override === true) {
             processEnv[key2] = parsed[key2];
           }
-          if (debug) {
+          if (debug3) {
             if (override === true) {
               _debug(`"${key2}" is already defined and WAS overwritten`);
             } else {
@@ -107853,8 +107853,8 @@ var init_qa_profiles = __esm({
     QA_ROLES = ["dueno", "taller", "almacen"];
     QaProfileStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -123223,8 +123223,8 @@ var init_code_request = __esm({
 
 // packages/api/dist/infrastructure/auth/login-codes.js
 import { createHmac as createHmac2, randomBytes as randomBytes8, randomInt, randomUUID as randomUUID32, timingSafeEqual as timingSafeEqual2 } from "node:crypto";
-async function findActiveUserByPhone(digits, connect = openConnection) {
-  const conn = await connect();
+async function findActiveUserByPhone(digits, connect3 = openConnection) {
+  const conn = await connect3();
   try {
     const identity = await rows37(conn, "SELECT w.userId FROM `WhatsAppIdentity` w INNER JOIN `User` u ON u.id = w.userId WHERE w.phone = ? AND u.deletedAt IS NULL LIMIT 1", [digits]);
     const userId = identity[0]?.userId;
@@ -123276,8 +123276,8 @@ https://automantpro.app/cuenta#crear
     DIRECT_LINK_REMINDER = waJoin(waTitle("\u{1F517}", "Ya te enviamos tu acceso directo"), `B\xFAscalo en este chat y toca el enlace: entras ${waBold("sin escribir ning\xFAn c\xF3digo")}. Vale 3 d\xEDas.`, waItalic("Si no lo encuentras, espera unos minutos y vuelve a pedirlo."));
     LoginCodes = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       /**
        * Quien pide un código de ingreso sin tener cuenta recibe por WhatsApp cómo crearla (pedido 08/12/2026).
@@ -123379,8 +123379,8 @@ ${link}` : null);
     LOGIN_LINK_HOURS = 72;
     LoginLinks = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async create(phone, hours2 = 24, createdBy = null) {
         if (!Number.isInteger(hours2) || hours2 < 1 || hours2 > 72)
@@ -123453,9 +123453,9 @@ async function reassignPhone(conn, userId, digits, actorId, via) {
   await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'auth.phone_changed', ?)", [randomUUID33(), `phone-new:${id6}`, userId, JSON.stringify({ message: "AutoMantPro: este es ahora el n\xFAmero de tu cuenta." })]);
   await conn.query("INSERT INTO `AuditLog` (id, eventType, actorUserId, entityType, entityId, `after`, createdAt) VALUES (?, 'account.phone.changed', ?, 'User', ?, ?, UTC_TIMESTAMP(3))", [randomUUID33(), actorId, userId, JSON.stringify({ via, antes: lastDigits(previous), ahora: lastDigits(digits) })]);
 }
-async function sessionStillValid(userId, issuedAtSeconds, connect = openConnection) {
+async function sessionStillValid(userId, issuedAtSeconds, connect3 = openConnection) {
   try {
-    const conn = await connect();
+    const conn = await connect3();
     try {
       const [row2] = await rows38(conn, "SELECT sessionsValidFrom FROM `User` WHERE id = ?", [userId]);
       if (!row2?.sessionsValidFrom)
@@ -123486,8 +123486,8 @@ var init_account_phone_store = __esm({
     OLD_PHONE_NOTICE = "AutoMantPro: el n\xFAmero de tu cuenta se acaba de cambiar. Si no fuiste t\xFA, responde a este mensaje y lo revisamos.";
     AccountPhoneStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(fn) {
         const conn = await this.connect();
@@ -123597,8 +123597,8 @@ var init_registration_store = __esm({
     PAGE_SIZE2 = 25;
     MysqlRegistrationStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -123878,12 +123878,12 @@ async function sendByRelay(relay, mail, request) {
   if (answer !== "ENVIADO")
     throw new Error("SMTP_RELAY_ANSWER");
 }
-async function sendMail(config, mail, connect = secure, request = fetch) {
+async function sendMail(config, mail, connect3 = secure, request = fetch) {
   if (!ADDRESS.test(mail.to))
     throw new Error("SMTP_BAD_ADDRESS");
   if (config.relay)
     return sendByRelay(config.relay, mail, request);
-  const socket = connect(config);
+  const socket = connect3(config);
   let buffer = "";
   let waiting = null;
   let failed = null;
@@ -125666,7 +125666,7 @@ function portadaHtml(input) {
       <li><a class="perfil" href="${acceso("taller")}">${icon("taller")}Talleres</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
       <li><a class="perfil" href="${acceso("almacen")}">${icon("caja")}Almacenes</a></li>
     </ul>`;
-  const beneficios = `<p class="section ganas txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos, con avisos por WhatsApp. Conoce qu\xE9 necesita tu auto, qui\xE9n puede hacerlo y cu\xE1nto cuesta antes de pagar. Todo queda registrado en su historial.</p>
+  const beneficios = `<p class="section ganas txt-comercial">Plan, avisos, talleres y repuestos en un solo lugar.</p>
     <ul class="beneficios">${BENEFICIOS.map((b) => {
     const contenido = `<b>${icon(b.icono)}<span>${escapeHtml(b.titulo)}</span></b><span class="detalle">${escapeHtml(b.texto)}</span>`;
     return links ? `<li class="luz-${b.icono}"><a class="beneficio" href="${acceso(b.perfil)}" rel="noopener" aria-label="Entrar como ${PERFIL_NOMBRE[b.perfil]}">${contenido}<span class="flecha" aria-hidden="true">\u203A</span></a></li>` : `<li class="luz-${b.icono}">${contenido}</li>`;
@@ -125706,7 +125706,7 @@ ${seoHead({
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
     <div class="promesa-bloque">
-      <p class="lead txt-comercial">Tecnolog\xEDa que gestiona el mantenimiento de tu veh\xEDculo: arma el plan de su marca y modelo, guarda cada servicio y te avisa por WhatsApp del pr\xF3ximo, con el taller indicado y el repuesto exacto.</p>
+      <p class="lead txt-comercial">Tecnolog\xEDa que gestiona planes de mantenimiento por modelo, historial de servicios y alertas por WhatsApp, conectada a talleres y almacenes de repuestos.</p>
       <div class="promesa-cta">
         <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
         <span class="cta-nota">Sin tarjeta \xB7 en 1 minuto</span>
@@ -125797,10 +125797,10 @@ var init_page = __esm({
     ];
     PERFIL_NOMBRE = { dueno: "Due\xF1o de veh\xEDculo", taller: "Taller", almacen: "Almac\xE9n de repuestos", flota: "Flotas" };
     BENEFICIOS = [
-      { icono: "alerta", titulo: "Evita fallas", texto: "Te avisamos cu\xE1ndo toca cada mantenimiento, seg\xFAn la marca y el modelo de tu auto, antes de que falle.", perfil: "dueno" },
-      { icono: "ahorro", titulo: "Ahorra", texto: "Conoce un precio de referencia antes de pagar; el precio final lo fija tu taller. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
-      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Registra lo que necesita cada auto de tus clientes, av\xEDsales cu\xE1ndo toca su servicio y mu\xE9strales el trabajo hecho.", perfil: "taller" },
-      { icono: "recursos", titulo: "Recibe pedidos claros", texto: "Talleres y clientes te piden el repuesto exacto, con marca y modelo: menos llamadas y menos errores.", perfil: "almacen" }
+      { icono: "alerta", titulo: "Evita fallas", texto: "Te avisa antes de cada mantenimiento.", perfil: "dueno" },
+      { icono: "ahorro", titulo: "Ahorra", texto: "Ves el precio de referencia antes de pagar.", perfil: "dueno" },
+      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Cada auto de tus clientes con su aviso e historial.", perfil: "taller" },
+      { icono: "recursos", titulo: "Recibe pedidos claros", texto: "Te piden el repuesto exacto, con marca y modelo.", perfil: "almacen" }
     ];
     ICONS = {
       auto: '<path d="M4 15h16M6 15l1.6-5.2A2 2 0 0 1 9.5 8.4h5a2 2 0 0 1 1.9 1.4L18 15M4 15v3h3v-3M17 15v3h3v-3"/><circle cx="8" cy="15" r="1.4"/><circle cx="16" cy="15" r="1.4"/>',
@@ -126679,8 +126679,8 @@ var init_settings_store = __esm({
     MysqlSettingsStore = class {
       connect;
       tableReady = false;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -127010,8 +127010,8 @@ var init_data_store = __esm({
     SELECT_REQUESTS = "SELECT d.*, u.name AS userName FROM `DataRequest` d JOIN `User` u ON u.id = d.userId";
     MysqlDataStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -127376,1280 +127376,6 @@ var init_preferences = __esm({
   }
 });
 
-// node_modules/jws/lib/data-stream.js
-var require_data_stream = __commonJS({
-  "node_modules/jws/lib/data-stream.js"(exports, module) {
-    var Buffer2 = require_safe_buffer().Buffer;
-    var Stream = __require("stream");
-    var util2 = __require("util");
-    function DataStream(data5) {
-      this.buffer = null;
-      this.writable = true;
-      this.readable = true;
-      if (!data5) {
-        this.buffer = Buffer2.alloc(0);
-        return this;
-      }
-      if (typeof data5.pipe === "function") {
-        this.buffer = Buffer2.alloc(0);
-        data5.pipe(this);
-        return this;
-      }
-      if (data5.length || typeof data5 === "object") {
-        this.buffer = data5;
-        this.writable = false;
-        process.nextTick(function() {
-          this.emit("end", data5);
-          this.readable = false;
-          this.emit("close");
-        }.bind(this));
-        return this;
-      }
-      throw new TypeError("Unexpected data type (" + typeof data5 + ")");
-    }
-    util2.inherits(DataStream, Stream);
-    DataStream.prototype.write = function write(data5) {
-      this.buffer = Buffer2.concat([this.buffer, Buffer2.from(data5)]);
-      this.emit("data", data5);
-    };
-    DataStream.prototype.end = function end(data5) {
-      if (data5)
-        this.write(data5);
-      this.emit("end", data5);
-      this.emit("close");
-      this.writable = false;
-      this.readable = false;
-    };
-    module.exports = DataStream;
-  }
-});
-
-// node_modules/buffer-equal-constant-time/index.js
-var require_buffer_equal_constant_time = __commonJS({
-  "node_modules/buffer-equal-constant-time/index.js"(exports, module) {
-    "use strict";
-    var Buffer2 = __require("buffer").Buffer;
-    var SlowBuffer = __require("buffer").SlowBuffer;
-    module.exports = bufferEq;
-    function bufferEq(a, b) {
-      if (!Buffer2.isBuffer(a) || !Buffer2.isBuffer(b)) {
-        return false;
-      }
-      if (a.length !== b.length) {
-        return false;
-      }
-      var c = 0;
-      for (var i = 0; i < a.length; i++) {
-        c |= a[i] ^ b[i];
-      }
-      return c === 0;
-    }
-    bufferEq.install = function() {
-      Buffer2.prototype.equal = SlowBuffer.prototype.equal = function equal(that) {
-        return bufferEq(this, that);
-      };
-    };
-    var origBufEqual = Buffer2.prototype.equal;
-    var origSlowBufEqual = SlowBuffer.prototype.equal;
-    bufferEq.restore = function() {
-      Buffer2.prototype.equal = origBufEqual;
-      SlowBuffer.prototype.equal = origSlowBufEqual;
-    };
-  }
-});
-
-// node_modules/jwa/index.js
-var require_jwa = __commonJS({
-  "node_modules/jwa/index.js"(exports, module) {
-    var Buffer2 = require_safe_buffer().Buffer;
-    var crypto = __require("crypto");
-    var formatEcdsa = require_ecdsa_sig_formatter();
-    var util2 = __require("util");
-    var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
-    var MSG_INVALID_SECRET = "secret must be a string or buffer";
-    var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
-    var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
-    var supportsKeyObjects = typeof crypto.createPublicKey === "function";
-    if (supportsKeyObjects) {
-      MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
-      MSG_INVALID_SECRET += "or a KeyObject";
-    }
-    function checkIsPublicKey(key2) {
-      if (Buffer2.isBuffer(key2)) {
-        return;
-      }
-      if (typeof key2 === "string") {
-        return;
-      }
-      if (!supportsKeyObjects) {
-        throw typeError(MSG_INVALID_VERIFIER_KEY);
-      }
-      if (typeof key2 !== "object") {
-        throw typeError(MSG_INVALID_VERIFIER_KEY);
-      }
-      if (typeof key2.type !== "string") {
-        throw typeError(MSG_INVALID_VERIFIER_KEY);
-      }
-      if (typeof key2.asymmetricKeyType !== "string") {
-        throw typeError(MSG_INVALID_VERIFIER_KEY);
-      }
-      if (typeof key2.export !== "function") {
-        throw typeError(MSG_INVALID_VERIFIER_KEY);
-      }
-    }
-    function checkIsPrivateKey(key2) {
-      if (Buffer2.isBuffer(key2)) {
-        return;
-      }
-      if (typeof key2 === "string") {
-        return;
-      }
-      if (typeof key2 === "object") {
-        return;
-      }
-      throw typeError(MSG_INVALID_SIGNER_KEY);
-    }
-    function checkIsSecretKey(key2) {
-      if (Buffer2.isBuffer(key2)) {
-        return;
-      }
-      if (typeof key2 === "string") {
-        return key2;
-      }
-      if (!supportsKeyObjects) {
-        throw typeError(MSG_INVALID_SECRET);
-      }
-      if (typeof key2 !== "object") {
-        throw typeError(MSG_INVALID_SECRET);
-      }
-      if (key2.type !== "secret") {
-        throw typeError(MSG_INVALID_SECRET);
-      }
-      if (typeof key2.export !== "function") {
-        throw typeError(MSG_INVALID_SECRET);
-      }
-    }
-    function fromBase64(base642) {
-      return base642.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-    }
-    function toBase64(base64url) {
-      base64url = base64url.toString();
-      var padding = 4 - base64url.length % 4;
-      if (padding !== 4) {
-        for (var i = 0; i < padding; ++i) {
-          base64url += "=";
-        }
-      }
-      return base64url.replace(/\-/g, "+").replace(/_/g, "/");
-    }
-    function typeError(template) {
-      var args = [].slice.call(arguments, 1);
-      var errMsg = util2.format.bind(util2, template).apply(null, args);
-      return new TypeError(errMsg);
-    }
-    function bufferOrString(obj) {
-      return Buffer2.isBuffer(obj) || typeof obj === "string";
-    }
-    function normalizeInput(thing) {
-      if (!bufferOrString(thing))
-        thing = JSON.stringify(thing);
-      return thing;
-    }
-    function createHmacSigner(bits) {
-      return function sign2(thing, secret3) {
-        checkIsSecretKey(secret3);
-        thing = normalizeInput(thing);
-        var hmac = crypto.createHmac("sha" + bits, secret3);
-        var sig = (hmac.update(thing), hmac.digest("base64"));
-        return fromBase64(sig);
-      };
-    }
-    var bufferEqual;
-    var timingSafeEqual7 = "timingSafeEqual" in crypto ? function timingSafeEqual8(a, b) {
-      if (a.byteLength !== b.byteLength) {
-        return false;
-      }
-      return crypto.timingSafeEqual(a, b);
-    } : function timingSafeEqual8(a, b) {
-      if (!bufferEqual) {
-        bufferEqual = require_buffer_equal_constant_time();
-      }
-      return bufferEqual(a, b);
-    };
-    function createHmacVerifier(bits) {
-      return function verify(thing, signature, secret3) {
-        var computedSig = createHmacSigner(bits)(thing, secret3);
-        return timingSafeEqual7(Buffer2.from(signature), Buffer2.from(computedSig));
-      };
-    }
-    function createKeySigner(bits) {
-      return function sign2(thing, privateKey) {
-        checkIsPrivateKey(privateKey);
-        thing = normalizeInput(thing);
-        var signer = crypto.createSign("RSA-SHA" + bits);
-        var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
-        return fromBase64(sig);
-      };
-    }
-    function createKeyVerifier(bits) {
-      return function verify(thing, signature, publicKey) {
-        checkIsPublicKey(publicKey);
-        thing = normalizeInput(thing);
-        signature = toBase64(signature);
-        var verifier = crypto.createVerify("RSA-SHA" + bits);
-        verifier.update(thing);
-        return verifier.verify(publicKey, signature, "base64");
-      };
-    }
-    function createPSSKeySigner(bits) {
-      return function sign2(thing, privateKey) {
-        checkIsPrivateKey(privateKey);
-        thing = normalizeInput(thing);
-        var signer = crypto.createSign("RSA-SHA" + bits);
-        var sig = (signer.update(thing), signer.sign({
-          key: privateKey,
-          padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST
-        }, "base64"));
-        return fromBase64(sig);
-      };
-    }
-    function createPSSKeyVerifier(bits) {
-      return function verify(thing, signature, publicKey) {
-        checkIsPublicKey(publicKey);
-        thing = normalizeInput(thing);
-        signature = toBase64(signature);
-        var verifier = crypto.createVerify("RSA-SHA" + bits);
-        verifier.update(thing);
-        return verifier.verify({
-          key: publicKey,
-          padding: crypto.constants.RSA_PKCS1_PSS_PADDING,
-          saltLength: crypto.constants.RSA_PSS_SALTLEN_DIGEST
-        }, signature, "base64");
-      };
-    }
-    function createECDSASigner(bits) {
-      var inner = createKeySigner(bits);
-      return function sign2() {
-        var signature = inner.apply(null, arguments);
-        signature = formatEcdsa.derToJose(signature, "ES" + bits);
-        return signature;
-      };
-    }
-    function createECDSAVerifer(bits) {
-      var inner = createKeyVerifier(bits);
-      return function verify(thing, signature, publicKey) {
-        signature = formatEcdsa.joseToDer(signature, "ES" + bits).toString("base64");
-        var result = inner(thing, signature, publicKey);
-        return result;
-      };
-    }
-    function createNoneSigner() {
-      return function sign2() {
-        return "";
-      };
-    }
-    function createNoneVerifier() {
-      return function verify(thing, signature) {
-        return signature === "";
-      };
-    }
-    module.exports = function jwa(algorithm) {
-      var signerFactories = {
-        hs: createHmacSigner,
-        rs: createKeySigner,
-        ps: createPSSKeySigner,
-        es: createECDSASigner,
-        none: createNoneSigner
-      };
-      var verifierFactories = {
-        hs: createHmacVerifier,
-        rs: createKeyVerifier,
-        ps: createPSSKeyVerifier,
-        es: createECDSAVerifer,
-        none: createNoneVerifier
-      };
-      var match = algorithm.match(/^(RS|PS|ES|HS)(256|384|512)$|^(none)$/);
-      if (!match)
-        throw typeError(MSG_INVALID_ALGORITHM, algorithm);
-      var algo = (match[1] || match[3]).toLowerCase();
-      var bits = match[2];
-      return {
-        sign: signerFactories[algo](bits),
-        verify: verifierFactories[algo](bits)
-      };
-    };
-  }
-});
-
-// node_modules/jws/lib/tostring.js
-var require_tostring = __commonJS({
-  "node_modules/jws/lib/tostring.js"(exports, module) {
-    var Buffer2 = __require("buffer").Buffer;
-    module.exports = function toString3(obj) {
-      if (typeof obj === "string")
-        return obj;
-      if (typeof obj === "number" || Buffer2.isBuffer(obj))
-        return obj.toString();
-      return JSON.stringify(obj);
-    };
-  }
-});
-
-// node_modules/jws/lib/sign-stream.js
-var require_sign_stream = __commonJS({
-  "node_modules/jws/lib/sign-stream.js"(exports, module) {
-    var Buffer2 = require_safe_buffer().Buffer;
-    var DataStream = require_data_stream();
-    var jwa = require_jwa();
-    var Stream = __require("stream");
-    var toString3 = require_tostring();
-    var util2 = __require("util");
-    function base64url(string, encoding) {
-      return Buffer2.from(string, encoding).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
-    }
-    function jwsSecuredInput(header, payload, encoding) {
-      encoding = encoding || "utf8";
-      var encodedHeader = base64url(toString3(header), "binary");
-      var encodedPayload = base64url(toString3(payload), encoding);
-      return util2.format("%s.%s", encodedHeader, encodedPayload);
-    }
-    function jwsSign(opts) {
-      var header = opts.header;
-      var payload = opts.payload;
-      var secretOrKey = opts.secret || opts.privateKey;
-      var encoding = opts.encoding;
-      var algo = jwa(header.alg);
-      var securedInput = jwsSecuredInput(header, payload, encoding);
-      var signature = algo.sign(securedInput, secretOrKey);
-      return util2.format("%s.%s", securedInput, signature);
-    }
-    function SignStream(opts) {
-      var secret3 = opts.secret;
-      secret3 = secret3 == null ? opts.privateKey : secret3;
-      secret3 = secret3 == null ? opts.key : secret3;
-      if (/^hs/i.test(opts.header.alg) === true && secret3 == null) {
-        throw new TypeError("secret must be a string or buffer or a KeyObject");
-      }
-      var secretStream = new DataStream(secret3);
-      this.readable = true;
-      this.header = opts.header;
-      this.encoding = opts.encoding;
-      this.secret = this.privateKey = this.key = secretStream;
-      this.payload = new DataStream(opts.payload);
-      this.secret.once("close", function() {
-        if (!this.payload.writable && this.readable)
-          this.sign();
-      }.bind(this));
-      this.payload.once("close", function() {
-        if (!this.secret.writable && this.readable)
-          this.sign();
-      }.bind(this));
-    }
-    util2.inherits(SignStream, Stream);
-    SignStream.prototype.sign = function sign2() {
-      try {
-        var signature = jwsSign({
-          header: this.header,
-          payload: this.payload.buffer,
-          secret: this.secret.buffer,
-          encoding: this.encoding
-        });
-        this.emit("done", signature);
-        this.emit("data", signature);
-        this.emit("end");
-        this.readable = false;
-        return signature;
-      } catch (e9) {
-        this.readable = false;
-        this.emit("error", e9);
-        this.emit("close");
-      }
-    };
-    SignStream.sign = jwsSign;
-    module.exports = SignStream;
-  }
-});
-
-// node_modules/jws/lib/verify-stream.js
-var require_verify_stream = __commonJS({
-  "node_modules/jws/lib/verify-stream.js"(exports, module) {
-    var Buffer2 = require_safe_buffer().Buffer;
-    var DataStream = require_data_stream();
-    var jwa = require_jwa();
-    var Stream = __require("stream");
-    var toString3 = require_tostring();
-    var util2 = __require("util");
-    var JWS_REGEX = /^[a-zA-Z0-9\-_]+?\.[a-zA-Z0-9\-_]+?\.([a-zA-Z0-9\-_]+)?$/;
-    function isObject(thing) {
-      return Object.prototype.toString.call(thing) === "[object Object]";
-    }
-    function safeJsonParse(thing) {
-      if (isObject(thing))
-        return thing;
-      try {
-        return JSON.parse(thing);
-      } catch (e9) {
-        return void 0;
-      }
-    }
-    function headerFromJWS(jwsSig) {
-      var encodedHeader = jwsSig.split(".", 1)[0];
-      return safeJsonParse(Buffer2.from(encodedHeader, "base64").toString("binary"));
-    }
-    function securedInputFromJWS(jwsSig) {
-      return jwsSig.split(".", 2).join(".");
-    }
-    function signatureFromJWS(jwsSig) {
-      return jwsSig.split(".")[2];
-    }
-    function payloadFromJWS(jwsSig, encoding) {
-      encoding = encoding || "utf8";
-      var payload = jwsSig.split(".")[1];
-      return Buffer2.from(payload, "base64").toString(encoding);
-    }
-    function isValidJws(string) {
-      return JWS_REGEX.test(string) && !!headerFromJWS(string);
-    }
-    function jwsVerify(jwsSig, algorithm, secretOrKey) {
-      if (!algorithm) {
-        var err4 = new Error("Missing algorithm parameter for jws.verify");
-        err4.code = "MISSING_ALGORITHM";
-        throw err4;
-      }
-      jwsSig = toString3(jwsSig);
-      var signature = signatureFromJWS(jwsSig);
-      var securedInput = securedInputFromJWS(jwsSig);
-      var algo = jwa(algorithm);
-      return algo.verify(securedInput, signature, secretOrKey);
-    }
-    function jwsDecode(jwsSig, opts) {
-      opts = opts || {};
-      jwsSig = toString3(jwsSig);
-      if (!isValidJws(jwsSig))
-        return null;
-      var header = headerFromJWS(jwsSig);
-      if (!header)
-        return null;
-      var payload = payloadFromJWS(jwsSig);
-      if (header.typ === "JWT" || opts.json)
-        payload = JSON.parse(payload, opts.encoding);
-      return {
-        header,
-        payload,
-        signature: signatureFromJWS(jwsSig)
-      };
-    }
-    function VerifyStream(opts) {
-      opts = opts || {};
-      var secretOrKey = opts.secret;
-      secretOrKey = secretOrKey == null ? opts.publicKey : secretOrKey;
-      secretOrKey = secretOrKey == null ? opts.key : secretOrKey;
-      if (/^hs/i.test(opts.algorithm) === true && secretOrKey == null) {
-        throw new TypeError("secret must be a string or buffer or a KeyObject");
-      }
-      var secretStream = new DataStream(secretOrKey);
-      this.readable = true;
-      this.algorithm = opts.algorithm;
-      this.encoding = opts.encoding;
-      this.secret = this.publicKey = this.key = secretStream;
-      this.signature = new DataStream(opts.signature);
-      this.secret.once("close", function() {
-        if (!this.signature.writable && this.readable)
-          this.verify();
-      }.bind(this));
-      this.signature.once("close", function() {
-        if (!this.secret.writable && this.readable)
-          this.verify();
-      }.bind(this));
-    }
-    util2.inherits(VerifyStream, Stream);
-    VerifyStream.prototype.verify = function verify() {
-      try {
-        var valid = jwsVerify(this.signature.buffer, this.algorithm, this.key.buffer);
-        var obj = jwsDecode(this.signature.buffer, this.encoding);
-        this.emit("done", valid, obj);
-        this.emit("data", valid);
-        this.emit("end");
-        this.readable = false;
-        return valid;
-      } catch (e9) {
-        this.readable = false;
-        this.emit("error", e9);
-        this.emit("close");
-      }
-    };
-    VerifyStream.decode = jwsDecode;
-    VerifyStream.isValid = isValidJws;
-    VerifyStream.verify = jwsVerify;
-    module.exports = VerifyStream;
-  }
-});
-
-// node_modules/jws/index.js
-var require_jws = __commonJS({
-  "node_modules/jws/index.js"(exports) {
-    var SignStream = require_sign_stream();
-    var VerifyStream = require_verify_stream();
-    var ALGORITHMS = [
-      "HS256",
-      "HS384",
-      "HS512",
-      "RS256",
-      "RS384",
-      "RS512",
-      "PS256",
-      "PS384",
-      "PS512",
-      "ES256",
-      "ES384",
-      "ES512"
-    ];
-    exports.ALGORITHMS = ALGORITHMS;
-    exports.sign = SignStream.sign;
-    exports.verify = VerifyStream.verify;
-    exports.decode = VerifyStream.decode;
-    exports.isValid = VerifyStream.isValid;
-    exports.createSign = function createSign(opts) {
-      return new SignStream(opts);
-    };
-    exports.createVerify = function createVerify(opts) {
-      return new VerifyStream(opts);
-    };
-  }
-});
-
-// node_modules/web-push/src/web-push-constants.js
-var require_web_push_constants = __commonJS({
-  "node_modules/web-push/src/web-push-constants.js"(exports, module) {
-    "use strict";
-    var WebPushConstants = {};
-    WebPushConstants.supportedContentEncodings = {
-      AES_GCM: "aesgcm",
-      AES_128_GCM: "aes128gcm"
-    };
-    WebPushConstants.supportedUrgency = {
-      VERY_LOW: "very-low",
-      LOW: "low",
-      NORMAL: "normal",
-      HIGH: "high"
-    };
-    module.exports = WebPushConstants;
-  }
-});
-
-// node_modules/web-push/src/urlsafe-base64-helper.js
-var require_urlsafe_base64_helper = __commonJS({
-  "node_modules/web-push/src/urlsafe-base64-helper.js"(exports, module) {
-    "use strict";
-    function validate(base642) {
-      return /^[A-Za-z0-9\-_]+$/.test(base642);
-    }
-    module.exports = {
-      validate
-    };
-  }
-});
-
-// node_modules/web-push/src/vapid-helper.js
-var require_vapid_helper = __commonJS({
-  "node_modules/web-push/src/vapid-helper.js"(exports, module) {
-    "use strict";
-    var crypto = __require("crypto");
-    var asn1 = require_asn1();
-    var jws = require_jws();
-    var { URL: URL2 } = __require("url");
-    var WebPushConstants = require_web_push_constants();
-    var urlBase64Helper = require_urlsafe_base64_helper();
-    var DEFAULT_EXPIRATION_SECONDS = 12 * 60 * 60;
-    var MAX_EXPIRATION_SECONDS = 24 * 60 * 60;
-    var ECPrivateKeyASN = asn1.define("ECPrivateKey", function() {
-      this.seq().obj(
-        this.key("version").int(),
-        this.key("privateKey").octstr(),
-        this.key("parameters").explicit(0).objid().optional(),
-        this.key("publicKey").explicit(1).bitstr().optional()
-      );
-    });
-    function toPEM(key2) {
-      return ECPrivateKeyASN.encode({
-        version: 1,
-        privateKey: key2,
-        parameters: [1, 2, 840, 10045, 3, 1, 7]
-        // prime256v1
-      }, "pem", {
-        label: "EC PRIVATE KEY"
-      });
-    }
-    function generateVAPIDKeys() {
-      const curve = crypto.createECDH("prime256v1");
-      curve.generateKeys();
-      let publicKeyBuffer = curve.getPublicKey();
-      let privateKeyBuffer = curve.getPrivateKey();
-      if (privateKeyBuffer.length < 32) {
-        const padding = Buffer.alloc(32 - privateKeyBuffer.length);
-        padding.fill(0);
-        privateKeyBuffer = Buffer.concat([padding, privateKeyBuffer]);
-      }
-      if (publicKeyBuffer.length < 65) {
-        const padding = Buffer.alloc(65 - publicKeyBuffer.length);
-        padding.fill(0);
-        publicKeyBuffer = Buffer.concat([padding, publicKeyBuffer]);
-      }
-      return {
-        publicKey: publicKeyBuffer.toString("base64url"),
-        privateKey: privateKeyBuffer.toString("base64url")
-      };
-    }
-    function validateSubject(subject) {
-      if (!subject) {
-        throw new Error("No subject set in vapidDetails.subject.");
-      }
-      if (typeof subject !== "string" || subject.length === 0) {
-        throw new Error("The subject value must be a string containing an https: URL or mailto: address. " + subject);
-      }
-      let subjectParseResult = null;
-      try {
-        subjectParseResult = new URL2(subject);
-      } catch (err4) {
-        throw new Error("Vapid subject is not a valid URL. " + subject);
-      }
-      if (!["https:", "mailto:"].includes(subjectParseResult.protocol)) {
-        throw new Error("Vapid subject is not an https: or mailto: URL. " + subject);
-      }
-      if (subjectParseResult.hostname === "localhost") {
-        console.warn("Vapid subject points to a localhost web URI, which is unsupported by Apple's push notification server and will result in a BadJwtToken error when sending notifications.");
-      }
-    }
-    function validatePublicKey(publicKey) {
-      if (!publicKey) {
-        throw new Error("No key set vapidDetails.publicKey");
-      }
-      if (typeof publicKey !== "string") {
-        throw new Error("Vapid public key is must be a URL safe Base 64 encoded string.");
-      }
-      if (!urlBase64Helper.validate(publicKey)) {
-        throw new Error('Vapid public key must be a URL safe Base 64 (without "=")');
-      }
-      publicKey = Buffer.from(publicKey, "base64url");
-      if (publicKey.length !== 65) {
-        throw new Error("Vapid public key should be 65 bytes long when decoded.");
-      }
-    }
-    function validatePrivateKey(privateKey) {
-      if (!privateKey) {
-        throw new Error("No key set in vapidDetails.privateKey");
-      }
-      if (typeof privateKey !== "string") {
-        throw new Error("Vapid private key must be a URL safe Base 64 encoded string.");
-      }
-      if (!urlBase64Helper.validate(privateKey)) {
-        throw new Error('Vapid private key must be a URL safe Base 64 (without "=")');
-      }
-      privateKey = Buffer.from(privateKey, "base64url");
-      if (privateKey.length !== 32) {
-        throw new Error("Vapid private key should be 32 bytes long when decoded.");
-      }
-    }
-    function getFutureExpirationTimestamp(numSeconds) {
-      const futureExp = /* @__PURE__ */ new Date();
-      futureExp.setSeconds(futureExp.getSeconds() + numSeconds);
-      return Math.floor(futureExp.getTime() / 1e3);
-    }
-    function validateExpiration(expiration) {
-      if (!Number.isInteger(expiration)) {
-        throw new Error("`expiration` value must be a number");
-      }
-      if (expiration < 0) {
-        throw new Error("`expiration` must be a positive integer");
-      }
-      const maxExpirationTimestamp = getFutureExpirationTimestamp(MAX_EXPIRATION_SECONDS);
-      if (expiration >= maxExpirationTimestamp) {
-        throw new Error("`expiration` value is greater than maximum of 24 hours");
-      }
-    }
-    function getVapidHeaders(audience, subject, publicKey, privateKey, contentEncoding, expiration) {
-      if (!audience) {
-        throw new Error("No audience could be generated for VAPID.");
-      }
-      if (typeof audience !== "string" || audience.length === 0) {
-        throw new Error("The audience value must be a string containing the origin of a push service. " + audience);
-      }
-      try {
-        new URL2(audience);
-      } catch (err4) {
-        throw new Error("VAPID audience is not a url. " + audience);
-      }
-      validateSubject(subject);
-      validatePublicKey(publicKey);
-      validatePrivateKey(privateKey);
-      privateKey = Buffer.from(privateKey, "base64url");
-      if (expiration) {
-        validateExpiration(expiration);
-      } else {
-        expiration = getFutureExpirationTimestamp(DEFAULT_EXPIRATION_SECONDS);
-      }
-      const header = {
-        typ: "JWT",
-        alg: "ES256"
-      };
-      const jwtPayload = {
-        aud: audience,
-        exp: expiration,
-        sub: subject
-      };
-      const jwt2 = jws.sign({
-        header,
-        payload: jwtPayload,
-        privateKey: toPEM(privateKey)
-      });
-      if (contentEncoding === WebPushConstants.supportedContentEncodings.AES_128_GCM) {
-        return {
-          Authorization: "vapid t=" + jwt2 + ", k=" + publicKey
-        };
-      }
-      if (contentEncoding === WebPushConstants.supportedContentEncodings.AES_GCM) {
-        return {
-          Authorization: "WebPush " + jwt2,
-          "Crypto-Key": "p256ecdsa=" + publicKey
-        };
-      }
-      throw new Error("Unsupported encoding type specified.");
-    }
-    module.exports = {
-      generateVAPIDKeys,
-      getFutureExpirationTimestamp,
-      getVapidHeaders,
-      validateSubject,
-      validatePublicKey,
-      validatePrivateKey,
-      validateExpiration
-    };
-  }
-});
-
-// node_modules/http_ece/ece.js
-var require_ece = __commonJS({
-  "node_modules/http_ece/ece.js"(exports, module) {
-    "use strict";
-    var crypto = __require("crypto");
-    var AES_GCM = "aes-128-gcm";
-    var PAD_SIZE = { "aes128gcm": 1, "aesgcm": 2 };
-    var TAG_LENGTH = 16;
-    var KEY_LENGTH = 16;
-    var NONCE_LENGTH = 12;
-    var SHA_256_LENGTH = 32;
-    var MODE_ENCRYPT = "encrypt";
-    var MODE_DECRYPT = "decrypt";
-    var keylog;
-    if (process.env.ECE_KEYLOG === "1") {
-      keylog = function(m, k) {
-        console.warn(m + " [" + k.length + "]: " + k.toString("base64url"));
-        return k;
-      };
-    } else {
-      keylog = function(m, k) {
-        return k;
-      };
-    }
-    function decode(b) {
-      if (typeof b === "string") {
-        return Buffer.from(b, "base64url");
-      }
-      return b;
-    }
-    function HMAC_hash(key2, input) {
-      var hmac = crypto.createHmac("sha256", key2);
-      hmac.update(input);
-      return hmac.digest();
-    }
-    function HKDF_extract(salt, ikm) {
-      keylog("salt", salt);
-      keylog("ikm", ikm);
-      return keylog("extract", HMAC_hash(salt, ikm));
-    }
-    function HKDF_expand(prk, info2, l) {
-      keylog("prk", prk);
-      keylog("info", info2);
-      var output = Buffer.alloc(0);
-      var T7 = Buffer.alloc(0);
-      info2 = Buffer.from(info2, "ascii");
-      var counter = 0;
-      var cbuf = Buffer.alloc(1);
-      while (output.length < l) {
-        cbuf.writeUIntBE(++counter, 0, 1);
-        T7 = HMAC_hash(prk, Buffer.concat([T7, info2, cbuf]));
-        output = Buffer.concat([output, T7]);
-      }
-      return keylog("expand", output.slice(0, l));
-    }
-    function HKDF(salt, ikm, info2, len) {
-      return HKDF_expand(HKDF_extract(salt, ikm), info2, len);
-    }
-    function info(base, context) {
-      var result = Buffer.concat([
-        Buffer.from("Content-Encoding: " + base + "\0", "ascii"),
-        context
-      ]);
-      keylog("info " + base, result);
-      return result;
-    }
-    function lengthPrefix(buffer) {
-      var b = Buffer.concat([Buffer.alloc(2), buffer]);
-      b.writeUIntBE(buffer.length, 0, 2);
-      return b;
-    }
-    function extractDH(header, mode) {
-      var key2 = header.privateKey;
-      var senderPubKey, receiverPubKey;
-      if (mode === MODE_ENCRYPT) {
-        senderPubKey = key2.getPublicKey();
-        receiverPubKey = header.dh;
-      } else if (mode === MODE_DECRYPT) {
-        senderPubKey = header.dh;
-        receiverPubKey = key2.getPublicKey();
-      } else {
-        throw new Error("Unknown mode only " + MODE_ENCRYPT + " and " + MODE_DECRYPT + " supported");
-      }
-      return {
-        secret: key2.computeSecret(header.dh),
-        context: Buffer.concat([
-          Buffer.from(header.keylabel, "ascii"),
-          Buffer.from([0]),
-          lengthPrefix(receiverPubKey),
-          // user agent
-          lengthPrefix(senderPubKey)
-          // application server
-        ])
-      };
-    }
-    function extractSecretAndContext(header, mode) {
-      var result = { secret: null, context: Buffer.alloc(0) };
-      if (header.key) {
-        result.secret = header.key;
-        if (result.secret.length !== KEY_LENGTH) {
-          throw new Error("An explicit key must be " + KEY_LENGTH + " bytes");
-        }
-      } else if (header.dh) {
-        result = extractDH(header, mode);
-      } else if (typeof header.keyid !== void 0) {
-        result.secret = header.keymap[header.keyid];
-      }
-      if (!result.secret) {
-        throw new Error("Unable to determine key");
-      }
-      keylog("secret", result.secret);
-      keylog("context", result.context);
-      if (header.authSecret) {
-        result.secret = HKDF(
-          header.authSecret,
-          result.secret,
-          info("auth", Buffer.alloc(0)),
-          SHA_256_LENGTH
-        );
-        keylog("authsecret", result.secret);
-      }
-      return result;
-    }
-    function webpushSecret(header, mode) {
-      if (!header.authSecret) {
-        throw new Error("No authentication secret for webpush");
-      }
-      keylog("authsecret", header.authSecret);
-      var remotePubKey, senderPubKey, receiverPubKey;
-      if (mode === MODE_ENCRYPT) {
-        senderPubKey = header.privateKey.getPublicKey();
-        remotePubKey = receiverPubKey = header.dh;
-      } else if (mode === MODE_DECRYPT) {
-        remotePubKey = senderPubKey = header.keyid;
-        receiverPubKey = header.privateKey.getPublicKey();
-      } else {
-        throw new Error("Unknown mode only " + MODE_ENCRYPT + " and " + MODE_DECRYPT + " supported");
-      }
-      keylog("remote pubkey", remotePubKey);
-      keylog("sender pubkey", senderPubKey);
-      keylog("receiver pubkey", receiverPubKey);
-      return keylog(
-        "secret dh",
-        HKDF(
-          header.authSecret,
-          header.privateKey.computeSecret(remotePubKey),
-          Buffer.concat([
-            Buffer.from("WebPush: info\0"),
-            receiverPubKey,
-            senderPubKey
-          ]),
-          SHA_256_LENGTH
-        )
-      );
-    }
-    function extractSecret(header, mode, keyLookupCallback) {
-      if (keyLookupCallback) {
-        if (!isFunction(keyLookupCallback)) {
-          throw new Error("Callback is not a function");
-        }
-      }
-      if (header.key) {
-        if (header.key.length !== KEY_LENGTH) {
-          throw new Error("An explicit key must be " + KEY_LENGTH + " bytes");
-        }
-        return keylog("secret key", header.key);
-      }
-      if (!header.privateKey) {
-        if (!keyLookupCallback) {
-          var key2 = header.keymap && header.keymap[header.keyid];
-        } else {
-          var key2 = keyLookupCallback(header.keyid);
-        }
-        if (!key2) {
-          throw new Error('No saved key (keyid: "' + header.keyid + '")');
-        }
-        return key2;
-      }
-      return webpushSecret(header, mode);
-    }
-    function deriveKeyAndNonce(header, mode, lookupKeyCallback) {
-      if (!header.salt) {
-        throw new Error("must include a salt parameter for " + header.version);
-      }
-      var keyInfo;
-      var nonceInfo;
-      var secret3;
-      if (header.version === "aesgcm") {
-        var s = extractSecretAndContext(header, mode, lookupKeyCallback);
-        keyInfo = info("aesgcm", s.context);
-        nonceInfo = info("nonce", s.context);
-        secret3 = s.secret;
-      } else if (header.version === "aes128gcm") {
-        keyInfo = Buffer.from("Content-Encoding: aes128gcm\0");
-        nonceInfo = Buffer.from("Content-Encoding: nonce\0");
-        secret3 = extractSecret(header, mode, lookupKeyCallback);
-      } else {
-        throw new Error("Unable to set context for mode " + header.version);
-      }
-      var prk = HKDF_extract(header.salt, secret3);
-      var result = {
-        key: HKDF_expand(prk, keyInfo, KEY_LENGTH),
-        nonce: HKDF_expand(prk, nonceInfo, NONCE_LENGTH)
-      };
-      keylog("key", result.key);
-      keylog("nonce base", result.nonce);
-      return result;
-    }
-    function parseParams(params2) {
-      var header = {};
-      header.version = params2.version || "aes128gcm";
-      header.rs = parseInt(params2.rs, 10);
-      if (isNaN(header.rs)) {
-        header.rs = 4096;
-      }
-      var overhead = PAD_SIZE[header.version];
-      if (header.version === "aes128gcm") {
-        overhead += TAG_LENGTH;
-      }
-      if (header.rs <= overhead) {
-        throw new Error("The rs parameter has to be greater than " + overhead);
-      }
-      if (params2.salt) {
-        header.salt = decode(params2.salt);
-        if (header.salt.length !== KEY_LENGTH) {
-          throw new Error("The salt parameter must be " + KEY_LENGTH + " bytes");
-        }
-      }
-      header.keyid = params2.keyid;
-      if (params2.key) {
-        header.key = decode(params2.key);
-      } else {
-        header.privateKey = params2.privateKey;
-        if (!header.privateKey) {
-          header.keymap = params2.keymap;
-        }
-        if (header.version !== "aes128gcm") {
-          header.keylabel = params2.keylabel || "P-256";
-        }
-        if (params2.dh) {
-          header.dh = decode(params2.dh);
-        }
-      }
-      if (params2.authSecret) {
-        header.authSecret = decode(params2.authSecret);
-      }
-      return header;
-    }
-    function generateNonce(base, counter) {
-      var nonce2 = Buffer.from(base);
-      var m = nonce2.readUIntBE(nonce2.length - 6, 6);
-      var x = ((m ^ counter) & 16777215) + ((m / 16777216 ^ counter / 16777216) & 16777215) * 16777216;
-      nonce2.writeUIntBE(x, nonce2.length - 6, 6);
-      keylog("nonce" + counter, nonce2);
-      return nonce2;
-    }
-    function readHeader(buffer, header) {
-      var idsz = buffer.readUIntBE(20, 1);
-      header.salt = buffer.slice(0, KEY_LENGTH);
-      header.rs = buffer.readUIntBE(KEY_LENGTH, 4);
-      header.keyid = buffer.slice(21, 21 + idsz);
-      return 21 + idsz;
-    }
-    function unpadLegacy(data5, version) {
-      var padSize = PAD_SIZE[version];
-      var pad = data5.readUIntBE(0, padSize);
-      if (pad + padSize > data5.length) {
-        throw new Error("padding exceeds block size");
-      }
-      keylog("padding", data5.slice(0, padSize + pad));
-      var padCheck = Buffer.alloc(pad);
-      padCheck.fill(0);
-      if (padCheck.compare(data5.slice(padSize, padSize + pad)) !== 0) {
-        throw new Error("invalid padding");
-      }
-      return data5.slice(padSize + pad);
-    }
-    function unpad(data5, last) {
-      var i = data5.length - 1;
-      while (i >= 0) {
-        if (data5[i]) {
-          if (last) {
-            if (data5[i] !== 2) {
-              throw new Error("last record needs to start padding with a 2");
-            }
-          } else {
-            if (data5[i] !== 1) {
-              throw new Error("last record needs to start padding with a 2");
-            }
-          }
-          return data5.slice(0, i);
-        }
-        --i;
-      }
-      throw new Error("all zero plaintext");
-    }
-    function decryptRecord(key2, counter, buffer, header, last) {
-      keylog("decrypt", buffer);
-      var nonce2 = generateNonce(key2.nonce, counter);
-      var gcm = crypto.createDecipheriv(AES_GCM, key2.key, nonce2);
-      gcm.setAuthTag(buffer.slice(buffer.length - TAG_LENGTH));
-      var data5 = gcm.update(buffer.slice(0, buffer.length - TAG_LENGTH));
-      data5 = Buffer.concat([data5, gcm.final()]);
-      keylog("decrypted", data5);
-      if (header.version !== "aes128gcm") {
-        return unpadLegacy(data5, header.version);
-      }
-      return unpad(data5, last);
-    }
-    function decrypt(buffer, params2, keyLookupCallback) {
-      var header = parseParams(params2);
-      if (header.version === "aes128gcm") {
-        var headerLength = readHeader(buffer, header);
-        buffer = buffer.slice(headerLength);
-      }
-      var key2 = deriveKeyAndNonce(header, MODE_DECRYPT, keyLookupCallback);
-      var start = 0;
-      var result = Buffer.alloc(0);
-      var chunkSize = header.rs;
-      if (header.version !== "aes128gcm") {
-        chunkSize += TAG_LENGTH;
-      }
-      for (var i = 0; start < buffer.length; ++i) {
-        var end = start + chunkSize;
-        if (header.version !== "aes128gcm" && end === buffer.length) {
-          throw new Error("Truncated payload");
-        }
-        end = Math.min(end, buffer.length);
-        if (end - start <= TAG_LENGTH) {
-          throw new Error("Invalid block: too small at " + i);
-        }
-        var block = decryptRecord(
-          key2,
-          i,
-          buffer.slice(start, end),
-          header,
-          end >= buffer.length
-        );
-        result = Buffer.concat([result, block]);
-        start = end;
-      }
-      return result;
-    }
-    function encryptRecord(key2, counter, buffer, pad, header, last) {
-      keylog("encrypt", buffer);
-      pad = pad || 0;
-      var nonce2 = generateNonce(key2.nonce, counter);
-      var gcm = crypto.createCipheriv(AES_GCM, key2.key, nonce2);
-      var ciphertext = [];
-      var padSize = PAD_SIZE[header.version];
-      var padding = Buffer.alloc(pad + padSize);
-      padding.fill(0);
-      if (header.version !== "aes128gcm") {
-        padding.writeUIntBE(pad, 0, padSize);
-        keylog("padding", padding);
-        ciphertext.push(gcm.update(padding));
-        ciphertext.push(gcm.update(buffer));
-        if (!last && padding.length + buffer.length < header.rs) {
-          throw new Error("Unable to pad to record size");
-        }
-      } else {
-        ciphertext.push(gcm.update(buffer));
-        padding.writeUIntBE(last ? 2 : 1, 0, 1);
-        keylog("padding", padding);
-        ciphertext.push(gcm.update(padding));
-      }
-      gcm.final();
-      var tag = gcm.getAuthTag();
-      if (tag.length !== TAG_LENGTH) {
-        throw new Error("invalid tag generated");
-      }
-      ciphertext.push(tag);
-      return keylog("encrypted", Buffer.concat(ciphertext));
-    }
-    function writeHeader(header) {
-      var ints = Buffer.alloc(5);
-      var keyid = Buffer.from(header.keyid || []);
-      if (keyid.length > 255) {
-        throw new Error("keyid is too large");
-      }
-      ints.writeUIntBE(header.rs, 0, 4);
-      ints.writeUIntBE(keyid.length, 4, 1);
-      return Buffer.concat([header.salt, ints, keyid]);
-    }
-    function encrypt(buffer, params2, keyLookupCallback) {
-      if (!Buffer.isBuffer(buffer)) {
-        throw new Error("buffer argument must be a Buffer");
-      }
-      var header = parseParams(params2);
-      if (!header.salt) {
-        header.salt = crypto.randomBytes(KEY_LENGTH);
-      }
-      var result;
-      if (header.version === "aes128gcm") {
-        if (header.privateKey && !header.keyid) {
-          header.keyid = header.privateKey.getPublicKey();
-        }
-        result = writeHeader(header);
-      } else {
-        result = Buffer.alloc(0);
-      }
-      var key2 = deriveKeyAndNonce(header, MODE_ENCRYPT, keyLookupCallback);
-      var start = 0;
-      var padSize = PAD_SIZE[header.version];
-      var overhead = padSize;
-      if (header.version === "aes128gcm") {
-        overhead += TAG_LENGTH;
-      }
-      var pad = isNaN(parseInt(params2.pad, 10)) ? 0 : parseInt(params2.pad, 10);
-      var counter = 0;
-      var last = false;
-      while (!last) {
-        var recordPad = Math.min(header.rs - overhead - 1, pad);
-        if (header.version !== "aes128gcm") {
-          recordPad = Math.min((1 << padSize * 8) - 1, recordPad);
-        }
-        if (pad > 0 && recordPad === 0) {
-          ++recordPad;
-        }
-        pad -= recordPad;
-        var end = start + header.rs - overhead - recordPad;
-        if (header.version !== "aes128gcm") {
-          last = end > buffer.length;
-        } else {
-          last = end >= buffer.length;
-        }
-        last = last && pad <= 0;
-        var block = encryptRecord(
-          key2,
-          counter,
-          buffer.slice(start, end),
-          recordPad,
-          header,
-          last
-        );
-        result = Buffer.concat([result, block]);
-        start = end;
-        ++counter;
-      }
-      return result;
-    }
-    function isFunction(object) {
-      return typeof object === "function";
-    }
-    module.exports = {
-      decrypt,
-      encrypt
-    };
-  }
-});
-
-// node_modules/web-push/src/encryption-helper.js
-var require_encryption_helper = __commonJS({
-  "node_modules/web-push/src/encryption-helper.js"(exports, module) {
-    "use strict";
-    var crypto = __require("crypto");
-    var ece = require_ece();
-    var encrypt = function(userPublicKey, userAuth, payload, contentEncoding) {
-      if (!userPublicKey) {
-        throw new Error("No user public key provided for encryption.");
-      }
-      if (typeof userPublicKey !== "string") {
-        throw new Error("The subscription p256dh value must be a string.");
-      }
-      if (Buffer.from(userPublicKey, "base64url").length !== 65) {
-        throw new Error("The subscription p256dh value should be 65 bytes long.");
-      }
-      if (!userAuth) {
-        throw new Error("No user auth provided for encryption.");
-      }
-      if (typeof userAuth !== "string") {
-        throw new Error("The subscription auth key must be a string.");
-      }
-      if (Buffer.from(userAuth, "base64url").length < 16) {
-        throw new Error("The subscription auth key should be at least 16 bytes long");
-      }
-      if (typeof payload !== "string" && !Buffer.isBuffer(payload)) {
-        throw new Error("Payload must be either a string or a Node Buffer.");
-      }
-      if (typeof payload === "string" || payload instanceof String) {
-        payload = Buffer.from(payload);
-      }
-      const localCurve = crypto.createECDH("prime256v1");
-      const localPublicKey = localCurve.generateKeys();
-      const salt = crypto.randomBytes(16).toString("base64url");
-      const cipherText = ece.encrypt(payload, {
-        version: contentEncoding,
-        dh: userPublicKey,
-        privateKey: localCurve,
-        salt,
-        authSecret: userAuth
-      });
-      return {
-        localPublicKey,
-        salt,
-        cipherText
-      };
-    };
-    module.exports = {
-      encrypt
-    };
-  }
-});
-
-// node_modules/web-push/src/web-push-error.js
-var require_web_push_error = __commonJS({
-  "node_modules/web-push/src/web-push-error.js"(exports, module) {
-    "use strict";
-    function WebPushError(message2, statusCode, headers, body, endpoint) {
-      Error.captureStackTrace(this, this.constructor);
-      this.name = this.constructor.name;
-      this.message = message2;
-      this.statusCode = statusCode;
-      this.headers = headers;
-      this.body = body;
-      this.endpoint = endpoint;
-    }
-    __require("util").inherits(WebPushError, Error);
-    module.exports = WebPushError;
-  }
-});
-
 // node_modules/ms/index.js
 var require_ms = __commonJS({
   "node_modules/ms/index.js"(exports, module) {
@@ -128770,46 +127496,46 @@ var require_ms = __commonJS({
 var require_common = __commonJS({
   "node_modules/debug/src/common.js"(exports, module) {
     function setup(env) {
-      createDebug.debug = createDebug;
-      createDebug.default = createDebug;
-      createDebug.coerce = coerce2;
-      createDebug.disable = disable;
-      createDebug.enable = enable;
-      createDebug.enabled = enabled;
-      createDebug.humanize = require_ms();
-      createDebug.destroy = destroy;
+      createDebug3.debug = createDebug3;
+      createDebug3.default = createDebug3;
+      createDebug3.coerce = coerce2;
+      createDebug3.disable = disable;
+      createDebug3.enable = enable;
+      createDebug3.enabled = enabled;
+      createDebug3.humanize = require_ms();
+      createDebug3.destroy = destroy;
       Object.keys(env).forEach((key2) => {
-        createDebug[key2] = env[key2];
+        createDebug3[key2] = env[key2];
       });
-      createDebug.names = [];
-      createDebug.skips = [];
-      createDebug.formatters = {};
+      createDebug3.names = [];
+      createDebug3.skips = [];
+      createDebug3.formatters = {};
       function selectColor(namespace) {
         let hash3 = 0;
         for (let i = 0; i < namespace.length; i++) {
           hash3 = (hash3 << 5) - hash3 + namespace.charCodeAt(i);
           hash3 |= 0;
         }
-        return createDebug.colors[Math.abs(hash3) % createDebug.colors.length];
+        return createDebug3.colors[Math.abs(hash3) % createDebug3.colors.length];
       }
-      createDebug.selectColor = selectColor;
-      function createDebug(namespace) {
+      createDebug3.selectColor = selectColor;
+      function createDebug3(namespace) {
         let prevTime;
         let enableOverride = null;
         let namespacesCache;
         let enabledCache;
-        function debug(...args) {
-          if (!debug.enabled) {
+        function debug3(...args) {
+          if (!debug3.enabled) {
             return;
           }
-          const self2 = debug;
+          const self2 = debug3;
           const curr = Number(/* @__PURE__ */ new Date());
           const ms = curr - (prevTime || curr);
           self2.diff = ms;
           self2.prev = prevTime;
           self2.curr = curr;
           prevTime = curr;
-          args[0] = createDebug.coerce(args[0]);
+          args[0] = createDebug3.coerce(args[0]);
           if (typeof args[0] !== "string") {
             args.unshift("%O");
           }
@@ -128819,7 +127545,7 @@ var require_common = __commonJS({
               return "%";
             }
             index++;
-            const formatter = createDebug.formatters[format];
+            const formatter = createDebug3.formatters[format];
             if (typeof formatter === "function") {
               const val = args[index];
               match = formatter.call(self2, val);
@@ -128828,25 +127554,25 @@ var require_common = __commonJS({
             }
             return match;
           });
-          createDebug.formatArgs.call(self2, args);
-          const logFn = self2.log || createDebug.log;
+          createDebug3.formatArgs.call(self2, args);
+          const logFn = self2.log || createDebug3.log;
           logFn.apply(self2, args);
         }
-        debug.namespace = namespace;
-        debug.useColors = createDebug.useColors();
-        debug.color = createDebug.selectColor(namespace);
-        debug.extend = extend;
-        debug.destroy = createDebug.destroy;
-        Object.defineProperty(debug, "enabled", {
+        debug3.namespace = namespace;
+        debug3.useColors = createDebug3.useColors();
+        debug3.color = createDebug3.selectColor(namespace);
+        debug3.extend = extend;
+        debug3.destroy = createDebug3.destroy;
+        Object.defineProperty(debug3, "enabled", {
           enumerable: true,
           configurable: false,
           get: () => {
             if (enableOverride !== null) {
               return enableOverride;
             }
-            if (namespacesCache !== createDebug.namespaces) {
-              namespacesCache = createDebug.namespaces;
-              enabledCache = createDebug.enabled(namespace);
+            if (namespacesCache !== createDebug3.namespaces) {
+              namespacesCache = createDebug3.namespaces;
+              enabledCache = createDebug3.enabled(namespace);
             }
             return enabledCache;
           },
@@ -128854,27 +127580,27 @@ var require_common = __commonJS({
             enableOverride = v;
           }
         });
-        if (typeof createDebug.init === "function") {
-          createDebug.init(debug);
+        if (typeof createDebug3.init === "function") {
+          createDebug3.init(debug3);
         }
-        return debug;
+        return debug3;
       }
       function extend(namespace, delimiter) {
-        const newDebug = createDebug(this.namespace + (typeof delimiter === "undefined" ? ":" : delimiter) + namespace);
+        const newDebug = createDebug3(this.namespace + (typeof delimiter === "undefined" ? ":" : delimiter) + namespace);
         newDebug.log = this.log;
         return newDebug;
       }
       function enable(namespaces) {
-        createDebug.save(namespaces);
-        createDebug.namespaces = namespaces;
-        createDebug.names = [];
-        createDebug.skips = [];
+        createDebug3.save(namespaces);
+        createDebug3.namespaces = namespaces;
+        createDebug3.names = [];
+        createDebug3.skips = [];
         const split2 = (typeof namespaces === "string" ? namespaces : "").trim().replace(/\s+/g, ",").split(",").filter(Boolean);
         for (const ns of split2) {
           if (ns[0] === "-") {
-            createDebug.skips.push(ns.slice(1));
+            createDebug3.skips.push(ns.slice(1));
           } else {
-            createDebug.names.push(ns);
+            createDebug3.names.push(ns);
           }
         }
       }
@@ -128908,19 +127634,19 @@ var require_common = __commonJS({
       }
       function disable() {
         const namespaces = [
-          ...createDebug.names,
-          ...createDebug.skips.map((namespace) => "-" + namespace)
+          ...createDebug3.names,
+          ...createDebug3.skips.map((namespace) => "-" + namespace)
         ].join(",");
-        createDebug.enable("");
+        createDebug3.enable("");
         return namespaces;
       }
       function enabled(name) {
-        for (const skip of createDebug.skips) {
+        for (const skip of createDebug3.skips) {
           if (matchesTemplate(name, skip)) {
             return false;
           }
         }
-        for (const ns of createDebug.names) {
+        for (const ns of createDebug3.names) {
           if (matchesTemplate(name, ns)) {
             return true;
           }
@@ -128936,8 +127662,8 @@ var require_common = __commonJS({
       function destroy() {
         console.warn("Instance method `debug.destroy()` is deprecated and no longer does anything. It will be removed in the next major version of `debug`.");
       }
-      createDebug.enable(createDebug.load());
-      return createDebug;
+      createDebug3.enable(createDebug3.load());
+      return createDebug3;
     }
     module.exports = setup;
   }
@@ -129382,11 +128108,11 @@ var require_node3 = __commonJS({
     function load2() {
       return process.env.DEBUG;
     }
-    function init(debug) {
-      debug.inspectOpts = {};
+    function init(debug3) {
+      debug3.inspectOpts = {};
       const keys = Object.keys(exports.inspectOpts);
       for (let i = 0; i < keys.length; i++) {
-        debug.inspectOpts[keys[i]] = exports.inspectOpts[keys[i]];
+        debug3.inspectOpts[keys[i]] = exports.inspectOpts[keys[i]];
       }
     }
     module.exports = require_common()(exports);
@@ -129414,117 +128140,21 @@ var require_src2 = __commonJS({
 });
 
 // node_modules/agent-base/dist/helpers.js
-var require_helpers2 = __commonJS({
-  "node_modules/agent-base/dist/helpers.js"(exports) {
-    "use strict";
-    var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault = exports && exports.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar = exports && exports.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-      }
-      __setModuleDefault(result, mod);
-      return result;
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.req = exports.json = exports.toBuffer = void 0;
-    var http = __importStar(__require("http"));
-    var https = __importStar(__require("https"));
-    async function toBuffer(stream) {
-      let length = 0;
-      const chunks = [];
-      for await (const chunk of stream) {
-        length += chunk.length;
-        chunks.push(chunk);
-      }
-      return Buffer.concat(chunks, length);
-    }
-    exports.toBuffer = toBuffer;
-    async function json3(stream) {
-      const buf = await toBuffer(stream);
-      const str8 = buf.toString("utf8");
-      try {
-        return JSON.parse(str8);
-      } catch (_err) {
-        const err4 = _err;
-        err4.message += ` (input: ${str8})`;
-        throw err4;
-      }
-    }
-    exports.json = json3;
-    function req2(url, opts = {}) {
-      const href = typeof url === "string" ? url : url.href;
-      const req3 = (href.startsWith("https:") ? https : http).request(url, opts);
-      const promise = new Promise((resolve4, reject) => {
-        req3.once("response", resolve4).once("error", reject).end();
-      });
-      req3.then = promise.then.bind(promise);
-      return req3;
-    }
-    exports.req = req2;
+var init_helpers = __esm({
+  "node_modules/agent-base/dist/helpers.js"() {
   }
 });
 
 // node_modules/agent-base/dist/index.js
-var require_dist7 = __commonJS({
-  "node_modules/agent-base/dist/index.js"(exports) {
-    "use strict";
-    var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault = exports && exports.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar = exports && exports.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-      }
-      __setModuleDefault(result, mod);
-      return result;
-    };
-    var __exportStar = exports && exports.__exportStar || function(m, exports2) {
-      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports2, p)) __createBinding(exports2, m, p);
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.Agent = void 0;
-    var net = __importStar(__require("net"));
-    var http = __importStar(__require("http"));
-    var https_1 = __require("https");
-    __exportStar(require_helpers2(), exports);
-    var INTERNAL = /* @__PURE__ */ Symbol("AgentBaseInternalState");
-    var Agent = class extends http.Agent {
+import * as net from "net";
+import * as http from "http";
+import { Agent as HttpsAgent } from "https";
+var INTERNAL, Agent2;
+var init_dist = __esm({
+  "node_modules/agent-base/dist/index.js"() {
+    init_helpers();
+    INTERNAL = /* @__PURE__ */ Symbol("AgentBaseInternalState");
+    Agent2 = class extends http.Agent {
       constructor(opts) {
         super(opts);
         this[INTERNAL] = {};
@@ -129583,7 +128213,7 @@ var require_dist7 = __commonJS({
       getName(options) {
         const secureEndpoint = this.isSecureEndpoint(options);
         if (secureEndpoint) {
-          return https_1.Agent.prototype.getName.call(this, options);
+          return HttpsAgent.prototype.getName.call(this, options);
         }
         return super.getName(options);
       }
@@ -129596,7 +128226,7 @@ var require_dist7 = __commonJS({
         const fakeSocket = this.incrementSockets(name);
         Promise.resolve().then(() => this.connect(req2, connectOpts)).then((socket) => {
           this.decrementSockets(name, fakeSocket);
-          if (socket instanceof http.Agent) {
+          if (typeof socket.addRequest === "function") {
             try {
               return socket.addRequest(req2, connectOpts);
             } catch (err4) {
@@ -129635,152 +128265,163 @@ var require_dist7 = __commonJS({
         }
       }
     };
-    exports.Agent = Agent;
   }
 });
 
 // node_modules/https-proxy-agent/dist/parse-proxy-response.js
-var require_parse_proxy_response = __commonJS({
-  "node_modules/https-proxy-agent/dist/parse-proxy-response.js"(exports) {
-    "use strict";
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.parseProxyResponse = void 0;
-    var debug_1 = __importDefault(require_src2());
-    var debug = (0, debug_1.default)("https-proxy-agent:parse-proxy-response");
-    function parseProxyResponse(socket) {
-      return new Promise((resolve4, reject) => {
-        let buffersLength = 0;
-        const buffers = [];
-        function read() {
-          const b = socket.read();
-          if (b)
-            ondata(b);
-          else
-            socket.once("readable", read);
-        }
-        function cleanup() {
-          socket.removeListener("end", onend);
-          socket.removeListener("error", onerror);
-          socket.removeListener("readable", read);
-        }
-        function onend() {
-          cleanup();
-          debug("onend");
-          reject(new Error("Proxy connection ended before receiving CONNECT response"));
-        }
-        function onerror(err4) {
-          cleanup();
-          debug("onerror %o", err4);
-          reject(err4);
-        }
-        function ondata(b) {
-          buffers.push(b);
-          buffersLength += b.length;
-          const buffered = Buffer.concat(buffers, buffersLength);
-          const endOfHeaders = buffered.indexOf("\r\n\r\n");
-          if (endOfHeaders === -1) {
-            debug("have not received end of HTTP headers yet...");
-            read();
-            return;
-          }
-          const headerParts = buffered.slice(0, endOfHeaders).toString("ascii").split("\r\n");
-          const firstLine = headerParts.shift();
-          if (!firstLine) {
-            socket.destroy();
-            return reject(new Error("No header received from proxy CONNECT response"));
-          }
-          const firstLineParts = firstLine.split(" ");
-          const statusCode = +firstLineParts[1];
-          const statusText2 = firstLineParts.slice(2).join(" ");
-          const headers = {};
-          for (const header of headerParts) {
-            if (!header)
-              continue;
-            const firstColon = header.indexOf(":");
-            if (firstColon === -1) {
-              socket.destroy();
-              return reject(new Error(`Invalid header from proxy CONNECT response: "${header}"`));
-            }
-            const key2 = header.slice(0, firstColon).toLowerCase();
-            const value2 = header.slice(firstColon + 1).trimStart();
-            const current = headers[key2];
-            if (typeof current === "string") {
-              headers[key2] = [current, value2];
-            } else if (Array.isArray(current)) {
-              current.push(value2);
-            } else {
-              headers[key2] = value2;
-            }
-          }
-          debug("got proxy server response: %o %o", firstLine, headers);
-          cleanup();
-          resolve4({
-            connect: {
-              statusCode,
-              statusText: statusText2,
-              headers
-            },
-            buffered
-          });
-        }
-        socket.on("error", onerror);
-        socket.on("end", onend);
+function parseProxyResponse(socket) {
+  return new Promise((resolve4, reject) => {
+    let buffersLength = 0;
+    const buffers = [];
+    function read() {
+      const b = socket.read();
+      if (b)
+        ondata(b);
+      else
+        socket.once("readable", read);
+    }
+    function cleanup() {
+      socket.removeListener("end", onend);
+      socket.removeListener("error", onerror);
+      socket.removeListener("readable", read);
+    }
+    function onend() {
+      cleanup();
+      debug("onend");
+      reject(new Error("Proxy connection ended before receiving CONNECT response"));
+    }
+    function onerror(err4) {
+      cleanup();
+      debug("onerror %o", err4);
+      reject(err4);
+    }
+    function ondata(b) {
+      buffers.push(b);
+      buffersLength += b.length;
+      const buffered = Buffer.concat(buffers, buffersLength);
+      const endOfHeaders = buffered.indexOf("\r\n\r\n");
+      if (endOfHeaders === -1) {
+        debug("have not received end of HTTP headers yet...");
         read();
+        return;
+      }
+      const headerParts = buffered.slice(0, endOfHeaders).toString("ascii").split("\r\n");
+      const firstLine = headerParts.shift();
+      if (!firstLine) {
+        socket.destroy();
+        return reject(new Error("No header received from proxy CONNECT response"));
+      }
+      const firstLineParts = firstLine.split(" ");
+      const statusCode = +firstLineParts[1];
+      const statusText2 = firstLineParts.slice(2).join(" ");
+      const headers = {};
+      for (const header of headerParts) {
+        if (!header)
+          continue;
+        const firstColon = header.indexOf(":");
+        if (firstColon === -1) {
+          socket.destroy();
+          return reject(new Error(`Invalid header from proxy CONNECT response: "${header}"`));
+        }
+        const key2 = header.slice(0, firstColon).toLowerCase();
+        const value2 = header.slice(firstColon + 1).trimStart();
+        const current = headers[key2];
+        if (typeof current === "string") {
+          headers[key2] = [current, value2];
+        } else if (Array.isArray(current)) {
+          current.push(value2);
+        } else {
+          headers[key2] = value2;
+        }
+      }
+      debug("got proxy server response: %o %o", firstLine, headers);
+      cleanup();
+      resolve4({
+        connect: {
+          statusCode,
+          statusText: statusText2,
+          headers
+        },
+        buffered
       });
     }
-    exports.parseProxyResponse = parseProxyResponse;
+    socket.on("error", onerror);
+    socket.on("end", onend);
+    read();
+  });
+}
+var import_debug, debug;
+var init_parse_proxy_response = __esm({
+  "node_modules/https-proxy-agent/dist/parse-proxy-response.js"() {
+    import_debug = __toESM(require_src2(), 1);
+    debug = (0, import_debug.default)("https-proxy-agent:parse-proxy-response");
+  }
+});
+
+// node_modules/proxy-agent-negotiate/dist/index.js
+function createNegotiateAuth() {
+  return async ({ response, scheme }) => {
+    if (scheme.toLowerCase() !== "negotiate") {
+      throw new Error(`Expected Negotiate scheme but got "${scheme}"`);
+    }
+    let kerberos;
+    try {
+      kerberos = await import("kerberos");
+    } catch {
+      throw new Error('The "kerberos" package is required for Negotiate proxy authentication. Install it with: npm install kerberos');
+    }
+    const proxyAuthenticate = response.headers["proxy-authenticate"] || "";
+    const challengeHeader = Array.isArray(proxyAuthenticate) ? proxyAuthenticate[0] : proxyAuthenticate;
+    const serverToken = typeof challengeHeader === "string" && challengeHeader.includes(" ") ? challengeHeader.split(" ").slice(1).join(" ") : void 0;
+    const client2 = await kerberos.initializeClient("HTTP@proxy", {
+      mechOID: kerberos.GSS_MECH_OID_SPNEGO
+    });
+    const token2 = await client2.step(serverToken || "");
+    if (!token2) {
+      throw new Error("Kerberos client.step() returned no token");
+    }
+    return {
+      headers: {
+        "Proxy-Authorization": `Negotiate ${token2}`
+      }
+    };
+  };
+}
+var init_dist2 = __esm({
+  "node_modules/proxy-agent-negotiate/dist/index.js"() {
   }
 });
 
 // node_modules/https-proxy-agent/dist/index.js
-var require_dist8 = __commonJS({
-  "node_modules/https-proxy-agent/dist/index.js"(exports) {
-    "use strict";
-    var __createBinding = exports && exports.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault = exports && exports.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar = exports && exports.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-      }
-      __setModuleDefault(result, mod);
-      return result;
-    };
-    var __importDefault = exports && exports.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports, "__esModule", { value: true });
-    exports.HttpsProxyAgent = void 0;
-    var net = __importStar(__require("net"));
-    var tls = __importStar(__require("tls"));
-    var assert_1 = __importDefault(__require("assert"));
-    var debug_1 = __importDefault(require_src2());
-    var agent_base_1 = require_dist7();
-    var url_1 = __require("url");
-    var parse_proxy_response_1 = require_parse_proxy_response();
-    var debug = (0, debug_1.default)("https-proxy-agent");
-    var setServernameFromNonIpHost = (options) => {
-      if (options.servername === void 0 && options.host && !net.isIP(options.host)) {
+import * as net2 from "net";
+import * as tls from "tls";
+import assert from "assert";
+import { URL as URL2 } from "url";
+function resume(socket) {
+  setImmediate(() => {
+    socket.resume();
+  });
+}
+function omit(obj, ...keys) {
+  const ret = {};
+  let key2;
+  for (key2 in obj) {
+    if (!keys.includes(key2)) {
+      ret[key2] = obj[key2];
+    }
+  }
+  return ret;
+}
+var import_debug2, debug2, setServernameFromNonIpHost, HttpsProxyAgent;
+var init_dist3 = __esm({
+  "node_modules/https-proxy-agent/dist/index.js"() {
+    import_debug2 = __toESM(require_src2(), 1);
+    init_dist();
+    init_parse_proxy_response();
+    init_dist2();
+    debug2 = (0, import_debug2.default)("https-proxy-agent");
+    setServernameFromNonIpHost = (options) => {
+      if (options.servername === void 0 && options.host && !net2.isIP(options.host)) {
         return {
           ...options,
           servername: options.host
@@ -129788,19 +128429,24 @@ var require_dist8 = __commonJS({
       }
       return options;
     };
-    var HttpsProxyAgent = class extends agent_base_1.Agent {
+    HttpsProxyAgent = class extends Agent2 {
       constructor(proxy, opts) {
         super(opts);
         this.options = { path: void 0 };
-        this.proxy = typeof proxy === "string" ? new url_1.URL(proxy) : proxy;
+        this.proxy = typeof proxy === "string" ? new URL2(proxy) : proxy;
         this.proxyHeaders = opts?.headers ?? {};
-        debug("Creating new HttpsProxyAgent instance: %o", this.proxy.href);
+        debug2("Creating new HttpsProxyAgent instance: %o", this.proxy.href);
+        if (opts?.negotiate) {
+          this.onProxyAuth = createNegotiateAuth();
+        } else if (opts?.onProxyAuth) {
+          this.onProxyAuth = opts.onProxyAuth;
+        }
         const host = (this.proxy.hostname || this.proxy.host).replace(/^\[|\]$/g, "");
         const port = this.proxy.port ? parseInt(this.proxy.port, 10) : this.proxy.protocol === "https:" ? 443 : 80;
         this.connectOpts = {
           // Attempt to negotiate http/1.1 for proxy servers that support http/2
           ALPNProtocols: ["http/1.1"],
-          ...opts ? omit(opts, "headers") : null,
+          ...opts ? omit(opts, "headers", "onProxyAuth", "negotiate") : null,
           host,
           port
         };
@@ -129816,14 +128462,14 @@ var require_dist8 = __commonJS({
         }
         let socket;
         if (proxy.protocol === "https:") {
-          debug("Creating `tls.Socket`: %o", this.connectOpts);
+          debug2("Creating `tls.Socket`: %o", this.connectOpts);
           socket = tls.connect(setServernameFromNonIpHost(this.connectOpts));
         } else {
-          debug("Creating `net.Socket`: %o", this.connectOpts);
-          socket = net.connect(this.connectOpts);
+          debug2("Creating `net.Socket`: %o", this.connectOpts);
+          socket = net2.connect(this.connectOpts);
         }
         const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
-        const host = net.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
+        const host = net2.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
         let payload = `CONNECT ${host}:${opts.port} HTTP/1.1\r
 `;
         if (proxy.username || proxy.password) {
@@ -129838,16 +128484,84 @@ var require_dist8 = __commonJS({
           payload += `${name}: ${headers[name]}\r
 `;
         }
-        const proxyResponsePromise = (0, parse_proxy_response_1.parseProxyResponse)(socket);
+        const proxyResponsePromise = parseProxyResponse(socket);
         socket.write(`${payload}\r
 `);
-        const { connect, buffered } = await proxyResponsePromise;
-        req2.emit("proxyConnect", connect);
-        this.emit("proxyConnect", connect, req2);
-        if (connect.statusCode === 200) {
+        const { connect: connect3, buffered } = await proxyResponsePromise;
+        req2.emit("proxyConnect", connect3);
+        this.emit("proxyConnect", connect3, req2);
+        req2.emit("proxy", { proxy: this.proxy.href, socket });
+        if (connect3.statusCode === 200) {
           req2.once("socket", resume);
           if (opts.secureEndpoint) {
-            debug("Upgrading socket connection to TLS");
+            debug2("Upgrading socket connection to TLS");
+            return tls.connect({
+              ...omit(setServernameFromNonIpHost(opts), "host", "path", "port"),
+              socket
+            });
+          }
+          return socket;
+        }
+        if (connect3.statusCode === 407 && this.onProxyAuth) {
+          debug2("Got 407 response, invoking onProxyAuth callback");
+          socket.destroy();
+          const proxyAuthenticate = connect3.headers["proxy-authenticate"] || "";
+          const scheme = Array.isArray(proxyAuthenticate) ? proxyAuthenticate[0].split(/\s/)[0] : proxyAuthenticate.split(/\s/)[0];
+          const authResponse = await this.onProxyAuth({
+            response: connect3,
+            scheme
+          });
+          return this._connectWithAuth(req2, opts, authResponse.headers);
+        }
+        socket.destroy();
+        const fakeSocket = new net2.Socket({ writable: false });
+        fakeSocket.readable = true;
+        req2.once("socket", (s) => {
+          debug2("Replaying proxy buffer for failed request");
+          assert(s.listenerCount("data") > 0);
+          s.push(buffered);
+          s.push(null);
+        });
+        return fakeSocket;
+      }
+      /**
+       * Retry a CONNECT request with additional auth headers.
+       */
+      async _connectWithAuth(req2, opts, authHeaders) {
+        const { proxy } = this;
+        let socket;
+        if (proxy.protocol === "https:") {
+          socket = tls.connect(setServernameFromNonIpHost(this.connectOpts));
+        } else {
+          socket = net2.connect(this.connectOpts);
+        }
+        const headers = typeof this.proxyHeaders === "function" ? this.proxyHeaders() : { ...this.proxyHeaders };
+        const host = net2.isIPv6(opts.host) ? `[${opts.host}]` : opts.host;
+        let payload = `CONNECT ${host}:${opts.port} HTTP/1.1\r
+`;
+        if (proxy.username || proxy.password) {
+          const auth = `${decodeURIComponent(proxy.username)}:${decodeURIComponent(proxy.password)}`;
+          headers["Proxy-Authorization"] = `Basic ${Buffer.from(auth).toString("base64")}`;
+        }
+        Object.assign(headers, authHeaders);
+        headers.Host = `${host}:${opts.port}`;
+        if (!headers["Proxy-Connection"]) {
+          headers["Proxy-Connection"] = this.keepAlive ? "Keep-Alive" : "close";
+        }
+        for (const name of Object.keys(headers)) {
+          payload += `${name}: ${headers[name]}\r
+`;
+        }
+        const proxyResponsePromise = parseProxyResponse(socket);
+        socket.write(`${payload}\r
+`);
+        const { connect: connect3 } = await proxyResponsePromise;
+        req2.emit("proxyConnect", connect3);
+        this.emit("proxyConnect", connect3, req2);
+        if (connect3.statusCode === 200) {
+          req2.once("socket", resume);
+          if (opts.secureEndpoint) {
+            debug2("Upgrading socket connection to TLS");
             return tls.connect({
               ...omit(setServernameFromNonIpHost(opts), "host", "path", "port"),
               socket
@@ -129856,343 +128570,1600 @@ var require_dist8 = __commonJS({
           return socket;
         }
         socket.destroy();
-        const fakeSocket = new net.Socket({ writable: false });
-        fakeSocket.readable = true;
-        req2.once("socket", (s) => {
-          debug("Replaying proxy buffer for failed request");
-          (0, assert_1.default)(s.listenerCount("data") > 0);
-          s.push(buffered);
-          s.push(null);
-        });
-        return fakeSocket;
+        throw new Error(`Proxy authentication failed with status ${connect3.statusCode} after retry`);
       }
     };
     HttpsProxyAgent.protocols = ["http", "https"];
-    exports.HttpsProxyAgent = HttpsProxyAgent;
-    function resume(socket) {
-      socket.resume();
+  }
+});
+
+// node_modules/web-push/src/web-push-error.js
+var WebPushError;
+var init_web_push_error = __esm({
+  "node_modules/web-push/src/web-push-error.js"() {
+    WebPushError = class extends Error {
+      constructor(message2, statusCode, headers, body, endpoint) {
+        super(message2);
+        this.name = "WebPushError";
+        this.statusCode = statusCode;
+        this.headers = headers;
+        this.body = body;
+        this.endpoint = endpoint;
+      }
+    };
+  }
+});
+
+// node_modules/jws/lib/data-stream.js
+var require_data_stream = __commonJS({
+  "node_modules/jws/lib/data-stream.js"(exports, module) {
+    var Buffer2 = require_safe_buffer().Buffer;
+    var Stream = __require("stream");
+    var util2 = __require("util");
+    function DataStream(data5) {
+      this.buffer = null;
+      this.writable = true;
+      this.readable = true;
+      if (!data5) {
+        this.buffer = Buffer2.alloc(0);
+        return this;
+      }
+      if (typeof data5.pipe === "function") {
+        this.buffer = Buffer2.alloc(0);
+        data5.pipe(this);
+        return this;
+      }
+      if (data5.length || typeof data5 === "object") {
+        this.buffer = data5;
+        this.writable = false;
+        process.nextTick(function() {
+          this.emit("end", data5);
+          this.readable = false;
+          this.emit("close");
+        }.bind(this));
+        return this;
+      }
+      throw new TypeError("Unexpected data type (" + typeof data5 + ")");
     }
-    function omit(obj, ...keys) {
-      const ret = {};
-      let key2;
-      for (key2 in obj) {
-        if (!keys.includes(key2)) {
-          ret[key2] = obj[key2];
+    util2.inherits(DataStream, Stream);
+    DataStream.prototype.write = function write(data5) {
+      this.buffer = Buffer2.concat([this.buffer, Buffer2.from(data5)]);
+      this.emit("data", data5);
+    };
+    DataStream.prototype.end = function end(data5) {
+      if (data5)
+        this.write(data5);
+      this.emit("end", data5);
+      this.emit("close");
+      this.writable = false;
+      this.readable = false;
+    };
+    module.exports = DataStream;
+  }
+});
+
+// node_modules/buffer-equal-constant-time/index.js
+var require_buffer_equal_constant_time = __commonJS({
+  "node_modules/buffer-equal-constant-time/index.js"(exports, module) {
+    "use strict";
+    var Buffer2 = __require("buffer").Buffer;
+    var SlowBuffer = __require("buffer").SlowBuffer;
+    module.exports = bufferEq;
+    function bufferEq(a, b) {
+      if (!Buffer2.isBuffer(a) || !Buffer2.isBuffer(b)) {
+        return false;
+      }
+      if (a.length !== b.length) {
+        return false;
+      }
+      var c = 0;
+      for (var i = 0; i < a.length; i++) {
+        c |= a[i] ^ b[i];
+      }
+      return c === 0;
+    }
+    bufferEq.install = function() {
+      Buffer2.prototype.equal = SlowBuffer.prototype.equal = function equal(that) {
+        return bufferEq(this, that);
+      };
+    };
+    var origBufEqual = Buffer2.prototype.equal;
+    var origSlowBufEqual = SlowBuffer.prototype.equal;
+    bufferEq.restore = function() {
+      Buffer2.prototype.equal = origBufEqual;
+      SlowBuffer.prototype.equal = origSlowBufEqual;
+    };
+  }
+});
+
+// node_modules/jwa/index.js
+var require_jwa = __commonJS({
+  "node_modules/jwa/index.js"(exports, module) {
+    var Buffer2 = require_safe_buffer().Buffer;
+    var crypto2 = __require("crypto");
+    var formatEcdsa = require_ecdsa_sig_formatter();
+    var util2 = __require("util");
+    var MSG_INVALID_ALGORITHM = '"%s" is not a valid algorithm.\n  Supported algorithms are:\n  "HS256", "HS384", "HS512", "RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512" and "none".';
+    var MSG_INVALID_SECRET = "secret must be a string or buffer";
+    var MSG_INVALID_VERIFIER_KEY = "key must be a string or a buffer";
+    var MSG_INVALID_SIGNER_KEY = "key must be a string, a buffer or an object";
+    var supportsKeyObjects = typeof crypto2.createPublicKey === "function";
+    if (supportsKeyObjects) {
+      MSG_INVALID_VERIFIER_KEY += " or a KeyObject";
+      MSG_INVALID_SECRET += "or a KeyObject";
+    }
+    function checkIsPublicKey(key2) {
+      if (Buffer2.isBuffer(key2)) {
+        return;
+      }
+      if (typeof key2 === "string") {
+        return;
+      }
+      if (!supportsKeyObjects) {
+        throw typeError(MSG_INVALID_VERIFIER_KEY);
+      }
+      if (typeof key2 !== "object") {
+        throw typeError(MSG_INVALID_VERIFIER_KEY);
+      }
+      if (typeof key2.type !== "string") {
+        throw typeError(MSG_INVALID_VERIFIER_KEY);
+      }
+      if (typeof key2.asymmetricKeyType !== "string") {
+        throw typeError(MSG_INVALID_VERIFIER_KEY);
+      }
+      if (typeof key2.export !== "function") {
+        throw typeError(MSG_INVALID_VERIFIER_KEY);
+      }
+    }
+    function checkIsPrivateKey(key2) {
+      if (Buffer2.isBuffer(key2)) {
+        return;
+      }
+      if (typeof key2 === "string") {
+        return;
+      }
+      if (typeof key2 === "object") {
+        return;
+      }
+      throw typeError(MSG_INVALID_SIGNER_KEY);
+    }
+    function checkIsSecretKey(key2) {
+      if (Buffer2.isBuffer(key2)) {
+        return;
+      }
+      if (typeof key2 === "string") {
+        return key2;
+      }
+      if (!supportsKeyObjects) {
+        throw typeError(MSG_INVALID_SECRET);
+      }
+      if (typeof key2 !== "object") {
+        throw typeError(MSG_INVALID_SECRET);
+      }
+      if (key2.type !== "secret") {
+        throw typeError(MSG_INVALID_SECRET);
+      }
+      if (typeof key2.export !== "function") {
+        throw typeError(MSG_INVALID_SECRET);
+      }
+    }
+    function fromBase64(base642) {
+      return base642.replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+    function toBase64(base64url) {
+      base64url = base64url.toString();
+      var padding = 4 - base64url.length % 4;
+      if (padding !== 4) {
+        for (var i = 0; i < padding; ++i) {
+          base64url += "=";
         }
       }
-      return ret;
+      return base64url.replace(/\-/g, "+").replace(/_/g, "/");
     }
+    function typeError(template) {
+      var args = [].slice.call(arguments, 1);
+      var errMsg = util2.format.bind(util2, template).apply(null, args);
+      return new TypeError(errMsg);
+    }
+    function bufferOrString(obj) {
+      return Buffer2.isBuffer(obj) || typeof obj === "string";
+    }
+    function normalizeInput(thing) {
+      if (!bufferOrString(thing))
+        thing = JSON.stringify(thing);
+      return thing;
+    }
+    function createHmacSigner(bits) {
+      return function sign2(thing, secret3) {
+        checkIsSecretKey(secret3);
+        thing = normalizeInput(thing);
+        var hmac = crypto2.createHmac("sha" + bits, secret3);
+        var sig = (hmac.update(thing), hmac.digest("base64"));
+        return fromBase64(sig);
+      };
+    }
+    var bufferEqual;
+    var timingSafeEqual7 = "timingSafeEqual" in crypto2 ? function timingSafeEqual8(a, b) {
+      if (a.byteLength !== b.byteLength) {
+        return false;
+      }
+      return crypto2.timingSafeEqual(a, b);
+    } : function timingSafeEqual8(a, b) {
+      if (!bufferEqual) {
+        bufferEqual = require_buffer_equal_constant_time();
+      }
+      return bufferEqual(a, b);
+    };
+    function createHmacVerifier(bits) {
+      return function verify(thing, signature, secret3) {
+        var computedSig = createHmacSigner(bits)(thing, secret3);
+        return timingSafeEqual7(Buffer2.from(signature), Buffer2.from(computedSig));
+      };
+    }
+    function createKeySigner(bits) {
+      return function sign2(thing, privateKey) {
+        checkIsPrivateKey(privateKey);
+        thing = normalizeInput(thing);
+        var signer = crypto2.createSign("RSA-SHA" + bits);
+        var sig = (signer.update(thing), signer.sign(privateKey, "base64"));
+        return fromBase64(sig);
+      };
+    }
+    function createKeyVerifier(bits) {
+      return function verify(thing, signature, publicKey) {
+        checkIsPublicKey(publicKey);
+        thing = normalizeInput(thing);
+        signature = toBase64(signature);
+        var verifier = crypto2.createVerify("RSA-SHA" + bits);
+        verifier.update(thing);
+        return verifier.verify(publicKey, signature, "base64");
+      };
+    }
+    function createPSSKeySigner(bits) {
+      return function sign2(thing, privateKey) {
+        checkIsPrivateKey(privateKey);
+        thing = normalizeInput(thing);
+        var signer = crypto2.createSign("RSA-SHA" + bits);
+        var sig = (signer.update(thing), signer.sign({
+          key: privateKey,
+          padding: crypto2.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto2.constants.RSA_PSS_SALTLEN_DIGEST
+        }, "base64"));
+        return fromBase64(sig);
+      };
+    }
+    function createPSSKeyVerifier(bits) {
+      return function verify(thing, signature, publicKey) {
+        checkIsPublicKey(publicKey);
+        thing = normalizeInput(thing);
+        signature = toBase64(signature);
+        var verifier = crypto2.createVerify("RSA-SHA" + bits);
+        verifier.update(thing);
+        return verifier.verify({
+          key: publicKey,
+          padding: crypto2.constants.RSA_PKCS1_PSS_PADDING,
+          saltLength: crypto2.constants.RSA_PSS_SALTLEN_DIGEST
+        }, signature, "base64");
+      };
+    }
+    function createECDSASigner(bits) {
+      var inner = createKeySigner(bits);
+      return function sign2() {
+        var signature = inner.apply(null, arguments);
+        signature = formatEcdsa.derToJose(signature, "ES" + bits);
+        return signature;
+      };
+    }
+    function createECDSAVerifer(bits) {
+      var inner = createKeyVerifier(bits);
+      return function verify(thing, signature, publicKey) {
+        signature = formatEcdsa.joseToDer(signature, "ES" + bits).toString("base64");
+        var result = inner(thing, signature, publicKey);
+        return result;
+      };
+    }
+    function createNoneSigner() {
+      return function sign2() {
+        return "";
+      };
+    }
+    function createNoneVerifier() {
+      return function verify(thing, signature) {
+        return signature === "";
+      };
+    }
+    module.exports = function jwa(algorithm) {
+      var signerFactories = {
+        hs: createHmacSigner,
+        rs: createKeySigner,
+        ps: createPSSKeySigner,
+        es: createECDSASigner,
+        none: createNoneSigner
+      };
+      var verifierFactories = {
+        hs: createHmacVerifier,
+        rs: createKeyVerifier,
+        ps: createPSSKeyVerifier,
+        es: createECDSAVerifer,
+        none: createNoneVerifier
+      };
+      var match = algorithm.match(/^(RS|PS|ES|HS)(256|384|512)$|^(none)$/);
+      if (!match)
+        throw typeError(MSG_INVALID_ALGORITHM, algorithm);
+      var algo = (match[1] || match[3]).toLowerCase();
+      var bits = match[2];
+      return {
+        sign: signerFactories[algo](bits),
+        verify: verifierFactories[algo](bits)
+      };
+    };
+  }
+});
+
+// node_modules/jws/lib/tostring.js
+var require_tostring = __commonJS({
+  "node_modules/jws/lib/tostring.js"(exports, module) {
+    var Buffer2 = __require("buffer").Buffer;
+    module.exports = function toString3(obj) {
+      if (typeof obj === "string")
+        return obj;
+      if (typeof obj === "number" || Buffer2.isBuffer(obj))
+        return obj.toString();
+      return JSON.stringify(obj);
+    };
+  }
+});
+
+// node_modules/jws/lib/sign-stream.js
+var require_sign_stream = __commonJS({
+  "node_modules/jws/lib/sign-stream.js"(exports, module) {
+    var Buffer2 = require_safe_buffer().Buffer;
+    var DataStream = require_data_stream();
+    var jwa = require_jwa();
+    var Stream = __require("stream");
+    var toString3 = require_tostring();
+    var util2 = __require("util");
+    function base64url(string, encoding) {
+      return Buffer2.from(string, encoding).toString("base64").replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+    }
+    function jwsSecuredInput(header, payload, encoding) {
+      encoding = encoding || "utf8";
+      var encodedHeader = base64url(toString3(header), "binary");
+      var encodedPayload = base64url(toString3(payload), encoding);
+      return util2.format("%s.%s", encodedHeader, encodedPayload);
+    }
+    function jwsSign(opts) {
+      var header = opts.header;
+      var payload = opts.payload;
+      var secretOrKey = opts.secret || opts.privateKey;
+      var encoding = opts.encoding;
+      var algo = jwa(header.alg);
+      var securedInput = jwsSecuredInput(header, payload, encoding);
+      var signature = algo.sign(securedInput, secretOrKey);
+      return util2.format("%s.%s", securedInput, signature);
+    }
+    function SignStream(opts) {
+      var secret3 = opts.secret;
+      secret3 = secret3 == null ? opts.privateKey : secret3;
+      secret3 = secret3 == null ? opts.key : secret3;
+      if (/^hs/i.test(opts.header.alg) === true && secret3 == null) {
+        throw new TypeError("secret must be a string or buffer or a KeyObject");
+      }
+      var secretStream = new DataStream(secret3);
+      this.readable = true;
+      this.header = opts.header;
+      this.encoding = opts.encoding;
+      this.secret = this.privateKey = this.key = secretStream;
+      this.payload = new DataStream(opts.payload);
+      this.secret.once("close", function() {
+        if (!this.payload.writable && this.readable)
+          this.sign();
+      }.bind(this));
+      this.payload.once("close", function() {
+        if (!this.secret.writable && this.readable)
+          this.sign();
+      }.bind(this));
+    }
+    util2.inherits(SignStream, Stream);
+    SignStream.prototype.sign = function sign2() {
+      try {
+        var signature = jwsSign({
+          header: this.header,
+          payload: this.payload.buffer,
+          secret: this.secret.buffer,
+          encoding: this.encoding
+        });
+        this.emit("done", signature);
+        this.emit("data", signature);
+        this.emit("end");
+        this.readable = false;
+        return signature;
+      } catch (e9) {
+        this.readable = false;
+        this.emit("error", e9);
+        this.emit("close");
+      }
+    };
+    SignStream.sign = jwsSign;
+    module.exports = SignStream;
+  }
+});
+
+// node_modules/jws/lib/verify-stream.js
+var require_verify_stream = __commonJS({
+  "node_modules/jws/lib/verify-stream.js"(exports, module) {
+    var Buffer2 = require_safe_buffer().Buffer;
+    var DataStream = require_data_stream();
+    var jwa = require_jwa();
+    var Stream = __require("stream");
+    var toString3 = require_tostring();
+    var util2 = __require("util");
+    var JWS_REGEX = /^[a-zA-Z0-9\-_]+?\.[a-zA-Z0-9\-_]+?\.([a-zA-Z0-9\-_]+)?$/;
+    function isObject(thing) {
+      return Object.prototype.toString.call(thing) === "[object Object]";
+    }
+    function safeJsonParse(thing) {
+      if (isObject(thing))
+        return thing;
+      try {
+        return JSON.parse(thing);
+      } catch (e9) {
+        return void 0;
+      }
+    }
+    function headerFromJWS(jwsSig) {
+      var encodedHeader = jwsSig.split(".", 1)[0];
+      return safeJsonParse(Buffer2.from(encodedHeader, "base64").toString("binary"));
+    }
+    function securedInputFromJWS(jwsSig) {
+      return jwsSig.split(".", 2).join(".");
+    }
+    function signatureFromJWS(jwsSig) {
+      return jwsSig.split(".")[2];
+    }
+    function payloadFromJWS(jwsSig, encoding) {
+      encoding = encoding || "utf8";
+      var payload = jwsSig.split(".")[1];
+      return Buffer2.from(payload, "base64").toString(encoding);
+    }
+    function isValidJws(string) {
+      return JWS_REGEX.test(string) && !!headerFromJWS(string);
+    }
+    function jwsVerify(jwsSig, algorithm, secretOrKey) {
+      if (!algorithm) {
+        var err4 = new Error("Missing algorithm parameter for jws.verify");
+        err4.code = "MISSING_ALGORITHM";
+        throw err4;
+      }
+      jwsSig = toString3(jwsSig);
+      var signature = signatureFromJWS(jwsSig);
+      var securedInput = securedInputFromJWS(jwsSig);
+      var algo = jwa(algorithm);
+      return algo.verify(securedInput, signature, secretOrKey);
+    }
+    function jwsDecode(jwsSig, opts) {
+      opts = opts || {};
+      jwsSig = toString3(jwsSig);
+      if (!isValidJws(jwsSig))
+        return null;
+      var header = headerFromJWS(jwsSig);
+      if (!header)
+        return null;
+      var payload = payloadFromJWS(jwsSig);
+      if (header.typ === "JWT" || opts.json)
+        payload = JSON.parse(payload, opts.encoding);
+      return {
+        header,
+        payload,
+        signature: signatureFromJWS(jwsSig)
+      };
+    }
+    function VerifyStream(opts) {
+      opts = opts || {};
+      var secretOrKey = opts.secret;
+      secretOrKey = secretOrKey == null ? opts.publicKey : secretOrKey;
+      secretOrKey = secretOrKey == null ? opts.key : secretOrKey;
+      if (/^hs/i.test(opts.algorithm) === true && secretOrKey == null) {
+        throw new TypeError("secret must be a string or buffer or a KeyObject");
+      }
+      var secretStream = new DataStream(secretOrKey);
+      this.readable = true;
+      this.algorithm = opts.algorithm;
+      this.encoding = opts.encoding;
+      this.secret = this.publicKey = this.key = secretStream;
+      this.signature = new DataStream(opts.signature);
+      this.secret.once("close", function() {
+        if (!this.signature.writable && this.readable)
+          this.verify();
+      }.bind(this));
+      this.signature.once("close", function() {
+        if (!this.secret.writable && this.readable)
+          this.verify();
+      }.bind(this));
+    }
+    util2.inherits(VerifyStream, Stream);
+    VerifyStream.prototype.verify = function verify() {
+      try {
+        var valid = jwsVerify(this.signature.buffer, this.algorithm, this.key.buffer);
+        var obj = jwsDecode(this.signature.buffer, this.encoding);
+        this.emit("done", valid, obj);
+        this.emit("data", valid);
+        this.emit("end");
+        this.readable = false;
+        return valid;
+      } catch (e9) {
+        this.readable = false;
+        this.emit("error", e9);
+        this.emit("close");
+      }
+    };
+    VerifyStream.decode = jwsDecode;
+    VerifyStream.isValid = isValidJws;
+    VerifyStream.verify = jwsVerify;
+    module.exports = VerifyStream;
+  }
+});
+
+// node_modules/jws/index.js
+var require_jws = __commonJS({
+  "node_modules/jws/index.js"(exports) {
+    var SignStream = require_sign_stream();
+    var VerifyStream = require_verify_stream();
+    var ALGORITHMS = [
+      "HS256",
+      "HS384",
+      "HS512",
+      "RS256",
+      "RS384",
+      "RS512",
+      "PS256",
+      "PS384",
+      "PS512",
+      "ES256",
+      "ES384",
+      "ES512"
+    ];
+    exports.ALGORITHMS = ALGORITHMS;
+    exports.sign = SignStream.sign;
+    exports.verify = VerifyStream.verify;
+    exports.decode = VerifyStream.decode;
+    exports.isValid = VerifyStream.isValid;
+    exports.createSign = function createSign(opts) {
+      return new SignStream(opts);
+    };
+    exports.createVerify = function createVerify(opts) {
+      return new VerifyStream(opts);
+    };
+  }
+});
+
+// node_modules/web-push/src/web-push-constants.js
+var supportedContentEncodings, supportedUrgency;
+var init_web_push_constants = __esm({
+  "node_modules/web-push/src/web-push-constants.js"() {
+    supportedContentEncodings = {
+      AES_GCM: "aesgcm",
+      AES_128_GCM: "aes128gcm"
+    };
+    supportedUrgency = {
+      VERY_LOW: "very-low",
+      LOW: "low",
+      NORMAL: "normal",
+      HIGH: "high"
+    };
+  }
+});
+
+// node_modules/web-push/src/urlsafe-base64-helper.js
+function validate(base642) {
+  return /^[A-Za-z0-9\-_]+$/.test(base642);
+}
+var init_urlsafe_base64_helper = __esm({
+  "node_modules/web-push/src/urlsafe-base64-helper.js"() {
+  }
+});
+
+// node_modules/web-push/src/vapid-helper.js
+import { URL as URL3 } from "node:url";
+function toPEM(key2) {
+  return ECPrivateKeyASN.encode({
+    version: 1,
+    privateKey: key2,
+    parameters: [1, 2, 840, 10045, 3, 1, 7]
+    // prime256v1
+  }, "pem", {
+    label: "EC PRIVATE KEY"
+  });
+}
+function validateSubject(subject) {
+  if (!subject) {
+    throw new Error("No subject set in vapidDetails.subject.");
+  }
+  if (typeof subject !== "string" || subject.length === 0) {
+    throw new Error("The subject value must be a string containing an https: URL or mailto: address. " + subject);
+  }
+  let subjectParseResult;
+  try {
+    subjectParseResult = new URL3(subject);
+  } catch (err4) {
+    throw new Error(
+      "Vapid subject is not a valid URL. " + subject,
+      {
+        cause: err4
+      }
+    );
+  }
+  if (!["https:", "mailto:"].includes(subjectParseResult.protocol)) {
+    throw new Error("Vapid subject is not an https: or mailto: URL. " + subject);
+  }
+  if (subjectParseResult.hostname === "localhost") {
+    console.warn("Vapid subject points to a localhost web URI, which is unsupported by Apple's push notification server and will result in a BadJwtToken error when sending notifications.");
+  }
+}
+function validatePublicKey(publicKey) {
+  if (!publicKey) {
+    throw new Error("No key set vapidDetails.publicKey");
+  }
+  if (typeof publicKey !== "string") {
+    throw new Error("Vapid public key is must be a URL safe Base 64 encoded string.");
+  }
+  if (!validate(publicKey)) {
+    throw new Error('Vapid public key must be a URL safe Base 64 (without "=")');
+  }
+  publicKey = Buffer.from(publicKey, "base64url");
+  if (publicKey.length !== 65) {
+    throw new Error("Vapid public key should be 65 bytes long when decoded.");
+  }
+}
+function validatePrivateKey(privateKey) {
+  if (!privateKey) {
+    throw new Error("No key set in vapidDetails.privateKey");
+  }
+  if (typeof privateKey !== "string") {
+    throw new Error("Vapid private key must be a URL safe Base 64 encoded string.");
+  }
+  if (!validate(privateKey)) {
+    throw new Error('Vapid private key must be a URL safe Base 64 (without "=")');
+  }
+  privateKey = Buffer.from(privateKey, "base64url");
+  if (privateKey.length !== 32) {
+    throw new Error("Vapid private key should be 32 bytes long when decoded.");
+  }
+}
+function getFutureExpirationTimestamp(numSeconds) {
+  const futureExp = /* @__PURE__ */ new Date();
+  futureExp.setSeconds(futureExp.getSeconds() + numSeconds);
+  return Math.floor(futureExp.getTime() / 1e3);
+}
+function validateExpiration(expiration) {
+  if (!Number.isInteger(expiration)) {
+    throw new Error("`expiration` value must be a number");
+  }
+  if (expiration < 0) {
+    throw new Error("`expiration` must be a positive integer");
+  }
+  const maxExpirationTimestamp = getFutureExpirationTimestamp(MAX_EXPIRATION_SECONDS);
+  if (expiration >= maxExpirationTimestamp) {
+    throw new Error("`expiration` value is greater than maximum of 24 hours");
+  }
+}
+function getVapidHeaders(audience, subject, publicKey, privateKey, contentEncoding, expiration) {
+  if (!audience) {
+    throw new Error("No audience could be generated for VAPID.");
+  }
+  if (typeof audience !== "string" || audience.length === 0) {
+    throw new Error("The audience value must be a string containing the origin of a push service. " + audience);
+  }
+  try {
+    new URL3(audience);
+  } catch (err4) {
+    throw new Error(
+      "VAPID audience is not a url. " + audience,
+      {
+        cause: err4
+      }
+    );
+  }
+  validateSubject(subject);
+  validatePublicKey(publicKey);
+  validatePrivateKey(privateKey);
+  privateKey = Buffer.from(privateKey, "base64url");
+  if (expiration) {
+    validateExpiration(expiration);
+  } else {
+    expiration = getFutureExpirationTimestamp(DEFAULT_EXPIRATION_SECONDS);
+  }
+  const header = {
+    typ: "JWT",
+    alg: "ES256"
+  };
+  const jwtPayload = {
+    aud: audience,
+    exp: expiration,
+    sub: subject
+  };
+  const jwt2 = import_jws.default.sign({
+    header,
+    payload: jwtPayload,
+    privateKey: toPEM(privateKey)
+  });
+  if (contentEncoding === supportedContentEncodings.AES_128_GCM) {
+    return {
+      Authorization: "vapid t=" + jwt2 + ", k=" + publicKey
+    };
+  }
+  if (contentEncoding === supportedContentEncodings.AES_GCM) {
+    return {
+      Authorization: "WebPush " + jwt2,
+      "Crypto-Key": "p256ecdsa=" + publicKey
+    };
+  }
+  throw new Error("Unsupported encoding type specified.");
+}
+var import_asn1, import_jws, DEFAULT_EXPIRATION_SECONDS, MAX_EXPIRATION_SECONDS, ECPrivateKeyASN;
+var init_vapid_helper = __esm({
+  "node_modules/web-push/src/vapid-helper.js"() {
+    import_asn1 = __toESM(require_asn1(), 1);
+    import_jws = __toESM(require_jws(), 1);
+    init_web_push_constants();
+    init_urlsafe_base64_helper();
+    DEFAULT_EXPIRATION_SECONDS = 12 * 60 * 60;
+    MAX_EXPIRATION_SECONDS = 24 * 60 * 60;
+    ECPrivateKeyASN = import_asn1.default.define("ECPrivateKey", function() {
+      this.seq().obj(
+        this.key("version").int(),
+        this.key("privateKey").octstr(),
+        this.key("parameters").explicit(0).objid().optional(),
+        this.key("publicKey").explicit(1).bitstr().optional()
+      );
+    });
+  }
+});
+
+// node_modules/http_ece/ece.js
+var require_ece = __commonJS({
+  "node_modules/http_ece/ece.js"(exports, module) {
+    "use strict";
+    var crypto2 = __require("crypto");
+    var AES_GCM = "aes-128-gcm";
+    var PAD_SIZE = { "aes128gcm": 1, "aesgcm": 2 };
+    var TAG_LENGTH = 16;
+    var KEY_LENGTH = 16;
+    var NONCE_LENGTH = 12;
+    var SHA_256_LENGTH = 32;
+    var MODE_ENCRYPT = "encrypt";
+    var MODE_DECRYPT = "decrypt";
+    var keylog;
+    if (process.env.ECE_KEYLOG === "1") {
+      keylog = function(m, k) {
+        console.warn(m + " [" + k.length + "]: " + k.toString("base64url"));
+        return k;
+      };
+    } else {
+      keylog = function(m, k) {
+        return k;
+      };
+    }
+    function decode(b) {
+      if (typeof b === "string") {
+        return Buffer.from(b, "base64url");
+      }
+      return b;
+    }
+    function HMAC_hash(key2, input) {
+      var hmac = crypto2.createHmac("sha256", key2);
+      hmac.update(input);
+      return hmac.digest();
+    }
+    function HKDF_extract(salt, ikm) {
+      keylog("salt", salt);
+      keylog("ikm", ikm);
+      return keylog("extract", HMAC_hash(salt, ikm));
+    }
+    function HKDF_expand(prk, info2, l) {
+      keylog("prk", prk);
+      keylog("info", info2);
+      var output = Buffer.alloc(0);
+      var T7 = Buffer.alloc(0);
+      info2 = Buffer.from(info2, "ascii");
+      var counter = 0;
+      var cbuf = Buffer.alloc(1);
+      while (output.length < l) {
+        cbuf.writeUIntBE(++counter, 0, 1);
+        T7 = HMAC_hash(prk, Buffer.concat([T7, info2, cbuf]));
+        output = Buffer.concat([output, T7]);
+      }
+      return keylog("expand", output.slice(0, l));
+    }
+    function HKDF(salt, ikm, info2, len) {
+      return HKDF_expand(HKDF_extract(salt, ikm), info2, len);
+    }
+    function info(base, context) {
+      var result = Buffer.concat([
+        Buffer.from("Content-Encoding: " + base + "\0", "ascii"),
+        context
+      ]);
+      keylog("info " + base, result);
+      return result;
+    }
+    function lengthPrefix(buffer) {
+      var b = Buffer.concat([Buffer.alloc(2), buffer]);
+      b.writeUIntBE(buffer.length, 0, 2);
+      return b;
+    }
+    function extractDH(header, mode) {
+      var key2 = header.privateKey;
+      var senderPubKey, receiverPubKey;
+      if (mode === MODE_ENCRYPT) {
+        senderPubKey = key2.getPublicKey();
+        receiverPubKey = header.dh;
+      } else if (mode === MODE_DECRYPT) {
+        senderPubKey = header.dh;
+        receiverPubKey = key2.getPublicKey();
+      } else {
+        throw new Error("Unknown mode only " + MODE_ENCRYPT + " and " + MODE_DECRYPT + " supported");
+      }
+      return {
+        secret: key2.computeSecret(header.dh),
+        context: Buffer.concat([
+          Buffer.from(header.keylabel, "ascii"),
+          Buffer.from([0]),
+          lengthPrefix(receiverPubKey),
+          // user agent
+          lengthPrefix(senderPubKey)
+          // application server
+        ])
+      };
+    }
+    function extractSecretAndContext(header, mode) {
+      var result = { secret: null, context: Buffer.alloc(0) };
+      if (header.key) {
+        result.secret = header.key;
+        if (result.secret.length !== KEY_LENGTH) {
+          throw new Error("An explicit key must be " + KEY_LENGTH + " bytes");
+        }
+      } else if (header.dh) {
+        result = extractDH(header, mode);
+      } else if (typeof header.keyid !== void 0) {
+        result.secret = header.keymap[header.keyid];
+      }
+      if (!result.secret) {
+        throw new Error("Unable to determine key");
+      }
+      keylog("secret", result.secret);
+      keylog("context", result.context);
+      if (header.authSecret) {
+        result.secret = HKDF(
+          header.authSecret,
+          result.secret,
+          info("auth", Buffer.alloc(0)),
+          SHA_256_LENGTH
+        );
+        keylog("authsecret", result.secret);
+      }
+      return result;
+    }
+    function webpushSecret(header, mode) {
+      if (!header.authSecret) {
+        throw new Error("No authentication secret for webpush");
+      }
+      keylog("authsecret", header.authSecret);
+      var remotePubKey, senderPubKey, receiverPubKey;
+      if (mode === MODE_ENCRYPT) {
+        senderPubKey = header.privateKey.getPublicKey();
+        remotePubKey = receiverPubKey = header.dh;
+      } else if (mode === MODE_DECRYPT) {
+        remotePubKey = senderPubKey = header.keyid;
+        receiverPubKey = header.privateKey.getPublicKey();
+      } else {
+        throw new Error("Unknown mode only " + MODE_ENCRYPT + " and " + MODE_DECRYPT + " supported");
+      }
+      keylog("remote pubkey", remotePubKey);
+      keylog("sender pubkey", senderPubKey);
+      keylog("receiver pubkey", receiverPubKey);
+      return keylog(
+        "secret dh",
+        HKDF(
+          header.authSecret,
+          header.privateKey.computeSecret(remotePubKey),
+          Buffer.concat([
+            Buffer.from("WebPush: info\0"),
+            receiverPubKey,
+            senderPubKey
+          ]),
+          SHA_256_LENGTH
+        )
+      );
+    }
+    function extractSecret(header, mode, keyLookupCallback) {
+      if (keyLookupCallback) {
+        if (!isFunction(keyLookupCallback)) {
+          throw new Error("Callback is not a function");
+        }
+      }
+      if (header.key) {
+        if (header.key.length !== KEY_LENGTH) {
+          throw new Error("An explicit key must be " + KEY_LENGTH + " bytes");
+        }
+        return keylog("secret key", header.key);
+      }
+      if (!header.privateKey) {
+        if (!keyLookupCallback) {
+          var key2 = header.keymap && header.keymap[header.keyid];
+        } else {
+          var key2 = keyLookupCallback(header.keyid);
+        }
+        if (!key2) {
+          throw new Error('No saved key (keyid: "' + header.keyid + '")');
+        }
+        return key2;
+      }
+      return webpushSecret(header, mode);
+    }
+    function deriveKeyAndNonce(header, mode, lookupKeyCallback) {
+      if (!header.salt) {
+        throw new Error("must include a salt parameter for " + header.version);
+      }
+      var keyInfo;
+      var nonceInfo;
+      var secret3;
+      if (header.version === "aesgcm") {
+        var s = extractSecretAndContext(header, mode, lookupKeyCallback);
+        keyInfo = info("aesgcm", s.context);
+        nonceInfo = info("nonce", s.context);
+        secret3 = s.secret;
+      } else if (header.version === "aes128gcm") {
+        keyInfo = Buffer.from("Content-Encoding: aes128gcm\0");
+        nonceInfo = Buffer.from("Content-Encoding: nonce\0");
+        secret3 = extractSecret(header, mode, lookupKeyCallback);
+      } else {
+        throw new Error("Unable to set context for mode " + header.version);
+      }
+      var prk = HKDF_extract(header.salt, secret3);
+      var result = {
+        key: HKDF_expand(prk, keyInfo, KEY_LENGTH),
+        nonce: HKDF_expand(prk, nonceInfo, NONCE_LENGTH)
+      };
+      keylog("key", result.key);
+      keylog("nonce base", result.nonce);
+      return result;
+    }
+    function parseParams(params2) {
+      var header = {};
+      header.version = params2.version || "aes128gcm";
+      header.rs = parseInt(params2.rs, 10);
+      if (isNaN(header.rs)) {
+        header.rs = 4096;
+      }
+      var overhead = PAD_SIZE[header.version];
+      if (header.version === "aes128gcm") {
+        overhead += TAG_LENGTH;
+      }
+      if (header.rs <= overhead) {
+        throw new Error("The rs parameter has to be greater than " + overhead);
+      }
+      if (params2.salt) {
+        header.salt = decode(params2.salt);
+        if (header.salt.length !== KEY_LENGTH) {
+          throw new Error("The salt parameter must be " + KEY_LENGTH + " bytes");
+        }
+      }
+      header.keyid = params2.keyid;
+      if (params2.key) {
+        header.key = decode(params2.key);
+      } else {
+        header.privateKey = params2.privateKey;
+        if (!header.privateKey) {
+          header.keymap = params2.keymap;
+        }
+        if (header.version !== "aes128gcm") {
+          header.keylabel = params2.keylabel || "P-256";
+        }
+        if (params2.dh) {
+          header.dh = decode(params2.dh);
+        }
+      }
+      if (params2.authSecret) {
+        header.authSecret = decode(params2.authSecret);
+      }
+      return header;
+    }
+    function generateNonce(base, counter) {
+      var nonce2 = Buffer.from(base);
+      var m = nonce2.readUIntBE(nonce2.length - 6, 6);
+      var x = ((m ^ counter) & 16777215) + ((m / 16777216 ^ counter / 16777216) & 16777215) * 16777216;
+      nonce2.writeUIntBE(x, nonce2.length - 6, 6);
+      keylog("nonce" + counter, nonce2);
+      return nonce2;
+    }
+    function readHeader(buffer, header) {
+      var idsz = buffer.readUIntBE(20, 1);
+      header.salt = buffer.slice(0, KEY_LENGTH);
+      header.rs = buffer.readUIntBE(KEY_LENGTH, 4);
+      header.keyid = buffer.slice(21, 21 + idsz);
+      return 21 + idsz;
+    }
+    function unpadLegacy(data5, version) {
+      var padSize = PAD_SIZE[version];
+      var pad = data5.readUIntBE(0, padSize);
+      if (pad + padSize > data5.length) {
+        throw new Error("padding exceeds block size");
+      }
+      keylog("padding", data5.slice(0, padSize + pad));
+      var padCheck = Buffer.alloc(pad);
+      padCheck.fill(0);
+      if (padCheck.compare(data5.slice(padSize, padSize + pad)) !== 0) {
+        throw new Error("invalid padding");
+      }
+      return data5.slice(padSize + pad);
+    }
+    function unpad(data5, last) {
+      var i = data5.length - 1;
+      while (i >= 0) {
+        if (data5[i]) {
+          if (last) {
+            if (data5[i] !== 2) {
+              throw new Error("last record needs to start padding with a 2");
+            }
+          } else {
+            if (data5[i] !== 1) {
+              throw new Error("last record needs to start padding with a 2");
+            }
+          }
+          return data5.slice(0, i);
+        }
+        --i;
+      }
+      throw new Error("all zero plaintext");
+    }
+    function decryptRecord(key2, counter, buffer, header, last) {
+      keylog("decrypt", buffer);
+      var nonce2 = generateNonce(key2.nonce, counter);
+      var gcm = crypto2.createDecipheriv(AES_GCM, key2.key, nonce2);
+      gcm.setAuthTag(buffer.slice(buffer.length - TAG_LENGTH));
+      var data5 = gcm.update(buffer.slice(0, buffer.length - TAG_LENGTH));
+      data5 = Buffer.concat([data5, gcm.final()]);
+      keylog("decrypted", data5);
+      if (header.version !== "aes128gcm") {
+        return unpadLegacy(data5, header.version);
+      }
+      return unpad(data5, last);
+    }
+    function decrypt(buffer, params2, keyLookupCallback) {
+      var header = parseParams(params2);
+      if (header.version === "aes128gcm") {
+        var headerLength = readHeader(buffer, header);
+        buffer = buffer.slice(headerLength);
+      }
+      var key2 = deriveKeyAndNonce(header, MODE_DECRYPT, keyLookupCallback);
+      var start = 0;
+      var result = Buffer.alloc(0);
+      var chunkSize = header.rs;
+      if (header.version !== "aes128gcm") {
+        chunkSize += TAG_LENGTH;
+      }
+      for (var i = 0; start < buffer.length; ++i) {
+        var end = start + chunkSize;
+        if (header.version !== "aes128gcm" && end === buffer.length) {
+          throw new Error("Truncated payload");
+        }
+        end = Math.min(end, buffer.length);
+        if (end - start <= TAG_LENGTH) {
+          throw new Error("Invalid block: too small at " + i);
+        }
+        var block = decryptRecord(
+          key2,
+          i,
+          buffer.slice(start, end),
+          header,
+          end >= buffer.length
+        );
+        result = Buffer.concat([result, block]);
+        start = end;
+      }
+      return result;
+    }
+    function encryptRecord(key2, counter, buffer, pad, header, last) {
+      keylog("encrypt", buffer);
+      pad = pad || 0;
+      var nonce2 = generateNonce(key2.nonce, counter);
+      var gcm = crypto2.createCipheriv(AES_GCM, key2.key, nonce2);
+      var ciphertext = [];
+      var padSize = PAD_SIZE[header.version];
+      var padding = Buffer.alloc(pad + padSize);
+      padding.fill(0);
+      if (header.version !== "aes128gcm") {
+        padding.writeUIntBE(pad, 0, padSize);
+        keylog("padding", padding);
+        ciphertext.push(gcm.update(padding));
+        ciphertext.push(gcm.update(buffer));
+        if (!last && padding.length + buffer.length < header.rs) {
+          throw new Error("Unable to pad to record size");
+        }
+      } else {
+        ciphertext.push(gcm.update(buffer));
+        padding.writeUIntBE(last ? 2 : 1, 0, 1);
+        keylog("padding", padding);
+        ciphertext.push(gcm.update(padding));
+      }
+      gcm.final();
+      var tag = gcm.getAuthTag();
+      if (tag.length !== TAG_LENGTH) {
+        throw new Error("invalid tag generated");
+      }
+      ciphertext.push(tag);
+      return keylog("encrypted", Buffer.concat(ciphertext));
+    }
+    function writeHeader(header) {
+      var ints = Buffer.alloc(5);
+      var keyid = Buffer.from(header.keyid || []);
+      if (keyid.length > 255) {
+        throw new Error("keyid is too large");
+      }
+      ints.writeUIntBE(header.rs, 0, 4);
+      ints.writeUIntBE(keyid.length, 4, 1);
+      return Buffer.concat([header.salt, ints, keyid]);
+    }
+    function encrypt2(buffer, params2, keyLookupCallback) {
+      if (!Buffer.isBuffer(buffer)) {
+        throw new Error("buffer argument must be a Buffer");
+      }
+      var header = parseParams(params2);
+      if (!header.salt) {
+        header.salt = crypto2.randomBytes(KEY_LENGTH);
+      }
+      var result;
+      if (header.version === "aes128gcm") {
+        if (header.privateKey && !header.keyid) {
+          header.keyid = header.privateKey.getPublicKey();
+        }
+        result = writeHeader(header);
+      } else {
+        result = Buffer.alloc(0);
+      }
+      var key2 = deriveKeyAndNonce(header, MODE_ENCRYPT, keyLookupCallback);
+      var start = 0;
+      var padSize = PAD_SIZE[header.version];
+      var overhead = padSize;
+      if (header.version === "aes128gcm") {
+        overhead += TAG_LENGTH;
+      }
+      var pad = isNaN(parseInt(params2.pad, 10)) ? 0 : parseInt(params2.pad, 10);
+      var counter = 0;
+      var last = false;
+      while (!last) {
+        var recordPad = Math.min(header.rs - overhead - 1, pad);
+        if (header.version !== "aes128gcm") {
+          recordPad = Math.min((1 << padSize * 8) - 1, recordPad);
+        }
+        if (pad > 0 && recordPad === 0) {
+          ++recordPad;
+        }
+        pad -= recordPad;
+        var end = start + header.rs - overhead - recordPad;
+        if (header.version !== "aes128gcm") {
+          last = end > buffer.length;
+        } else {
+          last = end >= buffer.length;
+        }
+        last = last && pad <= 0;
+        var block = encryptRecord(
+          key2,
+          counter,
+          buffer.slice(start, end),
+          recordPad,
+          header,
+          last
+        );
+        result = Buffer.concat([result, block]);
+        start = end;
+        ++counter;
+      }
+      return result;
+    }
+    function isFunction(object) {
+      return typeof object === "function";
+    }
+    module.exports = {
+      decrypt,
+      encrypt: encrypt2
+    };
+  }
+});
+
+// node_modules/web-push/src/encryption-helper.js
+import crypto from "node:crypto";
+function encrypt(userPublicKey, userAuth, payload, contentEncoding) {
+  if (!userPublicKey) {
+    throw new Error("No user public key provided for encryption.");
+  }
+  if (typeof userPublicKey !== "string") {
+    throw new Error("The subscription p256dh value must be a string.");
+  }
+  if (Buffer.from(userPublicKey, "base64url").length !== 65) {
+    throw new Error("The subscription p256dh value should be 65 bytes long.");
+  }
+  if (!userAuth) {
+    throw new Error("No user auth provided for encryption.");
+  }
+  if (typeof userAuth !== "string") {
+    throw new Error("The subscription auth key must be a string.");
+  }
+  if (Buffer.from(userAuth, "base64url").length < 16) {
+    throw new Error("The subscription auth key should be at least 16 bytes long");
+  }
+  if (typeof payload !== "string" && !Buffer.isBuffer(payload)) {
+    throw new Error("Payload must be either a string or a Node Buffer.");
+  }
+  if (typeof payload === "string" || payload instanceof String) {
+    payload = Buffer.from(payload);
+  }
+  const localCurve = crypto.createECDH("prime256v1");
+  const localPublicKey = localCurve.generateKeys();
+  const salt = crypto.randomBytes(16).toString("base64url");
+  const cipherText = import_http_ece.default.encrypt(payload, {
+    version: contentEncoding,
+    dh: userPublicKey,
+    privateKey: localCurve,
+    salt,
+    authSecret: userAuth
+  });
+  return {
+    localPublicKey,
+    salt,
+    cipherText
+  };
+}
+var import_http_ece;
+var init_encryption_helper = __esm({
+  "node_modules/web-push/src/encryption-helper.js"() {
+    import_http_ece = __toESM(require_ece(), 1);
   }
 });
 
 // node_modules/web-push/src/web-push-lib.js
-var require_web_push_lib = __commonJS({
-  "node_modules/web-push/src/web-push-lib.js"(exports, module) {
-    "use strict";
-    var url = __require("url");
-    var https = __require("https");
-    var WebPushError = require_web_push_error();
-    var vapidHelper = require_vapid_helper();
-    var encryptionHelper = require_encryption_helper();
-    var webPushConstants = require_web_push_constants();
-    var urlBase64Helper = require_urlsafe_base64_helper();
-    var DEFAULT_TTL = 2419200;
-    var gcmAPIKey = "";
-    var vapidDetails;
-    function WebPushLib() {
-    }
-    WebPushLib.prototype.setGCMAPIKey = function(apiKey) {
-      if (apiKey === null) {
-        gcmAPIKey = null;
-        return;
+import https from "node:https";
+var DEFAULT_TTL, gcmAPIKey, vapidDetails, WebPushLib;
+var init_web_push_lib = __esm({
+  "node_modules/web-push/src/web-push-lib.js"() {
+    init_dist3();
+    init_web_push_error();
+    init_vapid_helper();
+    init_encryption_helper();
+    init_web_push_constants();
+    init_urlsafe_base64_helper();
+    DEFAULT_TTL = 2419200;
+    gcmAPIKey = "";
+    WebPushLib = class {
+      /**
+       * When sending messages to a GCM endpoint you need to set the GCM API key
+       * by either calling setGMAPIKey() or passing in the API key as an option
+       * to sendNotification().
+       * @param  {string} apiKey The API key to send with the GCM request.
+       */
+      setGCMAPIKey(apiKey) {
+        if (apiKey === null) {
+          gcmAPIKey = null;
+          return;
+        }
+        if (typeof apiKey === "undefined" || typeof apiKey !== "string" || apiKey.length === 0) {
+          throw new Error("The GCM API Key should be a non-empty string or null.");
+        }
+        gcmAPIKey = apiKey;
       }
-      if (typeof apiKey === "undefined" || typeof apiKey !== "string" || apiKey.length === 0) {
-        throw new Error("The GCM API Key should be a non-empty string or null.");
+      /**
+       * When making requests where you want to define VAPID details, call this
+       * method before sendNotification() or pass in the details and options to
+       * sendNotification.
+       * @param  {string} subject    This must be either a URL or a 'mailto:'
+       * address. For example: 'https://my-site.com/contact' or
+       * 'mailto: contact@my-site.com'
+       * @param  {string} publicKey  The public VAPID key, a URL safe, base64 encoded string
+       * @param  {string} privateKey The private VAPID key, a URL safe, base64 encoded string.
+       */
+      setVapidDetails(subject, publicKey, privateKey) {
+        if (arguments.length === 1 && arguments[0] === null) {
+          vapidDetails = null;
+          return;
+        }
+        validateSubject(subject);
+        validatePublicKey(publicKey);
+        validatePrivateKey(privateKey);
+        vapidDetails = {
+          subject,
+          publicKey,
+          privateKey
+        };
       }
-      gcmAPIKey = apiKey;
-    };
-    WebPushLib.prototype.setVapidDetails = function(subject, publicKey, privateKey) {
-      if (arguments.length === 1 && arguments[0] === null) {
-        vapidDetails = null;
-        return;
-      }
-      vapidHelper.validateSubject(subject);
-      vapidHelper.validatePublicKey(publicKey);
-      vapidHelper.validatePrivateKey(privateKey);
-      vapidDetails = {
-        subject,
-        publicKey,
-        privateKey
-      };
-    };
-    WebPushLib.prototype.generateRequestDetails = function(subscription, payload, options) {
-      if (!subscription || !subscription.endpoint) {
-        throw new Error("You must pass in a subscription with at least an endpoint.");
-      }
-      if (typeof subscription.endpoint !== "string" || subscription.endpoint.length === 0) {
-        throw new Error("The subscription endpoint must be a string with a valid URL.");
-      }
-      if (payload) {
-        if (typeof subscription !== "object" || !subscription.keys || !subscription.keys.p256dh || !subscription.keys.auth) {
-          throw new Error("To send a message with a payload, the subscription must have 'auth' and 'p256dh' keys.");
+      /**
+       * To get the details of a request to trigger a push message, without sending
+       * a push notification call this method.
+       *
+       * This method will throw an error if there is an issue with the input.
+       * @param  {PushSubscription} subscription The PushSubscription you wish to
+       * send the notification to.
+       * @param  {string|Buffer} [payload]       The payload you wish to send to the
+       * the user.
+       * @param  {Object} [options]              Options for the GCM API key and
+       * vapid keys can be passed in if they are unique for each notification you
+       * wish to send.
+       * @return {Object}                       This method returns an Object which
+       * contains 'endpoint', 'method', 'headers' and 'payload'.
+       */
+      generateRequestDetails(subscription, payload, options) {
+        if (!subscription || !subscription.endpoint) {
+          throw new Error("You must pass in a subscription with at least an endpoint.");
         }
-      }
-      let currentGCMAPIKey = gcmAPIKey;
-      let currentVapidDetails = vapidDetails;
-      let timeToLive = DEFAULT_TTL;
-      let extraHeaders = {};
-      let contentEncoding = webPushConstants.supportedContentEncodings.AES_128_GCM;
-      let urgency = webPushConstants.supportedUrgency.NORMAL;
-      let topic;
-      let proxy;
-      let agent;
-      let timeout;
-      if (options) {
-        const validOptionKeys = [
-          "headers",
-          "gcmAPIKey",
-          "vapidDetails",
-          "TTL",
-          "contentEncoding",
-          "urgency",
-          "topic",
-          "proxy",
-          "agent",
-          "timeout"
-        ];
-        const optionKeys = Object.keys(options);
-        for (let i = 0; i < optionKeys.length; i += 1) {
-          const optionKey = optionKeys[i];
-          if (!validOptionKeys.includes(optionKey)) {
-            throw new Error("'" + optionKey + "' is an invalid option. The valid options are ['" + validOptionKeys.join("', '") + "'].");
+        if (typeof subscription.endpoint !== "string" || subscription.endpoint.length === 0) {
+          throw new Error("The subscription endpoint must be a string with a valid URL.");
+        }
+        if (payload) {
+          if (typeof subscription !== "object" || !subscription.keys || !subscription.keys.p256dh || !subscription.keys.auth) {
+            throw new Error("To send a message with a payload, the subscription must have 'auth' and 'p256dh' keys.");
           }
         }
-        if (options.headers) {
-          extraHeaders = options.headers;
-          let duplicates = Object.keys(extraHeaders).filter(function(header) {
-            return typeof options[header] !== "undefined";
-          });
-          if (duplicates.length > 0) {
-            throw new Error("Duplicated headers defined [" + duplicates.join(",") + "]. Please either define the header in thetop level options OR in the 'headers' key.");
-          }
-        }
-        if (options.gcmAPIKey) {
-          currentGCMAPIKey = options.gcmAPIKey;
-        }
-        if (options.vapidDetails !== void 0) {
-          currentVapidDetails = options.vapidDetails;
-        }
-        if (options.TTL !== void 0) {
-          timeToLive = Number(options.TTL);
-          if (timeToLive < 0) {
-            throw new Error("TTL should be a number and should be at least 0");
-          }
-        }
-        if (options.contentEncoding) {
-          if (options.contentEncoding === webPushConstants.supportedContentEncodings.AES_128_GCM || options.contentEncoding === webPushConstants.supportedContentEncodings.AES_GCM) {
-            contentEncoding = options.contentEncoding;
-          } else {
-            throw new Error("Unsupported content encoding specified.");
-          }
-        }
-        if (options.urgency) {
-          if (options.urgency === webPushConstants.supportedUrgency.VERY_LOW || options.urgency === webPushConstants.supportedUrgency.LOW || options.urgency === webPushConstants.supportedUrgency.NORMAL || options.urgency === webPushConstants.supportedUrgency.HIGH) {
-            urgency = options.urgency;
-          } else {
-            throw new Error("Unsupported urgency specified.");
-          }
-        }
-        if (options.topic) {
-          if (!urlBase64Helper.validate(options.topic)) {
-            throw new Error("Unsupported characters set use the URL or filename-safe Base64 characters set");
-          }
-          if (options.topic.length > 32) {
-            throw new Error("use maximum of 32 characters from the URL or filename-safe Base64 characters set");
-          }
-          topic = options.topic;
-        }
-        if (options.proxy) {
-          if (typeof options.proxy === "string" || typeof options.proxy.host === "string") {
-            proxy = options.proxy;
-          } else {
-            console.warn("Attempt to use proxy option, but invalid type it should be a string or proxy options object.");
-          }
-        }
-        if (options.agent) {
-          if (options.agent instanceof https.Agent) {
-            if (proxy) {
-              console.warn("Agent option will be ignored because proxy option is defined.");
+        let currentGCMAPIKey = gcmAPIKey;
+        let currentVapidDetails = vapidDetails;
+        let timeToLive = DEFAULT_TTL;
+        let extraHeaders = {};
+        let contentEncoding = supportedContentEncodings.AES_128_GCM;
+        let urgency = supportedUrgency.NORMAL;
+        let topic;
+        let proxy;
+        let agent;
+        let timeout;
+        if (options) {
+          const validOptionKeys = [
+            "headers",
+            "gcmAPIKey",
+            "vapidDetails",
+            "TTL",
+            "contentEncoding",
+            "urgency",
+            "topic",
+            "proxy",
+            "agent",
+            "timeout"
+          ];
+          const optionKeys = Object.keys(options);
+          for (let i = 0; i < optionKeys.length; i += 1) {
+            const optionKey = optionKeys[i];
+            if (!validOptionKeys.includes(optionKey)) {
+              throw new Error("'" + optionKey + "' is an invalid option. The valid options are ['" + validOptionKeys.join("', '") + "'].");
             }
-            agent = options.agent;
-          } else {
-            console.warn("Wrong type for the agent option, it should be an instance of https.Agent.");
+          }
+          if (options.headers) {
+            extraHeaders = options.headers;
+            let duplicates = Object.keys(extraHeaders).filter(function(header) {
+              return typeof options[header] !== "undefined";
+            });
+            if (duplicates.length > 0) {
+              throw new Error("Duplicated headers defined [" + duplicates.join(",") + "]. Please either define the header in thetop level options OR in the 'headers' key.");
+            }
+          }
+          if (options.gcmAPIKey) {
+            currentGCMAPIKey = options.gcmAPIKey;
+          }
+          if (options.vapidDetails !== void 0) {
+            currentVapidDetails = options.vapidDetails;
+          }
+          if (options.TTL !== void 0) {
+            timeToLive = Number(options.TTL);
+            if (timeToLive < 0) {
+              throw new Error("TTL should be a number and should be at least 0");
+            }
+          }
+          if (options.contentEncoding) {
+            if (options.contentEncoding === supportedContentEncodings.AES_128_GCM || options.contentEncoding === supportedContentEncodings.AES_GCM) {
+              contentEncoding = options.contentEncoding;
+            } else {
+              throw new Error("Unsupported content encoding specified.");
+            }
+          }
+          if (options.urgency) {
+            if (options.urgency === supportedUrgency.VERY_LOW || options.urgency === supportedUrgency.LOW || options.urgency === supportedUrgency.NORMAL || options.urgency === supportedUrgency.HIGH) {
+              urgency = options.urgency;
+            } else {
+              throw new Error("Unsupported urgency specified.");
+            }
+          }
+          if (options.topic) {
+            if (!validate(options.topic)) {
+              throw new Error("Unsupported characters set use the URL or filename-safe Base64 characters set");
+            }
+            if (options.topic.length > 32) {
+              throw new Error("use maximum of 32 characters from the URL or filename-safe Base64 characters set");
+            }
+            topic = options.topic;
+          }
+          if (options.proxy) {
+            if (typeof options.proxy === "string" || typeof options.proxy.host === "string") {
+              proxy = options.proxy;
+            } else {
+              console.warn("Attempt to use proxy option, but invalid type it should be a string or proxy options object.");
+            }
+          }
+          if (options.agent) {
+            if (options.agent instanceof https.Agent) {
+              if (proxy) {
+                console.warn("Agent option will be ignored because proxy option is defined.");
+              }
+              agent = options.agent;
+            } else {
+              console.warn("Wrong type for the agent option, it should be an instance of https.Agent.");
+            }
+          }
+          if (typeof options.timeout === "number") {
+            timeout = options.timeout;
           }
         }
-        if (typeof options.timeout === "number") {
-          timeout = options.timeout;
+        if (typeof timeToLive === "undefined") {
+          timeToLive = DEFAULT_TTL;
         }
-      }
-      if (typeof timeToLive === "undefined") {
-        timeToLive = DEFAULT_TTL;
-      }
-      const requestDetails = {
-        method: "POST",
-        headers: {
-          TTL: timeToLive
-        }
-      };
-      Object.keys(extraHeaders).forEach(function(header) {
-        requestDetails.headers[header] = extraHeaders[header];
-      });
-      let requestPayload = null;
-      if (payload) {
-        const encrypted = encryptionHelper.encrypt(subscription.keys.p256dh, subscription.keys.auth, payload, contentEncoding);
-        requestDetails.headers["Content-Length"] = encrypted.cipherText.length;
-        requestDetails.headers["Content-Type"] = "application/octet-stream";
-        if (contentEncoding === webPushConstants.supportedContentEncodings.AES_128_GCM) {
-          requestDetails.headers["Content-Encoding"] = webPushConstants.supportedContentEncodings.AES_128_GCM;
-        } else if (contentEncoding === webPushConstants.supportedContentEncodings.AES_GCM) {
-          requestDetails.headers["Content-Encoding"] = webPushConstants.supportedContentEncodings.AES_GCM;
-          requestDetails.headers.Encryption = "salt=" + encrypted.salt;
-          requestDetails.headers["Crypto-Key"] = "dh=" + encrypted.localPublicKey.toString("base64url");
-        }
-        requestPayload = encrypted.cipherText;
-      } else {
-        requestDetails.headers["Content-Length"] = 0;
-      }
-      const isGCM = subscription.endpoint.startsWith("https://android.googleapis.com/gcm/send");
-      const isFCM = subscription.endpoint.startsWith("https://fcm.googleapis.com/fcm/send");
-      if (isGCM) {
-        if (!currentGCMAPIKey) {
-          console.warn("Attempt to send push notification to GCM endpoint, but no GCM key is defined. Please use setGCMApiKey() or add 'gcmAPIKey' as an option.");
+        const requestDetails = {
+          method: "POST",
+          headers: {
+            TTL: timeToLive
+          }
+        };
+        Object.keys(extraHeaders).forEach(function(header) {
+          requestDetails.headers[header] = extraHeaders[header];
+        });
+        let requestPayload = null;
+        if (payload) {
+          const encrypted = encrypt(subscription.keys.p256dh, subscription.keys.auth, payload, contentEncoding);
+          requestDetails.headers["Content-Length"] = encrypted.cipherText.length;
+          requestDetails.headers["Content-Type"] = "application/octet-stream";
+          if (contentEncoding === supportedContentEncodings.AES_128_GCM) {
+            requestDetails.headers["Content-Encoding"] = supportedContentEncodings.AES_128_GCM;
+          } else if (contentEncoding === supportedContentEncodings.AES_GCM) {
+            requestDetails.headers["Content-Encoding"] = supportedContentEncodings.AES_GCM;
+            requestDetails.headers.Encryption = "salt=" + encrypted.salt;
+            requestDetails.headers["Crypto-Key"] = "dh=" + encrypted.localPublicKey.toString("base64url");
+          }
+          requestPayload = encrypted.cipherText;
         } else {
+          requestDetails.headers["Content-Length"] = 0;
+        }
+        const isGCM = subscription.endpoint.startsWith("https://android.googleapis.com/gcm/send");
+        const isFCM = subscription.endpoint.startsWith("https://fcm.googleapis.com/fcm/send");
+        if (isGCM) {
+          if (!currentGCMAPIKey) {
+            console.warn("Attempt to send push notification to GCM endpoint, but no GCM key is defined. Please use setGCMApiKey() or add 'gcmAPIKey' as an option.");
+          } else {
+            requestDetails.headers.Authorization = "key=" + currentGCMAPIKey;
+          }
+        } else if (currentVapidDetails) {
+          const parsedUrl = new URL(subscription.endpoint);
+          const audience = parsedUrl.protocol + "//" + parsedUrl.host;
+          const vapidHeaders = getVapidHeaders(
+            audience,
+            currentVapidDetails.subject,
+            currentVapidDetails.publicKey,
+            currentVapidDetails.privateKey,
+            contentEncoding
+          );
+          requestDetails.headers.Authorization = vapidHeaders.Authorization;
+          if (contentEncoding === supportedContentEncodings.AES_GCM) {
+            if (requestDetails.headers["Crypto-Key"]) {
+              requestDetails.headers["Crypto-Key"] += ";" + vapidHeaders["Crypto-Key"];
+            } else {
+              requestDetails.headers["Crypto-Key"] = vapidHeaders["Crypto-Key"];
+            }
+          }
+        } else if (isFCM && currentGCMAPIKey) {
           requestDetails.headers.Authorization = "key=" + currentGCMAPIKey;
         }
-      } else if (currentVapidDetails) {
-        const parsedUrl = url.parse(subscription.endpoint);
-        const audience = parsedUrl.protocol + "//" + parsedUrl.host;
-        const vapidHeaders = vapidHelper.getVapidHeaders(
-          audience,
-          currentVapidDetails.subject,
-          currentVapidDetails.publicKey,
-          currentVapidDetails.privateKey,
-          contentEncoding
-        );
-        requestDetails.headers.Authorization = vapidHeaders.Authorization;
-        if (contentEncoding === webPushConstants.supportedContentEncodings.AES_GCM) {
-          if (requestDetails.headers["Crypto-Key"]) {
-            requestDetails.headers["Crypto-Key"] += ";" + vapidHeaders["Crypto-Key"];
-          } else {
-            requestDetails.headers["Crypto-Key"] = vapidHeaders["Crypto-Key"];
+        requestDetails.headers.Urgency = urgency;
+        if (topic) {
+          requestDetails.headers.Topic = topic;
+        }
+        requestDetails.body = requestPayload;
+        requestDetails.endpoint = subscription.endpoint;
+        if (proxy) {
+          requestDetails.proxy = proxy;
+        }
+        if (agent) {
+          requestDetails.agent = agent;
+        }
+        if (timeout) {
+          requestDetails.timeout = timeout;
+        }
+        return requestDetails;
+      }
+      /**
+       * To send a push notification call this method with a subscription, optional
+       * payload and any options.
+       * @param  {PushSubscription} subscription The PushSubscription you wish to
+       * send the notification to.
+       * @param  {string|Buffer} [payload]       The payload you wish to send to the
+       * the user.
+       * @param  {Object} [options]              Options for the GCM API key and
+       * vapid keys can be passed in if they are unique for each notification you
+       * wish to send.
+       * @return {Promise}                       This method returns a Promise which
+       * resolves if the sending of the notification was successful, otherwise it
+       * rejects.
+       */
+      sendNotification(subscription, payload, options) {
+        let requestDetails;
+        try {
+          requestDetails = this.generateRequestDetails(subscription, payload, options);
+        } catch (err4) {
+          return Promise.reject(err4);
+        }
+        return new Promise(function(resolve4, reject) {
+          const httpsOptions = {};
+          const urlParts = new URL(requestDetails.endpoint);
+          httpsOptions.hostname = urlParts.hostname;
+          httpsOptions.port = urlParts.port;
+          httpsOptions.path = urlParts.pathname + urlParts.search;
+          httpsOptions.headers = requestDetails.headers;
+          httpsOptions.method = requestDetails.method;
+          if (requestDetails.timeout) {
+            httpsOptions.timeout = requestDetails.timeout;
           }
-        }
-      } else if (isFCM && currentGCMAPIKey) {
-        requestDetails.headers.Authorization = "key=" + currentGCMAPIKey;
-      }
-      requestDetails.headers.Urgency = urgency;
-      if (topic) {
-        requestDetails.headers.Topic = topic;
-      }
-      requestDetails.body = requestPayload;
-      requestDetails.endpoint = subscription.endpoint;
-      if (proxy) {
-        requestDetails.proxy = proxy;
-      }
-      if (agent) {
-        requestDetails.agent = agent;
-      }
-      if (timeout) {
-        requestDetails.timeout = timeout;
-      }
-      return requestDetails;
-    };
-    WebPushLib.prototype.sendNotification = function(subscription, payload, options) {
-      let requestDetails;
-      try {
-        requestDetails = this.generateRequestDetails(subscription, payload, options);
-      } catch (err4) {
-        return Promise.reject(err4);
-      }
-      return new Promise(function(resolve4, reject) {
-        const httpsOptions = {};
-        const urlParts = url.parse(requestDetails.endpoint);
-        httpsOptions.hostname = urlParts.hostname;
-        httpsOptions.port = urlParts.port;
-        httpsOptions.path = urlParts.path;
-        httpsOptions.headers = requestDetails.headers;
-        httpsOptions.method = requestDetails.method;
-        if (requestDetails.timeout) {
-          httpsOptions.timeout = requestDetails.timeout;
-        }
-        if (requestDetails.agent) {
-          httpsOptions.agent = requestDetails.agent;
-        }
-        if (requestDetails.proxy) {
-          const { HttpsProxyAgent } = require_dist8();
-          httpsOptions.agent = new HttpsProxyAgent(requestDetails.proxy);
-        }
-        const pushRequest = https.request(httpsOptions, function(pushResponse) {
-          let responseText = "";
-          pushResponse.on("data", function(chunk) {
-            responseText += chunk;
+          if (requestDetails.agent) {
+            httpsOptions.agent = requestDetails.agent;
+          }
+          if (requestDetails.proxy) {
+            httpsOptions.agent = new HttpsProxyAgent(requestDetails.proxy);
+          }
+          const pushRequest = https.request(httpsOptions, function(pushResponse) {
+            let responseText = "";
+            pushResponse.on("data", function(chunk) {
+              responseText += chunk;
+            });
+            pushResponse.on("end", function() {
+              if (pushResponse.statusCode < 200 || pushResponse.statusCode > 299) {
+                reject(new WebPushError(
+                  "Received unexpected response code",
+                  pushResponse.statusCode,
+                  pushResponse.headers,
+                  responseText,
+                  requestDetails.endpoint
+                ));
+              } else {
+                resolve4({
+                  statusCode: pushResponse.statusCode,
+                  body: responseText,
+                  headers: pushResponse.headers
+                });
+              }
+            });
           });
-          pushResponse.on("end", function() {
-            if (pushResponse.statusCode < 200 || pushResponse.statusCode > 299) {
-              reject(new WebPushError(
-                "Received unexpected response code",
-                pushResponse.statusCode,
-                pushResponse.headers,
-                responseText,
-                requestDetails.endpoint
-              ));
-            } else {
-              resolve4({
-                statusCode: pushResponse.statusCode,
-                body: responseText,
-                headers: pushResponse.headers
-              });
-            }
+          if (requestDetails.timeout) {
+            pushRequest.on("timeout", function() {
+              pushRequest.destroy(new Error("Socket timeout"));
+            });
+          }
+          pushRequest.on("error", function(e9) {
+            reject(e9);
           });
+          if (requestDetails.body) {
+            pushRequest.write(requestDetails.body);
+          }
+          pushRequest.end();
         });
-        if (requestDetails.timeout) {
-          pushRequest.on("timeout", function() {
-            pushRequest.destroy(new Error("Socket timeout"));
-          });
-        }
-        pushRequest.on("error", function(e9) {
-          reject(e9);
-        });
-        if (requestDetails.body) {
-          pushRequest.write(requestDetails.body);
-        }
-        pushRequest.end();
-      });
+      }
     };
-    module.exports = WebPushLib;
   }
 });
 
 // node_modules/web-push/src/index.js
-var require_src3 = __commonJS({
-  "node_modules/web-push/src/index.js"(exports, module) {
-    "use strict";
-    var vapidHelper = require_vapid_helper();
-    var encryptionHelper = require_encryption_helper();
-    var WebPushLib = require_web_push_lib();
-    var WebPushError = require_web_push_error();
-    var WebPushConstants = require_web_push_constants();
-    var webPush = new WebPushLib();
-    module.exports = {
-      WebPushError,
-      supportedContentEncodings: WebPushConstants.supportedContentEncodings,
-      encrypt: encryptionHelper.encrypt,
-      getVapidHeaders: vapidHelper.getVapidHeaders,
-      generateVAPIDKeys: vapidHelper.generateVAPIDKeys,
-      setGCMAPIKey: webPush.setGCMAPIKey,
-      setVapidDetails: webPush.setVapidDetails,
-      generateRequestDetails: webPush.generateRequestDetails,
-      sendNotification: webPush.sendNotification.bind(webPush)
-    };
+var webPush, setGCMAPIKey, setVapidDetails, generateRequestDetails, sendNotification;
+var init_src = __esm({
+  "node_modules/web-push/src/index.js"() {
+    init_web_push_lib();
+    init_web_push_error();
+    init_encryption_helper();
+    init_vapid_helper();
+    init_web_push_constants();
+    webPush = new WebPushLib();
+    setGCMAPIKey = webPush.setGCMAPIKey;
+    setVapidDetails = webPush.setVapidDetails;
+    generateRequestDetails = webPush.generateRequestDetails;
+    sendNotification = webPush.sendNotification.bind(webPush);
   }
 });
 
@@ -130234,8 +130205,8 @@ var init_notification_inbox_store = __esm({
     marks = (n3) => Array.from({ length: n3 }, () => "?").join(",");
     NotificationInboxStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async unread(conn, userId) {
         const [count3] = await rows13(conn, `SELECT COUNT(*) AS n FROM \`NotificationOutbox\` WHERE recipientUserId = ? AND inbox = 1 AND readAt IS NULL AND ${VISIBLE}`, [userId]);
@@ -130301,17 +130272,17 @@ function pushText(kind) {
     return "Hay una novedad en una solicitud u oferta.";
   return "Tienes un aviso nuevo en tu cuenta.";
 }
-var import_web_push, sendWithLibrary, PUSH_HOSTS, hash2, MAX_DEVICES, WebPushStore;
+var sendWithLibrary, PUSH_HOSTS, hash2, MAX_DEVICES, WebPushStore;
 var init_web_push_store = __esm({
   "packages/api/dist/infrastructure/messaging/web-push-store.js"() {
     "use strict";
-    import_web_push = __toESM(require_src3(), 1);
+    init_src();
     init_preferences();
     init_account_links();
     init_flow_extras();
     init_notification_inbox_store();
     sendWithLibrary = async (target, payload, keys) => {
-      await import_web_push.default.sendNotification(target, JSON.stringify(payload), { vapidDetails: keys, TTL: 3600, timeout: 1e4 });
+      await sendNotification(target, JSON.stringify(payload), { vapidDetails: keys, TTL: 3600, timeout: 1e4 });
     };
     PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /^android\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)push\.apple\.com$/, /(^|\.)notify\.windows\.com$/];
     hash2 = (endpoint) => createHash14("sha256").update(endpoint).digest("hex");
@@ -130320,8 +130291,8 @@ var init_web_push_store = __esm({
       connect;
       send;
       keys;
-      constructor(connect = openConnection, send = sendWithLibrary, keys = () => vapidKeys()) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, send = sendWithLibrary, keys = () => vapidKeys()) {
+        this.connect = connect3;
         this.send = send;
         this.keys = keys;
       }
@@ -130448,8 +130419,8 @@ var init_outbox_delivery_store = __esm({
     MysqlOutboxDeliveryStore = class {
       connect;
       options;
-      constructor(connect = openConnection, options = {}) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, options = {}) {
+        this.connect = connect3;
         this.options = options;
       }
       async run(work) {
@@ -130650,8 +130621,8 @@ var init_local_agent_task_store = __esm({
     own = (value2, key2) => Object.prototype.hasOwnProperty.call(value2, key2);
     MysqlLocalAgentTaskStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(fn) {
         const c = await this.connect();
@@ -130794,8 +130765,8 @@ var init_agent_instruction_store = __esm({
     audit6 = (c, eventType, actor, id6, after) => c.query("INSERT INTO `AuditLog` (id,eventType,actorUserId,entityType,entityId,`after`,createdAt) VALUES (?,?,?,'AgentInstruction',?,?,UTC_TIMESTAMP(3))", [randomBytes12(16).toString("hex"), eventType, actor, id6, JSON.stringify(after)]);
     MysqlAgentInstructionStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(fn) {
         const c = await this.connect();
@@ -130930,8 +130901,8 @@ var init_directory_store = __esm({
     CONTACT = /@|\+?\d[\d\s-]{6,}\d/;
     DirectoryStore = class _DirectoryStore {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(fn) {
         const c = await this.connect();
@@ -131066,8 +131037,8 @@ var init_shop_extras_store = __esm({
     ShopExtrasStore = class {
       connect;
       care = new VehicleCareStore();
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -131255,8 +131226,8 @@ var init_catalog_store2 = __esm({
     toFitment = (r) => ({ id: String(r.id), make: String(r.make), model: r.model === null || r.model === void 0 ? null : String(r.model), yearFrom: r.yearFrom === null || r.yearFrom === void 0 ? null : Number(r.yearFrom), yearTo: r.yearTo === null || r.yearTo === void 0 ? null : Number(r.yearTo) });
     CatalogStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -131694,8 +131665,8 @@ var init_ad_store = __esm({
     AD_FILTERS = ["borrador", "pago_enviado", "aprobado", "activo", "rechazado", "vencido", "todas"];
     MysqlAdStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -132006,8 +131977,8 @@ var init_part_proposal_store = __esm({
     toProposal = (r) => ({ id: String(r.id), marca: String(r.marca), modelo: String(r.modelo), anioDesde: Number(r.anioDesde), anioHasta: Number(r.anioHasta), componentId: String(r.componentId), nombre: String(r.nombre), codigo: String(r.codigo), cantidad: Number(r.cantidad), status: String(r.status) });
     MysqlPartProposalStore = class {
       connect;
-      constructor(connect = () => openConnection()) {
-        this.connect = connect;
+      constructor(connect3 = () => openConnection()) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -132076,8 +132047,8 @@ var init_shop_recontact_store = __esm({
     ShopRecontactStore = class {
       connect;
       care;
-      constructor(connect = openConnection, care2 = new VehicleCareStore()) {
-        this.connect = connect;
+      constructor(connect3 = openConnection, care2 = new VehicleCareStore()) {
+        this.connect = connect3;
         this.care = care2;
       }
       async manager(conn, userId, role) {
@@ -135588,7 +135559,7 @@ var require_packer_async = __commonJS({
 var require_sync_inflate = __commonJS({
   "node_modules/pngjs/lib/sync-inflate.js"(exports, module) {
     "use strict";
-    var assert = __require("assert").ok;
+    var assert2 = __require("assert").ok;
     var zlib = __require("zlib");
     var util2 = __require("util");
     var kMaxLength = __require("buffer").kMaxLength;
@@ -135639,7 +135610,7 @@ var require_sync_inflate = __commonJS({
           return;
         }
         let have = availOutBefore - availOutAfter;
-        assert(have >= 0, "have should not go down");
+        assert2(have >= 0, "have should not go down");
         if (have > 0) {
           let out = self2._buffer.slice(self2._offset, self2._offset + have);
           self2._offset += have;
@@ -135665,7 +135636,7 @@ var require_sync_inflate = __commonJS({
         }
         return false;
       }
-      assert(this._handle, "zlib binding closed");
+      assert2(this._handle, "zlib binding closed");
       let res;
       do {
         res = this._handle.writeSync(
@@ -137483,8 +137454,8 @@ var init_vehicle_plan_override_store = __esm({
     };
     VehiclePlanOverrideStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(fn) {
         const c = await this.connect();
@@ -137986,9 +137957,9 @@ var init_pilot_panel_store = __esm({
       cards = new VehicleCardStore();
       planOverrides = new VehiclePlanOverrideStore();
       appointmentEdits;
-      constructor(connect = openConnection) {
-        this.connect = connect;
-        this.appointmentEdits = new AppointmentEditStore({ connect, planOptions: async (conn, vehicle) => {
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
+        this.appointmentEdits = new AppointmentEditStore({ connect: connect3, planOptions: async (conn, vehicle) => {
           const planned = await this.care.planVehicle(conn, vehicle);
           return planItemsFor(planned, await vehicleLevel(conn, vehicle)).map((i) => ({ serviceId: i.serviceId, name: i.serviceName }));
         } });
@@ -138944,8 +138915,8 @@ var init_shop_agent_cash = __esm({
     missing6 = (e9) => ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(String(e9?.code));
     ShopAgentCashStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async detail(shopId, month) {
         const conn = await this.connect();
@@ -139106,8 +139077,8 @@ var init_chat_thread_store = __esm({
     missing7 = (err4) => ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"].includes(String(err4.code));
     ChatThreadStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async thread(conn, userId, key2) {
         const found = (await chatThreadsOf(conn, userId)).find((t) => t.key === key2);
@@ -139260,8 +139231,8 @@ var init_agent_draft_store = __esm({
     squash = (s) => spokenPart(s).replace(/\s+/g, " ").trim().toLowerCase();
     AgentDraftStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -139373,8 +139344,8 @@ var init_operator_key_store = __esm({
     });
     MysqlOperatorKeyStore = class {
       connect;
-      constructor(connect = openConnection) {
-        this.connect = connect;
+      constructor(connect3 = openConnection) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -139469,8 +139440,8 @@ var init_plan_store = __esm({
     SELECT = "SELECT s.*, s.expiresAt AS endsAt, u.name AS userName, u.role AS userRole FROM `Subscription` s JOIN `User` u ON u.id = s.userId";
     MysqlPlanStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       /** S1: la foto o el PDF del comprobante que el cliente adjuntó desde su panel. */
       async receipt(subscriptionId) {
@@ -139657,8 +139628,8 @@ var init_billing_store = __esm({
     str3 = (v) => v === null || v === void 0 ? null : String(v);
     MysqlBillingStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -139824,8 +139795,8 @@ var init_claim_store = __esm({
     toRow3 = (r) => ({ id: String(r.id), orderNumber: Number(r.number), status: String(r.status), source: String(r.source), shopName: String(r.shopName), ownerName: String(r.ownerName ?? ""), vehicle: vehicleText3(r), ownerReason: String(r.ownerReason), dueAt: r.dueAt, createdAt: r.createdAt });
     MysqlClaimStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -141609,7 +141580,7 @@ var init_llm_gateway = __esm({
 });
 
 // packages/agent/dist/index.js
-var init_dist = __esm({
+var init_dist4 = __esm({
   "packages/agent/dist/index.js"() {
     "use strict";
     init_orchestrator();
@@ -141734,8 +141705,8 @@ var init_visit_store = __esm({
     text15 = (value2) => value2 === null || value2 === void 0 ? null : String(value2);
     MysqlVisitStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -142150,8 +142121,8 @@ var init_documents = __esm({
 });
 
 // packages/api/dist/interfaces/readiness.js
-async function databaseReadinessIssues(connect = openConnection) {
-  const conn = await connect();
+async function databaseReadinessIssues(connect3 = openConnection) {
+  const conn = await connect3();
   try {
     const [rows81] = await conn.query("SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()");
     const present = new Set(rows81.map((row2) => row2.name.toLowerCase()));
@@ -142165,8 +142136,8 @@ async function databaseReadinessIssues(connect = openConnection) {
     await conn.end();
   }
 }
-async function checkDatabaseReady(connect = openConnection) {
-  return (await databaseReadinessIssues(connect)).length === 0;
+async function checkDatabaseReady(connect3 = openConnection) {
+  return (await databaseReadinessIssues(connect3)).length === 0;
 }
 async function readinessRoutes(app2, options = {}) {
   const check = options.check ?? (() => checkDatabaseReady());
@@ -145286,8 +145257,8 @@ var init_admin_store = __esm({
     PAGE_SIZE7 = 25;
     MysqlAdminStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -145412,8 +145383,8 @@ var init_admin_store = __esm({
 });
 
 // packages/api/dist/infrastructure/messaging/channel-health.js
-async function channelHealth(connect = openConnection, now = /* @__PURE__ */ new Date()) {
-  const conn = await connect();
+async function channelHealth(connect3 = openConnection, now = /* @__PURE__ */ new Date()) {
+  const conn = await connect3();
   try {
     const one = async (sql) => (await conn.query(sql))[0][0] ?? {};
     const out = await one("SELECT COUNT(*) AS n, MIN(createdAt) AS oldest FROM `NotificationOutbox` WHERE status IN ('pending','sending')");
@@ -146363,8 +146334,8 @@ var init_staff_store = __esm({
     SELECT2 = "SELECT u.id, u.email, u.name, u.staffRole, u.deletedAt, u.createdAt, t.userId AS totpUserId FROM `User` u LEFT JOIN `AdminTotp` t ON t.userId = u.id WHERE u.role = 'admin'";
     MysqlStaffStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -147580,8 +147551,8 @@ var init_part_returns = __esm({
     rows73 = async (conn, sql, params2 = []) => (await conn.query(sql, params2))[0];
     MysqlPartReturnAdminStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const c = await this.connect();
@@ -147782,8 +147753,8 @@ var init_model_plan_admin_store = __esm({
     snapshot = (r) => ({ marca: r.marca, modelo: r.modelo, anioDesde: r.anioDesde, anioHasta: r.anioHasta, combustible: r.combustible, serviceId: r.serviceId, intervalKm: r.intervalKm, intervalMonths: r.intervalMonths, fuente: r.fuente, verificado: r.verificado });
     MysqlModelPlanAdminStore = class {
       connect;
-      constructor(connect = () => openConnection()) {
-        this.connect = connect;
+      constructor(connect3 = () => openConnection()) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -148349,8 +148320,8 @@ var init_metrics_store = __esm({
     MISSING15 = /* @__PURE__ */ new Set(["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"]);
     MysqlMetricsStore = class {
       connect;
-      constructor(connect = () => openConnection()) {
-        this.connect = connect;
+      constructor(connect3 = () => openConnection()) {
+        this.connect = connect3;
       }
       async snapshot(now = /* @__PURE__ */ new Date()) {
         const conn = await this.connect();
@@ -150117,8 +150088,8 @@ var init_service_request_store = __esm({
     SELECT_REQUESTS2 = "SELECT r.*, u.name AS ownerName, u.phone AS ownerPhone, v.make, v.model, v.year, (SELECT COUNT(*) FROM `ServiceOffer` o WHERE o.requestId = r.id AND o.status = 'ofertado') AS respuestas FROM `ServiceRequest` r JOIN `User` u ON u.id = r.ownerId LEFT JOIN `Vehicle` v ON v.id = r.vehicleId";
     MysqlServiceRequestStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -150236,8 +150207,8 @@ var init_rating_store = __esm({
     SELECT3 = "SELECT r.*, u.name AS fromName FROM `Rating` r LEFT JOIN `User` u ON u.id = r.fromId";
     MysqlRatingStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -150376,8 +150347,8 @@ var init_relation_store = __esm({
     SELECT_RELATION = "SELECT r.*, (SELECT GROUP_CONCAT(u.name ORDER BY p.role SEPARATOR ' \u2194 ') FROM `RelationshipParty` p JOIN `User` u ON u.id = p.userId WHERE p.relationshipId = r.id) AS parties FROM `Relationship` r";
     MysqlRelationStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -153446,8 +153417,8 @@ var init_admin_manage_store = __esm({
     rows77 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     AdminManageStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -155177,8 +155148,8 @@ var init_quote_store = __esm({
     };
     MysqlQuoteStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -155433,7 +155404,7 @@ var COPILOT_PROMPT_VERSION, COPILOT_SYSTEM_PROMPT, ROLE_NAMES2, className2, fuel
 var init_prompt = __esm({
   "packages/api/dist/application/copilot/prompt.js"() {
     "use strict";
-    init_dist();
+    init_dist4();
     init_maintenance();
     init_plan_text();
     init_messages();
@@ -155515,7 +155486,7 @@ var AI_ENABLED_KEY, AI_BUDGET_KEY, DEFAULT_DAILY_BUDGET_USD, DEFAULT_PRICE_INPUT
 var init_service = __esm({
   "packages/api/dist/application/copilot/service.js"() {
     "use strict";
-    init_dist();
+    init_dist4();
     init_messages();
     init_prompt();
     AI_ENABLED_KEY = "ai.enabled";
@@ -155689,8 +155660,8 @@ var init_copilot_store = __esm({
     "use strict";
     MysqlCopilotStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -155810,8 +155781,8 @@ var init_work_order_store = __esm({
     int = (value2) => value2 === null || value2 === void 0 ? null : Number(value2);
     MysqlWorkOrderStore = class {
       connect;
-      constructor(connect) {
-        this.connect = connect;
+      constructor(connect3) {
+        this.connect = connect3;
       }
       async run(work) {
         const conn = await this.connect();
@@ -156136,33 +156107,33 @@ function resetEnrollmentsForTests() {
   enrollments.clear();
 }
 async function adminPanelRoutes(app2, options = {}) {
-  const connect = options.connect ?? (() => openConnection());
-  const store = options.store ?? new MysqlAdminStore(connect);
-  const settings = options.settings ?? new MysqlSettingsStore(connect);
-  const registrations = options.registrations ?? new MysqlRegistrationStore(connect);
-  const appointments = options.appointments ?? new MysqlAppointmentStore(connect);
+  const connect3 = options.connect ?? (() => openConnection());
+  const store = options.store ?? new MysqlAdminStore(connect3);
+  const settings = options.settings ?? new MysqlSettingsStore(connect3);
+  const registrations = options.registrations ?? new MysqlRegistrationStore(connect3);
+  const appointments = options.appointments ?? new MysqlAppointmentStore(connect3);
   const detailAppointments = options.appointments || options.connect || missingDbEnv().length === 0 ? appointments : void 0;
-  const workOrders = options.workOrders ?? new MysqlWorkOrderStore(connect);
+  const workOrders = options.workOrders ?? new MysqlWorkOrderStore(connect3);
   const detailWorkOrders = options.workOrders || options.connect || missingDbEnv().length === 0 ? workOrders : void 0;
-  const quotes = options.quotes ?? new MysqlQuoteStore(connect);
+  const quotes = options.quotes ?? new MysqlQuoteStore(connect3);
   const detailQuotes = options.quotes || options.connect || missingDbEnv().length === 0 ? quotes : void 0;
-  const copilot = options.copilot ?? new CopilotService({ settings, store: new MysqlCopilotStore(connect) });
+  const copilot = options.copilot ?? new CopilotService({ settings, store: new MysqlCopilotStore(connect3) });
   const detailCopilot = options.copilot || options.connect || missingDbEnv().length === 0 ? copilot : void 0;
-  const staff = options.staff ?? new MysqlStaffStore(connect);
-  const visits = options.visits ?? new MysqlVisitStore(connect);
+  const staff = options.staff ?? new MysqlStaffStore(connect3);
+  const visits = options.visits ?? new MysqlVisitStore(connect3);
   const detailVisits = options.visits || options.connect || missingDbEnv().length === 0 ? visits : void 0;
-  const relations = options.relations ?? new MysqlRelationStore(connect);
-  const data5 = options.data ?? new MysqlDataStore(connect);
-  const plans = options.plans ?? new MysqlPlanStore(connect);
-  const billing = options.billing ?? (options.plans ? void 0 : new MysqlBillingStore(connect));
-  const serviceRequests = options.serviceRequests ?? new MysqlServiceRequestStore(connect);
-  const ratings = options.ratings ?? new MysqlRatingStore(connect);
+  const relations = options.relations ?? new MysqlRelationStore(connect3);
+  const data5 = options.data ?? new MysqlDataStore(connect3);
+  const plans = options.plans ?? new MysqlPlanStore(connect3);
+  const billing = options.billing ?? (options.plans ? void 0 : new MysqlBillingStore(connect3));
+  const serviceRequests = options.serviceRequests ?? new MysqlServiceRequestStore(connect3);
+  const ratings = options.ratings ?? new MysqlRatingStore(connect3);
   const detailRatings = options.ratings || options.connect || missingDbEnv().length === 0 ? ratings : void 0;
   const detailPlans = options.plans || options.connect || missingDbEnv().length === 0 ? plans : void 0;
   const detailData = options.data || options.connect || missingDbEnv().length === 0 ? data5 : void 0;
   const detailRelations = options.relations || options.connect || missingDbEnv().length === 0 ? relations : void 0;
   const linker = detailRelations ? createRelationLinker(detailRelations) : void 0;
-  const workshopMap2 = options.workshopMap ?? new MysqlWorkshopMapStore(connect);
+  const workshopMap2 = options.workshopMap ?? new MysqlWorkshopMapStore(connect3);
   const detailMap = options.workshopMap || options.connect || missingDbEnv().length === 0 ? workshopMap2 : void 0;
   let platformCache = null;
   const platform = async () => {
@@ -156178,7 +156149,7 @@ async function adminPanelRoutes(app2, options = {}) {
   };
   const dashboardDb = () => !!options.connect || !!options.registrations || missingDbEnv().length === 0;
   const startedAt = Date.now();
-  registerCourseAdminRoutes(app2, { store: new MysqlCoursesStore(connect, settings), requireSession, html });
+  registerCourseAdminRoutes(app2, { store: new MysqlCoursesStore(connect3, settings), requireSession, html });
   app2.decorateRequest("cspNonce", "");
   app2.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string" }, (_request, body, done) => {
     try {
@@ -156243,10 +156214,10 @@ async function adminPanelRoutes(app2, options = {}) {
   async function audit8(eventType, actorUserId, reason) {
     await store.recordAudit({ eventType, actorUserId, reason }).catch(() => void 0);
   }
-  registerSetupWizard(app2, { store, connect, dbConfigured: () => !!options.connect || missingDbEnv().length === 0 });
+  registerSetupWizard(app2, { store, connect: connect3, dbConfigured: () => !!options.connect || missingDbEnv().length === 0 });
   registerAccountRoutes(app2, { store, requireSession, html, audit: audit8 });
-  registerAccesosRoutes(app2, { connect, requireSession, html });
-  registerRegistrationRoutes(app2, { registrations, appointments: detailAppointments, workOrders: detailWorkOrders, quotes: detailQuotes, relations: detailRelations, data: detailData, plans: detailPlans, visits: detailVisits, whatsappLinks: options.whatsappLinks, map: detailMap, covers: detailMap ? new ShopCoverStore(connect) : void 0, manage: detailMap ? new AdminManageStore(connect) : void 0, requireSession, html, audit: audit8, platform });
+  registerAccesosRoutes(app2, { connect: connect3, requireSession, html });
+  registerRegistrationRoutes(app2, { registrations, appointments: detailAppointments, workOrders: detailWorkOrders, quotes: detailQuotes, relations: detailRelations, data: detailData, plans: detailPlans, visits: detailVisits, whatsappLinks: options.whatsappLinks, map: detailMap, covers: detailMap ? new ShopCoverStore(connect3) : void 0, manage: detailMap ? new AdminManageStore(connect3) : void 0, requireSession, html, audit: audit8, platform });
   registerAppointmentRoutes(app2, { appointments, registrations, workOrders: detailWorkOrders, requireSession, html, audit: audit8, linker, platform });
   registerWorkOrderRoutes(app2, { workOrders, appointments, registrations, requireSession, html, audit: audit8, linker, platform, ratings: detailRatings });
   registerQuoteRoutes(app2, { quotes, registrations, appointments, workOrders, requireSession, html, audit: audit8, linker, platform });
@@ -156263,15 +156234,15 @@ async function adminPanelRoutes(app2, options = {}) {
     requireSession,
     html
   });
-  registerLocalAgentAdminRoutes(app2, { store, settings, requireSession, html, audit: audit8, tasks: new MysqlLocalAgentTaskStore(connect) });
+  registerLocalAgentAdminRoutes(app2, { store, settings, requireSession, html, audit: audit8, tasks: new MysqlLocalAgentTaskStore(connect3) });
   registerAgentChatRoutes(app2, { store, settings, requireSession, html, audit: audit8 });
-  registerFounderAdminRoutes(app2, { requireSession, html, founders: new FounderStore(connect) });
-  registerDirectoryAdminRoutes(app2, { requireSession, html, directory: new DirectoryStore(connect) });
+  registerFounderAdminRoutes(app2, { requireSession, html, founders: new FounderStore(connect3) });
+  registerDirectoryAdminRoutes(app2, { requireSession, html, directory: new DirectoryStore(connect3) });
   registerWhatsAppQueueRoutes(app2, { outbox: options.whatsappQueue, requireSession, html, audit: audit8 });
   registerSettingsRoutes(app2, {
     store,
     settings,
-    connect,
+    connect: connect3,
     requireSession,
     html,
     audit: audit8,
@@ -156283,19 +156254,19 @@ async function adminPanelRoutes(app2, options = {}) {
     }
   });
   registerTeamRoutes(app2, { store, staff, requireSession, html, audit: audit8 });
-  registerOperatorKeyRoutes(app2, { store, keys: options.operatorKeys ?? new MysqlOperatorKeyStore(connect), requireSession, html });
+  registerOperatorKeyRoutes(app2, { store, keys: options.operatorKeys ?? new MysqlOperatorKeyStore(connect3), requireSession, html });
   registerRelationRoutes(app2, { relations, requireSession, html, audit: audit8 });
-  registerChatReportRoutes(app2, { chats: new ChatThreadStore(connect), requireSession, html, audit: audit8 });
-  registerConversationRoutes(app2, { drafts: options.drafts ?? new AgentDraftStore(connect), requireSession, html });
-  registerClaimRoutes(app2, { claims: options.claims ?? new MysqlClaimStore(connect), requireSession, html, audit: audit8 });
-  registerPartReturnRoutes(app2, { returns: new MysqlPartReturnAdminStore(connect), requireSession, html, audit: audit8 });
-  registerMetricsRoutes(app2, { metrics: options.metrics ?? new MysqlMetricsStore(connect), requireSession, html });
-  registerComponentImportRoutes(app2, { components: options.componentSources ?? new MysqlComponentSourceStore(connect), proposals: new MysqlPartProposalStore(connect), requireSession, html });
-  registerModelPlanRoutes(app2, { modelPlans: options.modelPlans ?? new MysqlModelPlanAdminStore(connect), requireSession, html });
+  registerChatReportRoutes(app2, { chats: new ChatThreadStore(connect3), requireSession, html, audit: audit8 });
+  registerConversationRoutes(app2, { drafts: options.drafts ?? new AgentDraftStore(connect3), requireSession, html });
+  registerClaimRoutes(app2, { claims: options.claims ?? new MysqlClaimStore(connect3), requireSession, html, audit: audit8 });
+  registerPartReturnRoutes(app2, { returns: new MysqlPartReturnAdminStore(connect3), requireSession, html, audit: audit8 });
+  registerMetricsRoutes(app2, { metrics: options.metrics ?? new MysqlMetricsStore(connect3), requireSession, html });
+  registerComponentImportRoutes(app2, { components: options.componentSources ?? new MysqlComponentSourceStore(connect3), proposals: new MysqlPartProposalStore(connect3), requireSession, html });
+  registerModelPlanRoutes(app2, { modelPlans: options.modelPlans ?? new MysqlModelPlanAdminStore(connect3), requireSession, html });
   registerDataRoutes(app2, { data: data5, requireSession, html, audit: audit8 });
   registerRecoveryRoutes(app2, { phones: new AccountPhoneStore(), requireSession, html, audit: audit8 });
   registerPlanRoutes(app2, { plans, billing, requireSession, html, audit: audit8 });
-  registerAdAdminRoutes(app2, { ads: new MysqlAdStore(connect), requireSession, html, audit: audit8 });
+  registerAdAdminRoutes(app2, { ads: new MysqlAdStore(connect3), requireSession, html, audit: audit8 });
   if (billing)
     registerBillingRoutes(app2, { billing, requireSession, html, audit: audit8 });
   registerServiceRequestRoutes(app2, { serviceRequests, registrations, linker, requireSession, html, audit: audit8 });
@@ -156746,8 +156717,8 @@ async function syncShopGrants(conn, shop, catalog, now = /* @__PURE__ */ new Dat
 var ShopPremiumStore = class {
   connect;
   care;
-  constructor(connect = openConnection, care2 = new VehicleCareStore()) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, care2 = new VehicleCareStore()) {
+    this.connect = connect3;
     this.care = care2;
   }
   async manager(conn, userId, role) {
@@ -157091,10 +157062,10 @@ init_apply();
 var CACHE_MS = 15e3;
 var CACHE_MAX = 5e3;
 var cache = /* @__PURE__ */ new Map();
-async function lookupFromDatabase(userId, connect = openConnection) {
+async function lookupFromDatabase(userId, connect3 = openConnection) {
   if (!process.env.DATABASE_URL?.trim() && !process.env.DB_HOST?.trim())
     return null;
-  const conn = await connect();
+  const conn = await connect3();
   try {
     const [rows81] = await conn.query("SELECT deletedAt, sessionsValidFrom FROM `User` WHERE id = ?", [userId]);
     const row2 = rows81[0];
@@ -163914,7 +163885,7 @@ var CONNECT_TEXT = "Quiero entrar a AutoMantPro";
 var WA_ICON = `<svg class="wa-ico" viewBox="0 0 24 24" aria-hidden="true" width="28" height="28"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>`;
 var codeLink = (number2, id6, text21 = CONNECT_TEXT, help = '<b>Solo para usuarios registrados.</b> Env\xEDalo y te llega un <b>enlace para entrar</b>: t\xF3calo y listo. \xBFA\xFAn no tienes cuenta? <a href="#crear">Cr\xE9ala gratis</a>.', label6 = "Ingresar con WhatsApp") => number2 ? `<a id="${id6}" class="cod-wa" href="https://wa.me/${number2}?text=${encodeURIComponent(text21)}" target="_blank" rel="noopener">${WA_ICON}<span>${label6}</span></a><p class="ayuda-wa">Se abre WhatsApp con el mensaje listo. ${help}</p>` : "";
 function renderPilotPage(nonce2, number2 = null, visitCode = newVisitCode()) {
-  const connect = connectText(visitCode);
+  const connect3 = connectText(visitCode);
   return `<!doctype html><html lang="es-EC"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="manifest" href="/site.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="AutoMantPro"><meta name="apple-mobile-web-app-status-bar-style" content="default">${THEME_COLOR_META}<title>Mi cuenta \xB7 AutoMantPro</title>
 <style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}
 #resultBox{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:0 auto;max-height:60vh;overflow:auto;background:var(--c-surface);border:1px solid var(--c-line);border-radius:12px;padding:16px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25)}
@@ -163960,7 +163931,7 @@ main #login>div>h2,main #login h2#entrar,main #login h2#crear{margin:0 0 12px!im
 @media (prefers-reduced-motion:reduce){.cod-wa{transition:none}}${PANEL_STYLES}${SHOP_TOOLS_STYLES}${MENU_STYLES}${THEME_PILOT_LAYER}${SCANNER_LAYER}${PANEL_SOBRIO}${SCAN_STYLES}${SISTEMA}${ESCANER_STYLES}${INTERFAZ_SIMPLE_CSS}${ARMONIA}${CAMPANA_CSS}`)}${PANEL_MOVIL_CSS}${PANEL_TABLERO_STYLES}</style>
 ${MENU_MARKUP}
 <main id="contenido">${cabeceraSitio(nonce2, false, CAMPANA_AVISOS)}<h1>Mi cuenta</h1><p class="intro-cuenta">Entra o crea tu cuenta gratis. Tus veh\xEDculos, citas y avisos est\xE1n aqu\xED.</p>
-<section id="login"><div class="col-crear"><h2 id="crear">Crear cuenta</h2><ol class="pasos" aria-label="Pasos para crear tu cuenta"><li id="signupPaso1Tag" aria-current="step"><span>1</span>Perfil</li><li id="signupPaso2Tag"><span>2</span>Tus datos</li><li id="signupPaso3Tag"><span>3</span>Confirmar por WhatsApp</li></ol><p id="signupPasoTxt" class="paso-txt" aria-live="polite">Paso 1 de 3: elige tu perfil.</p><form id="signupForm"><div id="signupPaso1"><label for="signupRole">Perfil</label><select id="signupRole" required><option value="">Elige tu perfil</option><option value="dueno">Due\xF1o de veh\xEDculo</option><option value="taller">Taller</option><option value="almacen">Almac\xE9n de repuestos</option></select><button id="signupNext" type="button">Siguiente</button></div><div id="signupPaso2" class="hidden"><div id="signupFields"></div><div class="hp" aria-hidden="true"><label for="signupSitio">Sitio web</label><input id="signupSitio" tabindex="-1" autocomplete="off"></div><label class="consent"><input id="signupConsent" type="checkbox" required> Acepto los <a href="/terminos" target="_blank" rel="noopener">t\xE9rminos</a> y la <a href="/privacidad" target="_blank" rel="noopener">privacidad</a> (LOPDP)</label><button type="submit">Continuar</button><button id="signupBack" class="atras" type="button">Atr\xE1s</button></div></form><form id="signupVerifyForm" class="hidden">${codeLink(number2, "signupCodeLink", signupText(visitCode), "Env\xEDalo y te llega el <b>c\xF3digo</b> para confirmar tu cuenta.", "Verificar mi n\xFAmero por WhatsApp")}<label for="signupCode">C\xF3digo de WhatsApp</label><input id="signupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Confirmar y crear cuenta</button></form></div><div class="col-entrar"><h2 id="entrar">Ingresar</h2><nav class="auth-tabs" aria-label="Forma de ingreso"><button id="codeTab" type="button" aria-selected="true" class="hidden">${iconoLinea("chat")} WhatsApp</button><button id="passwordTab" type="button" aria-selected="false">${iconoLinea("llave")} Usuario o correo</button></nav>${number2 ? `<div id="codeRequestForm">${codeLink(number2, "codeLink", connect)}</div>` : `<form id="codeRequestForm"><label for="codePhone">Tu celular</label><input id="codePhone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20"><button>Pedir c\xF3digo</button></form>`}<form id="codeVerifyForm"${number2 ? "" : ' class="hidden"'}><p class="sub-codigo">\xBFTe lleg\xF3 un c\xF3digo de 6 d\xEDgitos? Escr\xEDbelo aqu\xED.</p><label for="verifyPhone">Tu celular</label><input id="verifyPhone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20"><label for="loginCode">C\xF3digo de WhatsApp</label><input id="loginCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Entrar</button></form><details id="recuperar"><summary>Perd\xED mi n\xFAmero</summary><form id="recoveryForm"><p>Comprueba tu n\xFAmero nuevo. Revisaremos tu solicitud y te contactaremos por ese n\xFAmero para confirmar tu identidad.</p><label for="recOld">N\xFAmero anterior</label><input id="recOld" inputmode="tel" required minlength="8" maxlength="20"><label for="recNew">N\xFAmero nuevo</label><input id="recNew" inputmode="tel" required minlength="8" maxlength="20"><button id="recSend" type="button">Enviarme el c\xF3digo</button><label for="recCode">C\xF3digo de WhatsApp</label><input id="recCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required><label for="recName">Tu nombre completo</label><input id="recName" required minlength="3" maxlength="120"><label for="recDetail">Cu\xE9ntanos qu\xE9 pas\xF3</label><textarea id="recDetail" required minlength="10" maxlength="500"></textarea><button>Enviar solicitud</button></form></details><form id="loginForm" class="hidden"><label for="phone">Celular o correo</label><input id="phone" autocomplete="username" required minlength="3" maxlength="120"><label for="password">Contrase\xF1a</label><input id="password" type="password" autocomplete="current-password" required><button>Entrar</button><button type="button" id="forgotBtn" class="enlace-olvido">\xBFOlvidaste tu contrase\xF1a o nunca creaste una?</button></form><label class="consent remember"><input id="remember" type="checkbox" checked> Mantener la sesi\xF3n abierta en este equipo</label></div></section>
+<section id="login"><div class="col-crear"><h2 id="crear">Crear cuenta</h2><ol class="pasos" aria-label="Pasos para crear tu cuenta"><li id="signupPaso1Tag" aria-current="step"><span>1</span>Perfil</li><li id="signupPaso2Tag"><span>2</span>Tus datos</li><li id="signupPaso3Tag"><span>3</span>Confirmar por WhatsApp</li></ol><p id="signupPasoTxt" class="paso-txt" aria-live="polite">Paso 1 de 3: elige tu perfil.</p><form id="signupForm"><div id="signupPaso1"><label for="signupRole">Perfil</label><select id="signupRole" required><option value="">Elige tu perfil</option><option value="dueno">Due\xF1o de veh\xEDculo</option><option value="taller">Taller</option><option value="almacen">Almac\xE9n de repuestos</option></select><button id="signupNext" type="button">Siguiente</button></div><div id="signupPaso2" class="hidden"><div id="signupFields"></div><div class="hp" aria-hidden="true"><label for="signupSitio">Sitio web</label><input id="signupSitio" tabindex="-1" autocomplete="off"></div><label class="consent"><input id="signupConsent" type="checkbox" required> Acepto los <a href="/terminos" target="_blank" rel="noopener">t\xE9rminos</a> y la <a href="/privacidad" target="_blank" rel="noopener">privacidad</a> (LOPDP)</label><button type="submit">Continuar</button><button id="signupBack" class="atras" type="button">Atr\xE1s</button></div></form><form id="signupVerifyForm" class="hidden">${codeLink(number2, "signupCodeLink", signupText(visitCode), "Env\xEDalo y te llega el <b>c\xF3digo</b> para confirmar tu cuenta.", "Verificar mi n\xFAmero por WhatsApp")}<label for="signupCode">C\xF3digo de WhatsApp</label><input id="signupCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Confirmar y crear cuenta</button></form></div><div class="col-entrar"><h2 id="entrar">Ingresar</h2><nav class="auth-tabs" aria-label="Forma de ingreso"><button id="codeTab" type="button" aria-selected="true" class="hidden">${iconoLinea("chat")} WhatsApp</button><button id="passwordTab" type="button" aria-selected="false">${iconoLinea("llave")} Usuario o correo</button></nav>${number2 ? `<div id="codeRequestForm">${codeLink(number2, "codeLink", connect3)}</div>` : `<form id="codeRequestForm"><label for="codePhone">Tu celular</label><input id="codePhone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20"><button>Pedir c\xF3digo</button></form>`}<form id="codeVerifyForm"${number2 ? "" : ' class="hidden"'}><p class="sub-codigo">\xBFTe lleg\xF3 un c\xF3digo de 6 d\xEDgitos? Escr\xEDbelo aqu\xED.</p><label for="verifyPhone">Tu celular</label><input id="verifyPhone" type="tel" inputmode="tel" autocomplete="tel" required minlength="8" maxlength="20"><label for="loginCode">C\xF3digo de WhatsApp</label><input id="loginCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button>Entrar</button></form><details id="recuperar"><summary>Perd\xED mi n\xFAmero</summary><form id="recoveryForm"><p>Comprueba tu n\xFAmero nuevo. Revisaremos tu solicitud y te contactaremos por ese n\xFAmero para confirmar tu identidad.</p><label for="recOld">N\xFAmero anterior</label><input id="recOld" inputmode="tel" required minlength="8" maxlength="20"><label for="recNew">N\xFAmero nuevo</label><input id="recNew" inputmode="tel" required minlength="8" maxlength="20"><button id="recSend" type="button">Enviarme el c\xF3digo</button><label for="recCode">C\xF3digo de WhatsApp</label><input id="recCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required><label for="recName">Tu nombre completo</label><input id="recName" required minlength="3" maxlength="120"><label for="recDetail">Cu\xE9ntanos qu\xE9 pas\xF3</label><textarea id="recDetail" required minlength="10" maxlength="500"></textarea><button>Enviar solicitud</button></form></details><form id="loginForm" class="hidden"><label for="phone">Celular o correo</label><input id="phone" autocomplete="username" required minlength="3" maxlength="120"><label for="password">Contrase\xF1a</label><input id="password" type="password" autocomplete="current-password" required><button>Entrar</button><button type="button" id="forgotBtn" class="enlace-olvido">\xBFOlvidaste tu contrase\xF1a o nunca creaste una?</button></form><label class="consent remember"><input id="remember" type="checkbox" checked> Mantener la sesi\xF3n abierta en este equipo</label></div></section>
 <div id="chat" class="hidden"><div class="row2"><h2 id="who">Mi cuenta</h2><span class="chips"><button id="bell" type="button" class="hidden">Notificaciones</button><button id="reloadPanel" type="button">Actualizar panel</button><button id="logout">Salir</button></span></div><section id="offlineStatus" hidden><span id="offlineCount"></span><button id="syncNow" type="button">Subir ahora</button><div id="failedOutbox"></div></section>${PANEL_MARKUP}<section id="studentCourses"><h2>Mis cursos</h2><div id="courseEnrollment"></div><div id="studentCourseItems"></div></section><section id="composer"><h2>Mensaje a AutoMantPro</h2><form id="sendForm"><label for="message">Tu mensaje</label><textarea id="message" maxlength="2000" required></textarea><button>Enviar</button></form></section><section id="tools"><h2>M\xE1s herramientas</h2>
 <section id="expertCourses" class="hidden"><h2>Mis cursos como experto</h2><p id="expertStatus"></p><div id="expertItems"></div><form id="expertCreate"><label>T\xEDtulo <input name="titulo" required maxlength="191"></label><label>Slug <input name="slug" required maxlength="191"></label><label>Especialidad <input name="especialidad" required maxlength="100"></label><label>Nivel <input name="nivel" required maxlength="40"></label><label>Horas <input name="horas" type="number" min="1" required></label><label>Precio USD (vac\xEDo = gratis) <input name="precioUsd" type="number" min="0" step="0.01"></label><label>Nota m\xEDnima <input name="notaMinima" type="number" min="0" max="100" value="70"></label><button>Crear curso</button></form><form id="expertLesson"><label>Curso <select name="courseId" required></select></label><label>Orden <input name="orden" type="number" min="1" required></label><label>T\xEDtulo de lecci\xF3n <input name="titulo" required maxlength="191"></label><label>Video URL HTTPS <input name="videoUrl" type="url"></label><label>PDF URL HTTPS <input name="pdfUrl" type="url"></label><label>Texto (m\xE1ximo 900 caracteres) <textarea name="texto" maxlength="900"></textarea></label><button>Guardar lecci\xF3n</button></form><form id="expertQuestion"><label>Curso <select name="courseId" required></select></label><label>Orden <input name="orden" type="number" min="1" required></label><label>Pregunta <input name="enunciado" required maxlength="2000"></label><label>Opci\xF3n A <input name="optionA" required></label><label>Opci\xF3n B <input name="optionB" required></label><label>Respuesta correcta <select name="correcta"><option>A</option><option>B</option></select></label><button>Guardar pregunta</button></form></section>
 <details id="requestTools"><summary>Buscar un servicio o repuesto</summary><form id="requestForm"><label for="vehicle">Veh\xEDculo</label><select id="vehicle" required></select><button type="button" id="loadVehicles">Cargar mis veh\xEDculos</button><label for="kind">Necesidad</label><select id="kind"><option value="servicio">Servicio</option><option value="repuesto">Repuesto</option></select><label for="category">Categor\xEDa registrada (por ejemplo frenos)</label><input id="category" required maxlength="120"><label for="city">Ciudad</label><input id="city" required maxlength="120"><label for="zone">Sector</label><input id="zone" required maxlength="120"><label for="description">Descripci\xF3n</label><input id="description" required minlength="5" maxlength="1000"><button>Enviar solicitud</button></form></details>
@@ -164150,12 +164121,12 @@ function withoutLoginCodes(data5) {
   return { ...data5, pilot: { ...pilot, notices: notices.filter((n3) => n3.kind !== "auth.login_code") } };
 }
 async function accountSelfServiceRoutes(app2, options = {}) {
-  const connect = options.connect ?? openConnection;
+  const connect3 = options.connect ?? openConnection;
   const data5 = options.data ?? new MysqlDataStore(openConnection);
   const codes = options.codes ?? loginCodes;
   const unavailable3 = { data: null, error: { code: "ACCOUNT_UNAVAILABLE", message: "No encontramos una cuenta activa." } };
   const withConn = async (work) => {
-    const conn = await connect();
+    const conn = await connect3();
     try {
       return await work(conn);
     } finally {
@@ -164245,8 +164216,8 @@ init_apply();
 import { createHash as createHash15, randomUUID as randomUUID40 } from "node:crypto";
 var MysqlImportedContactStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(work) {
     const conn = await this.connect();
@@ -164482,8 +164453,8 @@ function inviteLink(name) {
 var ShopDirectoryStore = class {
   connect;
   care = new VehicleCareStore();
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(work) {
     const conn = await this.connect();
@@ -165232,8 +165203,8 @@ function normalizeTransferCode(text21) {
 var label2 = (v) => [v.make, v.model, v.year].filter(Boolean).join(" ") + (v.plate ? ` (${String(v.plate)})` : "");
 var VehicleTransferStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(fn) {
     const conn = await this.connect();
@@ -165471,10 +165442,10 @@ var orderParam = external_exports.object({ code: external_exports.string().regex
 var vehicleParam = external_exports.object({ vehicleId: external_exports.string().uuid() });
 var TICKET_MINUTES = 10;
 async function registerComprobanteRoutes(app2, deps) {
-  const connect = deps.connect ?? openConnection;
+  const connect3 = deps.connect ?? openConnection;
   const { pilot, error } = deps;
   const withConn = async (fn) => {
-    const conn = await connect();
+    const conn = await connect3();
     try {
       return await fn(conn);
     } finally {
@@ -165541,7 +165512,7 @@ async function registerComprobanteRoutes(app2, deps) {
     if (claims.tokenUse !== "print" || !claims.sub || !claims.role || !claims.ref)
       return gone(401, "Este enlace venci\xF3. Vuelve a tu panel y p\xEDdelo otra vez.");
     const live = await withConn(async (conn) => await conn.query("SELECT id FROM `User` WHERE id = ? AND deletedAt IS NULL", [claims.sub]));
-    if (!live[0].length || !await sessionStillValid(claims.sub, claims.iat, connect))
+    if (!live[0].length || !await sessionStillValid(claims.sub, claims.iat, connect3))
       return gone(401, "Este enlace venci\xF3. Vuelve a tu panel y p\xEDdelo otra vez.");
     try {
       if (claims.kind === "historycsv" && vehicleParam.safeParse({ vehicleId: claims.ref }).success) {
@@ -165571,7 +165542,7 @@ async function registerComprobanteRoutes(app2, deps) {
     if (!params2.success || !body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_TECHNICIAN", message: chatErrorMessage("INVALID_TECHNICIAN") } });
     try {
-      return { data: await new OrderTechnicianStore(connect).assign(request.userId, String(request.userRole), orderNumber2(params2.data.code), body.data.memberId), error: null };
+      return { data: await new OrderTechnicianStore(connect3).assign(request.userId, String(request.userRole), orderNumber2(params2.data.code), body.data.memberId), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -165581,7 +165552,7 @@ async function registerComprobanteRoutes(app2, deps) {
     if (!params2.success)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
     try {
-      return { data: await new VehicleTransferStore(connect).create(request.userId, String(request.userRole), params2.data.vehicleId), error: null };
+      return { data: await new VehicleTransferStore(connect3).create(request.userId, String(request.userRole), params2.data.vehicleId), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -165591,7 +165562,7 @@ async function registerComprobanteRoutes(app2, deps) {
     if (!body.success)
       return reply.code(422).send({ data: null, error: { code: "INVALID_TRANSFER_CODE", message: chatErrorMessage("INVALID_TRANSFER_CODE") } });
     try {
-      return { data: await new VehicleTransferStore(connect).redeem(request.userId, String(request.userRole), body.data.code), error: null };
+      return { data: await new VehicleTransferStore(connect3).redeem(request.userId, String(request.userRole), body.data.code), error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -165799,8 +165770,8 @@ init_vehicle_care_store();
 var ShopPrivacyStore = class {
   connect;
   care;
-  constructor(connect = openConnection, care2 = new VehicleCareStore()) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, care2 = new VehicleCareStore()) {
+    this.connect = connect3;
     this.care = care2;
   }
   async get(userId, role) {
@@ -165845,8 +165816,8 @@ init_preferences();
 init_flow_extras();
 var NotificationPreferencesStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async read(conn, userId, role) {
     const [user] = await rows13(conn, "SELECT notifyMaintenance, notifyDeadlines, notifyOffers FROM `User` WHERE id = ? AND deletedAt IS NULL", [userId]);
@@ -165892,8 +165863,8 @@ init_flow_extras();
 init_fleet_access();
 var VehicleSoatStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   /** `date` null borra la fecha: sin dato no se avisa. */
   async set(userId, role, vehicleId, date2) {
@@ -165929,8 +165900,8 @@ var ecToday = (now) => new Date(now.getTime() - 5 * 36e5).toISOString().slice(0,
 var shown2 = (iso5) => `${iso5.slice(8, 10)}/${iso5.slice(5, 7)}/${iso5.slice(0, 4)}`;
 var AppointmentWaitlist = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async join(userId, role, shopId, date2, now = /* @__PURE__ */ new Date()) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date2) || (/* @__PURE__ */ new Date(`${date2}T00:00:00Z`)).toISOString().slice(0, 10) !== date2)
@@ -166176,8 +166147,8 @@ var site2 = () => (process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").rep
 var QrLinkStore = class {
   connect;
   care = new VehicleCareStore();
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(work) {
     const conn = await this.connect();
@@ -166489,8 +166460,8 @@ function keyStillValid(keyCreatedAt, sessionsValidFrom) {
 }
 var MysqlShopAgentAccess = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async first(sql, params2) {
     const conn = await this.connect();
@@ -169101,8 +169072,8 @@ var vehicleName = (v, withPlate2) => `${v.make} ${v.model} ${v.year}${withPlate2
 var AlertStore = class {
   connect;
   care;
-  constructor(connect = openConnection, care2 = new VehicleCareStore()) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, care2 = new VehicleCareStore()) {
+    this.connect = connect3;
     this.care = care2;
   }
   async scope(conn, userId, role) {
@@ -169241,8 +169212,8 @@ var code5 = (n3) => `OT-${String(n3).padStart(5, "0")}`;
 var OrderMessageStore = class {
   connect;
   care;
-  constructor(connect = openConnection, care2 = new VehicleCareStore()) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, care2 = new VehicleCareStore()) {
+    this.connect = connect3;
     this.care = care2;
   }
   /** Condición SQL (alias w) de las órdenes que esta persona puede ver, igual que las fotos de la orden. */
@@ -169653,8 +169624,8 @@ var ShopFormError = class extends Error {
 };
 var ShopFormStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(fn) {
     const c = await this.connect();
@@ -170890,10 +170861,10 @@ import { randomUUID as randomUUID65 } from "node:crypto";
 var founderProfileMessage = (shop, link) => waJoin(`\u{1F44B} Hola, ${waBold(waSafe(shop))}.`, `\u{1F389} Tu perfil de ${waBold("taller fundador")} en AutoMantPro ya est\xE1 publicado. Rev\xEDsalo y compl\xE9talo:
 ${waBullets(["direcci\xF3n", "horario", "servicios", "fotos"])}`, `\u{1F447} Entra con tu acceso directo (un solo uso, v\xE1lido 3 d\xEDas):
 ${link}`, `\u2B50 Incluye ${waBold("Premium sin costo")} para tus clientes.`, waItalic("Si necesitas ayuda, responde este mensaje. Para no recibir mensajes, responde BAJA."));
-async function sendFounderProfileNotice(input, connect = openConnection, createLink = (phone, hours2, createdBy) => loginLinks.create(phone, hours2, createdBy)) {
+async function sendFounderProfileNotice(input, connect3 = openConnection, createLink = (phone, hours2, createdBy) => loginLinks.create(phone, hours2, createdBy)) {
   const site3 = (input.site ?? process.env.PUBLIC_SITE_URL ?? "https://automantpro.app").replace(/\/+$/, "");
   const result = { dryRun: input.dryRun, recipients: [], alreadySent: 0, skipped: [], message: founderProfileMessage("{taller}", `${site3}/cuenta#enlace=\u2026`) };
-  const conn = await connect();
+  const conn = await connect3();
   try {
     const [found] = await conn.query("SELECT f.id, f.phone AS invitePhone, u.phone AS userPhone, s.name FROM `FounderInvite` f JOIN `Shop` s ON s.id = f.shopId JOIN `User` u ON u.id = f.userId AND u.deletedAt IS NULL AND u.whatsappOptOutAt IS NULL WHERE f.status = 'aceptado' AND s.verificationStatus = 'verified' ORDER BY s.name LIMIT 100");
     for (const row2 of found) {
@@ -170935,14 +170906,14 @@ var maskPhone = (value2) => {
 };
 var text14 = (value2, max) => typeof value2 === "string" ? value2.trim().slice(0, max) : "";
 async function operatorRoutes(app2, deps = {}) {
-  const connect = () => openConnection();
-  const keys = deps.keys ?? new MysqlOperatorKeyStore(connect);
-  const registrations = deps.registrations ?? new MysqlRegistrationStore(connect);
+  const connect3 = () => openConnection();
+  const keys = deps.keys ?? new MysqlOperatorKeyStore(connect3);
+  const registrations = deps.registrations ?? new MysqlRegistrationStore(connect3);
   const notices = deps.verificationNotices ?? new MysqlOutboxDeliveryStore();
-  const plans = deps.plans ?? new MysqlPlanStore(connect);
-  const billing = deps.billing ?? new MysqlBillingStore(connect);
-  const claims = deps.claims ?? new MysqlClaimStore(connect);
-  const components = deps.components ?? new MysqlComponentSourceStore(connect);
+  const plans = deps.plans ?? new MysqlPlanStore(connect3);
+  const billing = deps.billing ?? new MysqlBillingStore(connect3);
+  const claims = deps.claims ?? new MysqlClaimStore(connect3);
+  const components = deps.components ?? new MysqlComponentSourceStore(connect3);
   const perMinute = deps.perMinute ?? 60;
   const calls = /* @__PURE__ */ new Map();
   const auth = (scope) => async (request, reply) => {
@@ -171319,7 +171290,7 @@ async function adminRoutes(app2) {
 }
 
 // packages/api/dist/interfaces/agent.routes.js
-init_dist();
+init_dist4();
 init_zod();
 init_maintenance();
 
@@ -171472,8 +171443,8 @@ var json2 = (value2) => typeof value2 === "string" ? JSON.parse(value2) : value2
 var missing8 = () => new AgentStateError("NOT_FOUND", 404, "Propuesta no disponible.");
 var MysqlAgentTurnStore = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async withUser(userId, fn) {
     const conn = await this.connect();
@@ -175045,8 +175016,8 @@ init_apply();
 var PUBLIC_PLAN_ROW_LIMIT = 5e3;
 var MysqlPublicModelPlanStore = class {
   connect;
-  constructor(connect = () => openConnection()) {
-    this.connect = connect;
+  constructor(connect3 = () => openConnection()) {
+    this.connect = connect3;
   }
   async listVerified() {
     const conn = await this.connect();
@@ -176661,8 +176632,8 @@ var km7 = (n3, vehicleClass2) => `${Math.round(n3).toLocaleString("es-EC")} ${us
 var VehicleReminders = class {
   connect;
   care = new VehicleCareStore();
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(now = /* @__PURE__ */ new Date()) {
     const conn = await this.connect();
@@ -176867,8 +176838,8 @@ var HOW_TO_AGAIN = "Buscar servicio | categor\xEDa | ciudad | sector | descripci
 var window2 = (now, hours2) => ({ before: new Date(now.getTime() - hours2 * HOUR), after: new Date(now.getTime() - hours2 * HOUR - DEADLINES.ventanaMaximaDias * DAY3) });
 var DeadlineNotices = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(now = /* @__PURE__ */ new Date()) {
     const conn = await this.connect();
@@ -177113,8 +177084,8 @@ init_apply();
 init_work_order_claims();
 var ClaimDeadlines = class {
   connect;
-  constructor(connect = openConnection) {
-    this.connect = connect;
+  constructor(connect3 = openConnection) {
+    this.connect = connect3;
   }
   async run(now = /* @__PURE__ */ new Date()) {
     const conn = await this.connect();
@@ -177185,8 +177156,8 @@ var KINDS = [
 var VerificationDeadlines = class {
   connect;
   alerts;
-  constructor(connect = openConnection, alerts = (conn) => new MysqlAdminAlerts(async () => ({ query: (sql, params2) => conn.query(sql, params2), end: async () => void 0 }), () => void 0).notify("verification_pending")) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, alerts = (conn) => new MysqlAdminAlerts(async () => ({ query: (sql, params2) => conn.query(sql, params2), end: async () => void 0 }), () => void 0).notify("verification_pending")) {
+    this.connect = connect3;
     this.alerts = alerts;
   }
   async run(now = /* @__PURE__ */ new Date()) {
@@ -177272,8 +177243,8 @@ var changeRef = (id6) => `N-${String(id6).replace(/-/g, "").slice(0, 6).toUpperC
 var CareDeadlines = class {
   connect;
   alertReturns;
-  constructor(connect = openConnection, alertReturns = (conn) => new MysqlAdminAlerts(async () => ({ query: (sql, params2) => conn.query(sql, params2), end: async () => void 0 }), () => void 0).notify("part_return_pending")) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, alertReturns = (conn) => new MysqlAdminAlerts(async () => ({ query: (sql, params2) => conn.query(sql, params2), end: async () => void 0 }), () => void 0).notify("part_return_pending")) {
+    this.connect = connect3;
     this.alertReturns = alertReturns;
   }
   /** Encola un aviso; devuelve true solo si es nuevo. */
@@ -177498,8 +177469,8 @@ var AD_CAMPAIGN_KIND = "ad.campaign";
 var AdCampaignSender = class {
   connect;
   env;
-  constructor(connect = openConnection, env = process.env) {
-    this.connect = connect;
+  constructor(connect3 = openConnection, env = process.env) {
+    this.connect = connect3;
     this.env = env;
   }
   async run(now = /* @__PURE__ */ new Date()) {
@@ -177617,8 +177588,8 @@ var rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
 var token = external_exports.string().regex(/^[A-Za-z0-9_-]{32}$/);
-async function loadFleetPanel(value2, connect = openConnection) {
-  const conn = await connect();
+async function loadFleetPanel(value2, connect3 = openConnection) {
+  const conn = await connect3();
   try {
     const [link] = await rows71(conn, "SELECT t.fleetId, t.userId, f.name, f.city FROM `FleetPanelToken` t JOIN `Fleet` f ON f.id = t.fleetId WHERE t.tokenHash = ? AND t.expiresAt > UTC_TIMESTAMP(3) AND f.status = 'activa'", [secretHash(value2)]);
     if (!link)
