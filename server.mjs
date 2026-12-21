@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a8438d22f69c20fd61f7deb954988ff192cb8b88'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1f0297ca0be5d081a337d1cd656bb62491f9cd16'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124094,12 +124094,12 @@ function escanerHtml(nonce2) {
     </section>
     <script nonce="${nonce2}">(function(){var b=document.querySelector('.escaner');if(!b)return;var pista=b.querySelector('.pista');var ds=[].slice.call(b.querySelectorAll('.diapo'));var n=ds.length-1;var i=0;var visible=true;var reloj=null,arranque=null;var quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function carga(k){var d=ds[k%ds.length];var im=d&&d.querySelector('img[data-src]');if(im){im.src=im.getAttribute('data-src');im.removeAttribute('data-src');}}
-function mover(sin){pista.style.transition=sin?'none':'transform .9s cubic-bezier(.6,0,.3,1)';pista.style.transform='translateX('+(-100*i)+'%)';}
-function avanzar(){i++;carga(i+1);mover(false);if(i===n){setTimeout(function(){i=0;mover(true);},950);}}
+function marcar(){ds.forEach(function(d,k){d.classList.toggle('actual',k===i);d.classList.toggle('izq',k===i-1);d.classList.toggle('der',k===i+1);});}function mover(sin){var d=ds[i];var x=d.offsetLeft-(pista.parentNode.clientWidth-d.offsetWidth)/2;pista.style.transition=sin?'none':'transform .6s cubic-bezier(.5,0,.3,1)';ds.forEach(function(e){e.style.transition=sin?'none':'';});pista.style.transform='translateX('+(-x)+'px)';marcar();}
+function avanzar(){i++;carga(i+1);mover(false);if(i===n){setTimeout(function(){i=0;mover(true);},650);}}
 function para(){if(arranque){clearTimeout(arranque);arranque=null;}if(reloj){clearInterval(reloj);reloj=null;}}
 function sigue(){para();if(quieto)return;arranque=setTimeout(function(){avanzar();reloj=setInterval(avanzar,${CICLO * 1e3});},${Math.round(CICLO * 1e3 * 0.8)});}
 function up(){var on=visible&&!document.hidden;b.classList.remove('corre');void b.offsetWidth;if(on){b.classList.add('corre');sigue();}else{para();}}
-carga(1);if('IntersectionObserver' in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v!==visible){visible=v;up();}}).observe(b);}document.addEventListener('visibilitychange',up);up();})();</script>`;
+carga(1);mover(true);addEventListener('resize',function(){mover(true);});if('IntersectionObserver' in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v!==visible){visible=v;up();}}).observe(b);}document.addEventListener('visibilitychange',up);up();})();</script>`;
 }
 var SISTEMAS, ETIQUETA, TESTIGO, testigo, NOMBRES_CLASE, VEHICULOS_ESCANER, PUNTOS, CICLO, ESCANER_STYLES;
 var init_escaner = __esm({
@@ -124148,7 +124148,7 @@ var init_escaner = __esm({
       [7, 78, 82],
       [8, 52, 26]
     ];
-    CICLO = 6.4;
+    CICLO = 4.2;
     ESCANER_STYLES = `
 .escaner{background:var(--c-surface);border-radius:12px;padding:12px;margin:0 0 6px;display:grid;gap:10px}
 .escaner .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--c-muted)}
@@ -124156,7 +124156,14 @@ var init_escaner = __esm({
 .escaner .auto{position:relative;aspect-ratio:2/1;width:100%;max-width:720px;justify-self:center}
 .escaner .auto{overflow:hidden;border-radius:10px}
 .escaner .pista{position:absolute;inset:0;display:flex;will-change:transform}
-.escaner .diapo{position:relative;flex:0 0 100%;height:100%}
+.escaner .auto{perspective:900px}
+.escaner .pista{transform-style:preserve-3d}
+.escaner .diapo{position:relative;flex:0 0 74%;height:100%;transform:scale(.8);opacity:.45;transition:transform .6s cubic-bezier(.5,0,.3,1),opacity .6s ease;transform-style:preserve-3d}
+.escaner .diapo.actual{transform:none;opacity:1;z-index:2}
+.escaner .diapo.izq{transform:rotateY(42deg) scale(.8);transform-origin:right center}
+.escaner .diapo.der{transform:rotateY(-42deg) scale(.8);transform-origin:left center}
+.escaner .diapo:not(.actual) :is(.pt,.mascara,.veh-tipo){visibility:hidden}
+@media (max-width:760px){.escaner .diapo{flex-basis:82%}}
 .escaner .auto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .escaner .veh-tipo{position:absolute;left:6px;bottom:4px;z-index:3;font:600 12px/1 var(--c-font);color:var(--c-ink);background:color-mix(in srgb,var(--c-surface) 80%,transparent);border-radius:999px;padding:5px 10px}
 .escaner .mascara{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat;mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat}
@@ -124178,7 +124185,7 @@ ${VEHICULOS_ESCANER.map((v, k) => `.escaner .s${k + 1} .mascara{-webkit-mask-ima
 .escaner .leyenda .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .escaner .leyenda b{font-size:12px;font-weight:600;color:var(--c-muted)}
 .escaner .leyenda .e-cambiar b{color:var(--c-bad)}
-@media (prefers-reduced-motion:reduce){.escaner .pista{transform:none!important;transition:none!important}.escaner .haz{display:none}.escaner .pt,.escaner.corre .pt{opacity:1;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.escaner .pista,.escaner .diapo{transition:none!important}.escaner .haz{display:none}.escaner .pt,.escaner.corre .pt{opacity:1;animation:none!important}}
 
 /* Botones de acceso Due\xF1os \u21C4 Talleres \u21C4 Almacenes: entran en orden y las flechas laten suave (opci\xF3n C). */
 @keyframes acc-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -124190,6 +124197,150 @@ ${VEHICULOS_ESCANER.map((v, k) => `.escaner .s${k + 1} .mascara{-webkit-mask-ima
 .hero .red a.perfil:hover,.hero .red a.perfil:focus-visible{transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){.hero .red li:not(.enlace),.hero .red li:nth-child(n),.hero .red .enlace{animation:none!important}.hero .red a.perfil:hover,.hero .red a.perfil:focus-visible{transform:none}}
 `;
+  }
+});
+
+// packages/api/dist/domain/maintenance/oil-specs.json
+var oil_specs_default;
+var init_oil_specs = __esm({
+  "packages/api/dist/domain/maintenance/oil-specs.json"() {
+    oil_specs_default = {
+      version: "2026-12-21",
+      nota: "Aceite de motor por modelo, solo de manuales del fabricante le\xEDdos (verification \xABoficial\xBB) o de fuentes secundarias marcadas \xABreferencia\xBB. Cada fila cita su fuente. Se completa de a poco; los modelos sin fila usan la gu\xEDa general de application/content/aceite.ts.",
+      entries: [
+        {
+          make: "Hyundai",
+          model: "Tucson",
+          yearFrom: 2021,
+          yearTo: 2025,
+          fuel: "gasolina",
+          engine: "2.0 Smartstream G2.0",
+          viscosity: ["0W-20"],
+          spec: "API SN PLUS / SP o ILSAC GF-6, totalmente sint\xE9tico",
+          capacityL: 4.3,
+          source: "Hyundai, manual del propietario Tucson (NX4) 2025, \xABLubricantes y cantidades recomendados\xBB",
+          sourceUrl: "https://ownersmanual.hyundai.com/full_webhelp/NX4/2025/es_GN/idcd4ca75644f.html",
+          verification: "oficial"
+        },
+        {
+          make: "Hyundai",
+          model: "Tucson",
+          yearFrom: 2021,
+          yearTo: 2025,
+          fuel: "diesel",
+          engine: "2.0 Smartstream D2.0",
+          viscosity: [],
+          spec: "ACEA C5, C2 o C3 con filtro de part\xEDculas (DPF); ACEA A3 o B4 sin DPF",
+          capacityL: 5.6,
+          source: "Hyundai, manual del propietario Tucson (NX4) 2025, \xABLubricantes y cantidades recomendados\xBB",
+          sourceUrl: "https://ownersmanual.hyundai.com/full_webhelp/NX4/2025/es_GN/idcd4ca75644f.html",
+          verification: "oficial"
+        }
+      ]
+    };
+  }
+});
+
+// packages/api/dist/application/content/aceite.js
+function guiaGeneral(combustible, anio) {
+  if (combustible === "hev")
+    return { viscosidad: ["0W-16", "0W-20"], norma: "API SP / ILSAC GF-6", tipo: "Sint\xE9tico" };
+  if (combustible === "diesel")
+    return anio >= 2015 ? { viscosidad: ["5W-30", "5W-40"], norma: "ACEA C3 (si tiene filtro de part\xEDculas) o API CK-4", tipo: "Sint\xE9tico bajo en cenizas" } : { viscosidad: ["15W-40"], norma: "API CI-4 o CK-4", tipo: "Mineral o semisint\xE9tico para di\xE9sel" };
+  if (anio >= 2015)
+    return { viscosidad: ["0W-20", "5W-30"], norma: "API SP / ILSAC GF-6", tipo: "Sint\xE9tico" };
+  if (anio >= 2005)
+    return { viscosidad: ["5W-30", "10W-30"], norma: "API SN o superior", tipo: "Semisint\xE9tico o sint\xE9tico" };
+  return { viscosidad: ["10W-40", "15W-40"], norma: "API SL o superior", tipo: "Mineral o semisint\xE9tico" };
+}
+function opcionesCalculadora() {
+  const marcas = {};
+  for (const e9 of CATALOGO.entries) {
+    const m = marcas[e9.make] ??= {};
+    const prev = m[e9.model];
+    const comb = e9.fuelId === "hev" ? ["hev"] : e9.fuelId === "gasolina" ? ["gasolina"] : ["gasolina", "diesel"];
+    m[e9.model] = prev ? { desde: Math.min(prev.desde, e9.yearFrom), hasta: Math.max(prev.hasta, e9.yearTo), combustibles: [.../* @__PURE__ */ new Set([...prev.combustibles, ...comb])] } : { desde: e9.yearFrom, hasta: e9.yearTo, combustibles: comb };
+  }
+  return marcas;
+}
+var CATALOGO;
+var init_aceite = __esm({
+  "packages/api/dist/application/content/aceite.js"() {
+    "use strict";
+    init_ecuador_vehicle_catalog();
+    CATALOGO = ecuador_vehicle_catalog_default;
+  }
+});
+
+// packages/api/dist/interfaces/entry/aceite.js
+function aceiteDatos() {
+  const guia = { hev: guiaGeneral("hev", 2020), d15: guiaGeneral("diesel", 2015), d0: guiaGeneral("diesel", 2e3), g15: guiaGeneral("gasolina", 2015), g05: guiaGeneral("gasolina", 2005), g0: guiaGeneral("gasolina", 2e3) };
+  const iv = vehicle_specs_default.filter((i) => i.model === "*" && i.intervals?.aceite_motor?.km).map((i) => ({ make: i.make, fuel: i.fuel, yearFrom: i.yearFrom, yearTo: i.yearTo, km: i.intervals.aceite_motor.km, severo: i.intervals.aceite_motor.severeKm ?? null }));
+  return { marcas: opcionesCalculadora(), fichas: oil_specs_default.entries, intervalos: iv, guia };
+}
+function aceiteHtml(nonce2) {
+  return `<section class="aceite" aria-labelledby="aceite-t">
+    <h2 id="aceite-t">\xBFQu\xE9 aceite lleva tu auto?</h2>
+    <p class="note">Elige marca, modelo, combustible y a\xF1o. Gratis y sin registrarte.</p>
+    <div class="campos">
+      <label>Marca<select id="ac-marca"><option value="">Elige\u2026</option></select></label>
+      <label>Modelo<select id="ac-modelo" disabled><option value="">\u2014</option></select></label>
+      <label>Combustible<select id="ac-comb" disabled><option value="">\u2014</option></select></label>
+      <label>A\xF1o<select id="ac-anio" disabled><option value="">\u2014</option></select></label>
+    </div>
+    <div class="res" id="ac-res" hidden aria-live="polite"></div>
+  </section>
+  <script nonce="${nonce2}">${ACEITE_SCRIPT(aceiteDatos())}</script>`;
+}
+var esc, ACEITE_STYLES, ACEITE_SCRIPT;
+var init_aceite2 = __esm({
+  "packages/api/dist/interfaces/entry/aceite.js"() {
+    "use strict";
+    init_aceite();
+    init_oil_specs();
+    init_vehicle_specs();
+    esc = (s) => s.replace(/</g, "\\u003c");
+    ACEITE_STYLES = `
+.aceite{order:6;display:grid;gap:8px;padding:12px;border-radius:12px;margin:0 0 6px}
+.aceite h2{margin:0;font-size:18px}
+.aceite .campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.aceite label{display:grid;gap:3px;font-size:13px}
+.aceite select{min-height:40px}
+.aceite .res{display:grid;gap:6px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c-surface) 60%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 30%,transparent)}
+.aceite .res[hidden]{display:none}
+.aceite .visc{font:700 22px/1.1 var(--c-font);color:var(--c-accent)}
+.aceite .fila{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.aceite .fila b{font-weight:600}
+.aceite .sello{display:inline-block;justify-self:start;font:600 11px/1 var(--c-font);padding:4px 8px;border-radius:999px;border:1px solid var(--c-line)}
+.aceite .sello.oficial{color:var(--c-ok);border-color:var(--c-ok)}
+.aceite .sello.guia{color:var(--c-warn);border-color:var(--c-warn)}
+.aceite .fuente{font-size:12px;color:var(--c-muted)}
+@media (max-width:760px){.aceite .campos{grid-template-columns:1fr 1fr}}
+`;
+    ACEITE_SCRIPT = (datos) => `(function(){var D=${esc(JSON.stringify(datos))};
+var $=function(i){return document.getElementById(i);};var mk=$('ac-marca'),md=$('ac-modelo'),cb=$('ac-comb'),an=$('ac-anio'),res=$('ac-res');if(!mk)return;
+var NOMBRE={gasolina:'Gasolina',diesel:'Di\xE9sel',hev:'H\xEDbrido'};
+function op(sel,items,vacio){sel.textContent='';var o=document.createElement('option');o.value='';o.textContent=vacio;sel.appendChild(o);items.forEach(function(x){var e=document.createElement('option');e.value=x[0];e.textContent=x[1];sel.appendChild(e);});sel.disabled=!items.length;}
+function igual(a,b){return String(a).trim().toLowerCase()===String(b).trim().toLowerCase();}
+function guia(c,a){if(c==='hev')return D.guia.hev;if(c==='diesel')return a>=2015?D.guia.d15:D.guia.d0;return a>=2015?D.guia.g15:a>=2005?D.guia.g05:D.guia.g0;}
+window.amtBuscarAceite=function(m,mo,c,a){var iv=null;D.intervalos.forEach(function(i){if(!iv&&igual(i.make,m)&&(!i.fuel||i.fuel===c)&&a>=i.yearFrom&&a<=i.yearTo)iv=i;});
+var f=null;D.fichas.forEach(function(x){if(!f&&igual(x.make,m)&&igual(x.model,mo)&&x.fuel===c&&a>=x.yearFrom&&a<=x.yearTo)f=x;});
+var g=guia(c,a);var r={cambioKm:iv?iv.km:null,cambioSeveroKm:iv?iv.severo:null};
+if(f){r.origen='ficha';r.verificacion=f.verification;r.motor=f.engine;r.viscosidad=f.viscosity.length?f.viscosity:[];r.norma=f.spec;r.tipo=f.viscosity.length?'':'Viscosidad: ver la tabla del manual (gu\xEDa general: '+g.viscosidad.join(' o ')+')';r.capacidadL=f.capacityL;r.fuente=f.source;r.url=f.sourceUrl;}
+else{r.origen='guia';r.verificacion='guia';r.motor=null;r.viscosidad=g.viscosidad;r.norma=g.norma;r.tipo=g.tipo;r.capacidadL=null;r.fuente='Gu\xEDa general de AutoMantPro por combustible y a\xF1o (todav\xEDa no tenemos la ficha del manual de este modelo).';r.url=null;}
+return r;};
+function txt(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e;}
+function mostrar(){var a=Number(an.value);if(!mk.value||!md.value||!cb.value||!a){res.hidden=true;return;}var r=window.amtBuscarAceite(mk.value,md.value,cb.value,a);res.textContent='';
+res.appendChild(txt('span','sello '+(r.verificacion==='guia'?'guia':'oficial'),r.verificacion==='guia'?'Gu\xEDa general':r.verificacion==='oficial'?'Manual del fabricante':'Referencia'));
+res.appendChild(txt('div','visc',r.viscosidad.length?r.viscosidad.join(' o '):'Ver manual'));
+var fila=document.createElement('div');fila.className='fila';
+[['Norma',r.norma],['Tipo',r.tipo],['Motor',r.motor],['Cantidad con filtro',r.capacidadL?r.capacidadL+' L':null],['Cambio',r.cambioKm?'cada '+r.cambioKm.toLocaleString('es-EC')+' km'+(r.cambioSeveroKm?' ('+r.cambioSeveroKm.toLocaleString('es-EC')+' km en uso severo)':''):null]].forEach(function(p){if(!p[1])return;var s=document.createElement('span');s.appendChild(txt('b','',p[0]+': '));s.appendChild(document.createTextNode(p[1]));fila.appendChild(s);});
+res.appendChild(fila);var fu=txt('p','fuente','Fuente: '+r.fuente+' ');if(r.url){var l=document.createElement('a');l.href=r.url;l.rel='noopener';l.target='_blank';l.textContent='ver manual';fu.appendChild(l);}res.appendChild(fu);
+res.appendChild(txt('p','fuente','Referencial: confirma la viscosidad y la cantidad en el manual de tu veh\xEDculo o con tu taller antes de comprar.'));res.hidden=false;}
+op(mk,Object.keys(D.marcas).sort().map(function(m){return[m,m];}),'Elige\u2026');
+mk.addEventListener('change',function(){var ms=D.marcas[mk.value]||{};op(md,Object.keys(ms).sort().map(function(m){return[m,m];}),mk.value?'Elige\u2026':'\u2014');op(cb,[],'\u2014');op(an,[],'\u2014');mostrar();});
+md.addEventListener('change',function(){var x=(D.marcas[mk.value]||{})[md.value];op(cb,x?x.combustibles.map(function(c){return[c,NOMBRE[c]||c];}):[],'Elige\u2026');if(x&&x.combustibles.length===1){cb.value=x.combustibles[0];}var anios=[];if(x)for(var y=x.hasta;y>=x.desde;y--)anios.push([String(y),String(y)]);op(an,anios,'Elige\u2026');mostrar();});
+cb.addEventListener('change',mostrar);an.addEventListener('change',mostrar);})();`;
   }
 });
 
@@ -124642,8 +124793,8 @@ function defaultMediaDir(cwd = process.cwd()) {
   const dirs = [resolve2(cwd, "public/media"), resolve2(cwd, "packages/api/media"), resolve2(cwd, "media")];
   return dirs.find((dir) => existsSync(join(dir, "intro-16x9.mp4"))) ?? dirs[0];
 }
-function introAvailable(dir) {
-  return Object.keys(FILES).every((name) => existsSync(join(dir, name)));
+function introAvailable(dir, activa = INTRO_ACTIVA) {
+  return activa && Object.keys(FILES).every((name) => existsSync(join(dir, name)));
 }
 function parseRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
@@ -124681,7 +124832,7 @@ function introMediaRoutes(app2, dir) {
     });
   }
 }
-var INTRO_DELAY_MS, INTRO_SEEN_KEY, FILES, INTRO_STYLES, introHtml, INTRO_SCRIPT;
+var INTRO_DELAY_MS, INTRO_SEEN_KEY, FILES, INTRO_ACTIVA, INTRO_STYLES, introHtml, INTRO_SCRIPT;
 var init_intro_video = __esm({
   "packages/api/dist/interfaces/entry/intro-video.js"() {
     "use strict";
@@ -124693,6 +124844,7 @@ var init_intro_video = __esm({
       "intro-16x9.jpg": "image/jpeg",
       "intro-9x16.jpg": "image/jpeg"
     };
+    INTRO_ACTIVA = false;
     INTRO_STYLES = `
 .intro{width:min(880px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:14px;border:1px solid var(--c-line);border-radius:var(--c-r);background:var(--c-surface);color:var(--c-ink);box-shadow:var(--c-shadow);font-family:var(--c-font)}
 .intro::backdrop{background:rgba(0,0,0,.65)}
@@ -125152,7 +125304,7 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -125169,11 +125321,12 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Mant\xE9n tu auto siempre al d\xEDa. AutoMantPro sigue el plan de mantenimiento de su marca y modelo, guarda cada servicio y te avisa a tiempo cu\xE1ndo toca el siguiente. Prevenir cuesta menos que reparar.</p>
+    <p class="lead txt-comercial">Te avisamos cada mantenimiento de tu auto, seg\xFAn su marca y modelo. Prevenir cuesta menos que reparar.</p>
     ${red}
     ${BOARD}
   </section>
   ${escanerHtml(nonce2)}
+  ${aceiteHtml(nonce2)}
   ${beneficios}
   </div>
   <div class="col-b">
@@ -125204,6 +125357,7 @@ var init_page = __esm({
     init_sobrio();
     init_sistema();
     init_escaner();
+    init_aceite2();
     init_theme();
     init_theme_layers();
     init_head();
@@ -166811,7 +166965,7 @@ function normalizarEvaluacion(v = {}) {
   const c = v?.costos ?? {};
   const f = v?.finanzas ?? {};
   const pr = v?.presupuesto ?? {};
-  const esc2 = (e9) => ({ ventas: numero(e9?.ventas, -100, 500), costo: numero(e9?.costo, -100, 100) });
+  const esc3 = (e9) => ({ ventas: numero(e9?.ventas, -100, 500), costo: numero(e9?.costo, -100, 100) });
   return {
     pasos,
     costos: {
@@ -166826,7 +166980,7 @@ function normalizarEvaluacion(v = {}) {
       servicios: (Array.isArray(c.servicios) ? c.servicios : []).slice(0, 60).map((s) => ({ nombre: texto2(s.nombre, 120), horas: numero(s.horas, 0, 200), repuestos: (Array.isArray(s.repuestos) ? s.repuestos : []).slice(0, 20).map((x) => numero(x, 0)), insumos: numero(s.insumos, 0), precioActual: numero(s.precioActual, 0), tariffId: /^[0-9a-f-]{36}$/.test(String(s.tariffId ?? "")) ? s.tariffId : null }))
     },
     finanzas: { ticket: numero(f.ticket, 0), autosDia: numero(f.autosDia, 0, 1e3), diasMes: numero(f.diasMes ?? 24, 0, 31), mesesRampa: numero(f.mesesRampa, 0, 12), crecimiento: numero(f.crecimiento, -50, 100), costoVariablePct: numero(f.costoVariablePct, 0, 100), fijos: (Array.isArray(f.fijos) ? f.fijos : []).slice(0, 30).map((x) => ({ nombre: texto2(x.nombre, 80), monto: numero(x.monto, 0) })), inversion: numero(f.inversion, 0) },
-    presupuesto: { inversion: numero(pr.inversion, 0), imprevistosPct: numero(pr.imprevistosPct ?? 10, 0, 100), colchonMeses: numero(pr.colchonMeses ?? 3, 0, 36), aporte: numero(pr.aporte, 0), prestamo: numero(pr.prestamo, 0), tasaAnual: numero(pr.tasaAnual, 0, 200), plazoMeses: numero(pr.plazoMeses ?? 36, 0, 360), tasaDescuentoPct: numero(pr.tasaDescuentoPct ?? 12, 0, 100), crecimientoAnual: numero(pr.crecimientoAnual ?? 5, -50, 100), escenarios: { pesimista: esc2(pr.escenarios?.pesimista ?? { ventas: -25, costo: 5 }), optimista: esc2(pr.escenarios?.optimista ?? { ventas: 20, costo: -3 }) }, capm: { libreRiesgo: numero(pr.capm?.libreRiesgo ?? 6.4), primaMercado: numero(pr.capm?.primaMercado ?? 6.28), beta: numero(pr.capm?.beta ?? 1), deudaPct: numero(pr.capm?.deudaPct, 0, 100), tasaDeuda: numero(pr.capm?.tasaDeuda), impuestoPct: numero(pr.capm?.impuestoPct, 0, 100) } },
+    presupuesto: { inversion: numero(pr.inversion, 0), imprevistosPct: numero(pr.imprevistosPct ?? 10, 0, 100), colchonMeses: numero(pr.colchonMeses ?? 3, 0, 36), aporte: numero(pr.aporte, 0), prestamo: numero(pr.prestamo, 0), tasaAnual: numero(pr.tasaAnual, 0, 200), plazoMeses: numero(pr.plazoMeses ?? 36, 0, 360), tasaDescuentoPct: numero(pr.tasaDescuentoPct ?? 12, 0, 100), crecimientoAnual: numero(pr.crecimientoAnual ?? 5, -50, 100), escenarios: { pesimista: esc3(pr.escenarios?.pesimista ?? { ventas: -25, costo: 5 }), optimista: esc3(pr.escenarios?.optimista ?? { ventas: 20, costo: -3 }) }, capm: { libreRiesgo: numero(pr.capm?.libreRiesgo ?? 6.4), primaMercado: numero(pr.capm?.primaMercado ?? 6.28), beta: numero(pr.capm?.beta ?? 1), deudaPct: numero(pr.capm?.deudaPct, 0, 100), tasaDeuda: numero(pr.capm?.tasaDeuda), impuestoPct: numero(pr.capm?.impuestoPct, 0, 100) } },
     equipos: (Array.isArray(v?.equipos) ? v.equipos : []).slice(0, 60).map((e9) => ({ nombre: texto2(e9.nombre, 120), costo: numero(e9.costo, 0), vidaAnios: numero(e9.vidaAnios, 0, 50), fechaCompra: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.fechaCompra ?? "")) ? e9.fechaCompra : "", proximoMantenimiento: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.proximoMantenimiento ?? "")) ? e9.proximoMantenimiento : "" })),
     plan: (Array.isArray(v?.plan) ? v.plan : []).slice(0, 60).map((a) => ({ accion: texto2(a.accion, 300), paso: PASOS.some((p) => p.id === String(a.paso)) ? String(a.paso) : "", responsable: texto2(a.responsable, 80), fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(a.fecha ?? "")) ? a.fecha : "" }))
   };
@@ -177052,7 +177206,7 @@ init_workflow();
 init_plan_filter();
 import { randomBytes as randomBytes29 } from "node:crypto";
 var rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-var esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
 var token = external_exports.string().regex(/^[A-Za-z0-9_-]{32}$/);
 async function loadFleetPanel(value2, connect = openConnection) {
@@ -177107,7 +177261,7 @@ function horizonFromQuery(value2) {
   return n3 >= 100 && n3 <= 2e6 ? { key: text21, options: m[1] === "a" ? { atKm: n3 } : { untilKm: n3 } } : null;
 }
 var horizonName = (o) => o.atKm ? `a los ${km8(o.atKm)}` : o.untilKm ? `pr\xF3ximos ${km8(o.untilKm)}` : `pr\xF3ximos ${o.months} ${o.months === 1 ? "mes" : "meses"}`;
-var usd6 = (n3) => esc(formatUsd2(n3));
+var usd6 = (n3) => esc2(formatUsd2(n3));
 function vehicleHorizon(v, options) {
   const p = v.structuredPlan;
   if (!p.horizon)
@@ -177123,31 +177277,31 @@ function planSection2(list9, horizon = null) {
   const withPlan = list9.filter((v) => v.structuredPlan);
   if (!withPlan.length)
     return "";
-  const entry2 = (e9) => `<tr class="${PLAN_STATE[e9.state] ?? ""}"><td>${esc(e9.element)}</td><td>${esc(e9.action)}</td><td>${esc(e9.frequency)}</td><td><span class="led"></span> ${esc(e9.due ?? e9.label)}</td></tr>`;
-  const chips = `<p class="chips" aria-label="Horizonte del plan">${[{ key: "", label: "Plan completo" }, ...FLEET_HORIZONS].map((h) => `<a href="${h.key ? `?h=${h.key}` : "?"}#plan"${(horizon?.key ?? "") === h.key ? ' aria-current="true"' : ""}>${esc(h.label)}</a>`).join("")}</p>`;
+  const entry2 = (e9) => `<tr class="${PLAN_STATE[e9.state] ?? ""}"><td>${esc2(e9.element)}</td><td>${esc2(e9.action)}</td><td>${esc2(e9.frequency)}</td><td><span class="led"></span> ${esc2(e9.due ?? e9.label)}</td></tr>`;
+  const chips = `<p class="chips" aria-label="Horizonte del plan">${[{ key: "", label: "Plan completo" }, ...FLEET_HORIZONS].map((h) => `<a href="${h.key ? `?h=${h.key}` : "?"}#plan"${(horizon?.key ?? "") === h.key ? ' aria-current="true"' : ""}>${esc2(h.label)}</a>`).join("")}</p>`;
   const named = horizon ? withPlan.map((v) => ({ v, h: vehicleHorizon(v, horizon.options) })) : [];
   const fleetSummary = horizon ? planCostSummary(named.flatMap(({ v, h }) => h ? h.counted.map((i) => ({ key: String(v.id), costRefUsd: i.unitCostUsd, occurrences: i.occurrences })) : [])) : null;
   const verifyTotal = named.reduce((a, { h }) => a + (h?.verify.length ?? 0), 0);
   const noHorizon = named.filter(({ h }) => !h).length;
-  const fleetBlock = horizon && fleetSummary ? `<div class="fleet-total"><p><b>Costo referencial de la flota \xB7 ${esc(horizonName(horizon.options))}:</b> <span class="mono">${usd6(fleetSummary.totalUsd)}</span></p><p class="muted">${fleetSummary.pricedCount} ${fleetSummary.pricedCount === 1 ? "servicio con referencia" : "servicios con referencia"}${fleetSummary.unpricedCount ? `; ${fleetSummary.unpricedCount} sin referencia (no suman)` : ""}.${verifyTotal ? ` Aparte y fuera del total: ${verifyTotal} por verificar (sin registro).` : ""}${noHorizon ? ` ${noHorizon} ${noHorizon === 1 ? "veh\xEDculo sin plan o kilometraje" : "veh\xEDculos sin plan o kilometraje"}: no entran.` : ""}</p><p class="muted">${esc(PLAN_COST_NOTICE)}</p></div>` : "";
+  const fleetBlock = horizon && fleetSummary ? `<div class="fleet-total"><p><b>Costo referencial de la flota \xB7 ${esc2(horizonName(horizon.options))}:</b> <span class="mono">${usd6(fleetSummary.totalUsd)}</span></p><p class="muted">${fleetSummary.pricedCount} ${fleetSummary.pricedCount === 1 ? "servicio con referencia" : "servicios con referencia"}${fleetSummary.unpricedCount ? `; ${fleetSummary.unpricedCount} sin referencia (no suman)` : ""}.${verifyTotal ? ` Aparte y fuera del total: ${verifyTotal} por verificar (sin registro).` : ""}${noHorizon ? ` ${noHorizon} ${noHorizon === 1 ? "veh\xEDculo sin plan o kilometraje" : "veh\xEDculos sin plan o kilometraje"}: no entran.` : ""}</p><p class="muted">${esc2(PLAN_COST_NOTICE)}</p></div>` : "";
   const filtered = (h) => {
     const u = h.unit;
     const row2 = (i) => {
       const e9 = h.byId.get(i.item.serviceId);
-      return `<tr class="${i.when === "ahora" ? "bad" : i.when === "verificar" ? "warn" : ""}"><td>${esc(e9?.element ?? i.item.serviceId)}</td><td>${esc(e9?.system ?? "")}</td><td>${i.when === "ahora" ? "Ahora" : i.when === "verificar" ? "Por verificar" : i.when === "por_km" ? `a los ${esc(Math.round(i.item.dueKm).toLocaleString("es-EC"))} ${u}` : "por fecha"}${i.occurrences > 1 ? ` \xB7 ${i.occurrences} veces` : ""}</td><td class="num">${i.when === "verificar" ? "\u2014" : i.totalCostUsd === null ? PLAN_NO_COST_LABEL : usd6(i.totalCostUsd)}</td></tr>`;
+      return `<tr class="${i.when === "ahora" ? "bad" : i.when === "verificar" ? "warn" : ""}"><td>${esc2(e9?.element ?? i.item.serviceId)}</td><td>${esc2(e9?.system ?? "")}</td><td>${i.when === "ahora" ? "Ahora" : i.when === "verificar" ? "Por verificar" : i.when === "por_km" ? `a los ${esc2(Math.round(i.item.dueKm).toLocaleString("es-EC"))} ${u}` : "por fecha"}${i.occurrences > 1 ? ` \xB7 ${i.occurrences} veces` : ""}</td><td class="num">${i.when === "verificar" ? "\u2014" : i.totalCostUsd === null ? PLAN_NO_COST_LABEL : usd6(i.totalCostUsd)}</td></tr>`;
     };
-    const pace = h.result.mode === "months" && h.result.kmPerMonth ? `<p class="muted">Recorrido ~${esc(h.result.kmPerMonth.toLocaleString("es-EC"))} ${u} al mes, ${esc(kmPerMonthSourceText(h.result.kmPerMonthSource))}.</p>` : "";
-    const note = h.result.note ? `<p class="muted">${esc(h.result.note)}</p>` : "";
+    const pace = h.result.mode === "months" && h.result.kmPerMonth ? `<p class="muted">Recorrido ~${esc2(h.result.kmPerMonth.toLocaleString("es-EC"))} ${u} al mes, ${esc2(kmPerMonthSourceText(h.result.kmPerMonthSource))}.</p>` : "";
+    const note = h.result.note ? `<p class="muted">${esc2(h.result.note)}</p>` : "";
     const rows81 = [...h.counted, ...h.verify];
     return `${pace}${note}${rows81.length ? `<div class="scroll"><table><thead><tr><th>Elemento</th><th>Sistema</th><th>Cu\xE1ndo toca</th><th class="num">Costo referencial</th></tr></thead><tbody>${rows81.map(row2).join("")}</tbody><tfoot><tr><td colspan="3"><b>Total referencial</b>${h.summary.unpricedCount ? ` <span class="muted">(${h.summary.unpricedCount} sin referencia no suman${h.verify.length ? "; lo por verificar va aparte" : ""})</span>` : h.verify.length ? ' <span class="muted">(lo por verificar va aparte)</span>' : ""}</td><td class="num"><b>${usd6(h.summary.totalUsd)}</b></td></tr></tfoot></table></div>` : '<p class="muted">Nada toca en este horizonte.</p>'}`;
   };
   const vehicle = (v) => {
     const p = v.structuredPlan;
     const h = horizon ? vehicleHorizon(v, horizon.options) : null;
-    const next = p.next.entries.length ? `Pr\xF3ximo servicio${p.next.at ? " \xB7 " + esc(p.next.at) : ""}: ${esc(p.next.entries.map((e9) => e9.element).join(", "))}` : p.verify.length ? `${p.verify.length} ${p.verify.length === 1 ? "elemento" : "elementos"} sin registro: revisar en el pr\xF3ximo servicio` : "Sin servicios pr\xF3ximos";
-    const cost = horizon && h ? ` \xB7 ${esc(horizonName(horizon.options))}: ${usd6(h.summary.totalUsd)} ref.` : "";
-    const systems = h ? filtered(h) : p.systems.map((s) => `<h3>${esc(s.name)}</h3><div class="scroll"><table><thead><tr><th>Elemento</th><th>Acci\xF3n</th><th>Frecuencia</th><th>Cu\xE1ndo toca</th></tr></thead><tbody>${s.entries.map(entry2).join("")}</tbody></table></div>`).join("");
-    return `<details><summary><b class="mono">${esc(unitLabel(v))}</b> \xB7 ${esc([v.make, v.model, v.year].filter(Boolean).join(" "))} \xB7 ${next}${cost}</summary>${systems || '<p class="muted">Sin plan para este veh\xEDculo.</p>'}${p.fromManufacturer ? "" : '<p class="muted">Plan seg\xFAn la regla general: falta el plan del fabricante para este modelo.</p>'}</details>`;
+    const next = p.next.entries.length ? `Pr\xF3ximo servicio${p.next.at ? " \xB7 " + esc2(p.next.at) : ""}: ${esc2(p.next.entries.map((e9) => e9.element).join(", "))}` : p.verify.length ? `${p.verify.length} ${p.verify.length === 1 ? "elemento" : "elementos"} sin registro: revisar en el pr\xF3ximo servicio` : "Sin servicios pr\xF3ximos";
+    const cost = horizon && h ? ` \xB7 ${esc2(horizonName(horizon.options))}: ${usd6(h.summary.totalUsd)} ref.` : "";
+    const systems = h ? filtered(h) : p.systems.map((s) => `<h3>${esc2(s.name)}</h3><div class="scroll"><table><thead><tr><th>Elemento</th><th>Acci\xF3n</th><th>Frecuencia</th><th>Cu\xE1ndo toca</th></tr></thead><tbody>${s.entries.map(entry2).join("")}</tbody></table></div>`).join("");
+    return `<details><summary><b class="mono">${esc2(unitLabel(v))}</b> \xB7 ${esc2([v.make, v.model, v.year].filter(Boolean).join(" "))} \xB7 ${next}${cost}</summary>${systems || '<p class="muted">Sin plan para este veh\xEDculo.</p>'}${p.fromManufacturer ? "" : '<p class="muted">Plan seg\xFAn la regla general: falta el plan del fabricante para este modelo.</p>'}</details>`;
   };
   return `<section class="card" id="plan"><h2>Plan de mantenimiento por veh\xEDculo</h2><p class="muted">Pulsa un veh\xEDculo para ver su plan por sistema y elemento. Elige un horizonte para ver qu\xE9 toca y cu\xE1nto costar\xEDa, de forma referencial.</p>${chips}${fleetBlock}${withPlan.map(vehicle).join("")}</section>`;
 }
@@ -177175,28 +177329,28 @@ function renderFleetPanel(data5, nonce2, csvHref, horizon = null) {
   const maxMonth = Math.max(1, ...data5.months.map((m) => m.total));
   const row2 = (v) => {
     const st = stateOf(v);
-    const next = v.nextService ? `<span class="pill ${v.nextService.state === "urgente" ? "bad" : "warn"}"><span class="code ${v.nextService.state === "urgente" ? "bad" : "warn"}">${esc(serviceCode(v.nextService.serviceName))}</span>${esc(v.nextService.serviceName)} <span class="mono">${esc(v.nextService.label)}</span></span>` : "\u2014";
-    return `<tr><td><b class="mono">${esc(unitLabel(v))}</b></td><td>${esc(`${v.make} ${v.model} ${v.year}`)}</td><td class="num">${esc(km8(Number(v.currentKm)))}</td><td>${esc(v.driver ?? "\u2014")}</td><td><span class="pill ${st.cls}"><span class="led"></span>${st.text}</span></td><td>${[...v.overdue.map((o) => ({ cls: "bad", name: o.serviceName, note: "vencido" })), ...v.soon.map((s) => ({ cls: "warn", name: s.serviceName, note: `a ${km8(s.dueKm)}` }))].slice(0, 3).map((x) => `<div class="svc"><span class="code ${x.cls}">${esc(serviceCode(x.name))}</span>${esc(x.name)} <span class="muted mono">${esc(x.note)}</span></div>`).join("")}${v.unknown.length ? `<div class="svc muted">Sin registro: ${v.unknown.length} servicio${v.unknown.length === 1 ? "" : "s"}</div>` : ""}${v.overdue.length || v.soon.length || v.unknown.length ? "" : "\u2014"}</td><td>${next}</td><td>${esc(v.inShop ?? "\u2014")}</td><td class="num">${esc(formatUsd2(v.monthCost))}</td><td class="num">${v.monthKm > 0 ? esc(formatUsd2(v.monthCost / v.monthKm)) : "\u2014"}</td></tr>`;
+    const next = v.nextService ? `<span class="pill ${v.nextService.state === "urgente" ? "bad" : "warn"}"><span class="code ${v.nextService.state === "urgente" ? "bad" : "warn"}">${esc2(serviceCode(v.nextService.serviceName))}</span>${esc2(v.nextService.serviceName)} <span class="mono">${esc2(v.nextService.label)}</span></span>` : "\u2014";
+    return `<tr><td><b class="mono">${esc2(unitLabel(v))}</b></td><td>${esc2(`${v.make} ${v.model} ${v.year}`)}</td><td class="num">${esc2(km8(Number(v.currentKm)))}</td><td>${esc2(v.driver ?? "\u2014")}</td><td><span class="pill ${st.cls}"><span class="led"></span>${st.text}</span></td><td>${[...v.overdue.map((o) => ({ cls: "bad", name: o.serviceName, note: "vencido" })), ...v.soon.map((s) => ({ cls: "warn", name: s.serviceName, note: `a ${km8(s.dueKm)}` }))].slice(0, 3).map((x) => `<div class="svc"><span class="code ${x.cls}">${esc2(serviceCode(x.name))}</span>${esc2(x.name)} <span class="muted mono">${esc2(x.note)}</span></div>`).join("")}${v.unknown.length ? `<div class="svc muted">Sin registro: ${v.unknown.length} servicio${v.unknown.length === 1 ? "" : "s"}</div>` : ""}${v.overdue.length || v.soon.length || v.unknown.length ? "" : "\u2014"}</td><td>${next}</td><td>${esc2(v.inShop ?? "\u2014")}</td><td class="num">${esc2(formatUsd2(v.monthCost))}</td><td class="num">${v.monthKm > 0 ? esc2(formatUsd2(v.monthCost / v.monthKm)) : "\u2014"}</td></tr>`;
   };
   const roleName = { admin: "Administrador", supervisor: "Supervisor", conductor: "Conductor" };
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(data5.fleet.name)} \xB7 Flota \xB7 AutoMantPro</title>
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc2(data5.fleet.name)} \xB7 Flota \xB7 AutoMantPro</title>
 <style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}
 *{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:14px/1.45 var(--c-font)}header{background:var(--c-head);color:var(--c-head-ink);padding:16px max(16px,env(safe-area-inset-left))}header .brand{color:var(--c-head-brand);font-weight:800}header h1{margin:.2rem 0 0;font-size:clamp(1.3rem,3.3vw,1.8rem)}main{max-width:1180px;margin:auto;padding:18px max(16px,env(safe-area-inset-left)) 48px;display:grid;gap:18px}.muted{color:var(--c-muted)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tile{background:var(--c-surface);border-radius:var(--c-r);padding:14px;box-shadow:var(--c-shadow)}.tile b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums}.tile.bad b{color:var(--c-bad)}.tile.warn b{color:var(--c-warn)}.tile.ok b{color:var(--c-ok)}.card{background:var(--c-surface);border-radius:var(--c-r);padding:16px;box-shadow:var(--c-shadow);min-width:0}.card h2{margin:0 0 10px;font-size:1.05rem}.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:860px}#plan table{min-width:0}#plan td,#plan th{white-space:normal;overflow-wrap:normal;word-break:normal}@media(max-width:640px){#plan thead{display:none}#plan tr{display:block;padding:8px 0;border-bottom:1px solid var(--c-line)}#plan td{display:block;border:0;padding:2px 0}#plan td:first-child{font-weight:600}}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chips a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--c-line);border-radius:999px;color:var(--c-ink);text-decoration:none;font-weight:600}.chips a[aria-current]{background:var(--c-cta);color:var(--c-on-cta);border-color:transparent}.chips a:focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}.fleet-total{background:var(--c-bg);border-radius:var(--c-r);padding:10px 14px;margin:6px 0 12px}.fleet-total p{margin:2px 0}tfoot td{border-bottom:0;padding-top:10px}ul:has(> li > .led){list-style:none;padding-left:0}th,td{padding:8px 10px;border-bottom:1px solid var(--c-line);text-align:left;vertical-align:top}th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--c-muted)}.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.8rem;font-weight:600}.pill.ok{background:var(--c-ok-bg);color:var(--c-ok)}.pill.warn{background:var(--c-warn-bg);color:var(--c-warn)}.pill.bad{background:var(--c-bad-bg);color:var(--c-bad)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}.bars{display:grid;gap:8px}.bar{display:grid;grid-template-columns:70px 1fr 90px;gap:8px;align-items:center;font-variant-numeric:tabular-nums}.bar span{display:block;height:12px;border-radius:6px;background:var(--c-accent)}ul{margin:0;padding-left:1.1em}a.button{display:inline-block;background:var(--c-cta);color:var(--c-on-cta);padding:10px 16px;border-radius:var(--c-r);text-decoration:none;font-weight:600}a.button:focus-visible{outline:3px solid var(--c-ink);outline-offset:2px}.gap{margin-top:14px!important}.mono,.num,.tile b,.bar{font-family:var(--c-mono);font-variant-numeric:tabular-nums}.led{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}.tile{display:grid;gap:4px}.tile .kh{display:flex;align-items:center;font-size:.85rem;color:var(--c-muted)}.tile.ok .led{background:var(--c-ok)}.tile.warn .led{background:var(--c-warn)}.tile.bad .led{background:var(--c-bad)}.tile.idle .led{background:transparent;border:1.5px solid var(--c-muted)}.tile.gauge{grid-template-columns:auto 1fr;align-items:center;gap:12px;grid-column:span 2}.pill{display:inline-flex;align-items:center;white-space:nowrap}th:first-child,td:first-child{min-width:140px}.tile.gauge strong{display:block;font-size:1.1rem}.svc{white-space:nowrap;margin:0 0 3px}.code{font:700 .72rem/1 var(--c-mono);padding:3px 5px;border-radius:5px;border:1px solid currentColor;margin-right:6px}.code.bad{color:var(--c-bad)}.code.warn{color:var(--c-warn)}.bar span{background:var(--c-muted)!important;border-radius:2px}.shell{display:flex;align-items:flex-start}.index{position:sticky;top:0;width:220px;flex:none;min-height:calc(100vh - 96px);background:var(--c-head);color:var(--c-head-ink);padding:20px 12px;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}.index-brand .logo-img{height:36px;padding:3px 8px}.index-fleet{padding:2px 10px 14px;font-size:14px;color:var(--c-head-ink);opacity:.75}.index-fleet b{display:block;font-family:var(--c-display);font-weight:800;font-size:16px;letter-spacing:-.02em;color:var(--c-head-ink)}.index-fleet span{display:block}.index nav{display:flex;flex-direction:column;gap:2px}.index nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:var(--c-pill);color:var(--c-head-ink);text-decoration:none;font-size:14px;font-weight:500}.index nav a:hover,.index nav a:focus-visible{background:var(--c-head-line);color:var(--c-head-ink)}.index-mobile{display:none}.index-mobile summary{list-style:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--c-head-line);border-radius:var(--c-pill);color:var(--c-head-ink);font-weight:600;cursor:pointer}.index-mobile summary::-webkit-details-marker{display:none}.index-mobile nav{margin-top:8px}
 .index-note{margin-top:auto;padding:14px 10px 0;font-size:13px;color:var(--c-head-ink);opacity:.55}.shell main{flex:1;min-width:0}section[id]{scroll-margin-top:16px}@media (max-width:900px){.shell{display:block}.index{position:static;width:auto;min-height:0;padding:10px 12px;gap:8px;border-bottom:1px solid var(--c-head-line)}.index-brand{display:none}.index-fleet{padding:0 2px;font-size:12px}.index-fleet b{font-size:14px}.index-desk{display:none!important}.index-mobile{display:block}.index-note{display:none}}${Array.from({ length: 20 }, (_, i) => `.w${(i + 1) * 5}{width:${(i + 1) * 5}%}`).join("")}${THEME_FLEET_LAYER}
-${SISTEMA}header .logo-img.logo-oscuro{display:none!important}header .logo-img.logo-claro{display:block!important}`)}</style></head><body>${cabeceraSitio()}<header><div class="brand">${logoImg()}</div><h1>${esc(data5.fleet.name)}</h1><div>${esc(data5.fleet.city)} \xB7 ${list9.length} veh\xEDculos \xB7 solo lectura</div></header>
+${SISTEMA}header .logo-img.logo-oscuro{display:none!important}header .logo-img.logo-claro{display:block!important}`)}</style></head><body>${cabeceraSitio()}<header><div class="brand">${logoImg()}</div><h1>${esc2(data5.fleet.name)}</h1><div>${esc2(data5.fleet.city)} \xB7 ${list9.length} veh\xEDculos \xB7 solo lectura</div></header>
 <div class="shell"><aside class="index" aria-label="\xCDndice de la p\xE1gina">
-<div class="index-fleet"><b>${esc(data5.fleet.name)}</b><span>${esc(data5.fleet.city)}</span></div>
+<div class="index-fleet"><b>${esc2(data5.fleet.name)}</b><span>${esc2(data5.fleet.city)}</span></div>
 <nav class="index-desk" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#vehiculos">Veh\xEDculos</a><a href="#costos">Costos</a><a href="#personas">Personas y talleres</a></nav>
 <details class="index-mobile"><summary>Secciones</summary><nav aria-label="Secciones de la p\xE1gina"><a href="#resumen">Resumen</a><a href="#vehiculos">Veh\xEDculos</a><a href="#costos">Costos</a><a href="#personas">Personas y talleres</a></nav></details>
 <div class="index-note">Solo lectura. Enlace temporal.</div>
 </aside><main>
-<section class="tiles" id="resumen" aria-label="Resumen"><div class="tile gauge">${fleetGauge(list9.length ? Math.round(100 * upToDate / list9.length) : null, overdue ? "bad" : unknown || soon ? "warn" : "ok")}<div><span class="muted">Estado de la flota</span><strong>${!list9.length ? "Sin veh\xEDculos" : overdue ? "Atenci\xF3n" : unknown ? "Sin historial" : soon ? "Pronto" : "Al d\xEDa"}</strong><span class="muted">${list9.length} veh\xEDculos</span></div></div><div class="tile ${upToDate ? "ok" : "idle"}"><b>${upToDate}</b><span class="kh"><span class="led"></span>Al d\xEDa</span></div><div class="tile ${soon ? "warn" : "idle"}"><b>${soon}</b><span class="kh"><span class="led"></span>Por vencer</span></div><div class="tile ${unknown ? "warn" : "idle"}"><b>${unknown}</b><span class="kh"><span class="led"></span>Sin historial</span></div><div class="tile ${overdue ? "bad" : "idle"}"><b>${overdue}</b><span class="kh"><span class="led"></span>Vencidos</span></div><div class="tile"><b>${inShop}</b><span class="kh">En taller</span></div><div class="tile"><b>${esc(formatUsd2(cost))}</b><span class="kh">Costo del mes</span></div><div class="tile"><b>${kms > 0 ? esc(formatUsd2(cost / kms)) : "\u2014"}</b><span class="kh">USD por km (${esc(km8(kms))})</span></div></section>
-<section class="card" id="vehiculos"><h2>Veh\xEDculos</h2><div class="scroll"><table><thead><tr><th>Unidad</th><th>Veh\xEDculo</th><th class="num">Km</th><th>Conductor</th><th>Estado</th><th>Servicios</th><th>Pr\xF3ximo servicio</th><th>En taller</th><th class="num">Costo mes</th><th class="num">USD/km</th></tr></thead><tbody>${list9.map(row2).join("") || `<tr><td colspan="10" class="muted">Todav\xEDa no hay veh\xEDculos. Agr\xE9galos por WhatsApp: Veh\xEDculo flota | placa | clase | combustible | marca | modelo | a\xF1o | km</td></tr>`}</tbody></table></div><p><a class="button" href="${esc(csvHref)}">Descargar CSV</a></p></section>
-<section class="card" id="alertas"><h2>Alertas de la flota</h2><ul>${list9.flatMap((v) => [v.overdue.length ? `<li class="bad"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 Servicios vencidos: ${esc(v.overdue.map((o) => o.serviceName).join(", "))}</li>` : "", v.rtvMonth !== null && v.rtvMonth === new Date(data5.generatedAt.getTime() - 5 * 36e5).getUTCMonth() + 1 ? `<li class="bad"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 RTV y matr\xEDcula este mes; fecha referencial, confirma en la ANT o en tu agencia de matriculaci\xF3n</li>` : "", v.inShop ? `<li class="warn"><span class="led"></span><b class="mono">${esc(unitLabel(v))}</b> \xB7 ${esc(v.inShop)}</li>` : ""]).concat(unknown ? [`<li class="warn"><span class="led"></span>${unknown} veh\xEDculo${unknown === 1 ? "" : "s"} sin historial: registra su \xFAltimo servicio para saber cu\xE1ndo le toca el pr\xF3ximo.</li>`] : [], soon ? [`<li class="warn"><span class="led"></span>${soon} veh\xEDculo${soon === 1 ? "" : "s"} con servicios por vencer.</li>`] : []).filter(Boolean).join("") || `<li class="muted">Sin alertas para la flota.</li>`}</ul></section>
+<section class="tiles" id="resumen" aria-label="Resumen"><div class="tile gauge">${fleetGauge(list9.length ? Math.round(100 * upToDate / list9.length) : null, overdue ? "bad" : unknown || soon ? "warn" : "ok")}<div><span class="muted">Estado de la flota</span><strong>${!list9.length ? "Sin veh\xEDculos" : overdue ? "Atenci\xF3n" : unknown ? "Sin historial" : soon ? "Pronto" : "Al d\xEDa"}</strong><span class="muted">${list9.length} veh\xEDculos</span></div></div><div class="tile ${upToDate ? "ok" : "idle"}"><b>${upToDate}</b><span class="kh"><span class="led"></span>Al d\xEDa</span></div><div class="tile ${soon ? "warn" : "idle"}"><b>${soon}</b><span class="kh"><span class="led"></span>Por vencer</span></div><div class="tile ${unknown ? "warn" : "idle"}"><b>${unknown}</b><span class="kh"><span class="led"></span>Sin historial</span></div><div class="tile ${overdue ? "bad" : "idle"}"><b>${overdue}</b><span class="kh"><span class="led"></span>Vencidos</span></div><div class="tile"><b>${inShop}</b><span class="kh">En taller</span></div><div class="tile"><b>${esc2(formatUsd2(cost))}</b><span class="kh">Costo del mes</span></div><div class="tile"><b>${kms > 0 ? esc2(formatUsd2(cost / kms)) : "\u2014"}</b><span class="kh">USD por km (${esc2(km8(kms))})</span></div></section>
+<section class="card" id="vehiculos"><h2>Veh\xEDculos</h2><div class="scroll"><table><thead><tr><th>Unidad</th><th>Veh\xEDculo</th><th class="num">Km</th><th>Conductor</th><th>Estado</th><th>Servicios</th><th>Pr\xF3ximo servicio</th><th>En taller</th><th class="num">Costo mes</th><th class="num">USD/km</th></tr></thead><tbody>${list9.map(row2).join("") || `<tr><td colspan="10" class="muted">Todav\xEDa no hay veh\xEDculos. Agr\xE9galos por WhatsApp: Veh\xEDculo flota | placa | clase | combustible | marca | modelo | a\xF1o | km</td></tr>`}</tbody></table></div><p><a class="button" href="${esc2(csvHref)}">Descargar CSV</a></p></section>
+<section class="card" id="alertas"><h2>Alertas de la flota</h2><ul>${list9.flatMap((v) => [v.overdue.length ? `<li class="bad"><span class="led"></span><b class="mono">${esc2(unitLabel(v))}</b> \xB7 Servicios vencidos: ${esc2(v.overdue.map((o) => o.serviceName).join(", "))}</li>` : "", v.rtvMonth !== null && v.rtvMonth === new Date(data5.generatedAt.getTime() - 5 * 36e5).getUTCMonth() + 1 ? `<li class="bad"><span class="led"></span><b class="mono">${esc2(unitLabel(v))}</b> \xB7 RTV y matr\xEDcula este mes; fecha referencial, confirma en la ANT o en tu agencia de matriculaci\xF3n</li>` : "", v.inShop ? `<li class="warn"><span class="led"></span><b class="mono">${esc2(unitLabel(v))}</b> \xB7 ${esc2(v.inShop)}</li>` : ""]).concat(unknown ? [`<li class="warn"><span class="led"></span>${unknown} veh\xEDculo${unknown === 1 ? "" : "s"} sin historial: registra su \xFAltimo servicio para saber cu\xE1ndo le toca el pr\xF3ximo.</li>`] : [], soon ? [`<li class="warn"><span class="led"></span>${soon} veh\xEDculo${soon === 1 ? "" : "s"} con servicios por vencer.</li>`] : []).filter(Boolean).join("") || `<li class="muted">Sin alertas para la flota.</li>`}</ul></section>
 ${planSection2(list9, horizon)}
-<div class="two"><section class="card" id="costos"><h2>Costos de los \xFAltimos meses</h2>${data5.months.length ? `<div class="bars">${data5.months.map((m) => `<div class="bar"><div>${esc(m.month)}</div><div><span class="w${Math.max(1, Math.round(m.total / maxMonth * 20)) * 5}"></span></div><div class="num">${esc(formatUsd2(m.total))}</div></div>`).join("")}</div>` : `<p class="muted">Sin gastos registrados. Llegan al cerrar \xF3rdenes en AutoMantPro o con: Gasto PLACA | concepto | USD</p>`}${data5.systemCosts?.length ? `<h3>Mantenimiento por sistema (12 meses)</h3><p class="muted">Solo los servicios del plan que tienen costo anotado.</p><ul>${data5.systemCosts.map((c) => `<li>${esc(c.system)} \xB7 ${esc(formatUsd2(c.total))}</li>`).join("")}</ul>` : ""}</section>
-<section class="card" id="personas"><h2>Personas y talleres</h2><ul>${data5.members.map((m) => `<li>${esc(m.name)} \xB7 ${esc(roleName[String(m.role)] ?? m.role)}${m.status === "invited" ? " (invitado)" : ""}</li>`).join("") || `<li class="muted">Sin conductores todav\xEDa.</li>`}</ul><h2 class="gap">Talleres con convenio</h2><ul>${data5.agreements.map((a) => `<li>${esc(a.name)} (${esc(a.city)})${Number(a.ratingAvg) ? ` \xB7 ${esc(Number(a.ratingAvg))}/5` : ""}</li>`).join("") || `<li class="muted">Sin convenios. Por WhatsApp: Convenio | RUC del taller</li>`}</ul></section></div>
-<p class="muted">Generado ${esc(new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" }).format(data5.generatedAt))}. Este enlace vence en una hora; pide otro con "Panel flota". Los datos de los conductores se tratan por encargo de la empresa.</p>
+<div class="two"><section class="card" id="costos"><h2>Costos de los \xFAltimos meses</h2>${data5.months.length ? `<div class="bars">${data5.months.map((m) => `<div class="bar"><div>${esc2(m.month)}</div><div><span class="w${Math.max(1, Math.round(m.total / maxMonth * 20)) * 5}"></span></div><div class="num">${esc2(formatUsd2(m.total))}</div></div>`).join("")}</div>` : `<p class="muted">Sin gastos registrados. Llegan al cerrar \xF3rdenes en AutoMantPro o con: Gasto PLACA | concepto | USD</p>`}${data5.systemCosts?.length ? `<h3>Mantenimiento por sistema (12 meses)</h3><p class="muted">Solo los servicios del plan que tienen costo anotado.</p><ul>${data5.systemCosts.map((c) => `<li>${esc2(c.system)} \xB7 ${esc2(formatUsd2(c.total))}</li>`).join("")}</ul>` : ""}</section>
+<section class="card" id="personas"><h2>Personas y talleres</h2><ul>${data5.members.map((m) => `<li>${esc2(m.name)} \xB7 ${esc2(roleName[String(m.role)] ?? m.role)}${m.status === "invited" ? " (invitado)" : ""}</li>`).join("") || `<li class="muted">Sin conductores todav\xEDa.</li>`}</ul><h2 class="gap">Talleres con convenio</h2><ul>${data5.agreements.map((a) => `<li>${esc2(a.name)} (${esc2(a.city)})${Number(a.ratingAvg) ? ` \xB7 ${esc2(Number(a.ratingAvg))}/5` : ""}</li>`).join("") || `<li class="muted">Sin convenios. Por WhatsApp: Convenio | RUC del taller</li>`}</ul></section></div>
+<p class="muted">Generado ${esc2(new Intl.DateTimeFormat("es-EC", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Guayaquil" }).format(data5.generatedAt))}. Este enlace vence en una hora; pide otro con "Panel flota". Los datos de los conductores se tratan por encargo de la empresa.</p>
 ${pieSitio()}</main></div></body></html>`;
 }
 async function fleetPanelRoutes(app2, options = {}) {
