@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4fd7d091b562a46e04cb36fc4b245d3414127963'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='451a97696e8fbaaf5155307056d4a48dd8de6818'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124677,19 +124677,19 @@ var init_aceite2 = __esm({
     ACEITE_STYLES = `
 .aceite{order:6;display:grid;gap:8px;padding:12px;border-radius:12px;margin:0 0 6px}
 .aceite h2{margin:0;font-size:18px}
-html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{position:relative;gap:10px;padding:16px 14px;border-radius:16px!important;border:1.5px solid color-mix(in srgb,var(--c-accent) 70%,transparent)!important;background:linear-gradient(150deg,color-mix(in srgb,var(--c-accent) 18%,var(--c-surface)) 0%,var(--c-surface) 55%)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--c-accent) 10%,transparent),0 10px 28px -12px color-mix(in srgb,var(--c-accent) 55%,transparent)!important}
-.aceite .ac-cab{display:flex;align-items:center;gap:12px}
-.aceite .ac-gota{flex:none;width:44px;height:44px;padding:8px;border-radius:12px;color:#1a1408;background:var(--c-accent)}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{position:relative;gap:8px;padding:12px 12px;border-radius:16px!important;border:1.5px solid color-mix(in srgb,var(--c-accent) 70%,transparent)!important;background:linear-gradient(150deg,color-mix(in srgb,var(--c-accent) 18%,var(--c-surface)) 0%,var(--c-surface) 55%)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--c-accent) 10%,transparent),0 10px 28px -12px color-mix(in srgb,var(--c-accent) 55%,transparent)!important}
+.aceite .ac-cab{display:flex;align-items:center;gap:10px}
+.aceite .ac-gota{flex:none;width:34px;height:34px;padding:6px;border-radius:12px;color:#1a1408;background:var(--c-accent)}
 .aceite .ac-chip{display:inline-block;font:700 11px/1 var(--c-font);letter-spacing:.04em;text-transform:uppercase;color:var(--c-accent);margin-bottom:4px}
-html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:21px!important;line-height:1.2!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:18px!important;line-height:1.2!important}
 @media (min-width:900px){#ac-res{grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:start}#ac-res>.visc{grid-column:1}#ac-res>:not(.visc){grid-column:2}#ac-res>.visc+.normas{grid-row:1}}
-@media (min-width:700px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{padding:20px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:24px!important}}
+@media (min-width:700px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{padding:14px 16px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:20px!important}}
 .aceite .campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .aceite label{display:grid;gap:3px;font-size:13px}
-.aceite select{min-height:40px}
+.aceite select{min-height:36px}
 .aceite .res{display:grid;gap:6px;padding:10px;border-radius:10px;background:color-mix(in srgb,var(--c-surface) 60%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 30%,transparent)}
 .aceite .res[hidden]{display:none}
-.aceite .visc{font:700 22px/1.1 var(--c-font);color:var(--c-accent)}
+.aceite .visc{font:700 20px/1.1 var(--c-font);color:var(--c-accent)}
 .aceite .fila{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
 .aceite .fila b{font-weight:600}
 .aceite .sello{display:inline-block;justify-self:start;font:600 11px/1 var(--c-font);padding:4px 8px;border-radius:999px;border:1px solid var(--c-line)}
@@ -125498,9 +125498,10 @@ ${oscuro4(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
 .board .aguja circle{fill:var(--c-ink)}
 .home .escaner .auto{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
 @media (min-width:1200px){
- .home .escaner{display:grid!important;grid-template-columns:clamp(240px,22vw,300px) minmax(0,1fr)!important;column-gap:8px!important}
+ .home .escaner{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;column-gap:14px!important}
  .home .escaner .auto{width:100%!important;max-width:none!important;max-height:none!important;align-self:center}
- .home .escaner .leyenda{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;align-self:center}
+ .home .escaner .leyenda{grid-template-columns:minmax(0,1fr)!important;align-self:center;row-gap:0!important}
+ .home .escaner .leyenda li{padding:3px 0}
  .home .escaner .leyenda li{font-size:12.8px;gap:5px}
 }
 @media (max-width:480px){${PESO2} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO2} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
@@ -125705,7 +125706,7 @@ ${seoHead({
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
     <div class="promesa-bloque">
-      <p class="lead txt-comercial">Servicios y herramientas gratis para que cada veh\xEDculo reciba su mantenimiento a tiempo, con el taller indicado y el repuesto exacto.</p>
+      <p class="lead txt-comercial">Tecnolog\xEDa que gestiona el mantenimiento de tu veh\xEDculo: arma el plan de su marca y modelo, guarda cada servicio y te avisa por WhatsApp del pr\xF3ximo, con el taller indicado y el repuesto exacto.</p>
       <div class="promesa-cta">
         <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
         <span class="cta-nota">Sin tarjeta \xB7 en 1 minuto</span>
@@ -126068,14 +126069,14 @@ header.cabecera h1 em{background:none!important;padding:0!important;font-style:n
 .promesa-bloque{position:relative;display:grid;gap:10px}
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa{margin:0;font:700 26px/1.15 var(--c-display,var(--c-font))!important;letter-spacing:-.01em;color:var(--c-ink);max-width:22ch}
 .promesa em{font-style:normal;color:var(--c-accent)}
-html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:19px!important;line-height:1.4;font-weight:600;color:var(--c-ink);max-width:46ch}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:17px!important;line-height:1.4;font-weight:600;color:var(--c-ink);max-width:46ch}
 .promesa-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-cta .cta-principal{min-height:50px;padding:12px 26px;font-size:17px!important;font-weight:700;box-shadow:0 8px 22px -10px var(--c-cta)}
 .cta-nota{font-size:13px;color:var(--c-muted)}
 @media (max-width:650px){
  html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque{order:0;padding:16px 14px;margin:0 0 4px;border-radius:16px;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 60%),var(--c-surface);border:1px solid color-mix(in srgb,var(--c-accent) 35%,transparent)}
  html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa{font-size:23px!important}
- html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:17px!important}
+ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:15px!important}
  .promesa-cta .cta-principal{flex:1 1 100%}
  .cta-nota{flex:1 1 100%;text-align:center}
 }
