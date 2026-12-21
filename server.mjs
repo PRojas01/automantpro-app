@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2477d2d2c401c721927063f760ca787334cf38b5'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4fd7d091b562a46e04cb36fc4b245d3414127963'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -125704,7 +125704,13 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Te avisamos cada mantenimiento de tu auto, seg\xFAn su marca y modelo. Prevenir cuesta menos que reparar.</p>
+    <div class="promesa-bloque">
+      <p class="lead txt-comercial">Servicios y herramientas gratis para que cada veh\xEDculo reciba su mantenimiento a tiempo, con el taller indicado y el repuesto exacto.</p>
+      <div class="promesa-cta">
+        <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
+        <span class="cta-nota">Sin tarjeta \xB7 en 1 minuto</span>
+      </div>
+    </div>
     ${red}
     ${BOARD}
   </section>
@@ -126058,6 +126064,21 @@ header.cabecera h1 em{background:none!important;padding:0!important;font-style:n
 @media (prefers-reduced-motion:reduce){header.cabecera h1{animation:none!important}}
 `;
     HOME_UNA_PANTALLA = `
+/* Primera pantalla en 5 segundos (pedido 21/12/2026): qu\xE9 es, c\xF3mo funciona y un solo llamado a registrarse. */
+.promesa-bloque{position:relative;display:grid;gap:10px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa{margin:0;font:700 26px/1.15 var(--c-display,var(--c-font))!important;letter-spacing:-.01em;color:var(--c-ink);max-width:22ch}
+.promesa em{font-style:normal;color:var(--c-accent)}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:19px!important;line-height:1.4;font-weight:600;color:var(--c-ink);max-width:46ch}
+.promesa-cta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:4px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-cta .cta-principal{min-height:50px;padding:12px 26px;font-size:17px!important;font-weight:700;box-shadow:0 8px 22px -10px var(--c-cta)}
+.cta-nota{font-size:13px;color:var(--c-muted)}
+@media (max-width:650px){
+ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque{order:0;padding:16px 14px;margin:0 0 4px;border-radius:16px;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 60%),var(--c-surface);border:1px solid color-mix(in srgb,var(--c-accent) 35%,transparent)}
+ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa{font-size:23px!important}
+ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-bloque .lead{font-size:17px!important}
+ .promesa-cta .cta-principal{flex:1 1 100%}
+ .cta-nota{flex:1 1 100%;text-align:center}
+}
 @media (min-width:651px){
  main{max-width:1240px}
  header.cabecera{grid-template-columns:auto minmax(0,1fr) auto;margin:0 0 8px}
@@ -126073,6 +126094,7 @@ header.cabecera h1 em{background:none!important;padding:0!important;font-style:n
  .home:has(.informe-mas[open]) .escaner{display:flex!important;flex-direction:column;align-self:stretch;justify-content:flex-start;gap:10px}
  .home:has(.informe-mas[open]) .escaner .auto{max-width:100%!important;width:100%;margin:0 auto}
  .home:has(.informe-mas[open]) .escaner .auto img{width:100%;height:auto;max-height:min(52vh,420px);object-fit:contain}
+ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .home:not(:has(.informe-mas[open])) .escaner{align-self:start}
  /* Calculadora de aceite a todo el ancho, despu\xE9s de la inspecci\xF3n (pedido 21/12/2026). */
  .col-a>.aceite{grid-column:1/-1;grid-row:4;margin:14px 0 6px}
  .col-a>p.section:last-of-type{grid-column:1/-1;grid-row:5;margin:8px 0 4px}
