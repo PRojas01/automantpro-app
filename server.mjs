@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1499f65c96b20629650df1782c3273b1bb1db7a5'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a8438d22f69c20fd61f7deb954988ff192cb8b88'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124069,190 +124069,6 @@ var init_vehiculos_asset = __esm({
   }
 });
 
-// packages/api/dist/interfaces/entry/plan-ejemplo.js
-function plan(id6, nombre, motor, vehicle, manualDe) {
-  const intervals = {};
-  if (manualDe) {
-    for (const item2 of makerItems({ make: "CHEVROLET", model: manualDe, year: vehicle.year, fuel: vehicle.fuelId }, COMPONENT_SOURCES)) {
-      if (item2.catalog)
-        intervals[item2.serviceId] = { km: item2.intervalKm, months: item2.intervalMonths };
-    }
-  }
-  const items = buildPlan({ vehicle, odometerKm: 0, intervals }).items.map((i) => ({
-    nombre: i.serviceName,
-    accion: "Seg\xFAn plan",
-    cada: `Cada ${cada(i.intervalKm, i.intervalMonths)}`,
-    sistema: sistemaDe(i.serviceId),
-    nivel: serviceLevel(i.serviceId),
-    manual: i.serviceId in intervals
-  }));
-  const conManual = items.some((i) => i.manual);
-  return { id: id6, nombre, motor, items, fuente: conManual ? "Los marcados con \xABmanual\xBB usan los intervalos del manual del propietario; el resto, el plan general." : "Plan general por tipo de veh\xEDculo y combustible." };
-}
-var escapar2, miles, cada, SISTEMAS_PLAN, PREFIJO, sistemaDe, AVEO_SISTEMA, AVEO_MANUAL, AVEO_INSUMOS, aveo, EJEMPLOS, CORTO, DIBUJO, insumos, fila, delSistema, elementos, sistema, ficha, hastaNivel, pestanas, planEjemploHtml, AUTO_ALTERNO, PLAN_EJEMPLO_STYLES, PLAN_EJEMPLO_SCRIPT;
-var init_plan_ejemplo = __esm({
-  "packages/api/dist/interfaces/entry/plan-ejemplo.js"() {
-    "use strict";
-    init_ficha();
-    init_component_sources2();
-    init_levels();
-    init_maker_plan();
-    init_plan_engine();
-    init_plan_formatter();
-    init_escaner();
-    init_vehiculos_asset();
-    escapar2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    miles = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-    cada = (km11, meses) => [km11 ? `${miles(km11)} km` : "", meses ? `${meses} ${meses === 1 ? "mes" : "meses"}` : ""].filter(Boolean).join(" o ") || "seg\xFAn revisi\xF3n";
-    SISTEMAS_PLAN = ["Motor", "Frenos", "Suspensi\xF3n y direcci\xF3n", "Transmisi\xF3n", "Enfriamiento", "El\xE9ctrico", "Llantas", "Carrocer\xEDa y confort"];
-    PREFIJO = { freno: "Frenos", susp: "Suspensi\xF3n y direcci\xF3n", trans: "Transmisi\xF3n", ref: "Enfriamiento", elec: "El\xE9ctrico", llanta: "Llantas", carro: "Carrocer\xEDa y confort", clima: "Carrocer\xEDa y confort", rtv: "Carrocer\xEDa y confort" };
-    sistemaDe = (serviceId) => PREFIJO[serviceId.split("_")[0] ?? ""] ?? "Motor";
-    AVEO_SISTEMA = { "Aceite y filtro de motor": "Motor", "Refrigerante del motor": "Enfriamiento", "Filtro de aire del motor": "Motor", "Filtro de combustible": "Motor", "L\xEDquido de frenos y embrague": "Frenos", "Discos y pastillas delanteras": "Frenos", "Tambores y zapatas traseras": "Frenos", "Freno de parqueo": "Frenos", "L\xEDneas de freno y booster": "Frenos", "Llantas: estado y presi\xF3n": "Llantas", "Cinturones de seguridad y anclajes": "Carrocer\xEDa y confort", "Correa de alternador, direcci\xF3n y A/C": "Motor", "Buj\xEDas": "Motor", "Correa de repartici\xF3n (distribuci\xF3n)": "Motor", "Filtro del aire acondicionado": "Carrocer\xEDa y confort", "Aceite de la transmisi\xF3n manual": "Transmisi\xF3n", "Barra y columna de direcci\xF3n": "Suspensi\xF3n y direcci\xF3n", "L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica": "Suspensi\xF3n y direcci\xF3n", "Guardapolvos de ejes": "Transmisi\xF3n", "L\xEDneas y uniones de combustible": "Motor", "Mangueras y uniones de refrigeraci\xF3n": "Enfriamiento", "Tubo de escape": "Motor", "Cables de alta": "El\xE9ctrico", "Canister": "Motor", "Ventilaci\xF3n positiva (PCV)": "Motor", "Bisagras, puertas y seguros (lubricar)": "Carrocer\xEDa y confort", "Pernos y tuercas de carrocer\xEDa": "Carrocer\xEDa y confort" };
-    AVEO_MANUAL = [
-      ["Aceite y filtro de motor", "Cambiar", 6e3, 6, "funcional"],
-      ["Refrigerante del motor", "Cambiar", 4e4, 24, "funcional"],
-      ["Filtro de aire del motor", "Cambiar", 4e4, 24, "funcional"],
-      ["Filtro de combustible", "Cambiar", 4e4, 24, "funcional"],
-      ["L\xEDquido de frenos y embrague", "Cambiar", 3e4, 18, "funcional"],
-      ["Discos y pastillas delanteras", "Revisar", 1e4, 6, "funcional"],
-      ["Tambores y zapatas traseras", "Revisar", 1e4, 6, "funcional"],
-      ["Freno de parqueo", "Revisar", 1e4, 6, "funcional"],
-      ["L\xEDneas de freno y booster", "Revisar", 1e4, 6, "funcional"],
-      ["Llantas: estado y presi\xF3n", "Revisar", 1e4, 6, "funcional"],
-      ["Cinturones de seguridad y anclajes", "Revisar", 1e4, 6, "funcional"],
-      ["Correa de alternador, direcci\xF3n y A/C", "Revisar", 3e4, 18, "funcional"],
-      ["Buj\xEDas", "Cambiar", 3e4, 18, "intermedio"],
-      ["Correa de repartici\xF3n (distribuci\xF3n)", "Cambiar", 6e4, 36, "intermedio"],
-      ["Filtro del aire acondicionado", "Cambiar", 1e4, 6, "intermedio"],
-      ["Aceite de la transmisi\xF3n manual", "Revisar", 1e4, 6, "intermedio"],
-      ["Barra y columna de direcci\xF3n", "Revisar", 1e4, 6, "intermedio"],
-      ["L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica", "Revisar", 1e4, 6, "intermedio"],
-      ["Guardapolvos de ejes", "Revisar", 1e4, 6, "intermedio"],
-      ["L\xEDneas y uniones de combustible", "Revisar", 2e4, 12, "intermedio"],
-      ["Mangueras y uniones de refrigeraci\xF3n", "Revisar", 1e4, 6, "avanzado"],
-      ["Tubo de escape", "Revisar", 1e4, 6, "avanzado"],
-      ["Cables de alta", "Cambiar", 96e3, null, "avanzado"],
-      ["Canister", "Revisar", 4e4, 24, "avanzado"],
-      ["Ventilaci\xF3n positiva (PCV)", "Revisar", 3e4, 18, "avanzado"],
-      ["Bisagras, puertas y seguros (lubricar)", "Revisar", 1e4, 6, "avanzado"],
-      ["Pernos y tuercas de carrocer\xEDa", "Revisar", 1e4, 6, "avanzado"]
-    ];
-    AVEO_INSUMOS = {
-      "Aceite y filtro de motor": [
-        { nombre: "Aceite de motor", cantidad: "3,75 L con filtro", especificacion: "API SL (ILSAC GF-III) o mejor \xB7 SAE 10W-30; 5W-30 para temperaturas fr\xEDas" },
-        { nombre: "Filtro de aceite", cantidad: "1 unidad" }
-      ],
-      "Refrigerante del motor": [{ nombre: "Refrigerante de etilenglicol y agua limpia potable", cantidad: "6,0 L", especificacion: "Mezcla 50/50" }],
-      "L\xEDquido de frenos y embrague": [{ nombre: "L\xEDquido de frenos", cantidad: "0,5 L", especificacion: "DOT-3 o DOT-4" }],
-      "L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica": [{ nombre: "L\xEDquido de direcci\xF3n asistida", cantidad: "1,1 L", especificacion: "DEXRON-II-D o DEXRON-III" }],
-      "Aceite de la transmisi\xF3n manual": [{ nombre: "Aceite de transmisi\xF3n manual", especificacion: "SAE 80W; en fr\xEDo extremo, SAE 75W-90 GL-4" }]
-    };
-    aveo = {
-      id: "aveo",
-      nombre: "Aveo",
-      motor: "gasolina",
-      fuente: "Seg\xFAn el manual del propietario del Aveo Family (Ecuador). En uso severo el manual pide intervalos m\xE1s cortos; la alineaci\xF3n se revisa cuando se note algo anormal.",
-      items: AVEO_MANUAL.map(([nombre, accion, km11, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km11, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
-    };
-    EJEMPLOS = [
-      aveo,
-      plan("dmax", "D-Max", "di\xE9sel", { classId: "comercial_liviano", fuelId: "diesel", year: 2018, transmission: "manual" }, "D-MAX CRDI 3.0")
-    ];
-    CORTO = { "Motor": "Motor", "Frenos": "Frenos", "Suspensi\xF3n y direcci\xF3n": "Suspensi\xF3n", "Transmisi\xF3n": "Transmisi\xF3n", "Enfriamiento": "Enfriamiento", "El\xE9ctrico": "El\xE9ctrico", "Llantas": "Llantas", "Carrocer\xEDa y confort": "Carrocer\xEDa" };
-    DIBUJO = { aveo: { id: "sedan", puntos: SYSTEM_POINTS.sedan }, dmax: { id: "pickup-doble", puntos: SYSTEM_POINTS["pickup-doble"] } };
-    insumos = (lista) => `<details class="mas"><summary>Insumos y repuestos (${lista.length})</summary><ul class="insumos">${lista.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
-    fila = (i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><div class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion} <em class="tag">Por verificar</em><em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}, lo que ocurra primero \xB7 ${i.manual ? "Manual del propietario" : "Plan general"}</span>${i.insumos ? insumos(i.insumos) : ""}</div><span class="pill">Sin dato</span></li>`;
-    delSistema = (v, s) => v.items.filter((i) => i.sistema === s);
-    elementos = (n3) => `${n3} ${n3 === 1 ? "elemento" : "elementos"}`;
-    sistema = (v, s, n3) => {
-      const lista = delSistema(v, s);
-      const candados = PLAN_LEVELS.map((nivel) => {
-        const k = lista.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
-        return k ? `<span class="de-${nivel}"> \xB7 \u{1F512} ${k} con candado</span>` : "";
-      }).join("");
-      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista.length)} en este sistema${candados}</p><ul class="tarjetas">${lista.map(fila).join("")}</ul></section>`;
-    };
-    ficha = (v) => {
-      const d = DIBUJO[v.id];
-      const boton = (n3, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n3}" aria-pressed="${n3 === 1}" aria-label="${n3} ${CORTO[SISTEMAS_PLAN[n3 - 1]]}">${contenido}</button>`;
-      return `<div class="carro"><img src="${vehiculoPath(d.id)}" alt="" width="1000" height="500" decoding="async" loading="lazy">${SISTEMAS_PLAN.map((_s, k) => boton(k + 1, `pt pp${k + 1}`, `${testigo(k + 1)}${k + 1}`)).join("")}</div>
-  <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span><span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
-    };
-    hastaNivel = (v, n3) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n3)).length;
-    pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n3) => `<button type="button" data-nivel="${n3}" aria-pressed="${n3 === "avanzado"}">${PLAN_LEVEL_LABELS[n3]} \xB7 ${hastaNivel(v, n3)}</button>`).join("")}</div>`;
-    planEjemploHtml = () => `<details class="plan-ejemplo" data-nivel="avanzado"><summary>Plan de mantenimiento</summary>
-  <div class="turnos" role="group" aria-label="Veh\xEDculo del ejemplo">${EJEMPLOS.map((v, n3) => `<button type="button" data-veh="${v.id}" aria-pressed="${n3 === 0}">${v.nombre}</button>`).join("")}</div>
-  ${EJEMPLOS.map((v) => `<div class="plan-veh" data-veh="${v.id}">${ficha(v)}${pestanas(v)}${SISTEMAS_PLAN.map((s, k) => sistema(v, s, k + 1)).join("")}<p class="plan-nota">${v.fuente} ${PLAN_REFERENCE_NOTICE}</p></div>`).join("")}
-  </details>`;
-    AUTO_ALTERNO = `<img class="alt" src="${vehiculoPath("pickup-doble")}" alt="" width="1000" height="500" decoding="async" loading="lazy"><span class="veh-nombre">${EJEMPLOS.map((v) => `<b data-veh="${v.id}">${v.nombre}</b>`).join("")}</span>`;
-    PLAN_EJEMPLO_STYLES = `
-.home .auto img{transition:opacity .8s ease}
-.home .auto img.alt{opacity:0}
-.home[data-veh="dmax"] .auto img{opacity:0}
-.home[data-veh="dmax"] .auto img.alt{opacity:1}
-.home .veh-nombre{position:absolute;left:6px;bottom:2px;z-index:3;font:600 12px/1 var(--c-font);color:var(--c-ink);background:color-mix(in srgb,var(--c-surface) 80%,transparent);border-radius:999px;padding:5px 10px}
-.home .veh-nombre b{font-weight:600}
-.home .veh-nombre b[data-veh="dmax"],.home[data-veh="dmax"] .veh-nombre b[data-veh="aveo"]{display:none}
-.home[data-veh="dmax"] .veh-nombre b[data-veh="dmax"]{display:inline}
-.plan-ejemplo{margin:6px 0 0;background:none;border:0;box-shadow:none;padding:0;grid-column:1/-1}
-.plan-ejemplo>summary{cursor:pointer;font:600 14px/1.3 var(--c-font);padding:10px 0;min-height:44px;display:flex;align-items:center}
-.plan-ejemplo .turnos{display:flex;gap:6px;margin:0 0 8px}
-.plan-ejemplo .turnos button{flex:1;min-height:40px;margin:0;border-radius:10px;border:1px solid var(--c-line);background:transparent;color:var(--c-ink);font:600 13px/1.2 var(--c-font);cursor:pointer}
-.plan-ejemplo .turnos button[aria-pressed="true"]{background:var(--c-cta);border-color:var(--c-cta);color:var(--c-on-cta)}
-.plan-veh[data-veh="dmax"],.home[data-veh="dmax"] .plan-veh[data-veh="aveo"]{display:none}
-.home[data-veh="dmax"] .plan-veh[data-veh="dmax"]{display:block}
-.niveles-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
-.plan-ejemplo .niveles-tabs button{margin:0;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--c-line);background:transparent;color:var(--c-ink);font:600 13px/1.2 var(--c-font);cursor:pointer}
-.plan-ejemplo .niveles-tabs button[aria-pressed="true"]{background:var(--c-cta);border-color:var(--c-cta);color:var(--c-on-cta)}
-.plan-nota{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--c-muted)}
-.plan-veh .carro{position:relative;aspect-ratio:2/1;width:100%;max-width:560px;margin:0 auto}
-.plan-veh .carro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.plan-ejemplo .carro .pt{position:absolute;display:flex;align-items:center;gap:2px;width:auto;height:22px;min-height:0;min-width:0;margin:-11px 0 0 -18px;padding:0 6px 0 4px;border:2px solid var(--c-surface);border-radius:11px;background:var(--c-muted);color:var(--c-surface);font:700 12px/1 var(--c-font);cursor:pointer}
-.plan-ejemplo .carro .pt .tg{width:13px;height:13px;flex:none}
-.plan-ejemplo .carro .pt[aria-pressed="true"]{outline:3px solid var(--c-accent);outline-offset:1px}
-${Object.entries(DIBUJO).map(([veh, d]) => d.puntos.map(([x, y], k) => `.plan-veh[data-veh="${veh}"] .pp${k + 1}{left:${x}%;top:${y}%}`).join("")).join("")}
-.plan-veh .informe-t{margin:8px 0 4px;font:600 13px/1.2 var(--c-font)}
-.plan-veh .informe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
-.plan-ejemplo .informe .inf{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;margin:0;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--c-ink);font:600 13px/1.2 var(--c-font);text-align:left;cursor:pointer}
-.plan-ejemplo .informe .inf[aria-pressed="true"]{background:var(--c-sunk)}
-.plan-veh .inf .n{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--c-muted);color:var(--c-surface);font-size:12px}
-.plan-veh .inf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plan-veh .inf small{font-weight:400;font-size:12px;color:var(--c-muted)}
-.plan-veh .sis h4{margin:6px 0 2px;font:600 14px/1.3 var(--c-font)}
-.plan-veh .cuenta{margin:0 0 6px;font-size:12px;color:var(--c-muted)}
-.plan-veh .cuenta span{display:none}
-.plan-ejemplo[data-nivel="funcional"] .cuenta .de-funcional,.plan-ejemplo[data-nivel="intermedio"] .cuenta .de-intermedio{display:inline}
-.plan-veh ul.tarjetas{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
-.plan-veh li.plan-it{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border:1px solid var(--c-line);border-radius:10px}
-.plan-veh li .led{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--c-muted)}
-.plan-veh li .txt{flex:1;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
-.plan-veh li .when{display:block;font-size:12px;line-height:1.3;color:var(--c-muted);margin-top:1px}
-.plan-veh li .pill{flex:none;font-size:12px;padding:1px 6px;border:1px solid var(--c-line);border-radius:999px;color:var(--c-muted)}
-.plan-veh li em.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font:600 12px/1.5 var(--c-font);background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}
-.plan-veh li em.candado{display:none}
-.plan-veh details.mas{margin:4px 0 0;padding:0;background:none;border:0;box-shadow:none}
-.plan-veh details.mas>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:600 12px/1.2 var(--c-font);color:var(--c-accent);text-decoration:underline}
-.plan-veh ul.insumos{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:4px}
-.plan-veh ul.insumos li{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;border:1px solid var(--c-line);border-radius:8px;font-size:12px;line-height:1.35}
-.plan-veh ul.insumos b{font-size:13px}
-.plan-veh li .txt>b{font-weight:600}
-.plan-veh ul.insumos .cod{color:var(--c-muted)}
-.plan-ejemplo[data-nivel="funcional"] li.lv-intermedio,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado{opacity:.72}
-.plan-ejemplo[data-nivel="funcional"] li.lv-intermedio em.candado,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado em.candado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado em.candado{display:inline-block}
-`;
-    PLAN_EJEMPLO_SCRIPT = `
-(function(){var h=document.querySelector('.home');var p=document.querySelector('.plan-ejemplo');if(!h||!p)return;
-var botones=[].slice.call(p.querySelectorAll('.turnos button'));
-function ver(v){h.setAttribute('data-veh',v);botones.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-veh')===v));});}
-botones.forEach(function(b){b.addEventListener('click',function(){ver(b.getAttribute('data-veh'));});});
-[].slice.call(p.querySelectorAll('.plan-veh')).forEach(function(v){var bs=[].slice.call(v.querySelectorAll('button[data-sis]'));bs.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-sis');bs.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-sis')===n));});[].slice.call(v.querySelectorAll('section.sis')).forEach(function(s){s.hidden=s.getAttribute('data-sis')!==n;});});});});
-var niveles=[].slice.call(p.querySelectorAll('.niveles-tabs button'));niveles.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-nivel');p.setAttribute('data-nivel',n);niveles.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-nivel')===n));});});});
-var sigue='aveo';try{sigue=localStorage.getItem('amp-ejemplo')==='aveo'?'dmax':'aveo';localStorage.setItem('amp-ejemplo',sigue);}catch(e){}
-ver(sigue);})();
-`;
-  }
-});
-
 // packages/api/dist/interfaces/ui/auto-escaner-asset.js
 var AUTO_ESCANER_PATH, AUTO_ESCANER_WEBP_B64;
 var init_auto_escaner_asset = __esm({
@@ -124265,21 +124081,32 @@ var init_auto_escaner_asset = __esm({
 
 // packages/api/dist/interfaces/ui/escaner.js
 function escanerHtml(nonce2) {
-  const puntos = SISTEMAS.map((s) => `<span class="pt p${s.n} e-${s.estado}">${testigo(s.n)}${s.n}</span>`).join("");
+  const puntosDe = (_i) => SISTEMAS.map((s) => `<span class="pt p${s.n} e-${s.estado}">${testigo(s.n)}${s.n}</span>`).join("");
   const leyenda = SISTEMAS.map((s) => `<li class="e-${s.estado}"><span class="n">${s.n}</span>${testigo(s.n)}<span class="nm">${s.nombre}</span><b>${ETIQUETA[s.estado]}</b></li>`).join("");
+  const primera = `<div class="diapo s0"><img src="${AUTO_ESCANER_800_PATH}" srcset="${AUTO_ESCANER_480_PATH} 480w, ${AUTO_ESCANER_800_PATH} 800w, ${AUTO_ESCANER_PATH} 1400w" sizes="(max-width:760px) 100vw, 700px" alt="" width="1400" height="700" decoding="async"><span class="mascara"><span class="haz"></span></span>${puntosDe(0)}<span class="veh-tipo">Sed\xE1n</span></div>`;
+  const resto = VEHICULOS_ESCANER.map((v, k) => `<div class="diapo s${k + 1}"><img data-src="${v.img}" alt="" width="1000" height="500" decoding="async"><span class="mascara"><span class="haz"></span></span>${puntosDe(k + 1)}<span class="veh-tipo">${v.nombre}</span></div>`).join("");
+  const copia = primera.replace('class="diapo s0"', 'class="diapo s0 copia"');
   return `<p class="section">Inspecci\xF3n por sistemas</p>
-    <section class="escaner" aria-label="Ejemplo de inspecci\xF3n por sistemas">
-      <p class="cap"><span>As\xED queda la revisi\xF3n por sistemas que hace el taller</span><b>Ejemplo</b></p>
-      <div class="auto" aria-hidden="true"><img src="${AUTO_ESCANER_800_PATH}" srcset="${AUTO_ESCANER_480_PATH} 480w, ${AUTO_ESCANER_800_PATH} 800w, ${AUTO_ESCANER_PATH} 1400w" sizes="(max-width:760px) 100vw, 700px" alt="" width="1400" height="700" decoding="async" loading="lazy">${AUTO_ALTERNO}<span class="mascara"><span class="haz"></span></span>${puntos}</div>
+    <section class="escaner" aria-label="Ejemplo de inspecci\xF3n por sistemas en ${VEHICULOS_ESCANER.length + 1} tipos de veh\xEDculo">
+      <p class="cap"><span>As\xED queda la revisi\xF3n por sistemas que hace el taller, en cualquier veh\xEDculo</span><b>Ejemplo</b></p>
+      <div class="auto" aria-hidden="true"><div class="pista">${primera}${resto}${copia}</div></div>
       <ol class="leyenda">${leyenda}</ol>
     </section>
-    <script nonce="${nonce2}">(function(){var b=document.querySelector('.escaner');if(!b)return;var visible=true;function up(){b.classList.toggle('corre',visible&&!document.hidden);}if('IntersectionObserver' in window){new IntersectionObserver(function(e){visible=e[0].isIntersecting;up();}).observe(b);}document.addEventListener('visibilitychange',up);up();})();</script>`;
+    <script nonce="${nonce2}">(function(){var b=document.querySelector('.escaner');if(!b)return;var pista=b.querySelector('.pista');var ds=[].slice.call(b.querySelectorAll('.diapo'));var n=ds.length-1;var i=0;var visible=true;var reloj=null,arranque=null;var quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function carga(k){var d=ds[k%ds.length];var im=d&&d.querySelector('img[data-src]');if(im){im.src=im.getAttribute('data-src');im.removeAttribute('data-src');}}
+function mover(sin){pista.style.transition=sin?'none':'transform .9s cubic-bezier(.6,0,.3,1)';pista.style.transform='translateX('+(-100*i)+'%)';}
+function avanzar(){i++;carga(i+1);mover(false);if(i===n){setTimeout(function(){i=0;mover(true);},950);}}
+function para(){if(arranque){clearTimeout(arranque);arranque=null;}if(reloj){clearInterval(reloj);reloj=null;}}
+function sigue(){para();if(quieto)return;arranque=setTimeout(function(){avanzar();reloj=setInterval(avanzar,${CICLO * 1e3});},${Math.round(CICLO * 1e3 * 0.8)});}
+function up(){var on=visible&&!document.hidden;b.classList.remove('corre');void b.offsetWidth;if(on){b.classList.add('corre');sigue();}else{para();}}
+carga(1);if('IntersectionObserver' in window){new IntersectionObserver(function(e){var v=e[0].isIntersecting;if(v!==visible){visible=v;up();}}).observe(b);}document.addEventListener('visibilitychange',up);up();})();</script>`;
 }
-var SISTEMAS, ETIQUETA, TESTIGO, testigo, PUNTOS, CICLO, ESCANER_STYLES;
+var SISTEMAS, ETIQUETA, TESTIGO, testigo, NOMBRES_CLASE, VEHICULOS_ESCANER, PUNTOS, CICLO, ESCANER_STYLES;
 var init_escaner = __esm({
   "packages/api/dist/interfaces/ui/escaner.js"() {
     "use strict";
-    init_plan_ejemplo();
+    init_ficha();
+    init_vehiculos_asset();
     init_auto_escaner_asset();
     init_auto_escaner_livianos();
     SISTEMAS = [
@@ -124304,6 +124131,12 @@ var init_escaner = __esm({
       8: '<path d="M3 15.5V12l2.5-4h9l3.5 4h3v3.5z"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/>'
     };
     testigo = (n3) => `<svg class="tg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TESTIGO[n3] ?? ""}</svg>`;
+    NOMBRES_CLASE = { bus: "Bus", minibus: "Minib\xFAs", camion_pesado: "Cami\xF3n pesado", volqueta: "Volqueta", cabezal: "Cabezal", montacargas: "Montacargas", motocicleta: "Motocicleta" };
+    VEHICULOS_ESCANER = [
+      // El sedán ya está en la radiografía de la primera diapositiva: no se repite.
+      ...BODY_STYLES.filter((b) => b.id !== "sedan").map((b) => ({ id: b.id, nombre: b.label, img: vehiculoPath(b.id), mascara: vehiculoPath(b.id), puntos: SYSTEM_POINTS[b.id] })),
+      ...Object.entries(CLASS_ILLUSTRATIONS).map(([k, c]) => ({ id: c.id, nombre: NOMBRES_CLASE[k] ?? k, img: vehiculoPath(c.id), mascara: vehiculoPath(c.id), puntos: c.points }))
+    ];
     PUNTOS = [
       // n, x %, y %  (sobre la ilustración 1400×700, frente a la izquierda)
       [1, 22, 38],
@@ -124321,7 +124154,11 @@ var init_escaner = __esm({
 .escaner .cap{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;font-size:13px;color:var(--c-muted)}
 .escaner .cap b{font:600 12px/1 var(--c-mono);border:1px solid var(--c-line);border-radius:5px;padding:3px 6px;color:var(--c-muted)}
 .escaner .auto{position:relative;aspect-ratio:2/1;width:100%;max-width:720px;justify-self:center}
+.escaner .auto{overflow:hidden;border-radius:10px}
+.escaner .pista{position:absolute;inset:0;display:flex;will-change:transform}
+.escaner .diapo{position:relative;flex:0 0 100%;height:100%}
 .escaner .auto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.escaner .veh-tipo{position:absolute;left:6px;bottom:4px;z-index:3;font:600 12px/1 var(--c-font);color:var(--c-ink);background:color-mix(in srgb,var(--c-surface) 80%,transparent);border-radius:999px;padding:5px 10px}
 .escaner .mascara{position:absolute;inset:0;overflow:hidden;-webkit-mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat;mask:url("${AUTO_ESCANER_800_PATH}") center/contain no-repeat}
 .escaner .haz{position:absolute;top:0;bottom:0;left:-16%;width:16%;background:linear-gradient(90deg,transparent,rgba(64,200,208,.10) 30%,rgba(64,200,208,.38) 88%,rgba(220,255,255,.75) 98%,transparent);border-right:2px solid rgba(220,255,255,.8);opacity:0}
 .escaner .pt{position:absolute;height:24px;min-width:24px;margin:-12px 0 0 -18px;padding:0 6px 0 4px;border-radius:12px;display:flex;align-items:center;gap:2px;font:700 12px/1 var(--c-font);color:var(--c-surface);background:var(--c-muted);border:2px solid var(--c-surface);opacity:.55}
@@ -124329,7 +124166,8 @@ var init_escaner = __esm({
 .escaner .leyenda .tg{flex:none;width:16px;height:16px;color:var(--c-ok)}
 .escaner .leyenda .e-observar .tg{color:var(--c-warn)}.escaner .leyenda .e-cambiar .tg{color:var(--c-bad)}
 .escaner .pt.e-ok{background:var(--c-ok)}.escaner .pt.e-observar{background:var(--c-warn)}.escaner .pt.e-cambiar{background:var(--c-bad)}
-${PUNTOS.map(([n3, x, y]) => `.escaner .p${n3}{left:${x}%;top:${y}%}.escaner.corre .p${n3}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("\n")}
+${PUNTOS.map(([n3, x, y]) => `.escaner .s0 .p${n3}{left:${x}%;top:${y}%}.escaner.corre .s0 .p${n3}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("\n")}
+${VEHICULOS_ESCANER.map((v, k) => `.escaner .s${k + 1} .mascara{-webkit-mask-image:url("${v.mascara}");mask-image:url("${v.mascara}")}` + v.puntos.map(([x, y], j) => `.escaner .s${k + 1} .p${j + 1}{left:${x}%;top:${y}%}.escaner.corre .s${k + 1} .p${j + 1}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("")).join("\n")}
 .escaner.corre .haz{animation:esc-haz ${CICLO}s linear infinite!important}
 @keyframes esc-haz{0%{left:-16%;opacity:0}6%{opacity:1}74%{opacity:1}80%{left:100%;opacity:0}100%{left:100%;opacity:0}}
 @keyframes esc-punto{0%{opacity:.55;transform:scale(1)}3%{opacity:1;transform:scale(1.25)}8%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:.55}}
@@ -124340,7 +124178,7 @@ ${PUNTOS.map(([n3, x, y]) => `.escaner .p${n3}{left:${x}%;top:${y}%}.escaner.cor
 .escaner .leyenda .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .escaner .leyenda b{font-size:12px;font-weight:600;color:var(--c-muted)}
 .escaner .leyenda .e-cambiar b{color:var(--c-bad)}
-@media (prefers-reduced-motion:reduce){.escaner .haz{display:none}.escaner .pt,.escaner.corre .pt{opacity:1;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.escaner .pista{transform:none!important;transition:none!important}.escaner .haz{display:none}.escaner .pt,.escaner.corre .pt{opacity:1;animation:none!important}}
 
 /* Botones de acceso Due\xF1os \u21C4 Talleres \u21C4 Almacenes: entran en orden y las flechas laten suave (opci\xF3n C). */
 @keyframes acc-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -124913,6 +124751,186 @@ var init_intro_video = __esm({
   }
 });
 
+// packages/api/dist/interfaces/entry/plan-ejemplo.js
+function plan(id6, nombre, motor, vehicle, manualDe) {
+  const intervals = {};
+  if (manualDe) {
+    for (const item2 of makerItems({ make: "CHEVROLET", model: manualDe, year: vehicle.year, fuel: vehicle.fuelId }, COMPONENT_SOURCES)) {
+      if (item2.catalog)
+        intervals[item2.serviceId] = { km: item2.intervalKm, months: item2.intervalMonths };
+    }
+  }
+  const items = buildPlan({ vehicle, odometerKm: 0, intervals }).items.map((i) => ({
+    nombre: i.serviceName,
+    accion: "Seg\xFAn plan",
+    cada: `Cada ${cada(i.intervalKm, i.intervalMonths)}`,
+    sistema: sistemaDe(i.serviceId),
+    nivel: serviceLevel(i.serviceId),
+    manual: i.serviceId in intervals
+  }));
+  const conManual = items.some((i) => i.manual);
+  return { id: id6, nombre, motor, items, fuente: conManual ? "Los marcados con \xABmanual\xBB usan los intervalos del manual del propietario; el resto, el plan general." : "Plan general por tipo de veh\xEDculo y combustible." };
+}
+var escapar2, miles, cada, SISTEMAS_PLAN, PREFIJO, sistemaDe, AVEO_SISTEMA, AVEO_MANUAL, AVEO_INSUMOS, aveo, EJEMPLOS, CORTO, DIBUJO, insumos, fila, delSistema, elementos, sistema, ficha, hastaNivel, pestanas, planEjemploHtml, AUTO_ALTERNO, PLAN_EJEMPLO_STYLES, PLAN_EJEMPLO_SCRIPT;
+var init_plan_ejemplo = __esm({
+  "packages/api/dist/interfaces/entry/plan-ejemplo.js"() {
+    "use strict";
+    init_ficha();
+    init_component_sources2();
+    init_levels();
+    init_maker_plan();
+    init_plan_engine();
+    init_plan_formatter();
+    init_escaner();
+    init_vehiculos_asset();
+    escapar2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    miles = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    cada = (km11, meses) => [km11 ? `${miles(km11)} km` : "", meses ? `${meses} ${meses === 1 ? "mes" : "meses"}` : ""].filter(Boolean).join(" o ") || "seg\xFAn revisi\xF3n";
+    SISTEMAS_PLAN = ["Motor", "Frenos", "Suspensi\xF3n y direcci\xF3n", "Transmisi\xF3n", "Enfriamiento", "El\xE9ctrico", "Llantas", "Carrocer\xEDa y confort"];
+    PREFIJO = { freno: "Frenos", susp: "Suspensi\xF3n y direcci\xF3n", trans: "Transmisi\xF3n", ref: "Enfriamiento", elec: "El\xE9ctrico", llanta: "Llantas", carro: "Carrocer\xEDa y confort", clima: "Carrocer\xEDa y confort", rtv: "Carrocer\xEDa y confort" };
+    sistemaDe = (serviceId) => PREFIJO[serviceId.split("_")[0] ?? ""] ?? "Motor";
+    AVEO_SISTEMA = { "Aceite y filtro de motor": "Motor", "Refrigerante del motor": "Enfriamiento", "Filtro de aire del motor": "Motor", "Filtro de combustible": "Motor", "L\xEDquido de frenos y embrague": "Frenos", "Discos y pastillas delanteras": "Frenos", "Tambores y zapatas traseras": "Frenos", "Freno de parqueo": "Frenos", "L\xEDneas de freno y booster": "Frenos", "Llantas: estado y presi\xF3n": "Llantas", "Cinturones de seguridad y anclajes": "Carrocer\xEDa y confort", "Correa de alternador, direcci\xF3n y A/C": "Motor", "Buj\xEDas": "Motor", "Correa de repartici\xF3n (distribuci\xF3n)": "Motor", "Filtro del aire acondicionado": "Carrocer\xEDa y confort", "Aceite de la transmisi\xF3n manual": "Transmisi\xF3n", "Barra y columna de direcci\xF3n": "Suspensi\xF3n y direcci\xF3n", "L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica": "Suspensi\xF3n y direcci\xF3n", "Guardapolvos de ejes": "Transmisi\xF3n", "L\xEDneas y uniones de combustible": "Motor", "Mangueras y uniones de refrigeraci\xF3n": "Enfriamiento", "Tubo de escape": "Motor", "Cables de alta": "El\xE9ctrico", "Canister": "Motor", "Ventilaci\xF3n positiva (PCV)": "Motor", "Bisagras, puertas y seguros (lubricar)": "Carrocer\xEDa y confort", "Pernos y tuercas de carrocer\xEDa": "Carrocer\xEDa y confort" };
+    AVEO_MANUAL = [
+      ["Aceite y filtro de motor", "Cambiar", 6e3, 6, "funcional"],
+      ["Refrigerante del motor", "Cambiar", 4e4, 24, "funcional"],
+      ["Filtro de aire del motor", "Cambiar", 4e4, 24, "funcional"],
+      ["Filtro de combustible", "Cambiar", 4e4, 24, "funcional"],
+      ["L\xEDquido de frenos y embrague", "Cambiar", 3e4, 18, "funcional"],
+      ["Discos y pastillas delanteras", "Revisar", 1e4, 6, "funcional"],
+      ["Tambores y zapatas traseras", "Revisar", 1e4, 6, "funcional"],
+      ["Freno de parqueo", "Revisar", 1e4, 6, "funcional"],
+      ["L\xEDneas de freno y booster", "Revisar", 1e4, 6, "funcional"],
+      ["Llantas: estado y presi\xF3n", "Revisar", 1e4, 6, "funcional"],
+      ["Cinturones de seguridad y anclajes", "Revisar", 1e4, 6, "funcional"],
+      ["Correa de alternador, direcci\xF3n y A/C", "Revisar", 3e4, 18, "funcional"],
+      ["Buj\xEDas", "Cambiar", 3e4, 18, "intermedio"],
+      ["Correa de repartici\xF3n (distribuci\xF3n)", "Cambiar", 6e4, 36, "intermedio"],
+      ["Filtro del aire acondicionado", "Cambiar", 1e4, 6, "intermedio"],
+      ["Aceite de la transmisi\xF3n manual", "Revisar", 1e4, 6, "intermedio"],
+      ["Barra y columna de direcci\xF3n", "Revisar", 1e4, 6, "intermedio"],
+      ["L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica", "Revisar", 1e4, 6, "intermedio"],
+      ["Guardapolvos de ejes", "Revisar", 1e4, 6, "intermedio"],
+      ["L\xEDneas y uniones de combustible", "Revisar", 2e4, 12, "intermedio"],
+      ["Mangueras y uniones de refrigeraci\xF3n", "Revisar", 1e4, 6, "avanzado"],
+      ["Tubo de escape", "Revisar", 1e4, 6, "avanzado"],
+      ["Cables de alta", "Cambiar", 96e3, null, "avanzado"],
+      ["Canister", "Revisar", 4e4, 24, "avanzado"],
+      ["Ventilaci\xF3n positiva (PCV)", "Revisar", 3e4, 18, "avanzado"],
+      ["Bisagras, puertas y seguros (lubricar)", "Revisar", 1e4, 6, "avanzado"],
+      ["Pernos y tuercas de carrocer\xEDa", "Revisar", 1e4, 6, "avanzado"]
+    ];
+    AVEO_INSUMOS = {
+      "Aceite y filtro de motor": [
+        { nombre: "Aceite de motor", cantidad: "3,75 L con filtro", especificacion: "API SL (ILSAC GF-III) o mejor \xB7 SAE 10W-30; 5W-30 para temperaturas fr\xEDas" },
+        { nombre: "Filtro de aceite", cantidad: "1 unidad" }
+      ],
+      "Refrigerante del motor": [{ nombre: "Refrigerante de etilenglicol y agua limpia potable", cantidad: "6,0 L", especificacion: "Mezcla 50/50" }],
+      "L\xEDquido de frenos y embrague": [{ nombre: "L\xEDquido de frenos", cantidad: "0,5 L", especificacion: "DOT-3 o DOT-4" }],
+      "L\xEDquido y l\xEDneas de direcci\xF3n hidr\xE1ulica": [{ nombre: "L\xEDquido de direcci\xF3n asistida", cantidad: "1,1 L", especificacion: "DEXRON-II-D o DEXRON-III" }],
+      "Aceite de la transmisi\xF3n manual": [{ nombre: "Aceite de transmisi\xF3n manual", especificacion: "SAE 80W; en fr\xEDo extremo, SAE 75W-90 GL-4" }]
+    };
+    aveo = {
+      id: "aveo",
+      nombre: "Aveo",
+      motor: "gasolina",
+      fuente: "Seg\xFAn el manual del propietario del Aveo Family (Ecuador). En uso severo el manual pide intervalos m\xE1s cortos; la alineaci\xF3n se revisa cuando se note algo anormal.",
+      items: AVEO_MANUAL.map(([nombre, accion, km11, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km11, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
+    };
+    EJEMPLOS = [
+      aveo,
+      plan("dmax", "D-Max", "di\xE9sel", { classId: "comercial_liviano", fuelId: "diesel", year: 2018, transmission: "manual" }, "D-MAX CRDI 3.0")
+    ];
+    CORTO = { "Motor": "Motor", "Frenos": "Frenos", "Suspensi\xF3n y direcci\xF3n": "Suspensi\xF3n", "Transmisi\xF3n": "Transmisi\xF3n", "Enfriamiento": "Enfriamiento", "El\xE9ctrico": "El\xE9ctrico", "Llantas": "Llantas", "Carrocer\xEDa y confort": "Carrocer\xEDa" };
+    DIBUJO = { aveo: { id: "sedan", puntos: SYSTEM_POINTS.sedan }, dmax: { id: "pickup-doble", puntos: SYSTEM_POINTS["pickup-doble"] } };
+    insumos = (lista) => `<details class="mas"><summary>Insumos y repuestos (${lista.length})</summary><ul class="insumos">${lista.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
+    fila = (i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><div class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion} <em class="tag">Por verificar</em><em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}, lo que ocurra primero \xB7 ${i.manual ? "Manual del propietario" : "Plan general"}</span>${i.insumos ? insumos(i.insumos) : ""}</div><span class="pill">Sin dato</span></li>`;
+    delSistema = (v, s) => v.items.filter((i) => i.sistema === s);
+    elementos = (n3) => `${n3} ${n3 === 1 ? "elemento" : "elementos"}`;
+    sistema = (v, s, n3) => {
+      const lista = delSistema(v, s);
+      const candados = PLAN_LEVELS.map((nivel) => {
+        const k = lista.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
+        return k ? `<span class="de-${nivel}"> \xB7 \u{1F512} ${k} con candado</span>` : "";
+      }).join("");
+      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista.length)} en este sistema${candados}</p><ul class="tarjetas">${lista.map(fila).join("")}</ul></section>`;
+    };
+    ficha = (v) => {
+      const d = DIBUJO[v.id];
+      const boton = (n3, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n3}" aria-pressed="${n3 === 1}" aria-label="${n3} ${CORTO[SISTEMAS_PLAN[n3 - 1]]}">${contenido}</button>`;
+      return `<div class="carro"><img src="${vehiculoPath(d.id)}" alt="" width="1000" height="500" decoding="async" loading="lazy">${SISTEMAS_PLAN.map((_s, k) => boton(k + 1, `pt pp${k + 1}`, `${testigo(k + 1)}${k + 1}`)).join("")}</div>
+  <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span><span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
+    };
+    hastaNivel = (v, n3) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n3)).length;
+    pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n3) => `<button type="button" data-nivel="${n3}" aria-pressed="${n3 === "avanzado"}">${PLAN_LEVEL_LABELS[n3]} \xB7 ${hastaNivel(v, n3)}</button>`).join("")}</div>`;
+    planEjemploHtml = () => `<details class="plan-ejemplo" data-nivel="avanzado"><summary>Plan de mantenimiento</summary>
+  <div class="turnos" role="group" aria-label="Veh\xEDculo del ejemplo">${EJEMPLOS.map((v, n3) => `<button type="button" data-veh="${v.id}" aria-pressed="${n3 === 0}">${v.nombre}</button>`).join("")}</div>
+  ${EJEMPLOS.map((v) => `<div class="plan-veh" data-veh="${v.id}">${ficha(v)}${pestanas(v)}${SISTEMAS_PLAN.map((s, k) => sistema(v, s, k + 1)).join("")}<p class="plan-nota">${v.fuente} ${PLAN_REFERENCE_NOTICE}</p></div>`).join("")}
+  </details>`;
+    AUTO_ALTERNO = `<img class="alt" src="${vehiculoPath("pickup-doble")}" alt="" width="1000" height="500" decoding="async" loading="lazy"><span class="veh-nombre">${EJEMPLOS.map((v) => `<b data-veh="${v.id}">${v.nombre}</b>`).join("")}</span>`;
+    PLAN_EJEMPLO_STYLES = `
+.home .veh-nombre{position:absolute;left:6px;bottom:2px;z-index:3;font:600 12px/1 var(--c-font);color:var(--c-ink);background:color-mix(in srgb,var(--c-surface) 80%,transparent);border-radius:999px;padding:5px 10px}
+.home .veh-nombre b{font-weight:600}
+.home .veh-nombre b[data-veh="dmax"],.home[data-veh="dmax"] .veh-nombre b[data-veh="aveo"]{display:none}
+.home[data-veh="dmax"] .veh-nombre b[data-veh="dmax"]{display:inline}
+.plan-ejemplo{margin:6px 0 0;background:none;border:0;box-shadow:none;padding:0;grid-column:1/-1}
+.plan-ejemplo>summary{cursor:pointer;font:600 14px/1.3 var(--c-font);padding:10px 0;min-height:44px;display:flex;align-items:center}
+.plan-ejemplo .turnos{display:flex;gap:6px;margin:0 0 8px}
+.plan-ejemplo .turnos button{flex:1;min-height:40px;margin:0;border-radius:10px;border:1px solid var(--c-line);background:transparent;color:var(--c-ink);font:600 13px/1.2 var(--c-font);cursor:pointer}
+.plan-ejemplo .turnos button[aria-pressed="true"]{background:var(--c-cta);border-color:var(--c-cta);color:var(--c-on-cta)}
+.plan-veh[data-veh="dmax"],.home[data-veh="dmax"] .plan-veh[data-veh="aveo"]{display:none}
+.home[data-veh="dmax"] .plan-veh[data-veh="dmax"]{display:block}
+.niveles-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.plan-ejemplo .niveles-tabs button{margin:0;min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--c-line);background:transparent;color:var(--c-ink);font:600 13px/1.2 var(--c-font);cursor:pointer}
+.plan-ejemplo .niveles-tabs button[aria-pressed="true"]{background:var(--c-cta);border-color:var(--c-cta);color:var(--c-on-cta)}
+.plan-nota{margin:6px 0 0;font-size:12px;line-height:1.4;color:var(--c-muted)}
+.plan-veh .carro{position:relative;aspect-ratio:2/1;width:100%;max-width:560px;margin:0 auto}
+.plan-veh .carro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.plan-ejemplo .carro .pt{position:absolute;display:flex;align-items:center;gap:2px;width:auto;height:22px;min-height:0;min-width:0;margin:-11px 0 0 -18px;padding:0 6px 0 4px;border:2px solid var(--c-surface);border-radius:11px;background:var(--c-muted);color:var(--c-surface);font:700 12px/1 var(--c-font);cursor:pointer}
+.plan-ejemplo .carro .pt .tg{width:13px;height:13px;flex:none}
+.plan-ejemplo .carro .pt[aria-pressed="true"]{outline:3px solid var(--c-accent);outline-offset:1px}
+${Object.entries(DIBUJO).map(([veh, d]) => d.puntos.map(([x, y], k) => `.plan-veh[data-veh="${veh}"] .pp${k + 1}{left:${x}%;top:${y}%}`).join("")).join("")}
+.plan-veh .informe-t{margin:8px 0 4px;font:600 13px/1.2 var(--c-font)}
+.plan-veh .informe{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 10px}
+.plan-ejemplo .informe .inf{display:flex;align-items:center;gap:6px;min-width:0;min-height:40px;margin:0;padding:0 4px;border:0;border-radius:8px;background:none;color:var(--c-ink);font:600 13px/1.2 var(--c-font);text-align:left;cursor:pointer}
+.plan-ejemplo .informe .inf[aria-pressed="true"]{background:var(--c-sunk)}
+.plan-veh .inf .n{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--c-muted);color:var(--c-surface);font-size:12px}
+.plan-veh .inf .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-veh .inf small{font-weight:400;font-size:12px;color:var(--c-muted)}
+.plan-veh .sis h4{margin:6px 0 2px;font:600 14px/1.3 var(--c-font)}
+.plan-veh .cuenta{margin:0 0 6px;font-size:12px;color:var(--c-muted)}
+.plan-veh .cuenta span{display:none}
+.plan-ejemplo[data-nivel="funcional"] .cuenta .de-funcional,.plan-ejemplo[data-nivel="intermedio"] .cuenta .de-intermedio{display:inline}
+.plan-veh ul.tarjetas{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.plan-veh li.plan-it{display:flex;align-items:flex-start;gap:8px;padding:6px 8px;border:1px solid var(--c-line);border-radius:10px}
+.plan-veh li .led{flex:none;width:10px;height:10px;margin-top:5px;border-radius:50%;background:var(--c-muted)}
+.plan-veh li .txt{flex:1;min-width:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.plan-veh li .when{display:block;font-size:12px;line-height:1.3;color:var(--c-muted);margin-top:1px}
+.plan-veh li .pill{flex:none;font-size:12px;padding:1px 6px;border:1px solid var(--c-line);border-radius:999px;color:var(--c-muted)}
+.plan-veh li em.tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:6px;font:600 12px/1.5 var(--c-font);background:var(--c-sunk);color:var(--c-ink);border:1px solid var(--c-line)}
+.plan-veh li em.candado{display:none}
+.plan-veh details.mas{margin:4px 0 0;padding:0;background:none;border:0;box-shadow:none}
+.plan-veh details.mas>summary{cursor:pointer;min-height:32px;display:flex;align-items:center;font:600 12px/1.2 var(--c-font);color:var(--c-accent);text-decoration:underline}
+.plan-veh ul.insumos{list-style:none;margin:2px 0 4px;padding:0;display:grid;gap:4px}
+.plan-veh ul.insumos li{display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px;border:1px solid var(--c-line);border-radius:8px;font-size:12px;line-height:1.35}
+.plan-veh ul.insumos b{font-size:13px}
+.plan-veh li .txt>b{font-weight:600}
+.plan-veh ul.insumos .cod{color:var(--c-muted)}
+.plan-ejemplo[data-nivel="funcional"] li.lv-intermedio,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado{opacity:.72}
+.plan-ejemplo[data-nivel="funcional"] li.lv-intermedio em.candado,.plan-ejemplo[data-nivel="funcional"] li.lv-avanzado em.candado,.plan-ejemplo[data-nivel="intermedio"] li.lv-avanzado em.candado{display:inline-block}
+`;
+    PLAN_EJEMPLO_SCRIPT = `
+(function(){var h=document.querySelector('.home');var p=document.querySelector('.plan-ejemplo');if(!h||!p)return;
+var botones=[].slice.call(p.querySelectorAll('.turnos button'));
+function ver(v){h.setAttribute('data-veh',v);botones.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-veh')===v));});}
+botones.forEach(function(b){b.addEventListener('click',function(){ver(b.getAttribute('data-veh'));});});
+[].slice.call(p.querySelectorAll('.plan-veh')).forEach(function(v){var bs=[].slice.call(v.querySelectorAll('button[data-sis]'));bs.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-sis');bs.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-sis')===n));});[].slice.call(v.querySelectorAll('section.sis')).forEach(function(s){s.hidden=s.getAttribute('data-sis')!==n;});});});});
+var niveles=[].slice.call(p.querySelectorAll('.niveles-tabs button'));niveles.forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-nivel');p.setAttribute('data-nivel',n);niveles.forEach(function(x){x.setAttribute('aria-pressed',String(x.getAttribute('data-nivel')===n));});});});
+var sigue='aveo';try{sigue=localStorage.getItem('amp-ejemplo')==='aveo'?'dmax':'aveo';localStorage.setItem('amp-ejemplo',sigue);}catch(e){}
+ver(sigue);})();
+`;
+  }
+});
+
 // packages/api/dist/interfaces/entry/tablero.js
 var SOMBRA, TRAMA2, PESO2, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
@@ -125095,9 +125113,9 @@ function portadaHtml(input) {
   const logo = `<a class="logo" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a>`;
   const contact = links ? `<p class="small linea"><a href="${escapeHtml(links.wame)}" rel="noopener">${number2}</a></p>` : "";
   const access = links ? `<section class="access" aria-labelledby="access-title">
-    <p class="section" id="access-title">C\xF3mo quieres entrar</p>
+    <p class="section" id="access-title">\xBFC\xF3mo quieres entrar?</p>
     <div class="access-actions"><a class="access-btn" href="/cuenta#entrar">Ingresar o crear cuenta</a><a class="access-btn secondary" href="${escapeHtml(links.wame)}" rel="noopener">Ingresar con WhatsApp</a></div>
-    <p class="access-note txt-sistema"><b>Si ya tienes cuenta, entra con WhatsApp:</b> se abre con el mensaje listo; env\xEDalo y te llega un enlace seguro para entrar a tu cuenta. \xBFA\xFAn no tienes cuenta? <a href="/cuenta#crear">Crea tu cuenta gratis</a>, sin tarjeta. Mira <a href="/privacidad">c\xF3mo cuidamos tus datos</a>: puedes pedir que los eliminemos.</p>
+    <p class="access-note txt-sistema"><b>Si ya tienes cuenta, entra con WhatsApp:</b> se abre con el mensaje listo; env\xEDalo y recibir\xE1s un enlace seguro para entrar a tu cuenta. \xBFA\xFAn no tienes cuenta? <a href="/cuenta#crear">Crea tu cuenta gratis</a>, sin tarjeta. Mira <a href="/privacidad">c\xF3mo cuidamos tus datos</a>: puedes pedir que los eliminemos.</p>
   </section>` : "";
   const menu2 = links ? `${access}<details class="gestionar"><summary><span class="section">\xBFQu\xE9 quieres gestionar?</span><span class="ver">Saber m\xE1s</span></summary>
     <div class="menu perfiles">${ENTRY_PROFILES.map((profile) => `<article class="profile-card">
@@ -125112,7 +125130,7 @@ function portadaHtml(input) {
       <li><a class="perfil" href="${acceso("taller")}">${icon("taller")}Talleres</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
       <li><a class="perfil" href="${acceso("almacen")}">${icon("caja")}Almacenes</a></li>
     </ul>`;
-  const beneficios = `<p class="section ganas txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos, con avisos por WhatsApp. Conoce qu\xE9 necesita tu auto, qui\xE9n lo hace y cu\xE1nto cuesta antes de pagar. Todo queda anotado en su historial.</p>
+  const beneficios = `<p class="section ganas txt-comercial">Plan de mantenimiento, recordatorios, talleres y repuestos, con avisos por WhatsApp. Conoce qu\xE9 necesita tu auto, qui\xE9n puede hacerlo y cu\xE1nto cuesta antes de pagar. Todo queda registrado en su historial.</p>
     <ul class="beneficios">${BENEFICIOS.map((b) => {
     const contenido = `<b>${icon(b.icono)}<span>${escapeHtml(b.titulo)}</span></b><span class="detalle">${escapeHtml(b.texto)}</span>`;
     return links ? `<li class="luz-${b.icono}"><a class="beneficio" href="${acceso(b.perfil)}" rel="noopener" aria-label="Entrar como ${PERFIL_NOMBRE[b.perfil]}">${contenido}<span class="flecha" aria-hidden="true">\u203A</span></a></li>` : `<li class="luz-${b.icono}">${contenido}</li>`;
@@ -125151,7 +125169,7 @@ ${seoHead({
   <div class="col-a">
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
-    <p class="lead txt-comercial">Mant\xE9n tu auto al d\xEDa: el sistema tiene el plan de mantenimiento de su marca y modelo, registra cada servicio y te avisa cu\xE1ndo toca el pr\xF3ximo. Prevenir cuesta menos que reparar.</p>
+    <p class="lead txt-comercial">Mant\xE9n tu auto siempre al d\xEDa. AutoMantPro sigue el plan de mantenimiento de su marca y modelo, guarda cada servicio y te avisa a tiempo cu\xE1ndo toca el siguiente. Prevenir cuesta menos que reparar.</p>
     ${red}
     ${BOARD}
   </section>
@@ -125167,7 +125185,7 @@ ${seoHead({
   <footer class="pie">
   ${siteLinksNav(site3)}
   ${socialLinks()}
-  <p class="legal">Aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
+  <p class="legal">Al usar AutoMantPro aceptas los <a href="/terminos">t\xE9rminos</a> y la <a href="/privacidad">pol\xEDtica de privacidad</a> (LOPDP) \xB7 <a href="/admin/login">Acceso del equipo</a></p>
   ${copyrightLine()}
   </footer>
 </main>
@@ -125235,10 +125253,10 @@ var init_page = __esm({
     ];
     PERFIL_NOMBRE = { dueno: "Due\xF1o de veh\xEDculo", taller: "Taller", almacen: "Almac\xE9n de repuestos", flota: "Flotas" };
     BENEFICIOS = [
-      { icono: "alerta", titulo: "Evita fallas", texto: "Te avisamos cu\xE1ndo toca cada mantenimiento de tu marca y modelo, antes de que el auto falle.", perfil: "dueno" },
-      { icono: "ahorro", titulo: "Ahorra", texto: "Ves un precio de referencia antes de pagar; el precio final lo pone tu taller. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
-      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Registra qu\xE9 necesita cada auto de tus clientes, av\xEDsales cu\xE1ndo toca y que vean el trabajo hecho.", perfil: "taller" },
-      { icono: "recursos", titulo: "Recibe pedidos claros", texto: "Talleres y clientes te piden el repuesto exacto, con marca y modelo. Menos llamadas.", perfil: "almacen" }
+      { icono: "alerta", titulo: "Evita fallas", texto: "Te avisamos cu\xE1ndo toca cada mantenimiento, seg\xFAn la marca y el modelo de tu auto, antes de que falle.", perfil: "dueno" },
+      { icono: "ahorro", titulo: "Ahorra", texto: "Conoce un precio de referencia antes de pagar; el precio final lo fija tu taller. Mantener tu auto a tiempo cuesta menos que repararlo.", perfil: "dueno" },
+      { icono: "agenda", titulo: "Clientes y citas en orden", texto: "Registra lo que necesita cada auto de tus clientes, av\xEDsales cu\xE1ndo toca su servicio y mu\xE9strales el trabajo hecho.", perfil: "taller" },
+      { icono: "recursos", titulo: "Recibe pedidos claros", texto: "Talleres y clientes te piden el repuesto exacto, con marca y modelo: menos llamadas y menos errores.", perfil: "almacen" }
     ];
     ICONS = {
       auto: '<path d="M4 15h16M6 15l1.6-5.2A2 2 0 0 1 9.5 8.4h5a2 2 0 0 1 1.9 1.4L18 15M4 15v3h3v-3M17 15v3h3v-3"/><circle cx="8" cy="15" r="1.4"/><circle cx="16" cy="15" r="1.4"/>',
@@ -161791,6 +161809,16 @@ var PANEL_STYLES = `
 .board.ficha .ficha-auto .leyenda{gap:0 12px}
 .board.ficha .ficha-auto .leyenda button{display:flex;align-items:center;gap:6px;width:100%;min-height:34px;padding:3px 6px;background:none;border:0;color:var(--c-ink);font:400 13px/1.2 var(--c-font);text-align:left;cursor:pointer}
 .board.ficha .ficha-auto .leyenda button.sel{background:var(--c-sunk)}
+/* Tel\xE9fono (21/12/2026, \xABpriorizar los servicios y reducir espacios sin uso\xBB): el plan de la ficha queda plegado bajo su t\xEDtulo
+   y el detalle de un sistema se abre al tocarlo; \xABInstala la app\xBB y \xABCrea tu usuario\xBB van al final del panel. */
+@media (max-width:640px){
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .plan-ctl:not(.abierto)>:not(h3){display:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .plan-ctl>h3.plegable{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:40px;margin:0}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .plan-ctl>h3.plegable::after{content:'Ver';font:600 12px/1 var(--c-font);color:var(--c-accent);border:1px solid color-mix(in srgb,var(--c-accent) 50%,transparent);border-radius:999px;padding:5px 10px}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .plan-ctl.abierto>h3.plegable::after{content:'Ocultar'}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .fic-det:not(.abierto){display:none!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .board .lead2,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .board>.note{margin:4px 0!important}
+}
 /* Leyenda del informe por sistemas como el ejemplo del home (19/12/2026): n\xFAmero, testigo del tablero, nombre y estado corto;
    el detalle (\xAB2 de 2 al d\xEDa\xBB) queda en el t\xEDtulo. En el tel\xE9fono el nombre no se corta. */
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) #panel .leyenda button{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:6px!important}
@@ -162036,7 +162064,7 @@ function foldSummary(d,text){const s=d.querySelector('summary small');if(s)s.tex
 function btn(label,cls,fn){return h('button',{type:'button',class:cls||'ghost',onclick:fn},label);}
 function chipGroup(values,current,onPick,cls){const g=h('div',{class:cls&&cls.includes('day')?'days':'chips',role:'group'});for(const v of values){const b=h('button',{type:'button',class:cls||'chip','aria-pressed':String(v.value===current),onclick:()=>{for(const x of g.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');onPick(v.value);}});if(v.top){b.append(h('span',{text:v.top}),h('b',{text:v.label}));}else b.textContent=v.label;g.append(b);}return g;}
 async function loadPanel(epoch,vehicleId){let data;try{data=await api('/pilot/panel'+(vehicleId?'?vehicleId='+encodeURIComponent(vehicleId):''));}catch(err){if(err.httpStatus===403&&epoch===generation){panelData=null;el('panel').replaceChildren();}throw err;}if(epoch!==generation||!token)return;panelData=data;panelVehicle=data.vehicleId||null;renderPanel();renderExpertCourses(Boolean(data.isVerifiedExpert));}
-function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;root.append(anchor(qaProfileCard(),'perfiles'));if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));if(typeof shopAgentCard==='function'){const sa=shopAgentCard(panelData);if(sa)root.append(anchor(sa,'version-local'));}root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.prepend(ic);}goToSection();openPasswordFromLink();}
+function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;root.append(anchor(qaProfileCard(),'perfiles'));if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));if(typeof shopAgentCard==='function'){const sa=shopAgentCard(panelData);if(sa)root.append(anchor(sa,'version-local'));}root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.append(ic);}goToSection();openPasswordFromLink();}
 function openPasswordFromLink(tries=0){if(new URLSearchParams(location.search).get('ir')!=='contrasena')return;const b=[...document.querySelectorAll('#panel button')].find(x=>x.textContent==='Crear o cambiar contrase\xF1a');if(!b){if(tries<20)setTimeout(()=>openPasswordFromLink(tries+1),300);return;}history.replaceState(null,'',location.pathname);b.scrollIntoView({block:'center'});b.click();}
 // Enlace de los avisos de WhatsApp (/cuenta#seccion): lleva una sola vez a la secci\xF3n donde se toma la misma decisi\xF3n.
 function anchor(n,id){if(n&&!n.id)n.id=id;return n;}
@@ -162087,7 +162115,7 @@ function sheetBoard(s,reload){const r=s.recommendations;const b=h('div',{class:'
 if(r.next&&s.editor==='dueno')top.push(btn('Agendar '+r.next.serviceName.toLowerCase(),'primary full',()=>{booking.service=r.next.serviceName;renderPanel();(el('talleres')||el('book')).scrollIntoView({behavior:'smooth',block:'start'});status('Elige el taller para agendar '+r.next.serviceName.toLowerCase()+'.');}));
  const next=planBlock(s,r,reload);const order={urgente:0,pronto:1,sin_dato:2,al_dia:3};let selected=sheetSelected[s.id]||[...s.systems].sort((x,y)=>order[x.state]-order[y.state])[0]?.n||1;const det=h('div',{class:'fic-det sec-fic'});const pts=[],rowsBtn=[];
  const show=()=>{sheetSelected[s.id]=selected;pts.forEach(x=>x.el.classList.toggle('sel',x.n===selected));rowsBtn.forEach(x=>x.el.classList.toggle('sel',x.n===selected));const sys=s.systems.find(x=>x.n===selected);det.replaceChildren(h('h3',{text:(sys.code||sys.n)+' \xB7 '+sys.name+' \xB7 '+sysState(sys)}));for(const f of sys.findings||[])det.append(h('p',{class:'note',text:f}));if(next.rowsFor){det.append(next.rowsFor(sys));}else if(sys.services.length){const ul=h('ul',{});for(const it of sys.services)ul.append(...svcRow(s,it,reload,true));det.append(ul);}else det.append(h('p',{class:'note',text:'El plan de este veh\xEDculo no tiene servicios en este sistema.'}));};
- const pick=n=>{selected=n;show();};const leg=h('ol',{class:'leyenda'});const NOW=s.systems;for(const sys of NOW){const row=h('button',{type:'button',title:sysState(sys),onclick:()=>pick(sys.n)},h('span',{class:'n',text:String(sys.n)}),testigoDe(sys.n),h('span',{class:'nm',text:(sys.code?sys.code+' \xB7 ':'')+sys.name}),h('b',{text:STATE_NAME[sys.state]}));rowsBtn.push({n:sys.n,el:row});leg.append(h('li',{class:SHEET_PT[sys.state]},row));}
+ const pick=n=>{selected=n;det.classList.add('abierto');show();};const leg=h('ol',{class:'leyenda'});const NOW=s.systems;for(const sys of NOW){const row=h('button',{type:'button',title:sysState(sys),onclick:()=>pick(sys.n)},h('span',{class:'n',text:String(sys.n)}),testigoDe(sys.n),h('span',{class:'nm',text:(sys.code?sys.code+' \xB7 ':'')+sys.name}),h('b',{text:STATE_NAME[sys.state]}));rowsBtn.push({n:sys.n,el:row});leg.append(h('li',{class:SHEET_PT[sys.state]},row));}
  const scan=h('section',{class:'escaner ficha-auto','aria-label':'Sistemas de '+s.label});if(s.image){const car=h('div',{class:'auto'},h('img',{src:s.image,alt:'',width:'1000',height:'500',decoding:'async'}));const mask=h('span',{class:'mascara'},h('span',{class:'haz'}));const url='url("'+s.image+'")';mask.style.setProperty('mask-image',url);mask.style.setProperty('-webkit-mask-image',url);car.append(mask);NOW.forEach((sys,i)=>{const at=s.points[i];if(!at)return;const pt=h('button',{type:'button',class:'pt '+SHEET_PT[sys.state],'aria-label':sys.n+' '+sys.name+': '+STATE_NAME[sys.state],onclick:()=>pick(sys.n)},testigoDe(sys.n),String(sys.n));pt.style.setProperty('left',at[0]+'%');pt.style.setProperty('top',at[1]+'%');pt.style.setProperty('--d',(6.4*at[0]/145).toFixed(2)+'s');pts.push({n:sys.n,el:pt});car.append(pt);});scan.append(car);if('IntersectionObserver' in window)new IntersectionObserver(e=>scan.classList.toggle('corre',e[0].isIntersecting&&!document.hidden)).observe(scan);}
  scan.append(h('h3',{text:'Informe por sistemas'}),leg);next.redraw=show;
  // Un solo bloque (26/11/2026): niveles y marcado arriba, el sistema elegido con todo su plan y sus componentes, y el pie.
@@ -162174,7 +162202,7 @@ function typeHistory(s,allEntries){const recs=s.records||[];const det=h('details
 // Elementos del plan por tipo: lo programado es preventivo; lo que marc\xF3 la inspecci\xF3n es por condici\xF3n. Costo referencial del cat\xE1logo.
 function planTypeLine(allEntries){const rows=allEntries.map(e=>({type:mtTypeOf(e),costUsd:e.calc?e.calc.costRefUsd:0}));const sm=mtSummaryJs(rows).filter(g=>g.type!=='correctivo'&&g.count);if(!sm.length)return h('span',{});
  return h('p',{class:'note',text:'Elementos del plan por tipo \u2014 '+sm.map(g=>MT_LABEL[g.type]+': '+g.count+(g.pricedCount?' \xB7 costo referencial '+usd(g.totalUsd):'')).join(' | ')+'. '+PLAN_COST_NOTICE});}
-function planBlock(s,r,reload){const p=s.structuredPlan;const sec=h('div',{class:'plan-ctl'},h('h3',{text:'Plan de mantenimiento'}));const foot=h('div',{class:'plan-foot'});sec.footer=foot;
+function planBlock(s,r,reload){const p=s.structuredPlan;const plegar=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();const t=e.currentTarget;const on=t.parentElement.classList.toggle('abierto');t.setAttribute('aria-expanded',String(on));};const sec=h('div',{class:'plan-ctl'},h('h3',{text:'Plan de mantenimiento',class:'plegable',tabindex:0,role:'button','aria-expanded':'false',onclick:plegar,onkeydown:plegar}));const foot=h('div',{class:'plan-foot'});sec.footer=foot;
  if(!p||!r.items.length){sec.append(h('p',{class:'note',text:r.headline||'Todav\xEDa no hay plan para este veh\xEDculo.'}));return sec;}
  const tabsBox=h('div',{class:'niveles'});sec.append(tabsBox);
  const owner=s.editor==='dueno';const pick=pickSet(s.id);const allEntries=p.systems.flatMap(g=>g.entries);const known=new Set(allEntries.map(e=>e.serviceId));for(const id of [...pick])if(!known.has(id))pick.delete(id);foot.append(typeHistory(s,allEntries),planTypeLine(allEntries));
@@ -162810,7 +162838,7 @@ function expertCard(p){
 function accountCard(){const sec=card('Mis datos',null,h('p',{class:'note',text:'Cargando tus datos\u2026'}));
  const send=(target,field,value,vehicleId)=>api('/pilot/account/edit',{method:'POST',body:JSON.stringify(Object.assign({target,field,value},vehicleId?{vehicleId}:{}))});
  api('/pilot/account').then(a=>{const kids=[];const p=a.profile;
-  if((!p.passwordSet||!p.email)&&!document.getElementById('crear-acceso')){const acc=card('Crea tu usuario y contrase\xF1a',null,h('p',{class:'note',text:'As\xED entras de las dos formas: con WhatsApp o con tu correo (o celular) y contrase\xF1a.'}));acc.id='crear-acceso';if(!p.email)acc.append(editRow('Usuario (tu correo)',p.email,v=>send('perfil','correo',v),{type:'email'}));if(!p.passwordSet)acc.append(passwordBtn());const top=el('panel');const ins=document.getElementById('instalar-app');if(ins)ins.after(acc);else top.prepend(acc);}
+  if((!p.passwordSet||!p.email)&&!document.getElementById('crear-acceso')){const acc=card('Crea tu usuario y contrase\xF1a',null,h('p',{class:'note',text:'As\xED entras de las dos formas: con WhatsApp o con tu correo (o celular) y contrase\xF1a.'}));acc.id='crear-acceso';if(!p.email)acc.append(editRow('Usuario (tu correo)',p.email,v=>send('perfil','correo',v),{type:'email'}));if(!p.passwordSet)acc.append(passwordBtn());const top=el('panel');const ins=document.getElementById('instalar-app');if(ins)ins.after(acc);else top.append(acc);}
   const pSum=()=>[p.name,p.zone,p.city].filter(Boolean).join(' \xB7 ');const pf=fold('Mi perfil',pSum(),h('div',{class:'list'}));const ps=(field,key,fallback)=>v=>send('perfil',field,v||fallback).then(r=>{p[key]=r&&r.value!==undefined?r.value:v;foldSummary(pf,pSum());return r;});
   pf.lastChild.append(editRow('Nombre',p.name,ps('nombre','name')),editRow('Ciudad',p.city,ps('ciudad','city')),editRow('Barrio o sector',p.zone,ps('sector','zone')),editRow('Correo',p.email,ps('correo','email','ninguno'),{type:'email'}));kids.push(pf);
   for(const v of a.vehicles||[]){kids.push(fold(v.make+' '+v.model+' '+v.year,[v.plate||'Sin placa',{urbano:'Urbano',carretera:'Carretera',severo:'Severo'}[v.usageProfile]||v.usageProfile].filter(Boolean).join(' \xB7 '),h('div',{class:'list'},editRow('Marca',v.make,x=>send('vehiculo','marca',x,v.id),{reload:true,list:'amp-marcas',max:'60'}),editRow('Modelo',v.model,x=>send('vehiculo','modelo',x,v.id),{reload:true,list:'amp-modelos',max:'80',make:v.make}),editRow('A\xF1o',v.year,x=>send('vehiculo','a\xF1o',x,v.id),{type:'number',reload:true}),editRow('Placa',v.plate,x=>send('vehiculo','placa',x,v.id),{reload:true}),editRow('Uso',v.usageProfile,x=>send('vehiculo','uso',x,v.id),{reload:true,choices:[['urbano','Urbano'],['carretera','Carretera'],['severo','Severo']],labels:{urbano:'Urbano',carretera:'Carretera',severo:'Severo'}}),editRow('Transmisi\xF3n',v.transmission,x=>send('vehiculo','transmision',x,v.id),{reload:true,choices:[['manual','Manual'],['automatica','Autom\xE1tica']],labels:{manual:'Manual',automatica:'Autom\xE1tica'}}))));}
