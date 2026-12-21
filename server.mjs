@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='69952b1e58864acb424184554076e42611c7ac22'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='2477d2d2c401c721927063f760ca787334cf38b5'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -124644,7 +124644,7 @@ function aceiteDatos() {
   const conNormas = (g) => ({ ...g, normas: normasDe(g.norma) });
   const guia = { hev: conNormas(guiaGeneral("hev", 2020)), d15: conNormas(guiaGeneral("diesel", 2015)), d0: conNormas(guiaGeneral("diesel", 2e3)), g15: conNormas(guiaGeneral("gasolina", 2015)), g05: conNormas(guiaGeneral("gasolina", 2005)), g0: conNormas(guiaGeneral("gasolina", 2e3)) };
   const iv = vehicle_specs_default.filter((i) => i.model === "*" && i.intervals?.aceite_motor?.km).map((i) => ({ make: i.make, fuel: i.fuel, yearFrom: i.yearFrom, yearTo: i.yearTo, km: i.intervals.aceite_motor.km, severo: i.intervals.aceite_motor.severeKm ?? null }));
-  return { marcas: opcionesCalculadora(), fichas: oil_specs_default.entries.map((f) => ({ ...f, normas: normasDe(f.spec) })), intervalos: iv, guia };
+  return { marcas: opcionesCalculadora(), fichas: oil_specs_default.entries.map(({ source: _s, sourceUrl: _u, ...f }) => ({ ...f, normas: normasDe(f.spec) })), intervalos: iv, guia };
 }
 function aceiteHtml(nonce2) {
   return `<section class="aceite" aria-labelledby="aceite-t">
@@ -124655,7 +124655,7 @@ function aceiteHtml(nonce2) {
         <h2 id="aceite-t">El aceite correcto para tu auto</h2>
       </div>
     </div>
-    <p class="note">Elige marca, modelo, combustible y a\xF1o: te damos la viscosidad, las normas API, ILSAC o ACEA y la cantidad, seg\xFAn el manual del fabricante. Sin registrarte.</p>
+    <p class="note">Elige marca, modelo, combustible y a\xF1o: te damos la viscosidad, las normas API, ILSAC o ACEA y la cantidad de referencia. Gratis y sin registrarte.</p>
     <div class="campos">
       <label>Marca<select id="ac-marca"><option value="">Elige\u2026</option></select></label>
       <label>Modelo<select id="ac-modelo" disabled><option value="">\u2014</option></select></label>
@@ -124682,6 +124682,7 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{positio
 .aceite .ac-gota{flex:none;width:44px;height:44px;padding:8px;border-radius:12px;color:#1a1408;background:var(--c-accent)}
 .aceite .ac-chip{display:inline-block;font:700 11px/1 var(--c-font);letter-spacing:.04em;text-transform:uppercase;color:var(--c-accent);margin-bottom:4px}
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:21px!important;line-height:1.2!important}
+@media (min-width:900px){#ac-res{grid-template-columns:auto minmax(0,1fr);column-gap:24px;align-items:start}#ac-res>.visc{grid-column:1}#ac-res>:not(.visc){grid-column:2}#ac-res>.visc+.normas{grid-row:1}}
 @media (min-width:700px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite{padding:20px}html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font-size:24px!important}}
 .aceite .campos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .aceite label{display:grid;gap:3px;font-size:13px}
@@ -124709,17 +124710,16 @@ function guia(c,a){if(c==='hev')return D.guia.hev;if(c==='diesel')return a>=2015
 window.amtBuscarAceite=function(m,mo,c,a){var iv=null;D.intervalos.forEach(function(i){if(!iv&&igual(i.make,m)&&(!i.fuel||i.fuel===c)&&a>=i.yearFrom&&a<=i.yearTo)iv=i;});
 var f=null;D.fichas.forEach(function(x){if(!f&&igual(x.make,m)&&igual(x.model,mo)&&x.fuel===c&&a>=x.yearFrom&&a<=x.yearTo)f=x;});
 var g=guia(c,a);var r={cambioKm:iv?iv.km:null,cambioSeveroKm:iv?iv.severo:null};
-if(f){r.origen='ficha';r.verificacion=f.verification;r.motor=f.engine;r.viscosidad=f.viscosity.length?f.viscosity:[];r.norma=f.spec;r.normas=f.normas;r.tipo=f.viscosity.length?'':'Viscosidad: ver la tabla del manual (gu\xEDa general: '+g.viscosidad.join(' o ')+')';r.capacidadL=f.capacityL;r.fuente=f.source;r.url=f.sourceUrl;}
-else{r.origen='guia';r.verificacion='guia';r.motor=null;r.viscosidad=g.viscosidad;r.norma=g.norma;r.normas=g.normas;r.tipo=g.tipo;r.capacidadL=null;r.fuente='Gu\xEDa general de AutoMantPro por combustible y a\xF1o (todav\xEDa no tenemos la ficha del manual de este modelo).';r.url=null;}
+if(f){r.origen='ficha';r.verificacion=f.verification;r.motor=f.engine;r.viscosidad=f.viscosity.length?f.viscosity:[];r.norma=f.spec;r.normas=f.normas;r.tipo='';r.capacidadL=f.capacityL;}
+else{r.origen='guia';r.verificacion='guia';r.motor=null;r.viscosidad=g.viscosidad;r.norma=g.norma;r.normas=g.normas;r.tipo=g.tipo;r.capacidadL=null;}
 return r;};
 function txt(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e;}
 function mostrar(){var a=Number(an.value);if(!mk.value||!md.value||!cb.value||!a){res.hidden=true;return;}var r=window.amtBuscarAceite(mk.value,md.value,cb.value,a);res.textContent='';
-res.appendChild(txt('span','sello '+(r.verificacion==='guia'?'guia':'oficial'),r.verificacion==='guia'?'Gu\xEDa general':r.verificacion==='oficial'?'Manual del fabricante':'Referencia'));
-res.appendChild(txt('div','visc',r.viscosidad.length?r.viscosidad.join(' o '):'Ver manual'));if(r.normas&&r.normas.length){var nb=document.createElement('div');nb.className='normas';nb.appendChild(txt('span','et','Especificaciones'));r.normas.forEach(function(n){nb.appendChild(txt('span','norma',n));});res.appendChild(nb);}
+res.appendChild(txt('div','visc',r.viscosidad.length?r.viscosidad.join(' o '):'Seg\xFAn el clima de uso'));if(r.normas&&r.normas.length){var nb=document.createElement('div');nb.className='normas';nb.appendChild(txt('span','et','Especificaciones'));r.normas.forEach(function(n){nb.appendChild(txt('span','norma',n));});res.appendChild(nb);}
 var fila=document.createElement('div');fila.className='fila';
-[['Seg\xFAn el manual',r.norma],['Tipo',r.tipo],['Motor',r.motor],['Cantidad con filtro',r.capacidadL?r.capacidadL+' L':null],['Cambio',r.cambioKm?'cada '+r.cambioKm.toLocaleString('es-EC')+' km'+(r.cambioSeveroKm?' ('+r.cambioSeveroKm.toLocaleString('es-EC')+' km en uso severo)':''):null]].forEach(function(p){if(!p[1])return;var s=document.createElement('span');s.appendChild(txt('b','',p[0]+': '));s.appendChild(document.createTextNode(p[1]));fila.appendChild(s);});
-res.appendChild(fila);var fu=txt('p','fuente','Fuente: '+r.fuente+' ');if(r.url){var l=document.createElement('a');l.href=r.url;l.rel='noopener';l.target='_blank';l.textContent='ver manual';fu.appendChild(l);}res.appendChild(fu);
-res.appendChild(txt('p','fuente','Referencial: confirma la viscosidad y la cantidad en el manual de tu veh\xEDculo o con tu taller antes de comprar.'));res.hidden=false;}
+[['Detalle',r.norma],['Tipo',r.tipo],['Motor',r.motor],['Cantidad con filtro',r.capacidadL?r.capacidadL+' L':null],['Cambio',r.cambioKm?'cada '+r.cambioKm.toLocaleString('es-EC')+' km'+(r.cambioSeveroKm?' ('+r.cambioSeveroKm.toLocaleString('es-EC')+' km en uso severo)':''):null]].forEach(function(p){if(!p[1])return;var s=document.createElement('span');s.appendChild(txt('b','',p[0]+': '));s.appendChild(document.createTextNode(p[1]));fila.appendChild(s);});
+res.appendChild(fila);
+res.appendChild(txt('p','fuente','Informaci\xF3n referencial: confirma la viscosidad y la cantidad con tu taller o en el manual de tu veh\xEDculo antes de comprar.'));res.hidden=false;}
 op(mk,Object.keys(D.marcas).sort().map(function(m){return[m,m];}),'Elige\u2026');
 mk.addEventListener('change',function(){var ms=D.marcas[mk.value]||{};op(md,Object.keys(ms).sort().map(function(m){return[m,m];}),mk.value?'Elige\u2026':'\u2014');op(cb,[],'\u2014');op(an,[],'\u2014');mostrar();});
 md.addEventListener('change',function(){var x=(D.marcas[mk.value]||{})[md.value];op(cb,x?x.combustibles.map(function(c){return[c,NOMBRE[c]||c];}):[],'Elige\u2026');if(x&&x.combustibles.length===1){cb.value=x.combustibles[0];}var anios=[];if(x)for(var y=x.hasta;y>=x.desde;y--)anios.push([String(y),String(y)]);op(an,anios,'Elige\u2026');mostrar();});
@@ -126062,7 +126062,7 @@ header.cabecera h1 em{background:none!important;padding:0!important;font-style:n
  main{max-width:1240px}
  header.cabecera{grid-template-columns:auto minmax(0,1fr) auto;margin:0 0 8px}
  header.cabecera .acciones{grid-column:3}
- .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto auto;gap:0 20px;align-items:start}
+ .home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto auto 1fr auto auto auto;gap:0 20px;align-items:start}
  .col-a{display:contents}
  .hero{grid-column:1;grid-row:1/span 3;align-self:stretch;margin:0;padding:14px 16px}
  .hero .board{margin-top:10px}
@@ -126073,8 +126073,10 @@ header.cabecera h1 em{background:none!important;padding:0!important;font-style:n
  .home:has(.informe-mas[open]) .escaner{display:flex!important;flex-direction:column;align-self:stretch;justify-content:flex-start;gap:10px}
  .home:has(.informe-mas[open]) .escaner .auto{max-width:100%!important;width:100%;margin:0 auto}
  .home:has(.informe-mas[open]) .escaner .auto img{width:100%;height:auto;max-height:min(52vh,420px);object-fit:contain}
- .col-a>p.section:last-of-type{grid-column:1/-1;grid-row:4;margin:8px 0 4px}
- .beneficios{grid-column:1/-1;grid-row:5;margin:0}
+ /* Calculadora de aceite a todo el ancho, despu\xE9s de la inspecci\xF3n (pedido 21/12/2026). */
+ .col-a>.aceite{grid-column:1/-1;grid-row:4;margin:14px 0 6px}
+ .col-a>p.section:last-of-type{grid-column:1/-1;grid-row:5;margin:8px 0 4px}
+ .beneficios{grid-column:1/-1;grid-row:6;margin:0}
  .pie{margin-top:4px;padding-top:4px}
  .red{flex-wrap:nowrap;gap:4px}
  .red li{font-size:13px;padding:6px 9px 6px 7px;gap:5px}
