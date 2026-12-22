@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='1224ab4dd8ecbbfe4ddc91bcee7a3e516a9fb03f'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='7c140d17bc12885616ee04206a996248b963c9b3'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -178396,13 +178396,13 @@ ${PESO_HOME} .home .note,${PESO_HOME} .home .cta-nota,${PESO_HOME} .home .access
  ${PESO_HOME} .col-a>p.section:last-of-type{grid-row:6}
  ${PESO_HOME} .beneficios{grid-row:7}
 }
-/* Tel\xE9fono: bot\xF3n \u2192 perfiles \u2192 informe \u2192 calculadora \u2192 inspecci\xF3n \u2192 c\xF3mo funciona \u2192 beneficios (pedido del titular, 22/12/2026). Menos efectos (E6). */
+/* Tel\xE9fono: bot\xF3n \u2192 perfiles \u2192 informe e inspecci\xF3n juntos (son el mismo estado del veh\xEDculo) \u2192 calculadora \u2192 c\xF3mo funciona \u2192 beneficios (pedido del titular, 23/12/2026). Menos efectos (E6). */
 @media (max-width:650px){
  ${PESO_HOME} .hero>.red{order:2}
  ${PESO_HOME} .hero>.board{order:3}
- ${PESO_HOME} .col-a>.aceite{order:4}
- ${PESO_HOME} .col-a>p.section:first-of-type{order:5}
- ${PESO_HOME} .escaner{order:6}
+ ${PESO_HOME} .col-a>p.section:first-of-type{order:4}
+ ${PESO_HOME} .escaner{order:5}
+ ${PESO_HOME} .col-a>.aceite{order:6}
  ${PESO_HOME} .col-a>.como{order:7}
  ${PESO_HOME} .col-a>p.section:last-of-type{order:8}
  ${PESO_HOME} .beneficios{order:9}
