@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='00bc8cdf75dd21ca223d3ee25e7001f0dc4793e6'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6260628e218db3d9f3d8069a4ce02446f123bb0f'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -122801,13 +122801,21 @@ ${PESO2} body .home .hero::after{content:"";position:absolute;inset:0;z-index:-1
 .home .lead .amp-linea>span{display:block;transform:translateY(105%);animation:amp-sube .7s cubic-bezier(.2,.7,.2,1) forwards!important}
 @keyframes amp-sube{to{transform:none}}
 
-/* 7. Medidor de barras finas: el arco y su pista se ven a trav\xE9s de la m\xE1scara de barras; el punto de luz marca el valor. */
-.board .estado>svg circle[stroke-dasharray]{mask:url(#amp-barras);-webkit-mask:url(#amp-barras);stroke-width:13;stroke-linecap:butt}
+/* 7. Medidor de barras finas (corregido 21/12/2026: con m\xE1scara las barras sal\xEDan cortadas en los extremos y huecas).
+   Cada barra se dibuja entera: encendida hasta el valor, apagada despu\xE9s. El arco y las marcas anteriores quedan en el
+   marcado (lo exigen sus pruebas y sirven si este estilo no carga), pero no se muestran. */
+${PESO2} body .board .estado>svg circle[stroke-dasharray],${PESO2} body .board .estado>svg .marcas{display:none!important}
+.board .estado>svg .barras path{stroke-width:2;stroke-linecap:round}
+.board .estado>svg .barras .on{stroke:var(--c-bad)}
+.board .estado>svg .barras .off{stroke:var(--c-ink);stroke-opacity:.16}
 .board .estado>svg .punto-luz{fill:var(--c-accent);filter:drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 6px color-mix(in srgb,var(--c-accent) 60%,transparent))}
 
 @media (prefers-reduced-motion:no-preference){
  ${PESO2} body .home .cta-principal::before{animation:amp-borde 6s 1.2s linear infinite!important}
  ${PESO2} body .board .estado>svg .punto-luz{animation:amp-pulso 2.6s 2.4s ease-in-out infinite!important}
+ ${PESO2} body .board .estado>svg .barras .on{opacity:0;animation:amp-barra .25s ease-out forwards!important}
+ ${Array.from({ length: 46 }, (_, i) => `${PESO2} body .board .estado>svg .barras path:nth-child(${i + 1}){animation-delay:${(0.5 + i * 0.028).toFixed(3)}s!important}`).join("")}
+ @keyframes amp-barra{to{opacity:1}}
  @keyframes amp-pulso{0%,100%{opacity:1}50%{opacity:.55}}
 }
 @media (prefers-reduced-motion:reduce){.home .lead .amp-linea>span{transform:none;animation:none!important}}
@@ -122818,12 +122826,14 @@ ${PESO2} body .home .hero::after{content:"";position:absolute;inset:0;z-index:-1
         return `${(52 + r * Math.cos(a)).toFixed(2)} ${(52 + r * Math.sin(a)).toFixed(2)}`;
       };
       const n3 = 46;
+      const encendidas = Math.round(value2 / 100 * (n3 - 1)) + 1;
       const barras = Array.from({ length: n3 }, (_, i) => {
         const g = 135 + 270 * i / (n3 - 1);
-        return `<path d="M${punto(g, 38)}L${punto(g, 50.5)}"/>`;
+        const on = i < encendidas;
+        return `<path class="${on ? "on" : "off"}" d="M${punto(g, 38.5)}L${punto(g, 49.5)}"/>`;
       }).join("");
       const [cx, cy] = punto(135 + 2.7 * value2, 44).split(" ");
-      return `<defs><mask id="amp-barras" maskUnits="userSpaceOnUse" x="0" y="0" width="104" height="104"><g stroke="#fff" stroke-width="1.6" stroke-linecap="round">${barras}</g></mask></defs><circle class="punto-luz" cx="${cx}" cy="${cy}" r="2.4"/>`;
+      return `<g class="barras" fill="none">${barras}</g><circle class="punto-luz" cx="${cx}" cy="${cy}" r="2.4"/>`;
     };
     EFECTOS_SCRIPT = `
 (function(){var p=document.querySelector('.home .promesa-bloque .lead');if(!p||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
