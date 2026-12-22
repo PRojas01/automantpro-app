@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='705021c1c132461a592dea9d45e7d7a02bf4b8af'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='00bc8cdf75dd21ca223d3ee25e7001f0dc4793e6'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -122751,6 +122751,89 @@ ${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
   }
 });
 
+// packages/api/dist/interfaces/entry/efectos.js
+var PESO2, OSCURO, enOscuro, TARJETAS4, lista, EFECTOS_SITIO, EFECTOS_STYLES, barrasGauge, EFECTOS_SCRIPT;
+var init_efectos = __esm({
+  "packages/api/dist/interfaces/entry/efectos.js"() {
+    "use strict";
+    PESO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
+    OSCURO = [`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`, `${PESO2}:root:not([data-tema="claro"]):not([data-paleta])`];
+    enOscuro = (reglas) => `${reglas(OSCURO[0])}
+@media (prefers-color-scheme:dark){${reglas(OSCURO[1])}}`;
+    TARJETAS4 = ".home .board,.home .escaner,.home .gestionar,.home .beneficios>li";
+    lista = (p, sel2) => sel2.split(",").map((s) => `${p} ${s.trim()}`).join(",");
+    EFECTOS_SITIO = `
+/* 2. T\xEDtulo met\xE1lico: toda la frase con el mismo degradado, sin resaltar una palabra. */
+${PESO2} body .cabecera h1,${PESO2} body .cabecera-sitio .titulo-sitio{background:linear-gradient(90deg,#55575d,#1d1e22 50%,#55575d);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+${PESO2} body .cabecera h1 em,${PESO2} body .cabecera-sitio .titulo-sitio em{background:none!important;color:inherit!important;-webkit-text-fill-color:transparent;text-shadow:none!important}
+${enOscuro((p) => `${lista(p, "body .cabecera h1,body .cabecera-sitio .titulo-sitio")}{background-image:linear-gradient(90deg,#9a9ca3,#ffffff 50%,#9a9ca3)!important}`)}
+
+/* 6. Men\xFA del sitio en c\xE1psula flotante (escritorio). */
+@media (min-width:1024px){
+ ${PESO2} body .menu-sitio{position:sticky;top:8px;z-index:30;border-radius:999px!important;padding:5px 8px!important;border:1px solid color-mix(in srgb,var(--c-ink) 12%,transparent)!important;background:color-mix(in srgb,var(--c-surface) 78%,transparent)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 10px 28px -18px rgba(0,0,0,.6)}
+ ${PESO2} body .menu-sitio a{border-radius:999px!important}
+}
+@media (min-width:1024px){${enOscuro((p) => `${p} body .menu-sitio{border-radius:999px!important;background:rgba(18,19,22,.72)!important;border-color:rgba(255,255,255,.09)!important}`)}}
+
+`;
+    EFECTOS_STYLES = `
+@property --amp-ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+/* 1. Luz que recorre el borde del bot\xF3n principal (reemplaza el brillo que lo cruzaba: un solo movimiento). */
+${PESO2} body .home .cta-principal{position:relative;isolation:isolate;overflow:visible!important;animation:none!important}
+${PESO2} body .home .cta-principal::before{content:"";position:absolute;inset:-3px;border-radius:11px;padding:2px;pointer-events:none;
+ background:conic-gradient(from var(--amp-ang),transparent 0 58%,color-mix(in srgb,var(--c-accent) 70%,transparent) 72%,#fff6dc 84%,#fff 87%,color-mix(in srgb,var(--c-accent) 80%,#fff) 92%,transparent 100%);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--c-accent) 70%,transparent));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@keyframes amp-borde{to{--amp-ang:360deg}}
+
+/* 3. Tarjetas con luz cenital: borde tenue y un resplandor \xE1mbar que entra desde arriba. */
+${lista(PESO2 + " body", TARJETAS4)}{background-image:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c-accent) 9%,transparent),transparent 72%)!important}
+${enOscuro((p) => `${lista(p + " body", TARJETAS4)}{background:radial-gradient(70% 60% at 50% 0%,color-mix(in srgb,var(--c-accent) 13%,transparent),transparent 72%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022) 45%,rgba(255,255,255,.012))!important;border-color:rgba(255,255,255,.1)!important}`)}
+
+/* 4. Fondo de puntos finos con un resplandor c\xE1lido en la esquina del hero. */
+${PESO2} body .home .hero{position:relative;isolation:isolate}
+${PESO2} body .home .hero::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(45% 55% at 100% 0%,color-mix(in srgb,var(--c-accent) 16%,transparent),transparent 70%),radial-gradient(color-mix(in srgb,var(--c-ink) 14%,transparent) 1px,transparent 1.3px) 0 0/14px 14px;
+ -webkit-mask:radial-gradient(80% 90% at 100% 0%,#000 25%,transparent 75%);mask:radial-gradient(80% 90% at 100% 0%,#000 25%,transparent 75%)}
+
+/* 5. Subt\xEDtulo por l\xEDneas: el script envuelve cada l\xEDnea; aqu\xED va su entrada. */
+.home .lead .amp-linea{display:block;overflow:hidden}
+.home .lead .amp-linea>span{display:block;transform:translateY(105%);animation:amp-sube .7s cubic-bezier(.2,.7,.2,1) forwards!important}
+@keyframes amp-sube{to{transform:none}}
+
+/* 7. Medidor de barras finas: el arco y su pista se ven a trav\xE9s de la m\xE1scara de barras; el punto de luz marca el valor. */
+.board .estado>svg circle[stroke-dasharray]{mask:url(#amp-barras);-webkit-mask:url(#amp-barras);stroke-width:13;stroke-linecap:butt}
+.board .estado>svg .punto-luz{fill:var(--c-accent);filter:drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 6px color-mix(in srgb,var(--c-accent) 60%,transparent))}
+
+@media (prefers-reduced-motion:no-preference){
+ ${PESO2} body .home .cta-principal::before{animation:amp-borde 6s 1.2s linear infinite!important}
+ ${PESO2} body .board .estado>svg .punto-luz{animation:amp-pulso 2.6s 2.4s ease-in-out infinite!important}
+ @keyframes amp-pulso{0%,100%{opacity:1}50%{opacity:.55}}
+}
+@media (prefers-reduced-motion:reduce){.home .lead .amp-linea>span{transform:none;animation:none!important}}
+`;
+    barrasGauge = (value2) => {
+      const punto = (grados, r) => {
+        const a = grados * Math.PI / 180;
+        return `${(52 + r * Math.cos(a)).toFixed(2)} ${(52 + r * Math.sin(a)).toFixed(2)}`;
+      };
+      const n3 = 46;
+      const barras = Array.from({ length: n3 }, (_, i) => {
+        const g = 135 + 270 * i / (n3 - 1);
+        return `<path d="M${punto(g, 38)}L${punto(g, 50.5)}"/>`;
+      }).join("");
+      const [cx, cy] = punto(135 + 2.7 * value2, 44).split(" ");
+      return `<defs><mask id="amp-barras" maskUnits="userSpaceOnUse" x="0" y="0" width="104" height="104"><g stroke="#fff" stroke-width="1.6" stroke-linecap="round">${barras}</g></mask></defs><circle class="punto-luz" cx="${cx}" cy="${cy}" r="2.4"/>`;
+    };
+    EFECTOS_SCRIPT = `
+(function(){var p=document.querySelector('.home .promesa-bloque .lead');if(!p||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+var texto=p.textContent;var palabras=texto.split(/\\s+/).filter(Boolean);p.textContent='';var spans=palabras.map(function(w){var s=document.createElement('span');s.textContent=w+' ';s.style.display='inline';p.appendChild(s);return s;});
+var lineas=[],top=null;spans.forEach(function(s){var t=s.offsetTop;if(t!==top){lineas.push([]);top=t;}lineas[lineas.length-1].push(s.textContent);});
+p.textContent='';lineas.forEach(function(l,i){var o=document.createElement('span');o.className='amp-linea';var d=document.createElement('span');d.textContent=l.join('');d.style.animationDelay=(0.1+i*0.12)+'s';o.appendChild(d);p.appendChild(o);});
+setTimeout(function(){p.textContent=texto;},900+lineas.length*120);})();`;
+  }
+});
+
 // packages/api/dist/interfaces/ui/sistema.js
 var SISTEMA;
 var init_sistema = __esm({
@@ -122762,6 +122845,7 @@ var init_sistema = __esm({
     init_negro_ambar();
     init_armonia();
     init_tablero_sitio();
+    init_efectos();
     SISTEMA = `
 /* Fondo (3/11/2026): la ilustraci\xF3n del auto, muy tenue arriba a la derecha y desvanecida hacia abajo.
    Encima va el color de fondo del tema al 92 %, as\xED funciona igual en claro y oscuro y el texto
@@ -122900,7 +122984,7 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body.pilot-menu .menu-sitio
 ${PALETAS_CSS}
 ${NEGRO_AMBAR_CSS}
 ${ARMONIA}
-${LOGO_VARIANTES_CSS}${TABLERO_SITIO}`;
+${LOGO_VARIANTES_CSS}${TABLERO_SITIO}${EFECTOS_SITIO}`;
   }
 });
 
@@ -122950,13 +123034,13 @@ ${TODO}:root:root body :where(.legal){font-size:12px!important;line-height:1.4!i
 });
 
 // packages/api/dist/interfaces/ui/vidrio.js
-var TODO2, A, TARJETAS4, VIDRIO_CSS;
+var TODO2, A, TARJETAS5, VIDRIO_CSS;
 var init_vidrio = __esm({
   "packages/api/dist/interfaces/ui/vidrio.js"() {
     "use strict";
     TODO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):root:root body";
     A = "var(--c-accent)";
-    TARJETAS4 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
+    TARJETAS5 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
     VIDRIO_CSS = `
 /* Brillo dorado del fondo: va en <html>, que no tiene imagen; body::before queda oculto por otra capa y la textura
    diagonal de <body> va encima (19/12/2026). El tema oscuro fija el fondo de <html> con 6 #no y un atributo: aqu\xED van 7. */
@@ -122964,7 +123048,7 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{backgroun
   background-image:radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
     radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
     radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)!important}
-${TODO2} ${TARJETAS4}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
+${TODO2} ${TARJETAS5}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
   background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-ink) 6%,transparent),color-mix(in srgb,var(--c-ink) 1%,transparent) 55%,transparent)!important;
   border-color:color-mix(in srgb,var(--c-ink) 9%,transparent)!important;
   box-shadow:inset 0 1px 0 color-mix(in srgb,${A} 22%,transparent),inset 0 0 0 1px color-mix(in srgb,#000 18%,transparent),0 18px 36px -20px color-mix(in srgb,#000 75%,transparent)!important}
@@ -122981,12 +123065,12 @@ ${TODO2} :is(button,a.btn,.btn).primary:not(.hidden){background-image:linear-gra
   box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 45%,transparent),0 8px 20px -10px color-mix(in srgb,${A} 75%,transparent)!important}
 ${TODO2} :is(button,a.btn,.btn).ghost:not(.hidden){background-color:color-mix(in srgb,var(--c-surface) 35%,transparent)!important;border-color:color-mix(in srgb,var(--c-ink) 16%,transparent)!important}
 ${TODO2} :is(button,a.btn,.btn).ghost:not(.hidden):hover{border-color:color-mix(in srgb,${A} 60%,transparent)!important}
-${TODO2} ${TARJETAS4} table th{background-color:color-mix(in srgb,${A} 7%,transparent)!important}
-${TODO2} ${TARJETAS4} table tr:hover td{background-color:color-mix(in srgb,var(--c-ink) 3%,transparent)}
+${TODO2} ${TARJETAS5} table th{background-color:color-mix(in srgb,${A} 7%,transparent)!important}
+${TODO2} ${TARJETAS5} table tr:hover td{background-color:color-mix(in srgb,var(--c-ink) 3%,transparent)}
 @media (prefers-reduced-transparency:reduce){
-${TODO2} :is(${TARJETAS4},.kpi){background-color:var(--c-surface)!important;background-image:none!important}
+${TODO2} :is(${TARJETAS5},.kpi){background-color:var(--c-surface)!important;background-image:none!important}
 }
-@media print{html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{background-image:none!important}${TODO2} :is(${TARJETAS4},.kpi){background-color:#fff!important;box-shadow:none!important}}
+@media print{html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{background-image:none!important}${TODO2} :is(${TARJETAS5},.kpi){background-color:#fff!important;box-shadow:none!important}}
 `;
   }
 });
@@ -125377,17 +125461,17 @@ var init_plan_ejemplo = __esm({
     ];
     CORTO = { "Motor": "Motor", "Frenos": "Frenos", "Suspensi\xF3n y direcci\xF3n": "Suspensi\xF3n", "Transmisi\xF3n": "Transmisi\xF3n", "Enfriamiento": "Enfriamiento", "El\xE9ctrico": "El\xE9ctrico", "Llantas": "Llantas", "Carrocer\xEDa y confort": "Carrocer\xEDa" };
     DIBUJO = { aveo: { id: "sedan", puntos: SYSTEM_POINTS.sedan }, dmax: { id: "pickup-doble", puntos: SYSTEM_POINTS["pickup-doble"] } };
-    insumos = (lista) => `<details class="mas"><summary>Insumos y repuestos (${lista.length})</summary><ul class="insumos">${lista.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
+    insumos = (lista2) => `<details class="mas"><summary>Insumos y repuestos (${lista2.length})</summary><ul class="insumos">${lista2.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
     fila = (i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><div class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion} <em class="tag">Por verificar</em><em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}, lo que ocurra primero \xB7 ${i.manual ? "Manual del propietario" : "Plan general"}</span>${i.insumos ? insumos(i.insumos) : ""}</div><span class="pill">Sin dato</span></li>`;
     delSistema = (v, s) => v.items.filter((i) => i.sistema === s);
     elementos = (n3) => `${n3} ${n3 === 1 ? "elemento" : "elementos"}`;
     sistema = (v, s, n3) => {
-      const lista = delSistema(v, s);
+      const lista2 = delSistema(v, s);
       const candados = PLAN_LEVELS.map((nivel) => {
-        const k = lista.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
+        const k = lista2.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
         return k ? `<span class="de-${nivel}"> \xB7 \u{1F512} ${k} con candado</span>` : "";
       }).join("");
-      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista.length)} en este sistema${candados}</p><ul class="tarjetas">${lista.map(fila).join("")}</ul></section>`;
+      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista2.length)} en este sistema${candados}</p><ul class="tarjetas">${lista2.map(fila).join("")}</ul></section>`;
     };
     ficha = (v) => {
       const d = DIBUJO[v.id];
@@ -125467,13 +125551,13 @@ ver(sigue);})();
 });
 
 // packages/api/dist/interfaces/entry/tablero.js
-var SOMBRA, TRAMA2, PESO2, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
+var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
   "packages/api/dist/interfaces/entry/tablero.js"() {
     "use strict";
     SOMBRA = "inset 0 1px 0 rgba(255,255,255,.09),inset 0 0 0 1px rgba(0,0,0,.25),0 14px 30px -16px rgba(0,0,0,.85)";
     TRAMA2 = "repeating-linear-gradient(45deg,rgba(255,255,255,.016) 0 1px,transparent 1px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.14) 0 1px,transparent 1px 4px)";
-    PESO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
+    PESO3 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f)";
     oscuro4 = (p) => {
       const s = (list9) => list9.split(",").map((x) => `${p} ${x.trim()}`).join(",");
       return `${p}{background:#121316!important;--c-muted:#b4b6bc}
@@ -125488,8 +125572,8 @@ ${s(".home .board>ul li")}{border-bottom:1px solid rgba(255,255,255,.05)}
 ${s(".ad-strip,.pie")}{background:rgba(255,255,255,.018)!important;border-color:rgba(255,255,255,.06)!important}`;
     };
     TABLERO_STYLES = `
-${oscuro4(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
-@media (prefers-color-scheme:dark){${oscuro4(`${PESO2}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${oscuro4(`${PESO3}:root:not([data-tema="claro"]):not([data-paleta])`)}}
 .board .estado>svg{width:108px;height:108px}
 .board .arco{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c-bad) 60%,transparent))}
 .board .marcas{stroke:var(--c-muted);opacity:.75;stroke-linecap:round}
@@ -125504,7 +125588,7 @@ ${oscuro4(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
  .home .escaner .leyenda li{padding:3px 0}
  .home .escaner .leyenda li{font-size:12.8px;gap:5px}
 }
-@media (max-width:480px){${PESO2} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO2} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
+@media (max-width:480px){${PESO3} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO3} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
 @keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
 @keyframes amp-tope{0%{stroke-dasharray:.01 277}45%{stroke-dasharray:199.3 277}100%{stroke-dasharray:153.7 277}}
 @keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
@@ -125542,8 +125626,8 @@ ${s("#panel .pcard,#chat>section,#servicios button")}{background:linear-gradient
 ${s("#panel .pcard :is(button.primary,.cta)")}{background-image:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(227,178,74,.7)!important}`;
     };
     PANEL_TABLERO_STYLES = `
-${panel(`${PESO2}:root[data-tema="oscuro"]:not([data-paleta])`)}
-@media (prefers-color-scheme:dark){${panel(`${PESO2}:root:not([data-tema="claro"]):not([data-paleta])`)}}
+${panel(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
+@media (prefers-color-scheme:dark){${panel(`${PESO3}:root:not([data-tema="claro"]):not([data-paleta])`)}}
 @media (prefers-reduced-motion:no-preference){#servicios.listo button,#panel .pcard{animation:amp-entra .4s ease-out both}@keyframes amp-entra{from{opacity:0;transform:translateY(8px)}}}
 `;
   }
@@ -125688,7 +125772,7 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -125732,7 +125816,7 @@ ${seoHead({
   ${copyrightLine()}
   </footer>
 </main>
-<script nonce="${nonce2}">${SCRIPT}${TABLERO_SCRIPT}${PLAN_EJEMPLO_SCRIPT}</script>
+<script nonce="${nonce2}">${SCRIPT}${TABLERO_SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}</script>
 ${input.intro ? `${introHtml}
 <script nonce="${nonce2}">${INTRO_SCRIPT}</script>` : ""}
 </body>
@@ -125759,6 +125843,7 @@ var init_page = __esm({
     init_intro_video();
     init_plan_ejemplo();
     init_tablero();
+    init_efectos();
     init_marketing();
     ENTRY_PROFILES = [
       {
@@ -126484,7 +126569,7 @@ main details.gestionar>.menu{margin-top:8px}
   <svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="Puntaje del plan: 78 de 100">
     <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-ink)" stroke-opacity=".16" stroke-width="8" stroke-dasharray="199.3 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
     <circle cx="52" cy="52" r="44" fill="none" class="arco" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="153.7 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    ${tableroGauge(78)}
+    ${barrasGauge(78)}${tableroGauge(78)}
     <text class="valor" x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">78</text>
     <text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">de 100</text>
     <text x="21" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">0</text><text x="83" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">100</text>
@@ -150626,12 +150711,12 @@ async function leerAccesos(conn) {
     whatsapp: vinculados.has(String(u.id))
   }));
 }
-function accesosView(lista, todas) {
-  const mostrar = todas ? lista : lista.filter((a) => !completo(a));
-  const cuenta = (f) => lista.filter(f).length;
+function accesosView(lista2, todas) {
+  const mostrar = todas ? lista2 : lista2.filter((a) => !completo(a));
+  const cuenta = (f) => lista2.filter(f).length;
   const tabla = mostrar.map((a) => `<tr><td><a href="/admin/users/${escapeHtml(a.id)}">${escapeHtml(a.nombre || "Sin nombre")}</a></td><td>${escapeHtml(a.rol)}</td><td class="mono">${escapeHtml(a.celular || "\u2014")}</td><td>${si(a.whatsapp)}</td><td>${si(a.correo)}</td><td>${si(a.clavePropia)}</td></tr>`).join("");
   return `<div class="stack"><h1>Accesos de las cuentas</h1>
-  <div class="card"><p>${lista.length} cuentas \xB7 sin correo: <strong>${cuenta((a) => !a.correo)}</strong> \xB7 sin contrase\xF1a propia: <strong>${cuenta((a) => !a.clavePropia)}</strong> \xB7 sin WhatsApp vinculado: <strong>${cuenta((a) => !a.whatsapp)}</strong></p>
+  <div class="card"><p>${lista2.length} cuentas \xB7 sin correo: <strong>${cuenta((a) => !a.correo)}</strong> \xB7 sin contrase\xF1a propia: <strong>${cuenta((a) => !a.clavePropia)}</strong> \xB7 sin WhatsApp vinculado: <strong>${cuenta((a) => !a.whatsapp)}</strong></p>
   <p class="muted">\xABContrase\xF1a propia\xBB es la que la persona cre\xF3 o cambi\xF3 desde su panel. Sin ella no puede entrar con correo y contrase\xF1a: entra por WhatsApp y pulsa \xABCrear o cambiar contrase\xF1a\xBB.</p>
   <p><a href="/admin/accesos">Incompletas</a> \xB7 <a href="/admin/accesos?f=todas">Todas</a></p>
   ${tabla ? `<table><thead><tr><th>Cuenta</th><th>Perfil</th><th>Celular</th><th>WhatsApp vinculado</th><th>Correo</th><th>Contrase\xF1a propia</th></tr></thead><tbody>${tabla}</tbody></table>` : "<p>No hay cuentas por mostrar.</p>"}</div></div>`;
@@ -166516,8 +166601,8 @@ var MAX = 20;
 var REINTENTO_MS = 3 * 6e4;
 var VENCE_MS = 10 * 6e4;
 function normalizarCola(v) {
-  const lista = Array.isArray(v?.pedidos) ? v.pedidos : [];
-  return { pedidos: lista.filter((p) => p && typeof p.id === "string" && typeof p.prompt === "string").slice(-MAX) };
+  const lista2 = Array.isArray(v?.pedidos) ? v.pedidos : [];
+  return { pedidos: lista2.filter((p) => p && typeof p.id === "string" && typeof p.prompt === "string").slice(-MAX) };
 }
 function vencer(cola, now) {
   for (const p of cola.pedidos)
@@ -166749,7 +166834,7 @@ var num4 = (v, d = 0) => {
   return Number.isFinite(n3) ? n3 : d;
 };
 var r22 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
-var suma = (lista) => (lista ?? []).reduce((s, x) => s + num4(typeof x === "object" ? x.monto : x), 0);
+var suma = (lista2) => (lista2 ?? []).reduce((s, x) => s + num4(typeof x === "object" ? x.monto : x), 0);
 function costoPorHora({ gastosFijos = 0, sueldos = 0, sueldoDueno = 0, tecnicos = 1, horasDia = 8, diasMes = 24, productividad = 0.75 } = {}) {
   const horasFacturables = Math.max(0, num4(tecnicos) * num4(horasDia) * num4(diasMes) * Math.min(1, Math.max(0, num4(productividad))));
   const costoMes = num4(gastosFijos) + num4(sueldos) + num4(sueldoDueno);
@@ -167057,17 +167142,17 @@ var mesesEntre = (desde, hasta) => {
   const a = /* @__PURE__ */ new Date(desde + "T12:00:00Z"), b = hasta;
   return Math.max(0, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth());
 };
-function nomina(lista, ingresos30) {
-  const filas2 = lista.map((n3) => {
+function nomina(lista2, ingresos30) {
+  const filas2 = lista2.map((n3) => {
     const cargas = n3.sueldo * n3.cargasPct / 100, comision = n3.comisionHora * n3.horasFacturadasMes;
     return { ...n3, cargas: r23(cargas), comision: r23(comision), costo: r23(n3.sueldo + cargas + comision) };
   });
   const total = r23(filas2.reduce((s, f) => s + f.costo, 0));
   return { filas: filas2, total, pctIngresos: ingresos30 > 0 ? r23(total / ingresos30 * 100) : null };
 }
-function obligacionesProximas(lista, hoy) {
+function obligacionesProximas(lista2, hoy) {
   const h = diaLocal(hoy);
-  const conEstado = lista.map((o) => {
+  const conEstado = lista2.map((o) => {
     const dias = o.vence ? Math.round(((/* @__PURE__ */ new Date(o.vence + "T12:00:00Z")).getTime() - (/* @__PURE__ */ new Date(h + "T12:00:00Z")).getTime()) / DIA) : null;
     return { ...o, dias, estado: o.hecha ? "hecha" : dias === null ? "sin_fecha" : dias < 0 ? "vencida" : dias <= 7 ? "esta_semana" : dias <= 30 ? "este_mes" : "mas_adelante" };
   }).sort((a, b) => (a.vence || "9999").localeCompare(b.vence || "9999"));
@@ -167555,10 +167640,10 @@ function normalizarSeguimiento(base = {}) {
     planes[code6] = { horas: r24(num6(x.horas, 0, 500)), costo: r24(num6(x.costo)), precio: r24(num6(x.precio)), plazo: new Date(x.plazo).toISOString(), creado: Number.isNaN(Date.parse(x.creado)) ? new Date(x.plazo).toISOString() : x.creado, lineas: normalizarLineas(x.lineas) };
   }
   const imprevistos = {};
-  for (const [code6, lista] of Object.entries(base?.imprevistos ?? {})) {
-    if (!OT.test(code6) || !Array.isArray(lista))
+  for (const [code6, lista2] of Object.entries(base?.imprevistos ?? {})) {
+    if (!OT.test(code6) || !Array.isArray(lista2))
       continue;
-    imprevistos[code6] = lista.slice(-30).map((i, k) => ({
+    imprevistos[code6] = lista2.slice(-30).map((i, k) => ({
       id: /^[a-z0-9-]{1,40}$/i.test(String(i?.id)) ? String(i.id) : "im" + k,
       clase: ["falla", "repuesto", "otro"].includes(i?.clase) ? i.clase : "otro",
       nota: texto3(i?.nota, 200),
@@ -167613,8 +167698,8 @@ var TIPOS_SOLICITUD = Object.freeze({
   horas: "Horas extra o cambio de turno",
   otro: "Otro pedido"
 });
-function normalizarSolicitudes(lista) {
-  return (Array.isArray(lista) ? lista : []).slice(-200).map((s, i) => ({
+function normalizarSolicitudes(lista2) {
+  return (Array.isArray(lista2) ? lista2 : []).slice(-200).map((s, i) => ({
     id: /^[a-z0-9-]{1,40}$/i.test(String(s?.id)) ? String(s.id) : "so" + i,
     tipo: Object.keys(TIPOS_SOLICITUD).includes(s?.tipo) ? s.tipo : "otro",
     detalle: texto4(s?.detalle, 200),
@@ -167627,18 +167712,18 @@ function normalizarSolicitudes(lista) {
     resuelta: s?.resuelta && !Number.isNaN(Date.parse(s.resuelta)) ? new Date(s.resuelta).toISOString() : null
   }));
 }
-function crearSolicitud(lista, entrada, now = /* @__PURE__ */ new Date()) {
+function crearSolicitud(lista2, entrada, now = /* @__PURE__ */ new Date()) {
   const nueva = { id: "so" + now.getTime().toString(36), tipo: entrada.tipo, detalle: entrada.detalle, code: entrada.code ?? null, monto: entrada.monto ?? 0, quien: entrada.quien ?? "", creada: now.toISOString(), estado: "abierta", respuesta: "", resuelta: null };
-  return normalizarSolicitudes([...lista, nueva]);
+  return normalizarSolicitudes([...lista2, nueva]);
 }
-function resolverSolicitud(lista, id6, decision, respuesta, now = /* @__PURE__ */ new Date()) {
-  const s = lista.find((x) => x.id === id6);
+function resolverSolicitud(lista2, id6, decision, respuesta, now = /* @__PURE__ */ new Date()) {
+  const s = lista2.find((x) => x.id === id6);
   if (!s || s.estado !== "abierta")
     return null;
-  return normalizarSolicitudes(lista.map((x) => x.id === id6 ? { ...x, estado: decision, respuesta, resuelta: now.toISOString() } : x));
+  return normalizarSolicitudes(lista2.map((x) => x.id === id6 ? { ...x, estado: decision, respuesta, resuelta: now.toISOString() } : x));
 }
-function calcularSolicitudes(lista, now = /* @__PURE__ */ new Date()) {
-  const con = lista.map((s) => ({ ...s, nombreTipo: TIPOS_SOLICITUD[s.tipo], horasEsperando: s.estado === "abierta" ? Math.max(0, Math.round((now.getTime() - new Date(s.creada).getTime()) / HORA2)) : null }));
+function calcularSolicitudes(lista2, now = /* @__PURE__ */ new Date()) {
+  const con = lista2.map((s) => ({ ...s, nombreTipo: TIPOS_SOLICITUD[s.tipo], horasEsperando: s.estado === "abierta" ? Math.max(0, Math.round((now.getTime() - new Date(s.creada).getTime()) / HORA2)) : null }));
   const abiertas = con.filter((s) => s.estado === "abierta").sort((a, b) => a.creada.localeCompare(b.creada));
   const cerradas = con.filter((s) => s.estado !== "abierta").sort((a, b) => String(b.resuelta).localeCompare(String(a.resuelta))).slice(0, 30);
   return { abiertas, cerradas, tipos: TIPOS_SOLICITUD, totalAbiertas: abiertas.length };
@@ -167765,15 +167850,15 @@ function estadoBahia(order) {
 function planoDeBahias(hoy, bahias = {}) {
   const cantidad = Math.min(30, Math.max(1, Number(bahias.cantidad) || 4));
   const orders = new Map((hoy?.orders ?? []).map((o) => [o.code, o]));
-  const lista = Array.from({ length: cantidad }, (_, i) => {
+  const lista2 = Array.from({ length: cantidad }, (_, i) => {
     const code6 = bahias.asignaciones?.[i] ?? null;
     const order = code6 ? orders.get(code6) ?? null : null;
     return { numero: i + 1, code: order ? code6 : null, vehiculo: order?.vehicle ?? null, tecnico: order?.technician ?? null, estado: estadoBahia(order), atrasada: order?.pace?.late === true };
   });
-  const ocupadas = new Set(lista.map((b) => b.code).filter(Boolean));
+  const ocupadas = new Set(lista2.map((b) => b.code).filter(Boolean));
   const sinBahia = (hoy?.orders ?? []).filter((o) => abierta(o) && !ocupadas.has(o.code)).map((o) => ({ code: o.code, vehiculo: o.vehicle, estado: o.statusText }));
-  const conteo = lista.reduce((c, b) => ({ ...c, [b.estado]: (c[b.estado] ?? 0) + 1 }), {});
-  return { cantidad, bahias: lista, sinBahia, conteo };
+  const conteo = lista2.reduce((c, b) => ({ ...c, [b.estado]: (c[b.estado] ?? 0) + 1 }), {});
+  return { cantidad, bahias: lista2, sinBahia, conteo };
 }
 function cargaPorTecnico(hoy, cronometros = {}, now = /* @__PURE__ */ new Date()) {
   const orders = (hoy?.orders ?? []).filter(abierta);
@@ -167845,9 +167930,9 @@ function aplicarAccionOperacion(doc, accion, now = /* @__PURE__ */ new Date()) {
   } else if (accion.tipo === "quitarPlan") {
     delete v.planes[accion.code];
   } else if (accion.tipo === "imprevisto") {
-    const lista = v.imprevistos[accion.code] ?? [];
-    lista.push({ id: "im" + now.getTime().toString(36), clase: accion.clase, nota: accion.nota ?? "", horas: Number(accion.horas) || 0, costo: Number(accion.costo) || 0, dias: Number(accion.dias) || 0, fecha: now.toISOString() });
-    v.imprevistos[accion.code] = lista;
+    const lista2 = v.imprevistos[accion.code] ?? [];
+    lista2.push({ id: "im" + now.getTime().toString(36), clase: accion.clase, nota: accion.nota ?? "", horas: Number(accion.horas) || 0, costo: Number(accion.costo) || 0, dias: Number(accion.dias) || 0, fecha: now.toISOString() });
+    v.imprevistos[accion.code] = lista2;
     Object.assign(v, normalizarSeguimiento(v));
   } else if (accion.tipo === "quitarImprevisto") {
     v.imprevistos[accion.code] = (v.imprevistos[accion.code] ?? []).filter((i) => i.id !== accion.id);
@@ -167914,8 +167999,8 @@ function saludDelNegocio({ finance = null, caja = null, hoy = null, cuentas = nu
   const tendencia = tendenciaVentas(caja, now);
   const ind = hoy?.indicators ?? null;
   const porCobrar = Number(cuentas?.resumen?.porCobrar ?? cuentas?.porCobrar?.total ?? 0) || 0;
-  const lista = [];
-  const add = (id6, area, nombre, valor, unidad, umbral, referencia, hacer, ir) => lista.push({ id: id6, area, nombre, valor, unidad, referencia, nivel: nivelDe(valor, umbral), hacer, ir });
+  const lista2 = [];
+  const add = (id6, area, nombre, valor, unidad, umbral, referencia, hacer, ir) => lista2.push({ id: id6, area, nombre, valor, unidad, referencia, nivel: nivelDe(valor, umbral), hacer, ir });
   add("margen-seguridad", "Caja y finanzas", "Margen de seguridad sobre el equilibrio", E2 ? r1(E2.margenSeguridadPct) : null, "%", { bien: 15, critico: 0, mayorEsMejor: true }, "\u2265 15 % (cr\xEDtico < 0)", "Por debajo del equilibrio pierdes dinero cada mes: sube el ticket o los autos por d\xEDa, o baja costos fijos.", "ev-8");
   add("personal", "Costos y operaci\xF3n", "Personal sobre ventas", pct2(personal2), "%", { bien: 35, critico: 45, mayorEsMejor: false }, "\u2264 35 % (cr\xEDtico > 45 %)", "Ajusta turnos a la demanda, mide la productividad de cada t\xE9cnico y cobra las horas reales.", "op-nomina");
   add("repuestos", "Costos y operaci\xF3n", "Repuestos e insumos sobre ventas", pct2(repuestos2), "%", { bien: 40, critico: 50, mayorEsMejor: false }, "\u2264 40 % (cr\xEDtico > 50 %)", "Revisa el margen de repuestos, cotiza con dos almacenes y evita compras sin orden.", "op-repuestos");
@@ -167938,11 +168023,11 @@ function saludDelNegocio({ finance = null, caja = null, hoy = null, cuentas = nu
     estres = { caidaPct: 20, resultadoMes: resultado, mesesQueAguanta: aguanta, nivel: resultado >= 0 ? "ok" : (aguanta ?? 0) < 3 ? "critico" : "atencion" };
   }
   const conteo = { ok: 0, atencion: 0, critico: 0, sin_dato: 0 };
-  for (const i of lista)
+  for (const i of lista2)
     conteo[i.nivel] = (conteo[i.nivel] ?? 0) + 1;
-  const evaluados = lista.filter((i) => i.nivel !== "sin_dato").length;
+  const evaluados = lista2.filter((i) => i.nivel !== "sin_dato").length;
   const puntaje = evaluados ? Math.round(((conteo.ok ?? 0) * 100 + (conteo.atencion ?? 0) * 50) / evaluados) : null;
-  return { indicadores: lista, estres, conteo, puntaje, ventasMes: r26(ventas), personalMes: r26(personal2), repuestosMes: r26(repuestos2), tendencia };
+  return { indicadores: lista2, estres, conteo, puntaje, ventasMes: r26(ventas), personalMes: r26(personal2), repuestosMes: r26(repuestos2), tendencia };
 }
 function revisionDelNegocio(salud, alertas = []) {
   const hallazgos = [];
@@ -168047,8 +168132,8 @@ var DECISIONES = Object.freeze(["aplica", "descartado"]);
 var MAX_CASOS = 100;
 var DIAGNOSTICO_VACIO = Object.freeze({ casos: [] });
 function limpiarCodigos(v) {
-  const lista = Array.isArray(v) ? v : String(v ?? "").split(/[\s,;]+/);
-  return [...new Set(lista.map((c) => String(c ?? "").trim().toUpperCase()).filter((c) => OBD.test(c)))].slice(0, 10);
+  const lista2 = Array.isArray(v) ? v : String(v ?? "").split(/[\s,;]+/);
+  return [...new Set(lista2.map((c) => String(c ?? "").trim().toUpperCase()).filter((c) => OBD.test(c)))].slice(0, 10);
 }
 function normalizarDiagnostico(v = {}) {
   const casos = (Array.isArray(v?.casos) ? v.casos : []).filter((c) => /^OT-\d{1,10}$/.test(String(c?.code))).slice(-MAX_CASOS);
@@ -168273,10 +168358,10 @@ function servicios(g, { finance, costoHora, tarifaSugerida }) {
   const paquetes = g.paquetes.map((p) => {
     const incluidos = p.servicios.map((n3) => porNombre.get(n3));
     const faltan = p.servicios.filter((_, i) => !incluidos[i]);
-    const lista = r27(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
-    const precio = r27(lista * (1 - p.descuentoPct / 100));
+    const lista2 = r27(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
+    const precio = r27(lista2 * (1 - p.descuentoPct / 100));
     const costo = incluidos.every((t) => t && t.costoManoObra !== null) ? r27(incluidos.reduce((s, t) => s + (t?.costoManoObra ?? 0), 0)) : null;
-    return { ...p, precioLista: lista, precio, costoManoObra: costo, margen: costo === null ? null : r27(precio - costo), faltan };
+    return { ...p, precioLista: lista2, precio, costoManoObra: costo, margen: costo === null ? null : r27(precio - costo), faltan };
   });
   return { tarifario, paquetes, bajoCosto: tarifario.filter((t) => t.bajoCosto).length };
 }
@@ -168660,8 +168745,8 @@ function registerShopToolsRoutes(app2, deps) {
       } catch {
       }
       try {
-        const lista = await recontact.list(request.userId, role(request)).then((r) => r.items).catch(() => []);
-        extras = [...extras, ...alertasDeClientes(calcularClientes(normalizarClientes(await service.read(ctx.shop.id, "clientes") ?? CLIENTES_VACIO), { hoy: ctx.hoy, recontacto: lista, now: now() }))];
+        const lista2 = await recontact.list(request.userId, role(request)).then((r) => r.items).catch(() => []);
+        extras = [...extras, ...alertasDeClientes(calcularClientes(normalizarClientes(await service.read(ctx.shop.id, "clientes") ?? CLIENTES_VACIO), { hoy: ctx.hoy, recontacto: lista2, now: now() }))];
       } catch {
       }
       try {
@@ -168768,8 +168853,8 @@ function registerShopToolsRoutes(app2, deps) {
     if (!ctx.shop.canManage)
       return null;
     const doc = normalizarClientes(await service.read(ctx.shop.id, "clientes") ?? CLIENTES_VACIO);
-    const lista = await recontact.list(request.userId, role(request)).then((r) => r.items).catch(() => []);
-    return { ctx, calc: calcularClientes(doc, { hoy: ctx.hoy, recontacto: lista, now: now() }) };
+    const lista2 = await recontact.list(request.userId, role(request)).then((r) => r.items).catch(() => []);
+    return { ctx, calc: calcularClientes(doc, { hoy: ctx.hoy, recontacto: lista2, now: now() }) };
   };
   app2.get("/pilot/tools/clientes", pre, async (request, reply) => {
     try {
@@ -174137,12 +174222,12 @@ async function contentRoutes(app2, options = {}) {
     const cities = placesOf(records).map((place) => place.city);
     if (!cities.length)
       return `Todav\xEDa no hay talleres revisados publicados. \xBFTienes un mec\xE1nico de confianza? ${invita.replace("invita", "Invita")}.`;
-    const lista = escapeHtml(cities.join(", "));
+    const lista2 = escapeHtml(cities.join(", "));
     if (!city)
-      return `Hoy hay talleres revisados en: ${lista}. \xBFEl tuyo no aparece? ${invita.replace("invita", "Invita")}.`;
+      return `Hoy hay talleres revisados en: ${lista2}. \xBFEl tuyo no aparece? ${invita.replace("invita", "Invita")}.`;
     if (cities.some((name) => fold9(name) === fold9(city)))
       return `Ya hay talleres revisados en ${escapeHtml(city)}. \xBFEl tuyo no aparece? ${invita.replace("invita", "Invita")}.`;
-    return `Todav\xEDa no hay talleres revisados en ${escapeHtml(city)}. Hoy hay en: ${lista}. Tu plan y tus recordatorios funcionan igual; ${invita}.`;
+    return `Todav\xEDa no hay talleres revisados en ${escapeHtml(city)}. Hoy hay en: ${lista2}. Tu plan y tus recordatorios funcionan igual; ${invita}.`;
   }
   async function number2() {
     try {
@@ -174171,7 +174256,7 @@ async function contentRoutes(app2, options = {}) {
   };
   app2.get("/servicios", async (request, reply) => {
     const code6 = await visitCode("servicios", request);
-    const lista = SERVICE_PAGES.map((page3) => `<li><a href="/servicios/${page3.slug}">${page3.name}</a>${page3.priceFrom === null ? "" : `<span class="precio">desde US$ ${page3.priceFrom.toFixed(0)}</span>`}</li>`).join("");
+    const lista2 = SERVICE_PAGES.map((page3) => `<li><a href="/servicios/${page3.slug}">${page3.name}</a>${page3.priceFrom === null ? "" : `<span class="precio">desde US$ ${page3.priceFrom.toFixed(0)}</span>`}</li>`).join("");
     const nonce2 = randomBytes20(16).toString("base64");
     return send(reply, renderContentPage({
       number: await number2(),
@@ -174182,7 +174267,7 @@ async function contentRoutes(app2, options = {}) {
       description: "Qu\xE9 incluye cada servicio del veh\xEDculo, cu\xE1nto demora y cu\xE1nto cuesta en Ecuador: frenos, aceite, motor, suspensi\xF3n, neum\xE1ticos, aire acondicionado y m\xE1s. Agenda por WhatsApp.",
       h1: "Servicios de mantenimiento y reparaci\xF3n",
       intro: "Estos son los trabajos que coordinamos con talleres revisados, con su duraci\xF3n y su precio referencial en Ecuador. El precio exacto se acuerda antes de entrar al taller.",
-      blocks: [{ title: "Todos los servicios", html: `<ul class="enlaces">${lista}</ul>` }],
+      blocks: [{ title: "Todos los servicios", html: `<ul class="enlaces">${lista2}</ul>` }],
       faq: [
         {
           q: "\xBFLos precios son fijos?",
@@ -174244,7 +174329,7 @@ async function contentRoutes(app2, options = {}) {
     const code6 = await visitCode("talleres", request);
     const wa = await number2();
     const perfiles = shopProfilesHtml(await shops(), wa);
-    const lista = CITY_PAGES.map((city) => `<li><a href="/talleres/${city.slug}">Talleres mec\xE1nicos en ${city.name}</a><span class="prov">${city.province}</span></li>`).join("");
+    const lista2 = CITY_PAGES.map((city) => `<li><a href="/talleres/${city.slug}">Talleres mec\xE1nicos en ${city.name}</a><span class="prov">${city.province}</span></li>`).join("");
     const nonce2 = randomBytes20(16).toString("base64");
     return send(reply, renderContentPage({
       number: await number2(),
@@ -174259,7 +174344,7 @@ async function contentRoutes(app2, options = {}) {
       blocks: [
         ...perfiles ? [{ title: "Talleres en AutoMantPro", html: perfiles }] : [],
         { title: "Mapa de talleres", html: `<p>Busca por ciudad, sector y servicio en el <a href="/mapa">mapa de talleres revisados</a>, con el motivo de cada recomendaci\xF3n.</p>` },
-        { title: "Ciudades", html: `<ul class="enlaces">${lista}</ul>` },
+        { title: "Ciudades", html: `<ul class="enlaces">${lista2}</ul>` },
         { title: "Aviso", html: `<p>${SHOP_REFERRAL_NOTICE}</p>` },
         { title: "Para talleres", html: `<p>\xBFTienes un taller? Mira la <a href="${SHOP_GUIDE_PATH}">gu\xEDa para publicar en tu ficha de Google y pedir rese\xF1as</a>.</p>` }
       ],
@@ -174611,7 +174696,7 @@ async function landingRoutes(app2, options = {}) {
   app2.get("/manual", async (request, reply) => {
     const code6 = await visitCode(origin("lp:manual", request.query), null, request.headers["user-agent"]);
     const nonce2 = randomBytes21(16).toString("base64");
-    const lista = `<ul class="enlaces">${MANUAL_PROFILES.map((p) => `<li><a href="/manual/${p}">${escapeHtml(MANUAL_NAMES[p])}</a></li>`).join("")}</ul>`;
+    const lista2 = `<ul class="enlaces">${MANUAL_PROFILES.map((p) => `<li><a href="/manual/${p}">${escapeHtml(MANUAL_NAMES[p])}</a></li>`).join("")}</ul>`;
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -174621,7 +174706,7 @@ async function landingRoutes(app2, options = {}) {
       description: "Gu\xEDas paso a paso con capturas para due\xF1os, talleres, almacenes y flotas.",
       h1: "Manuales paso a paso",
       intro: "Elige tu perfil y sigue la gu\xEDa, con capturas de cada pantalla.",
-      blocks: [{ title: "\xBFCu\xE1l es tu perfil?", html: lista }],
+      blocks: [{ title: "\xBFCu\xE1l es tu perfil?", html: lista2 }],
       faq: [],
       related: [],
       breadcrumb: [{ href: "/", label: "Inicio" }, { href: "/manual", label: "Manuales" }],
@@ -174775,7 +174860,7 @@ async function guideRoutes(app2, options = {}) {
   app2.get("/guias", async (request, reply) => {
     const code6 = await visitCode(origin("indice", request.query), request.headers["user-agent"]);
     const nonce2 = randomBytes22(16).toString("base64");
-    const lista = GUIDES.map((g) => `<article class="servicio"><h3><a href="/guias/${g.slug}">${escapeHtml(g.h1)}</a></h3><p>${escapeHtml(g.description)}</p></article>`).join("");
+    const lista2 = GUIDES.map((g) => `<article class="servicio"><h3><a href="/guias/${g.slug}">${escapeHtml(g.h1)}</a></h3><p>${escapeHtml(g.description)}</p></article>`).join("");
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -174785,7 +174870,7 @@ async function guideRoutes(app2, options = {}) {
       description: "Gu\xEDas pr\xE1cticas con respuesta directa: cada cu\xE1ntos kil\xF3metros cambiar el aceite, cu\xE1ndo cambiar las pastillas de freno, c\xF3mo elegir un taller y c\xF3mo cotizar repuestos.",
       h1: "Gu\xEDas de mantenimiento del auto",
       intro: "Respuestas claras y cortas a las dudas m\xE1s frecuentes, con intervalos y precios de referencia del cat\xE1logo de AutoMantPro.",
-      blocks: [{ title: "Todas las gu\xEDas", html: lista }],
+      blocks: [{ title: "Todas las gu\xEDas", html: lista2 }],
       faq: [],
       related: [
         { href: "/mantenimiento", label: "Mantenimiento por modelo: qu\xE9 toca y cada cu\xE1ntos km" },
@@ -174947,7 +175032,7 @@ async function modelPageRoutes(app2, options) {
     const pages = await options.source.pages();
     const code6 = await visitCode(origin("indice", request.query), request.headers["user-agent"]);
     const nonce2 = randomBytes23(16).toString("base64");
-    const lista = pages.length ? pages.map((p) => `<article class="servicio"><h3><a href="${modelPath(p)}">Mantenimiento del ${escapeHtml(label4(p))}</a></h3><p>${escapeHtml(modelSummary(p))}</p></article>`).join("") : `<p class="texto">Estamos cargando los planes por modelo. Mientras tanto, crea tu cuenta y arma el plan de tu veh\xEDculo con su kilometraje.</p>`;
+    const lista2 = pages.length ? pages.map((p) => `<article class="servicio"><h3><a href="${modelPath(p)}">Mantenimiento del ${escapeHtml(label4(p))}</a></h3><p>${escapeHtml(modelSummary(p))}</p></article>`).join("") : `<p class="texto">Estamos cargando los planes por modelo. Mientras tanto, crea tu cuenta y arma el plan de tu veh\xEDculo con su kilometraje.</p>`;
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -174957,7 +175042,7 @@ async function modelPageRoutes(app2, options) {
       description: "Planes de mantenimiento por modelo con intervalos en km y meses, la fuente de cada dato y costos referenciales. Elige tu modelo y mira qu\xE9 le toca.",
       h1: "Mantenimiento por modelo",
       intro: "Elige tu modelo para ver qu\xE9 servicios le tocan y cada cu\xE1ntos kil\xF3metros o meses, con la fuente del dato y costos referenciales.",
-      blocks: [{ title: pages.length ? "Modelos disponibles" : "Modelos", html: lista }],
+      blocks: [{ title: pages.length ? "Modelos disponibles" : "Modelos", html: lista2 }],
       faq: [],
       related: [
         { href: "/guias", label: "Gu\xEDas de mantenimiento del auto" },
