@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='7c140d17bc12885616ee04206a996248b963c9b3'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='da468aa0f88f618e308580030e80840958979697'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123779,11 +123779,11 @@ var init_negro_ambar = __esm({
     NA_CLARO = {
       bg: GRIS_CLARO,
       surface: BLANCO,
-      sunk: "#efefef",
+      sunk: "#eef1f4",
       field: BLANCO,
-      ink: NEGRO,
-      muted: "#555555",
-      line: "#d9d9d9",
+      ink: "#14181d",
+      muted: "#4c5561",
+      line: "#d3d9e0",
       accent: NEGRO,
       "on-accent": BLANCO,
       title: NEGRO,
@@ -123797,9 +123797,9 @@ var init_negro_ambar = __esm({
       "head-line": AMBAR,
       "head-brand": BLANCO,
       hero: BLANCO,
-      "hero-ink": NEGRO,
-      "hero-muted": "#555555",
-      "hero-line": "#d9d9d9",
+      "hero-ink": "#14181d",
+      "hero-muted": "#4c5561",
+      "hero-line": "#d3d9e0",
       link: NEGRO,
       "link-line": AMBAR,
       "brand-ink": NEGRO,
@@ -123812,28 +123812,28 @@ var init_negro_ambar = __esm({
     GRIS_FONDO = "#2a2b2e";
     NA_OSCURO = {
       bg: GRIS_FONDO,
-      surface: "#1a1a1a",
-      sunk: "#242424",
-      field: "#1a1a1a",
+      surface: "#171c22",
+      sunk: "#1e242b",
+      field: "#171c22",
       ink: BLANCO,
-      muted: "#b0b0b0",
-      line: "#333333",
+      muted: "#a9b3c0",
+      line: "#2c333c",
       accent: "#e6e6e6",
       "on-accent": NEGRO,
       title: BLANCO,
       cta: AMBAR,
       "on-cta": NEGRO,
       "cta-hover": "#ebc06b",
-      promo: "#242424",
+      promo: "#1e242b",
       "on-promo": BLANCO,
-      head: "#242424",
+      head: "#1e242b",
       "head-ink": BLANCO,
       "head-line": AMBAR,
       "head-brand": BLANCO,
-      hero: "#1a1a1a",
+      hero: "#171c22",
       "hero-ink": BLANCO,
-      "hero-muted": "#b0b0b0",
-      "hero-line": "#333333",
+      "hero-muted": "#a9b3c0",
+      "hero-line": "#2c333c",
       link: BLANCO,
       "link-line": AMBAR,
       "brand-ink": BLANCO,
@@ -123965,8 +123965,8 @@ var init_armonia = __esm({
       "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.55),transparent 70%)",
       GRIS_CLARO
     ].join(",");
-    ORO = "--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important;--c-accent:#f5b01c!important;--c-on-accent:#14100a!important;--oro-1:#ffd567!important;--oro-2:#f5b01c!important;--oro-3:#c98a06!important;--c-surface:#141311!important;--c-sunk:#1d1b17!important;--c-ink:#ffffff!important;--c-title:#ffffff!important;--c-muted:#b9b4aa!important";
-    MATE = "background:linear-gradient(180deg,#191815 0,#121110 100%)!important;border:1px solid rgba(245,176,28,.16)!important;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)!important";
+    ORO = "--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important;--c-accent:#f5b01c!important;--c-on-accent:#14100a!important;--oro-1:#ffd567!important;--oro-2:#f5b01c!important;--oro-3:#c98a06!important;--c-surface:#12161b!important;--c-sunk:#1a1f25!important;--c-ink:#ffffff!important;--c-title:#ffffff!important;--c-muted:#a9b3c0!important";
+    MATE = "background:linear-gradient(180deg,#171b21 0,#101317 100%)!important;border:1px solid rgba(245,176,28,.16)!important;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)!important";
     TARJETAS2 = ".card,.option,.pcard,.beneficios li,.escaner,.trust,.tile,.proposal,.taller,.vacio,.choice,form.login,.reco,.veh,.kpi,.profile-card,.board,details.gestionar";
     oscuro2 = (sel2) => `
 ${sel2},${sel2} *{${ORO}}
@@ -123974,7 +123974,7 @@ ${sel2},${sel2} body{background:${TEXTURA}!important;background-attachment:fixed
 ${sel2} :is(${TARJETAS2}){${MATE}}
 ${sel2} :is(.board .board,.card .card,.pcard .pcard){background:transparent!important;box-shadow:none!important}
 ${sel2} .beneficios b .ico,${sel2} .pcard>h2 .sec-ico{color:#f5b01c!important}
-${sel2} .pcard>h2 .sec-ico{border-color:rgba(245,176,28,.55)!important;background:#14110a!important}
+${sel2} .pcard>h2 .sec-ico{border-color:rgba(245,176,28,.55)!important;background:#12161b!important}
 ${sel2} p.section.ganas{color:#fff!important}`;
     SUPERFICIE = "background:color-mix(in srgb,var(--c-surface) 84%,transparent)!important;border:1px solid color-mix(in srgb,var(--c-ink) 11%,transparent)!important;box-shadow:none!important";
     AJUSTES = `
