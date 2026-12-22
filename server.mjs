@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='bf88c5482778175b8ff25d8331ce4595f088ecb2'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6fc2786302c0207e1a8186ea02da88f97faa88b2'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -125930,6 +125930,13967 @@ var init_oil_specs = __esm({
   }
 });
 
+// packages/api/dist/domain/maintenance/calculadora-familias.json
+var calculadora_familias_default;
+var init_calculadora_familias = __esm({
+  "packages/api/dist/domain/maintenance/calculadora-familias.json"() {
+    calculadora_familias_default = {
+      note: "Familias de autos livianos de la plataforma para la calculadora del home (22/12/2026), agrupadas desde la lista del SRI (sri-vehicle-models.json): marca, modelo, a\xF1os, combustibles y unidades.",
+      entries: [
+        {
+          make: "Chevrolet",
+          model: "D-MAX",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 255399
+        },
+        {
+          make: "Chevrolet",
+          model: "Captiva",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 119453
+        },
+        {
+          make: "Chevrolet",
+          model: "Sail",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 100315
+        },
+        {
+          make: "Chevrolet",
+          model: "Spark",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 82060
+        },
+        {
+          make: "Chevrolet",
+          model: "Groove",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 62573
+        },
+        {
+          make: "Kia",
+          model: "Soluto",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 58906
+        },
+        {
+          make: "Chevrolet",
+          model: "Beat",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 58050
+        },
+        {
+          make: "Chevrolet",
+          model: "Onix",
+          desde: 2019,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 48987
+        },
+        {
+          make: "Kia",
+          model: "Sportage",
+          desde: 2006,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 47374
+        },
+        {
+          make: "Chevrolet",
+          model: "Tracker",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 37999
+        },
+        {
+          make: "Kia",
+          model: "Picanto",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 37759
+        },
+        {
+          make: "Chevrolet",
+          model: "Aveo",
+          desde: 2006,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 37233
+        },
+        {
+          make: "Kia",
+          model: "Rio",
+          desde: 2013,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 35741
+        },
+        {
+          make: "Toyota",
+          model: "Hilux",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 29565
+        },
+        {
+          make: "Hyundai",
+          model: "Grand I10",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 28959
+        },
+        {
+          make: "Hyundai",
+          model: "Tucson",
+          desde: 2012,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 26798
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 2",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26531
+        },
+        {
+          make: "Kia",
+          model: "Sonet",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26228
+        },
+        {
+          make: "Chevrolet",
+          model: "Joy",
+          desde: 2022,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25077
+        },
+        {
+          make: "Chery",
+          model: "Arrizo 5",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 23204
+        },
+        {
+          make: "Hyundai",
+          model: "Creta",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 19421
+        },
+        {
+          make: "Kia",
+          model: "Seltos",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 18775
+        },
+        {
+          make: "Toyota",
+          model: "Fortuner",
+          desde: 2011,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 17546
+        },
+        {
+          make: "Suzuki",
+          model: "Grand Vitara",
+          desde: 2010,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 17494
+        },
+        {
+          make: "Chevrolet",
+          model: "Trailblazer",
+          desde: 2006,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 16851
+        },
+        {
+          make: "Suzuki",
+          model: "Scross",
+          desde: 2018,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 16206
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 7",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 16034
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich 6",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 15906
+        },
+        {
+          make: "Dfsk",
+          model: "Glory",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15093
+        },
+        {
+          make: "Renault",
+          model: "Duster",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15080
+        },
+        {
+          make: "Hyundai",
+          model: "Accent",
+          desde: 2012,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14720
+        },
+        {
+          make: "Volkswagen",
+          model: "T-CROSS",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12615
+        },
+        {
+          make: "Mazda",
+          model: "CX-5",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12165
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 4",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12102
+        },
+        {
+          make: "Toyota",
+          model: "RAV4",
+          desde: 2005,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 12080
+        },
+        {
+          make: "Great Wall",
+          model: "Poer",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 11978
+        },
+        {
+          make: "Great Wall",
+          model: "Wingle 7",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 11963
+        },
+        {
+          make: "Toyota",
+          model: "Yaris",
+          desde: 2007,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11788
+        },
+        {
+          make: "Shineray",
+          model: "Swm G01",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11703
+        },
+        {
+          make: "Chevrolet",
+          model: "Colorado",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 11521
+        },
+        {
+          make: "Toyota",
+          model: "Corolla Cross",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11403
+        },
+        {
+          make: "Jetour",
+          model: "X70",
+          desde: 2019,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11266
+        },
+        {
+          make: "Great Wall",
+          model: "Wingle",
+          desde: 2011,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 10735
+        },
+        {
+          make: "Nissan",
+          model: "X-TRAIL",
+          desde: 2007,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9695
+        },
+        {
+          make: "Ford",
+          model: "Ranger",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9456
+        },
+        {
+          make: "Renault",
+          model: "Stepway",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9426
+        },
+        {
+          make: "Suzuki",
+          model: "Swift",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9219
+        },
+        {
+          make: "Nissan",
+          model: "Qashqai",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8711
+        },
+        {
+          make: "Volkswagen",
+          model: "Polo",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8582
+        },
+        {
+          make: "Mazda",
+          model: "CX-30",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7766
+        },
+        {
+          make: "Toyota",
+          model: "Raize",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7262
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 8",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7223
+        },
+        {
+          make: "RAM",
+          model: "Ram",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7027
+        },
+        {
+          make: "Great Wall",
+          model: "Haval H6",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6711
+        },
+        {
+          make: "Toyota",
+          model: "Rush",
+          desde: 2019,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6448
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037dev",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6398
+        },
+        {
+          make: "Soueast",
+          model: "DX3",
+          desde: 2018,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6348
+        },
+        {
+          make: "Renault",
+          model: "Logan",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6108
+        },
+        {
+          make: "Volkswagen",
+          model: "Virtus",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5870
+        },
+        {
+          make: "Chery",
+          model: "A13T",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5818
+        },
+        {
+          make: "Nissan",
+          model: "Kicks",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5790
+        },
+        {
+          make: "Mazda",
+          model: "CX3",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5570
+        },
+        {
+          make: "Nissan",
+          model: "Versa",
+          desde: 2014,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5316
+        },
+        {
+          make: "Great Wall",
+          model: "Haval M4",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5223
+        },
+        {
+          make: "Chevrolet",
+          model: "Cavalier",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5151
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d3kst",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 5142
+        },
+        {
+          make: "Changan",
+          model: "CS15",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4948
+        },
+        {
+          make: "Kia",
+          model: "Cerato",
+          desde: 2013,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4774
+        },
+        {
+          make: "Mitsubishi",
+          model: "L200",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 4741
+        },
+        {
+          make: "Renault",
+          model: "Sandero",
+          desde: 2017,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4684
+        },
+        {
+          make: "MG",
+          model: "Mg",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4635
+        },
+        {
+          make: "Chery",
+          model: "Arrizo 3",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4362
+        },
+        {
+          make: "Mazda",
+          model: "CX-3",
+          desde: 2017,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4361
+        },
+        {
+          make: "Ford",
+          model: "F150",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4318
+        },
+        {
+          make: "Mazda",
+          model: "BT-50",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 4247
+        },
+        {
+          make: "Shineray",
+          model: "X30L",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4206
+        },
+        {
+          make: "Great Wall",
+          model: "Voleex C30",
+          desde: 2016,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4088
+        },
+        {
+          make: "Dfsk",
+          model: "C37",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3981
+        },
+        {
+          make: "Citroen",
+          model: "C3",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3803
+        },
+        {
+          make: "Great Wall",
+          model: "Wingle 5",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3721
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d3kt",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 3696
+        },
+        {
+          make: "Suzuki",
+          model: "Vitara",
+          desde: 2015,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3673
+        },
+        {
+          make: "Chery",
+          model: "Practivan",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3652
+        },
+        {
+          make: "Changan",
+          model: "Alsvin",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3532
+        },
+        {
+          make: "Peugeot",
+          model: "2008",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3529
+        },
+        {
+          make: "JAC",
+          model: "S2",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3498
+        },
+        {
+          make: "Hyundai",
+          model: "Santa",
+          desde: 2006,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3459
+        },
+        {
+          make: "Volkswagen",
+          model: "Amarok",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3430
+        },
+        {
+          make: "Nissan",
+          model: "Frontier",
+          desde: 2004,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3365
+        },
+        {
+          make: "Karry",
+          model: "Q22L",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3315
+        },
+        {
+          make: "Kia",
+          model: "Carens",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3294
+        },
+        {
+          make: "Ford",
+          model: "Escape",
+          desde: 2005,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3171
+        },
+        {
+          make: "Mazda",
+          model: "Mazda 2",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3081
+        },
+        {
+          make: "Chevrolet",
+          model: "N300 Max",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3029
+        },
+        {
+          make: "Citroen",
+          model: "C-elysee",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3029
+        },
+        {
+          make: "Peugeot",
+          model: "3008N",
+          desde: 2018,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2944
+        },
+        {
+          make: "ZX Auto",
+          model: "Terralord",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2921
+        },
+        {
+          make: "Suzuki",
+          model: "Jimny",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2917
+        },
+        {
+          make: "Great Wall",
+          model: "Haval H2",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2831
+        },
+        {
+          make: "Peugeot",
+          model: "301",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2820
+        },
+        {
+          make: "JAC",
+          model: "S3",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2767
+        },
+        {
+          make: "Toyota",
+          model: "Land Cruiser",
+          desde: 1996,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2764
+        },
+        {
+          make: "Isuzu",
+          model: "Isuzu",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2619
+        },
+        {
+          make: "Ford",
+          model: "Explorer",
+          desde: 2010,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2594
+        },
+        {
+          make: "JMC",
+          model: "Vigus",
+          desde: 2019,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2579
+        },
+        {
+          make: "Great Wall",
+          model: "M4",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2565
+        },
+        {
+          make: "Foton",
+          model: "View",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2561
+        },
+        {
+          make: "Zxauto",
+          model: "Terralord",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2467
+        },
+        {
+          make: "Renault",
+          model: "Kwid",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2408
+        },
+        {
+          make: "Foton",
+          model: "Tunland",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2406
+        },
+        {
+          make: "Toyota",
+          model: "Agya",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2372
+        },
+        {
+          make: "Fiat",
+          model: "Fiat",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2326
+        },
+        {
+          make: "Renault",
+          model: "Logan Cross",
+          desde: 2020,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2286
+        },
+        {
+          make: "Ford",
+          model: "Territory",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2283
+        },
+        {
+          make: "Baic",
+          model: "X35",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2276
+        },
+        {
+          make: "Mitsubishi",
+          model: "Montero Sport",
+          desde: 2002,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2275
+        },
+        {
+          make: "KYC",
+          model: "V3",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2195
+        },
+        {
+          make: "Hyundai",
+          model: "Verna",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2099
+        },
+        {
+          make: "Changan",
+          model: "CS55 Plus",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2097
+        },
+        {
+          make: "GAC",
+          model: "GS3",
+          desde: 2020,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2080
+        },
+        {
+          make: "Toyota",
+          model: "Yaris Cross",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2066
+        },
+        {
+          make: "Volkswagen",
+          model: "Tiguan",
+          desde: 2011,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2060
+        },
+        {
+          make: "Citroen",
+          model: "Berlingo",
+          desde: 2003,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1974
+        },
+        {
+          make: "Great Wall",
+          model: "H3",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1944
+        },
+        {
+          make: "Suzuki",
+          model: "S-CROSS",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1909
+        },
+        {
+          make: "Mitsubishi",
+          model: "Triton",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1905
+        },
+        {
+          make: "Shineray",
+          model: "X30",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1902
+        },
+        {
+          make: "KYC",
+          model: "F3",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1895
+        },
+        {
+          make: "Kia",
+          model: "Carnival",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1880
+        },
+        {
+          make: "Dongfeng",
+          model: "Minivan",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1867
+        },
+        {
+          make: "Changan",
+          model: "Hunter",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1857
+        },
+        {
+          make: "Jetour",
+          model: "X50",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1804
+        },
+        {
+          make: "Jetour",
+          model: "Dashing",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1751
+        },
+        {
+          make: "Jetour",
+          model: "X70FL",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1744
+        },
+        {
+          make: "Dfsk",
+          model: "C35",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1742
+        },
+        {
+          make: "Volkswagen",
+          model: "Tera",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1678
+        },
+        {
+          make: "Hyundai",
+          model: "Staria",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1673
+        },
+        {
+          make: "Hyundai",
+          model: "Kona",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1605
+        },
+        {
+          make: "Shineray",
+          model: "Swm G03",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1556
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037dkst",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1535
+        },
+        {
+          make: "Dongfeng",
+          model: "SX5",
+          desde: 2021,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1463
+        },
+        {
+          make: "MG",
+          model: "MG5",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1429
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037dkt",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1422
+        },
+        {
+          make: "Fiat",
+          model: "Argo",
+          desde: 2021,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1411
+        },
+        {
+          make: "Hyundai",
+          model: "Sonata",
+          desde: 2012,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1380
+        },
+        {
+          make: "KYC",
+          model: "V7",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1359
+        },
+        {
+          make: "Kia",
+          model: "Sorento",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1347
+        },
+        {
+          make: "Jeep",
+          model: "Compass",
+          desde: 2011,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1334
+        },
+        {
+          make: "Chevrolet",
+          model: "N400",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1324
+        },
+        {
+          make: "Dongfeng",
+          model: "T5L",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1324
+        },
+        {
+          make: "Shineray",
+          model: "MPV750",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1323
+        },
+        {
+          make: "Ford",
+          model: "Edge",
+          desde: 2013,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1286
+        },
+        {
+          make: "Great Wall",
+          model: "Great",
+          desde: 2015,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1285
+        },
+        {
+          make: "Toyota",
+          model: "Corolla",
+          desde: 2005,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1265
+        },
+        {
+          make: "Sinotruk",
+          model: "Bolden",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1264
+        },
+        {
+          make: "Geely",
+          model: "Azkarra",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1256
+        },
+        {
+          make: "Kia",
+          model: "K3 Cross",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1253
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037dkf",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1245
+        },
+        {
+          make: "Citroen",
+          model: "C-elysee N1",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1245
+        },
+        {
+          make: "Jetour",
+          model: "X70 Plus",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1243
+        },
+        {
+          make: "Chevrolet",
+          model: "Montana",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1204
+        },
+        {
+          make: "Chery",
+          model: "Himla",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1176
+        },
+        {
+          make: "JAC",
+          model: "S4",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1158
+        },
+        {
+          make: "Soueast",
+          model: "DX7",
+          desde: 2017,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1158
+        },
+        {
+          make: "Ankai",
+          model: "Pacifico",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 1130
+        },
+        {
+          make: "JMC",
+          model: "Vigus 7",
+          desde: 2021,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1118
+        },
+        {
+          make: "Chery",
+          model: "Tiggo3-t11fl3",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1104
+        },
+        {
+          make: "Chevrolet",
+          model: "N400 Max",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1104
+        },
+        {
+          make: "Chery",
+          model: "Q5",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1080
+        },
+        {
+          make: "Livan",
+          model: "X3 Pro",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1076
+        },
+        {
+          make: "Mazda",
+          model: "CX-5 Sport",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1066
+        },
+        {
+          make: "Foton",
+          model: "Toano",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1036
+        },
+        {
+          make: "Kia",
+          model: "K3",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1032
+        },
+        {
+          make: "Kia",
+          model: "Optima",
+          desde: 2013,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1005
+        },
+        {
+          make: "Zotye",
+          model: "T600",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1005
+        },
+        {
+          make: "Mitsubishi",
+          model: "Asx",
+          desde: 2015,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 986
+        },
+        {
+          make: "Changan",
+          model: "Star 5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 982
+        },
+        {
+          make: "Peugeot",
+          model: "208",
+          desde: 2015,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 976
+        },
+        {
+          make: "Chevrolet",
+          model: "Colorado Z71",
+          desde: 2022,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 943
+        },
+        {
+          make: "Landwind",
+          model: "X2",
+          desde: 2019,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 917
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich 7",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 902
+        },
+        {
+          make: "Mazda",
+          model: "CX-9",
+          desde: 2009,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 900
+        },
+        {
+          make: "Mitsubishi",
+          model: "Eclipse Cross",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 897
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glc",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 893
+        },
+        {
+          make: "Mazda",
+          model: "CX-90",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 892
+        },
+        {
+          make: "Chevrolet",
+          model: "Silverado",
+          desde: 2004,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 880
+        },
+        {
+          make: "RAM",
+          model: "Ram V700",
+          desde: 2023,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 872
+        },
+        {
+          make: "Honda",
+          model: "WR-V",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 870
+        },
+        {
+          make: "Volkswagen",
+          model: "Saveiro",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 866
+        },
+        {
+          make: "Zotye",
+          model: "Z100",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 860
+        },
+        {
+          make: "Citroen",
+          model: "C5",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 835
+        },
+        {
+          make: "Honda",
+          model: "CR-V",
+          desde: 2008,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 834
+        },
+        {
+          make: "Mitsubishi",
+          model: "Outlander",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 832
+        },
+        {
+          make: "Chevrolet",
+          model: "Tahoe Z71",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 808
+        },
+        {
+          make: "Dfsk",
+          model: "K07S",
+          desde: 2020,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 806
+        },
+        {
+          make: "Kia",
+          model: "Soul",
+          desde: 2014,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 806
+        },
+        {
+          make: "Chevrolet",
+          model: "Equinox",
+          desde: 2011,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 792
+        },
+        {
+          make: "Opel",
+          model: "Corsa",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 789
+        },
+        {
+          make: "Audi",
+          model: "Q3",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 789
+        },
+        {
+          make: "Toyota",
+          model: "C-HR",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 784
+        },
+        {
+          make: "JMC",
+          model: "Jmc N520",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 770
+        },
+        {
+          make: "Ankai",
+          model: "Paramo",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 760
+        },
+        {
+          make: "Dongfeng",
+          model: "Z9",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 744
+        },
+        {
+          make: "Subaru",
+          model: "Crosstrek",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 739
+        },
+        {
+          make: "Chevrolet",
+          model: "Tahoe",
+          desde: 2007,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 736
+        },
+        {
+          make: "JAC",
+          model: "Hfc6601k1h",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 726
+        },
+        {
+          make: "Fiat",
+          model: "500",
+          desde: 2014,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 723
+        },
+        {
+          make: "Chevrolet",
+          model: "Chevrolet",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 720
+        },
+        {
+          make: "Maxus",
+          model: "T60",
+          desde: 2019,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 712
+        },
+        {
+          make: "Changan",
+          model: "CS55",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 689
+        },
+        {
+          make: "Changan",
+          model: "CS35 Plus",
+          desde: 2022,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 678
+        },
+        {
+          make: "Foton",
+          model: "Gratour",
+          desde: 2016,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 673
+        },
+        {
+          make: "Peugeot",
+          model: "Landtrek",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 658
+        },
+        {
+          make: "JMC",
+          model: "Grand Avenue",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 657
+        },
+        {
+          make: "Dongfeng",
+          model: "AX7",
+          desde: 2019,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 639
+        },
+        {
+          make: "Ford",
+          model: "Ecosport",
+          desde: 2013,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 627
+        },
+        {
+          make: "Omoda",
+          model: "C5",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 613
+        },
+        {
+          make: "Peugeot",
+          model: "3008",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 611
+        },
+        {
+          make: "Mazda",
+          model: "MAZDA3",
+          desde: 2015,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 600
+        },
+        {
+          make: "Toyota",
+          model: "Innova",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 586
+        },
+        {
+          make: "Subaru",
+          model: "Forester",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 586
+        },
+        {
+          make: "Great Wall",
+          model: "Tank",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 585
+        },
+        {
+          make: "King Long",
+          model: "Kingwin",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 582
+        },
+        {
+          make: "Hyundai",
+          model: "H1",
+          desde: 2015,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 582
+        },
+        {
+          make: "Chery",
+          model: "Tiggo-t11fl",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 574
+        },
+        {
+          make: "Jeep",
+          model: "Wrangler",
+          desde: 1995,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 574
+        },
+        {
+          make: "King Long",
+          model: "KINGO-L",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 573
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich P11",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 572
+        },
+        {
+          make: "BMW",
+          model: "X1",
+          desde: 2012,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 564
+        },
+        {
+          make: "Chevrolet",
+          model: "Cruze",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 563
+        },
+        {
+          make: "Skoda",
+          model: "Fabia",
+          desde: 2014,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 562
+        },
+        {
+          make: "BYD",
+          model: "F3",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 558
+        },
+        {
+          make: "Jeep",
+          model: "Compass Sport",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 557
+        },
+        {
+          make: "Soueast",
+          model: "A5",
+          desde: 2020,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 556
+        },
+        {
+          make: "Citroen",
+          model: "Jumper",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 550
+        },
+        {
+          make: "Changan",
+          model: "CS35",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 540
+        },
+        {
+          make: "Baic",
+          model: "X55",
+          desde: 2019,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 529
+        },
+        {
+          make: "Sinotruk",
+          model: "U70B",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 521
+        },
+        {
+          make: "FAW",
+          model: "Ca6440a45 V80",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 519
+        },
+        {
+          make: "Fiat",
+          model: "Fullback",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 517
+        },
+        {
+          make: "Renault",
+          model: "Captur",
+          desde: 2013,
+          hasta: 2022,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 515
+        },
+        {
+          make: "Renault",
+          model: "Kardian",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 514
+        },
+        {
+          make: "Sinotruk",
+          model: "U70 Pro",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 512
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gla",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 511
+        },
+        {
+          make: "Jeep",
+          model: "Grand Cherokee",
+          desde: 1996,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 506
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 5",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 502
+        },
+        {
+          make: "Volkswagen",
+          model: "Jetta",
+          desde: 2001,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 494
+        },
+        {
+          make: "Audi",
+          model: "A4",
+          desde: 2002,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 486
+        },
+        {
+          make: "Chery",
+          model: "Arrizo",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 485
+        },
+        {
+          make: "Peugeot",
+          model: "Rifter",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 482
+        },
+        {
+          make: "Suzuki",
+          model: "SX4",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 477
+        },
+        {
+          make: "Mazda",
+          model: "MAZDA6",
+          desde: 2008,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 475
+        },
+        {
+          make: "Mazda",
+          model: "CX-60",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 467
+        },
+        {
+          make: "GAC",
+          model: "GS4",
+          desde: 2017,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 466
+        },
+        {
+          make: "BYD",
+          model: "Yuan",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 465
+        },
+        {
+          make: "Kia",
+          model: "Tasman",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 462
+        },
+        {
+          make: "Changan",
+          model: "X7 Plus",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 461
+        },
+        {
+          make: "Golden Dragon",
+          model: "XML6609",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 455
+        },
+        {
+          make: "Hyundai",
+          model: "H350",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 455
+        },
+        {
+          make: "Audi",
+          model: "Q7",
+          desde: 2007,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 452
+        },
+        {
+          make: "Great Wall",
+          model: "Hover",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 451
+        },
+        {
+          make: "Skoda",
+          model: "Kamiq",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 449
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich-zn1023u5n4",
+          desde: 2019,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 432
+        },
+        {
+          make: "Ford",
+          model: "Expedition",
+          desde: 2010,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 419
+        },
+        {
+          make: "Audi",
+          model: "Q5",
+          desde: 2011,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 412
+        },
+        {
+          make: "Dongfeng",
+          model: "T5",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 410
+        },
+        {
+          make: "Dodge",
+          model: "Journey",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 405
+        },
+        {
+          make: "Mazda",
+          model: "Mazda 3",
+          desde: 2009,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 403
+        },
+        {
+          make: "Kenbo",
+          model: "S3L",
+          desde: 2022,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 395
+        },
+        {
+          make: "Foton",
+          model: "View C2",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 392
+        },
+        {
+          make: "Peugeot",
+          model: "Partner",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 388
+        },
+        {
+          make: "Lifan",
+          model: "LF6420",
+          desde: 2015,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 387
+        },
+        {
+          make: "Hyundai",
+          model: "Venue",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 383
+        },
+        {
+          make: "Ford",
+          model: "Bronco Sport",
+          desde: 2021,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 382
+        },
+        {
+          make: "Land Rover",
+          model: "Range Rover",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 382
+        },
+        {
+          make: "Renault",
+          model: "Koleos",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 381
+        },
+        {
+          make: "Golden Dragon",
+          model: "Xml6531e22",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 381
+        },
+        {
+          make: "King Long",
+          model: "Xmq6520e",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 379
+        },
+        {
+          make: "Honda",
+          model: "HR-V",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 379
+        },
+        {
+          make: "BMW",
+          model: "X5",
+          desde: 2011,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 374
+        },
+        {
+          make: "Ford",
+          model: "Everest",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 371
+        },
+        {
+          make: "Citroen",
+          model: "C4",
+          desde: 2010,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 370
+        },
+        {
+          make: "Mazda",
+          model: "Bt 50",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 369
+        },
+        {
+          make: "Toyota",
+          model: "4RUNNER",
+          desde: 1999,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 360
+        },
+        {
+          make: "Chevrolet",
+          model: "Captiva Sport",
+          desde: 2014,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 359
+        },
+        {
+          make: "Rely",
+          model: "R8",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 353
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d5k2tst",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 351
+        },
+        {
+          make: "Nissan",
+          model: "Pathfinder",
+          desde: 2008,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 348
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gle",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 345
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 331
+        },
+        {
+          make: "BMW",
+          model: "X3",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 330
+        },
+        {
+          make: "BMW",
+          model: "320I",
+          desde: 2014,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 328
+        },
+        {
+          make: "Brilliance",
+          model: "V3",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 327
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Sprinter",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 322
+        },
+        {
+          make: "Volkswagen",
+          model: "Passat",
+          desde: 2008,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 318
+        },
+        {
+          make: "Skoda",
+          model: "Kodiaq",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 318
+        },
+        {
+          make: "FAW",
+          model: "T33",
+          desde: 2021,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 317
+        },
+        {
+          make: "Zotye",
+          model: "Z560",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 303
+        },
+        {
+          make: "MG",
+          model: "MG3",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 295
+        },
+        {
+          make: "FAW",
+          model: "CA7167R R7",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 293
+        },
+        {
+          make: "Volkswagen",
+          model: "Nivus",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 292
+        },
+        {
+          make: "Mitsubishi",
+          model: "Outlander Sport",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 292
+        },
+        {
+          make: "Changan",
+          model: "UNI-T",
+          desde: 2022,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 285
+        },
+        {
+          make: "Jinbei",
+          model: "Sy6548j1s3bh",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 279
+        },
+        {
+          make: "Dongfeng",
+          model: "AX4",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 279
+        },
+        {
+          make: "Peugeot",
+          model: "5008N",
+          desde: 2018,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 279
+        },
+        {
+          make: "Ventura",
+          model: "R6",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 276
+        },
+        {
+          make: "Baic",
+          model: "X25",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 275
+        },
+        {
+          make: "Skoda",
+          model: "Rapid",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 275
+        },
+        {
+          make: "Foton",
+          model: "Tunland G7",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 272
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d3ev",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 270
+        },
+        {
+          make: "Hyundai",
+          model: "Grand Creta",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 269
+        },
+        {
+          make: "Mini",
+          model: "Cooper",
+          desde: 2011,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 269
+        },
+        {
+          make: "JIM",
+          model: "RE-MAX",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 257
+        },
+        {
+          make: "FAW",
+          model: "CA7167R",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 254
+        },
+        {
+          make: "BMW",
+          model: "X6",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 251
+        },
+        {
+          make: "Golden Dragon",
+          model: "XML6558",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 250
+        },
+        {
+          make: "Great Wall",
+          model: "H6",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 246
+        },
+        {
+          make: "MG",
+          model: "MGRX8",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 245
+        },
+        {
+          make: "FAW",
+          model: "Ca7158e5q1",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 245
+        },
+        {
+          make: "JAC",
+          model: "JS8",
+          desde: 2022,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 240
+        },
+        {
+          make: "Jetour",
+          model: "T1",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 236
+        },
+        {
+          make: "Citroen",
+          model: "Jumpy",
+          desde: 2008,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 234
+        },
+        {
+          make: "Mazda",
+          model: "Mazda 6",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 234
+        },
+        {
+          make: "FAW",
+          model: "Suv R7",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 233
+        },
+        {
+          make: "Audi",
+          model: "A3",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 229
+        },
+        {
+          make: "Chery",
+          model: "Q",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 225
+        },
+        {
+          make: "Audi",
+          model: "Q8",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 225
+        },
+        {
+          make: "Dodge",
+          model: "Durango",
+          desde: 2015,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 222
+        },
+        {
+          make: "Citroen",
+          model: "Berlingo B9",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 219
+        },
+        {
+          make: "GAC",
+          model: "New",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 216
+        },
+        {
+          make: "Porsche",
+          model: "Cayenne",
+          desde: 2004,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 212
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d3esv",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 210
+        },
+        {
+          make: "Fiat",
+          model: "500X",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 210
+        },
+        {
+          make: "Chevrolet",
+          model: "Blazer",
+          desde: 2019,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 209
+        },
+        {
+          make: "JAC",
+          model: "M4",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 207
+        },
+        {
+          make: "Citroen",
+          model: "C4 Max",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 205
+        },
+        {
+          make: "JAC",
+          model: "JS6",
+          desde: 2023,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 205
+        },
+        {
+          make: "MG",
+          model: "Mgzx",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 200
+        },
+        {
+          make: "Higer",
+          model: "H5F",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 199
+        },
+        {
+          make: "Dongfeng",
+          model: "Paladin",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 198
+        },
+        {
+          make: "GAC",
+          model: "GA4",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 194
+        },
+        {
+          make: "MG",
+          model: "Mgzs",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 189
+        },
+        {
+          make: "Peugeot",
+          model: "Partner Pro",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 189
+        },
+        {
+          make: "JMC",
+          model: "Vigus Plus",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 186
+        },
+        {
+          make: "Ford",
+          model: "Mustang",
+          desde: 2016,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 186
+        },
+        {
+          make: "Mazda",
+          model: "CX5",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 184
+        },
+        {
+          make: "GAC",
+          model: "GS8",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 184
+        },
+        {
+          make: "VGV",
+          model: "U70B",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 180
+        },
+        {
+          make: "BYD",
+          model: "Song",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 180
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C200",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 177
+        },
+        {
+          make: "Ssangyong",
+          model: "Tivoli",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 176
+        },
+        {
+          make: "Citroen",
+          model: "C4 Plus",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 174
+        },
+        {
+          make: "Bestune",
+          model: "T55",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 173
+        },
+        {
+          make: "Opel",
+          model: "Grandland",
+          desde: 2017,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 173
+        },
+        {
+          make: "Baic",
+          model: "U5 Plus",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 172
+        },
+        {
+          make: "Peugeot",
+          model: "P84",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 168
+        },
+        {
+          make: "Citroen",
+          model: "Jumpy K0",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 167
+        },
+        {
+          make: "JAC",
+          model: "Hfc6491kmd",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 166
+        },
+        {
+          make: "Nissan",
+          model: "Rogue",
+          desde: 2011,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 164
+        },
+        {
+          make: "Baic",
+          model: "D50",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 161
+        },
+        {
+          make: "Dfsk",
+          model: "K01",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 161
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 161
+        },
+        {
+          make: "Mercedes Benz",
+          model: "A",
+          desde: 2017,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 161
+        },
+        {
+          make: "Opel",
+          model: "Van",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 159
+        },
+        {
+          make: "Land Rover",
+          model: "Defender",
+          desde: 2008,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 159
+        },
+        {
+          make: "Honda",
+          model: "Pilot",
+          desde: 2007,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 158
+        },
+        {
+          make: "FAW",
+          model: "Ca6440a45",
+          desde: 2016,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 155
+        },
+        {
+          make: "Lifan",
+          model: "X50",
+          desde: 2015,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 154
+        },
+        {
+          make: "Volvo",
+          model: "XC40 T4",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 153
+        },
+        {
+          make: "Chevrolet",
+          model: "Camaro",
+          desde: 2012,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 153
+        },
+        {
+          make: "Toyota",
+          model: "Tacoma",
+          desde: 2e3,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 152
+        },
+        {
+          make: "Kaiyi",
+          model: "E5",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 150
+        },
+        {
+          make: "Zotye",
+          model: "Z500",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 149
+        },
+        {
+          make: "BMW",
+          model: "218I",
+          desde: 2018,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 149
+        },
+        {
+          make: "Ssangyong",
+          model: "Korando",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 149
+        },
+        {
+          make: "Geely",
+          model: "Coolray",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 149
+        },
+        {
+          make: "Mahindra",
+          model: "KUV100",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 147
+        },
+        {
+          make: "JMC",
+          model: "Jmc",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 146
+        },
+        {
+          make: "MG",
+          model: "MGRX5",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 144
+        },
+        {
+          make: "Jetour",
+          model: "Traveller",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 143
+        },
+        {
+          make: "Chery",
+          model: "Tiggo",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 143
+        },
+        {
+          make: "Peugeot",
+          model: "Ntraveller",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 142
+        },
+        {
+          make: "Huanghai",
+          model: "N5",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 142
+        },
+        {
+          make: "JAC",
+          model: "J4",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 141
+        },
+        {
+          make: "Audi",
+          model: "A6",
+          desde: 2011,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 141
+        },
+        {
+          make: "Citroen",
+          model: "C-elysse N1",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 139
+        },
+        {
+          make: "BMW",
+          model: "330I",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 139
+        },
+        {
+          make: "Keyton",
+          model: "M70L",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 137
+        },
+        {
+          make: "Ford",
+          model: "Raptor",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 134
+        },
+        {
+          make: "Great Wall",
+          model: "Haval H9",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 133
+        },
+        {
+          make: "Bestune",
+          model: "T77 Pro",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 130
+        },
+        {
+          make: "Baic",
+          model: "BJ20",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 128
+        },
+        {
+          make: "Domy",
+          model: "X7",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 127
+        },
+        {
+          make: "Opel",
+          model: "Crossland",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 126
+        },
+        {
+          make: "Chevrolet",
+          model: "Cavalier Sport",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 126
+        },
+        {
+          make: "Maserati",
+          model: "Levante",
+          desde: 2017,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 124
+        },
+        {
+          make: "JAC",
+          model: "S5",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 122
+        },
+        {
+          make: "GAC",
+          model: "Emzoom",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 122
+        },
+        {
+          make: "Mazda",
+          model: "CX9",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 122
+        },
+        {
+          make: "Honda",
+          model: "Civic",
+          desde: 2013,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 121
+        },
+        {
+          make: "Changan",
+          model: "M60",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 118
+        },
+        {
+          make: "Changhe",
+          model: "Ch7152ab22 Q35",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 118
+        },
+        {
+          make: "Changan",
+          model: "CS75",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 117
+        },
+        {
+          make: "VGV",
+          model: "U70",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 116
+        },
+        {
+          make: "Honda",
+          model: "City",
+          desde: 2017,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 115
+        },
+        {
+          make: "Zotye",
+          model: "Z360",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 114
+        },
+        {
+          make: "Fiat",
+          model: "Fiorino",
+          desde: 2015,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 114
+        },
+        {
+          make: "Kaiyi",
+          model: "X3",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 114
+        },
+        {
+          make: "Jeep",
+          model: "Wrangler Sport",
+          desde: 2015,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 114
+        },
+        {
+          make: "Kaiyi",
+          model: "KYX3",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 113
+        },
+        {
+          make: "Enranger",
+          model: "G3",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 112
+        },
+        {
+          make: "Peugeot",
+          model: "Landtrek 4",
+          desde: 2021,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 111
+        },
+        {
+          make: "Peugeot",
+          model: "Nexpert",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 111
+        },
+        {
+          make: "JAC",
+          model: "Hfc6591kh",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 109
+        },
+        {
+          make: "MG",
+          model: "Mghs",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 108
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C300",
+          desde: 2015,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 108
+        },
+        {
+          make: "JMC",
+          model: "N520",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 107
+        },
+        {
+          make: "Volkswagen",
+          model: "Beetle",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 107
+        },
+        {
+          make: "Mini",
+          model: "Countryman",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 105
+        },
+        {
+          make: "Kenbo",
+          model: "T5",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 103
+        },
+        {
+          make: "FAW",
+          model: "X40",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 102
+        },
+        {
+          make: "UAZ",
+          model: "Uaz",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 102
+        },
+        {
+          make: "Jeep",
+          model: "Gladiator",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 102
+        },
+        {
+          make: "Hyundai",
+          model: "Exter",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 101
+        },
+        {
+          make: "Mahindra",
+          model: "Pik",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 100
+        },
+        {
+          make: "Keyton Motors",
+          model: "M70L",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 99
+        },
+        {
+          make: "Skoda",
+          model: "Karoq",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 98
+        },
+        {
+          make: "Changhe",
+          model: "Q25",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 97
+        },
+        {
+          make: "Higer",
+          model: "H6C",
+          desde: 2017,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 96
+        },
+        {
+          make: "Ford",
+          model: "F-150",
+          desde: 2016,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 95
+        },
+        {
+          make: "Toyota",
+          model: "Highlander",
+          desde: 2007,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 94
+        },
+        {
+          make: "Opel",
+          model: "Crossl",
+          desde: 2018,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 93
+        },
+        {
+          make: "Mazda",
+          model: "MX-5",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 91
+        },
+        {
+          make: "DS",
+          model: "DS7",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 90
+        },
+        {
+          make: "Jeep",
+          model: "Cherokee",
+          desde: 2e3,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 90
+        },
+        {
+          make: "Skoda",
+          model: "Fabia Sport",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 89
+        },
+        {
+          make: "Toyota",
+          model: "Tundra",
+          desde: 2014,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 89
+        },
+        {
+          make: "Chevrolet",
+          model: "Suburban Z71",
+          desde: 2025,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 88
+        },
+        {
+          make: "Huanghai",
+          model: "N1S",
+          desde: 2018,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 87
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E",
+          desde: 2007,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 87
+        },
+        {
+          make: "Audi",
+          model: "Q7 55",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 86
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E350",
+          desde: 2013,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 86
+        },
+        {
+          make: "Landwind",
+          model: "X5 Plus",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 85
+        },
+        {
+          make: "Nissan",
+          model: "Altima",
+          desde: 2011,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 85
+        },
+        {
+          make: "JMC",
+          model: "Gran",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 85
+        },
+        {
+          make: "Volkswagen",
+          model: "Golf",
+          desde: 2014,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 84
+        },
+        {
+          make: "JAC",
+          model: "JS5",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 83
+        },
+        {
+          make: "BYD",
+          model: "S6",
+          desde: 2015,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 83
+        },
+        {
+          make: "Toyota",
+          model: "4",
+          desde: 2007,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 82
+        },
+        {
+          make: "Higer",
+          model: "H100L",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 81
+        },
+        {
+          make: "Foday",
+          model: "NHQ1030",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 79
+        },
+        {
+          make: "Porsche",
+          model: "Macan",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 78
+        },
+        {
+          make: "Citroen",
+          model: "B9",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 77
+        },
+        {
+          make: "Skoda",
+          model: "Octavia",
+          desde: 2012,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 76
+        },
+        {
+          make: "Mazda",
+          model: "CX5 Plus",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 75
+        },
+        {
+          make: "Ford",
+          model: "Mondeo",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 74
+        },
+        {
+          make: "JAC",
+          model: "JS4",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 74
+        },
+        {
+          make: "Citroen",
+          model: "C3 B618",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 73
+        },
+        {
+          make: "MG",
+          model: "MG6",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 73
+        },
+        {
+          make: "BMW",
+          model: "X4",
+          desde: 2014,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 73
+        },
+        {
+          make: "Ford",
+          model: "Bronco",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 73
+        },
+        {
+          make: "BMW",
+          model: "318I",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 72
+        },
+        {
+          make: "Enranger",
+          model: "G5",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 72
+        },
+        {
+          make: "Wuling",
+          model: "CN120S",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 71
+        },
+        {
+          make: "Peugeot",
+          model: "Partner B9",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 71
+        },
+        {
+          make: "Toyota",
+          model: "Sequoia",
+          desde: 2005,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 70
+        },
+        {
+          make: "Porsche",
+          model: "911",
+          desde: 1990,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 70
+        },
+        {
+          make: "Subaru",
+          model: "Wrx",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 67
+        },
+        {
+          make: "Dongfeng",
+          model: "KO7",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 66
+        },
+        {
+          make: "BMW",
+          model: "520I",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 66
+        },
+        {
+          make: "Tata",
+          model: "Xenon",
+          desde: 2014,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 66
+        },
+        {
+          make: "BMW",
+          model: "X7",
+          desde: 2020,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 65
+        },
+        {
+          make: "Peugeot",
+          model: "Expert",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 64
+        },
+        {
+          make: "Changan",
+          model: "Alsvin Plus",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 63
+        },
+        {
+          make: "Jmcgl",
+          model: "T7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 63
+        },
+        {
+          make: "Kawei Auto",
+          model: "K150",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 63
+        },
+        {
+          make: "Maxus",
+          model: "D60",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 62
+        },
+        {
+          make: "Chery",
+          model: "Q22L",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 62
+        },
+        {
+          make: "Citroen",
+          model: "Spacetourer",
+          desde: 2018,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 61
+        },
+        {
+          make: "Dfsk",
+          model: "K02",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 60
+        },
+        {
+          make: "Honda",
+          model: "RM383GL",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 58
+        },
+        {
+          make: "Jinbei",
+          model: "Sy6480j3dgb-hw-pe",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 57
+        },
+        {
+          make: "Mercedes Benz",
+          model: "A 35",
+          desde: 2020,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 57
+        },
+        {
+          make: "Peugeot",
+          model: "Trvl",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 56
+        },
+        {
+          make: "Changhe",
+          model: "CH1020",
+          desde: 2010,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 55
+        },
+        {
+          make: "Victory",
+          model: "SCH6430",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 55
+        },
+        {
+          make: "JMC",
+          model: "Vigus 9",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 55
+        },
+        {
+          make: "Dongfeng",
+          model: "H30 Cross",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 54
+        },
+        {
+          make: "Jinbei",
+          model: "H2L",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 54
+        },
+        {
+          make: "Foton",
+          model: "Tunland G9",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 54
+        },
+        {
+          make: "Brilliance",
+          model: "V6",
+          desde: 2020,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 54
+        },
+        {
+          make: "Volkswagen",
+          model: "Teramont",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 53
+        },
+        {
+          make: "Opel",
+          model: "Mokka",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 53
+        },
+        {
+          make: "Opel",
+          model: "Vivaro",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 53
+        },
+        {
+          make: "JCM",
+          model: "Vigus",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 52
+        },
+        {
+          make: "Foday",
+          model: "Nhq1030n4y-h",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 51
+        },
+        {
+          make: "Joylong",
+          model: "Hkl6600c",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 50
+        },
+        {
+          make: "Mazda",
+          model: "New",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 50
+        },
+        {
+          make: "Dongfeng",
+          model: "M4",
+          desde: 2024,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 50
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich-zn1023u5x4",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 49
+        },
+        {
+          make: "Dongfeng",
+          model: "Dfac P22",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 48
+        },
+        {
+          make: "Higer",
+          model: "H5C",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 47
+        },
+        {
+          make: "Volvo",
+          model: "XC40 T5",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 45
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C180",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 44
+        },
+        {
+          make: "Hanteng",
+          model: "X5",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 44
+        },
+        {
+          make: "Hyundai",
+          model: "Palisade",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 44
+        },
+        {
+          make: "Land Rover",
+          model: "Discovery Sport",
+          desde: 2015,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 44
+        },
+        {
+          make: "Foday",
+          model: "Nhq1030f6-h",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 43
+        },
+        {
+          make: "GAC",
+          model: "GS7",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 43
+        },
+        {
+          make: "Peugeot",
+          model: "5008",
+          desde: 2016,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 43
+        },
+        {
+          make: "Dfsk",
+          model: "IX5",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 42
+        },
+        {
+          make: "Renault",
+          model: "Kangoo",
+          desde: 2022,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 42
+        },
+        {
+          make: "Chery",
+          model: "Fulwin",
+          desde: 2013,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 42
+        },
+        {
+          make: "BMW",
+          model: "218",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 41
+        },
+        {
+          make: "Subaru",
+          model: "Outback",
+          desde: 2015,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 41
+        },
+        {
+          make: "Dongfeng",
+          model: "Dfac P16",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 40
+        },
+        {
+          make: "FAW",
+          model: "Bestune T55",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 39
+        },
+        {
+          make: "Foday",
+          model: "Nhq1030n4-h",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 39
+        },
+        {
+          make: "Audi",
+          model: "A5",
+          desde: 2014,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 39
+        },
+        {
+          make: "JMC",
+          model: "S350",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 39
+        },
+        {
+          make: "GAC",
+          model: "Emkoo",
+          desde: 2023,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 39
+        },
+        {
+          make: "Jaguar",
+          model: "Jaguar",
+          desde: 2021,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 39
+        },
+        {
+          make: "DS",
+          model: "DS4",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 38
+        },
+        {
+          make: "Nissan",
+          model: "Sentra",
+          desde: 2e3,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 38
+        },
+        {
+          make: "ZX Auto",
+          model: "Grand Lion",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 38
+        },
+        {
+          make: "Volvo",
+          model: "XC60",
+          desde: 2014,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 37
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glc 43",
+          desde: 2018,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 37
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G",
+          desde: 2008,
+          hasta: 2027,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 37
+        },
+        {
+          make: "Forthing",
+          model: "M3L",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 36
+        },
+        {
+          make: "Skoda",
+          model: "Rapid Sport",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 36
+        },
+        {
+          make: "Dodge",
+          model: "Challenger",
+          desde: 2016,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 36
+        },
+        {
+          make: "JAC",
+          model: "S7",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 35
+        },
+        {
+          make: "Joylong",
+          model: "Hkl6540c",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 35
+        },
+        {
+          make: "Skoda",
+          model: "Superb",
+          desde: 2012,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 35
+        },
+        {
+          make: "BMW",
+          model: "M340I",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Chery",
+          model: "TIGGO3",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Citroen",
+          model: "B9 N2",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Ssangyong",
+          model: "Xlv",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Volvo",
+          model: "V40 Cross",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Ford",
+          model: "Fusion",
+          desde: 2014,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Opel",
+          model: "Combo",
+          desde: 2014,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Peugeot",
+          model: "Boxer",
+          desde: 2016,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Dacia",
+          model: "Duster",
+          desde: 2014,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 34
+        },
+        {
+          make: "Chery",
+          model: "T1X",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Jeep",
+          model: "Jeep",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Dayun",
+          model: "Dyq1030f6-b2",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Honda",
+          model: "BR-V",
+          desde: 2018,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Nissan",
+          model: "Armada",
+          desde: 2012,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Jeep",
+          model: "Renegade",
+          desde: 2015,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 33
+        },
+        {
+          make: "Changan",
+          model: "UNI-K",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 32
+        },
+        {
+          make: "Honda",
+          model: "YF581GE",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 32
+        },
+        {
+          make: "Ford",
+          model: "Focus",
+          desde: 2012,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 32
+        },
+        {
+          make: "Honda",
+          model: "Crv",
+          desde: 1997,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 32
+        },
+        {
+          make: "GAC",
+          model: "Emzoom A79",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 31
+        },
+        {
+          make: "Hyundai",
+          model: "Veloster",
+          desde: 2013,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 31
+        },
+        {
+          make: "Volvo",
+          model: "XC90",
+          desde: 2013,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 31
+        },
+        {
+          make: "Toyota",
+          model: "Fj Cruiser",
+          desde: 2007,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 31
+        },
+        {
+          make: "Changan",
+          model: "Honor",
+          desde: 2026,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Higer",
+          model: "Higer",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Jmcgl",
+          model: "T5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Lifan",
+          model: "LF6440C",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Maserati",
+          model: "Grecale",
+          desde: 2023,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Ssangyong",
+          model: "Musso",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Amg",
+          desde: 2016,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Jeep",
+          model: "Gladiator Sport",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Cla",
+          desde: 2014,
+          hasta: 2022,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Nissan",
+          model: "Rogue Sport",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 30
+        },
+        {
+          make: "Dongfeng",
+          model: "Rich-zn1033ucx4",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 29
+        },
+        {
+          make: "Great Wall",
+          model: "Hover H5",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 29
+        },
+        {
+          make: "Kenbo",
+          model: "T3",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 29
+        },
+        {
+          make: "Peugeot",
+          model: "Pr",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 29
+        },
+        {
+          make: "BMW",
+          model: "Z4",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 29
+        },
+        {
+          make: "Hyundai",
+          model: "Elantra",
+          desde: 2013,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 29
+        },
+        {
+          make: "Chery",
+          model: "X1 Cross",
+          desde: 2016,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 28
+        },
+        {
+          make: "Hanteng",
+          model: "X7S",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 28
+        },
+        {
+          make: "BYD",
+          model: "F0",
+          desde: 2016,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 28
+        },
+        {
+          make: "Jeep",
+          model: "Patriot",
+          desde: 2011,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 28
+        },
+        {
+          make: "Land Rover",
+          model: "Defender 90",
+          desde: 2008,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 27
+        },
+        {
+          make: "Dongfeng DFM",
+          model: "Rich",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 27
+        },
+        {
+          make: "BMW",
+          model: "430I",
+          desde: 2017,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 27
+        },
+        {
+          make: "Geely",
+          model: "X7 Sport",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 27
+        },
+        {
+          make: "Toyota",
+          model: "Camry",
+          desde: 2010,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 27
+        },
+        {
+          make: "GMC",
+          model: "Sierra",
+          desde: 2017,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 27
+        },
+        {
+          make: "Honda",
+          model: "RU573GL",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Honda",
+          model: "RU583GL",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Honda",
+          model: "Ru687genx",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "BMW",
+          model: "420I",
+          desde: 2015,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Opel",
+          model: "C-CUV",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Nissan",
+          model: "Juke",
+          desde: 2014,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gls",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 26
+        },
+        {
+          make: "Dongfeng",
+          model: "S30",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25
+        },
+        {
+          make: "DS",
+          model: "DS3",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25
+        },
+        {
+          make: "Mazda",
+          model: "CX-5 Plus",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25
+        },
+        {
+          make: "Lifan",
+          model: "X70",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25
+        },
+        {
+          make: "Volkswagen",
+          model: "Golf 7",
+          desde: 2015,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 25
+        },
+        {
+          make: "BMW",
+          model: "X2",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 24
+        },
+        {
+          make: "Kenbo",
+          model: "S6",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 23
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Slc",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 23
+        },
+        {
+          make: "Jetour",
+          model: "X30",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 23
+        },
+        {
+          make: "Ssangyong",
+          model: "Rexton",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 23
+        },
+        {
+          make: "Dongfeng",
+          model: "K01",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 22
+        },
+        {
+          make: "JAC",
+          model: "Hfc5049xxyk1h",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 22
+        },
+        {
+          make: "Karry",
+          model: "K60",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 22
+        },
+        {
+          make: "Cadillac",
+          model: "Escalade",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 22
+        },
+        {
+          make: "Dayun",
+          model: "Dyq1030k6e-h",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "Enranger",
+          model: "737",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "FAW",
+          model: "Ca6455a6a",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "FAW",
+          model: "Ca7166ate6a",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "BMW",
+          model: "M240I",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "Huanghai",
+          model: "N2",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "Nissan",
+          model: "Murano",
+          desde: 2011,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 21
+        },
+        {
+          make: "Foday",
+          model: "Nhq6480k5y-h",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 20
+        },
+        {
+          make: "Opel",
+          model: "Essentia",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 20
+        },
+        {
+          make: "GMC",
+          model: "Yukon",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 20
+        },
+        {
+          make: "Volkswagen",
+          model: "Touareg",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 20
+        },
+        {
+          make: "Baic",
+          model: "BJ40L",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 19
+        },
+        {
+          make: "Foton",
+          model: "Gratour Sport",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 19
+        },
+        {
+          make: "Mitsubishi",
+          model: "L",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 19
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gla 35",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 19
+        },
+        {
+          make: "Chevrolet",
+          model: "Trax",
+          desde: 2013,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 19
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C43",
+          desde: 2017,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 18
+        },
+        {
+          make: "Honda",
+          model: "Odyssey",
+          desde: 1995,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 18
+        },
+        {
+          make: "Chevrolet",
+          model: "Suburban",
+          desde: 2013,
+          hasta: 2025,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 18
+        },
+        {
+          make: "Toyota",
+          model: "Sienna",
+          desde: 2012,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 18
+        },
+        {
+          make: "Forthing",
+          model: "S60",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 17
+        },
+        {
+          make: "Changan",
+          model: "Q05",
+          desde: 2025,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 17
+        },
+        {
+          make: "Kia",
+          model: "Stinger",
+          desde: 2018,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 17
+        },
+        {
+          make: "Volkswagen",
+          model: "Atlas",
+          desde: 2018,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 17
+        },
+        {
+          make: "Fiat",
+          model: "Panda",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 16
+        },
+        {
+          make: "Mahindra",
+          model: "Pikup",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 16
+        },
+        {
+          make: "Ford",
+          model: "F350",
+          desde: 2001,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 16
+        },
+        {
+          make: "UAZ",
+          model: "Pick",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 16
+        },
+        {
+          make: "BMW",
+          model: "128TI",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Dfsk",
+          model: "C31",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Jetour",
+          model: "X90 Plus",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Mini",
+          model: "Jcw",
+          desde: 2021,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Hyundai",
+          model: "Terracan",
+          desde: 2005,
+          hasta: 2007,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G63",
+          desde: 2013,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Jeep",
+          model: "Patriot Sport",
+          desde: 2011,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLA250",
+          desde: 2015,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gle 63",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Mercedes Benz",
+          model: "S",
+          desde: 2009,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Huanghai",
+          model: "N3",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Toyota",
+          model: "Rav 4",
+          desde: 2014,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 15
+        },
+        {
+          make: "Chevrolet",
+          model: "Vectra",
+          desde: 2002,
+          hasta: 2002,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Mahindra",
+          model: "Pickup",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Victory",
+          model: "SCH5022",
+          desde: 2023,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Volvo",
+          model: "S60 T4",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Baic",
+          model: "BJ40 Plus",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Ml",
+          desde: 2014,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "Renault",
+          model: "Clio",
+          desde: 2002,
+          hasta: 2022,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "GMC",
+          model: "Acadia",
+          desde: 2015,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 14
+        },
+        {
+          make: "FAW",
+          model: "Ca7166mte5",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "Lifan",
+          model: "LF530",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "BMW",
+          model: "118I",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "Honda",
+          model: "Accord",
+          desde: 2009,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "Dacia",
+          model: "Sandero",
+          desde: 2014,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "Mitsubishi",
+          model: "Lancer",
+          desde: 2004,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "RAM",
+          model: "1500",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 13
+        },
+        {
+          make: "FAW",
+          model: "Bestune T77",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Hanteng",
+          model: "X7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Lincoln",
+          model: "Navigator",
+          desde: 2004,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Jeep",
+          model: "Renegade Sport",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Mahindra",
+          model: "Scorpio",
+          desde: 2015,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Ford",
+          model: "Transit",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Lexus",
+          model: "Rx",
+          desde: 2010,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 12
+        },
+        {
+          make: "Bestune",
+          model: "T99",
+          desde: 2024,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Dayun",
+          model: "Dyq1030k5y",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Geely",
+          model: "Coolray Sport",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Lexus",
+          model: "GX460",
+          desde: 2011,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Changhe",
+          model: "Ch7151ab62 Q25",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Chevrolet",
+          model: "Corvette",
+          desde: 2014,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G 63",
+          desde: 2015,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Honda",
+          model: "Hrv",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Volvo",
+          model: "S60",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Maserati",
+          model: "Ghibli",
+          desde: 2018,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 11
+        },
+        {
+          make: "Dayun",
+          model: "Dyq1030k6ye-h",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Dorcen",
+          model: "G70",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "FAW",
+          model: "Ca6486at6b",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Foday",
+          model: "Nhq1031f5yh",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "BMW",
+          model: "740I",
+          desde: 2018,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "JAC",
+          model: "JS8 Pro",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "BMW",
+          model: "M440I",
+          desde: 2021,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C-CLASS",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Chevrolet",
+          model: "Traverse",
+          desde: 2014,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Huanghai",
+          model: "N2S",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Mercedes Benz",
+          model: "A 45",
+          desde: 2020,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Volkswagen",
+          model: "Taos",
+          desde: 2022,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Hyundai",
+          model: "Genesis",
+          desde: 2011,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "BMW",
+          model: "M4",
+          desde: 2015,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 10
+        },
+        {
+          make: "Dayun",
+          model: "Dyq1030k5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Toyota",
+          model: "Chr",
+          desde: 2018,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Toyota",
+          model: "Cn",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Jeep",
+          model: "Wagoneer",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Mitsubishi",
+          model: "Pajero",
+          desde: 1997,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Volvo",
+          model: "XC60 T5",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Dacia",
+          model: "Lodgy",
+          desde: 2015,
+          hasta: 2021,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Land Rover",
+          model: "Discovery",
+          desde: 2008,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Ford",
+          model: "Fiesta",
+          desde: 2013,
+          hasta: 2017,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Leopaard",
+          model: "CT7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "BMW",
+          model: "M3",
+          desde: 2008,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 9
+        },
+        {
+          make: "Brilliance",
+          model: "V5",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Changhe",
+          model: "Ch7151ab22 Q25",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G500",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Ssangyong",
+          model: "Stavic 7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Zotye",
+          model: "Z300",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Helmarv",
+          model: "H380",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Geely",
+          model: "Emgrand X7",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Renault",
+          model: "Megane",
+          desde: 2010,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Jeep",
+          model: "Gran",
+          desde: 2018,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Porsche",
+          model: "Boxster",
+          desde: 2008,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Skoda",
+          model: "Fabia A05",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "GMC",
+          model: "Canyon",
+          desde: 2016,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Qingling",
+          model: "Taga",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Volkswagen",
+          model: "Atlas Cross",
+          desde: 2020,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Ford",
+          model: "Kuga",
+          desde: 2009,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Mitsubishi",
+          model: "Montero",
+          desde: 2002,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "GMC",
+          model: "Terrain",
+          desde: 2017,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 8
+        },
+        {
+          make: "Volvo",
+          model: "V40 T5",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "BMW",
+          model: "530I",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Mercedes Benz",
+          model: "B200",
+          desde: 2012,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "BMW",
+          model: "M2",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Domy",
+          model: "X5",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Hyundai",
+          model: "I30",
+          desde: 2014,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Volvo",
+          model: "V40",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Kia",
+          model: "Sedona",
+          desde: 2012,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C250",
+          desde: 2014,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C63",
+          desde: 2012,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Mini",
+          model: "One",
+          desde: 2014,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Toyota",
+          model: "Grand Highlander",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Suzuki",
+          model: "Grand Nomade",
+          desde: 2013,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 7
+        },
+        {
+          make: "Dorcen",
+          model: "G6O",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "FAW",
+          model: "Ca2031k1re4",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Keyton",
+          model: "EX80",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Lifan",
+          model: "LF1022",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Volvo",
+          model: "XC60 T6",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Wuling",
+          model: "S3",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Honda",
+          model: "CR-Z",
+          desde: 2012,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Toyota",
+          model: "Lc 79",
+          desde: 2021,
+          hasta: 2022,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Ford",
+          model: "F-550",
+          desde: 2011,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mazda",
+          model: "CX-50",
+          desde: 2023,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C 43",
+          desde: 2019,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Subaru",
+          model: "Xv",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Toyota",
+          model: "Venza",
+          desde: 2021,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Baojun",
+          model: "CN202S",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Chevrolet",
+          model: "310S",
+          desde: 2024,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mitsubishi",
+          model: "L-200",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Nissan",
+          model: "T32",
+          desde: 2018,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Nissan",
+          model: "Titan",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "ZNA",
+          model: "Rich",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Chevrolet",
+          model: "Luv",
+          desde: 2004,
+          hasta: 2013,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C 63",
+          desde: 2019,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C-CLASS C300",
+          desde: 2011,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glb",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Toyota",
+          model: "Prado",
+          desde: 2015,
+          hasta: 2023,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 6
+        },
+        {
+          make: "Changan",
+          model: "CS75 Plus",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Citroen",
+          model: "DS4 N2",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Dongfeng",
+          model: "Mini",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Kia",
+          model: "Cadenza",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Kia",
+          model: "Quoris",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Lamborghini",
+          model: "Urus",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Lotus",
+          model: "Evora",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Ssangyong",
+          model: "Stavic 9",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Ssangyong",
+          model: "Stavic",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Volvo",
+          model: "S60 Cross",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Audi",
+          model: "S3",
+          desde: 2018,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Ford",
+          model: "F550",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Jeep",
+          model: "Grand Wagoneer",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Kia",
+          model: "K2500",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Subaru",
+          model: "Ascent",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Audi",
+          model: "A1",
+          desde: 2013,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Audi",
+          model: "A8",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Honda",
+          model: "Fit",
+          desde: 2004,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Hyundai",
+          model: "I20",
+          desde: 2014,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Mini",
+          model: "John",
+          desde: 2013,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Nissan",
+          model: "Xterra",
+          desde: 2005,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Dodge",
+          model: "Grand Caravan",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Dongfeng",
+          model: "Venucia",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Fiat",
+          model: "124",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Ford",
+          model: "F-450",
+          desde: 2019,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Ford",
+          model: "Tourneo",
+          desde: 2014,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Kia",
+          model: "Telluride",
+          desde: 2021,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Cla 45",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Nissan",
+          model: "Micra",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Porsche",
+          model: "Cayman",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Toyota",
+          model: "Gr",
+          desde: 2021,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Fiat",
+          model: "500L",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 5
+        },
+        {
+          make: "Audi",
+          model: "SQ5",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Baojun",
+          model: "CN180S",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Landwind",
+          model: "X5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Lotus",
+          model: "Evora Sport",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Maserati",
+          model: "Gran",
+          desde: 2013,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Audi",
+          model: "Tt",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "BMW",
+          model: "120I",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "BMW",
+          model: "328I",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Haval",
+          model: "H6",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Lexus",
+          model: "Gx",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Lexus",
+          model: "Lx",
+          desde: 2016,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Mazda",
+          model: "CX-9 Sport",
+          desde: 2018,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gle 43",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Sl",
+          desde: 2013,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Mini",
+          model: "Cooper 5",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Nissan",
+          model: "Versa Note",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Acura",
+          model: "Mdx",
+          desde: 2010,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Audi",
+          model: "Rs Q8",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Chevrolet",
+          model: "Chevytaxi",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Dodge",
+          model: "Charger",
+          desde: 2012,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Hyundai",
+          model: "I10",
+          desde: 2014,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Kia",
+          model: "Forte",
+          desde: 2016,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E200",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Nissan",
+          model: "Navara",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Porsche",
+          model: "Panamera",
+          desde: 2014,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Acura",
+          model: "Rdx",
+          desde: 2011,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Audi",
+          model: "Q2",
+          desde: 2017,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Borgward",
+          model: "BX5",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Porsche",
+          model: "718",
+          desde: 2017,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 4
+        },
+        {
+          make: "Audi",
+          model: "Rs Q3",
+          desde: 2021,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Changhe",
+          model: "Ch6476gs21 M70",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Chevrolet",
+          model: "E725",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Chevrolet",
+          model: "Lsgen53s",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Dongfeng",
+          model: "Fortivan-se",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "GAC",
+          model: "Empow",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Helmarv",
+          model: "HP7",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Honda",
+          model: "HR-V Sport",
+          desde: 2019,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Hyundai",
+          model: "I40",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Jetour",
+          model: "X95",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Kaiyi",
+          model: "X3PRO",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Land Rover",
+          model: "Discovery V6",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C300W",
+          desde: 2016,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G-500",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Maybach",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mitsubishi",
+          model: "Eclipse",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Nissan",
+          model: "X-TRAIL T32",
+          desde: 2021,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Sinotruk",
+          model: "U75 Plus",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Skoda",
+          model: "Octavia A5",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Skoda",
+          model: "Octavia A7",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Toyota",
+          model: "Ca64662g",
+          desde: 2023,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Volvo",
+          model: "XC90 T6",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Ankai",
+          model: "T6",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "BMW",
+          model: "418I",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Chevrolet",
+          model: "Grand Vitara",
+          desde: 2006,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Ferrari",
+          model: "488",
+          desde: 2018,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Fiat",
+          model: "Qubo",
+          desde: 2017,
+          hasta: 2018,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "GAC",
+          model: "Smilodon",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Hyundai",
+          model: "Grand Santa",
+          desde: 2014,
+          hasta: 2015,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Kia",
+          model: "Ceed",
+          desde: 2014,
+          hasta: 2016,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Land Rover",
+          model: "Ranger",
+          desde: 2011,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Lexus",
+          model: "LX600",
+          desde: 2023,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Lotus",
+          model: "Exige Sport",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E-CLASS",
+          desde: 1995,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G-CLASS G550",
+          desde: 2014,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLE350",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mini",
+          model: "Hardtop",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Nissan",
+          model: "Maxima",
+          desde: 2003,
+          hasta: 2006,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Nissan",
+          model: "NP300",
+          desde: 2015,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Nissan",
+          model: "Patrol",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Porsche",
+          model: "Boxter",
+          desde: 2018,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Subaru",
+          model: "Impreza",
+          desde: 2016,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Toyota",
+          model: "LC300",
+          desde: 2022,
+          hasta: 2024,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Volkswagen",
+          model: "Beetle Sport",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Audi",
+          model: "R8",
+          desde: 2010,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "BMW",
+          model: "428I",
+          desde: 2014,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Changan",
+          model: "P201",
+          desde: 2019,
+          hasta: 2021,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Ferrari",
+          model: "458",
+          desde: 2011,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Fiat",
+          model: "Doblo",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Honda",
+          model: "Civic Sport",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Jeep",
+          model: "Cherokee Sport",
+          desde: 2012,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Lamborghini",
+          model: "Huracan",
+          desde: 2020,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Lexus",
+          model: "Nx",
+          desde: 2020,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mazda",
+          model: "MAZDA2",
+          desde: 2010,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Mitsubishi",
+          model: "Rvr",
+          desde: 2014,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Nissan",
+          model: "Note",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Opel",
+          model: "Zafira",
+          desde: 2010,
+          hasta: 2018,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Toyota",
+          model: "Lc",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 3
+        },
+        {
+          make: "Alfa Romeo",
+          model: "Giulia",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Ankai",
+          model: "T8",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Audi",
+          model: "Rs 3",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "1M",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "220I",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Brilliance",
+          model: "Sy6470s6zq1bd",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BYD",
+          model: "Song Max",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Cadillac",
+          model: "XT5",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Changan",
+          model: "CS35 Max",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dodge",
+          model: "Dodge",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dodge",
+          model: "Ram",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dongfeng",
+          model: "Shine",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dongfeng",
+          model: "SX6",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Ferrari",
+          model: "Portofino",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Fiat",
+          model: "Punto",
+          desde: 2014,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "GAC",
+          model: "GS5",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Helmarv",
+          model: "HP6",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Higer",
+          model: "H7V",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Honda",
+          model: "Passport",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Honda",
+          model: "Yf485fjn",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Iveco",
+          model: "35S15 E3",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d3ksv",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "JMC",
+          model: "S330",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Joylong",
+          model: "HKL6540",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Kenbo",
+          model: "Kenbo T5",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lifan",
+          model: "LF6480",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lincoln",
+          model: "Aviator",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lotus",
+          model: "Elise Sport",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mazda",
+          model: "Cx 30",
+          desde: 2019,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "A200",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "CLA180",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "CLA45",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gla 45",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLA200",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLE43",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gls450w4",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Ml 63",
+          desde: 2012,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "ML350 4",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "SL400",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "SL55",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Slc 43",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Nissan",
+          model: "350Z",
+          desde: 2004,
+          hasta: 2006,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Nissan",
+          model: "X",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Sinotruk",
+          model: "T-MAX",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Skoda",
+          model: "Yeti Y1",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyo",
+          model: "4RUNNER",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Grand Hihglander",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Tacoma Pro",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Tundra",
+          model: "Tundra",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Vanche",
+          model: "KV6",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Volkswagen",
+          model: "Gol",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Volvo",
+          model: "XC40",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Aston Martin",
+          model: "Vantage",
+          desde: 2017,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "116I",
+          desde: 2015,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "3",
+          desde: 2016,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "335I",
+          desde: 2007,
+          hasta: 2010,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "BMW",
+          model: "4",
+          desde: 2018,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Borgward",
+          model: "BX7",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Buick",
+          model: "Enclave",
+          desde: 2012,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Chevrolet",
+          model: "SK81",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Chrysler",
+          model: "Town",
+          desde: 1998,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Citroen",
+          model: "DS3",
+          desde: 2016,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Citroen",
+          model: "Grand C4",
+          desde: 2015,
+          hasta: 2020,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dacia",
+          model: "Dokker",
+          desde: 2014,
+          hasta: 2018,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dacia",
+          model: "Logan",
+          desde: 2015,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Dodge",
+          model: "1500",
+          desde: 2019,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Fiat",
+          model: "Uno",
+          desde: 2014,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Foday",
+          model: "NHQ6480",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Ford",
+          model: "Expedition Max",
+          desde: 2020,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Ford",
+          model: "F-250",
+          desde: 2011,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Geely",
+          model: "Emgrand",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Geely",
+          model: "Okavango",
+          desde: 2023,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Honda",
+          model: "Accord Sport",
+          desde: 2017,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Honda",
+          model: "CR-V Sport",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Honda",
+          model: "Pilot Sport",
+          desde: 2022,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Hyundai",
+          model: "Veracruz",
+          desde: 2008,
+          hasta: 2011,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "JAC",
+          model: "S1",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Jeep",
+          model: "Gladiador Sport",
+          desde: 2020,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Jeep",
+          model: "Liberty",
+          desde: 2005,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Kawei PK",
+          model: "K150",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel",
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Land Rover",
+          model: "LR4",
+          desde: 2013,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lexus",
+          model: "Es",
+          desde: 2018,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lifan",
+          model: "X7",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Lincoln",
+          model: "Corsair",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mazda",
+          model: "Cx 5",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mclaren",
+          model: "765LT",
+          desde: 2021,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "B",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Cls",
+          desde: 2013,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E450",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G-CLASS",
+          desde: 2002,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glc 63",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "MG",
+          model: "MG550",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mini",
+          model: "Clubman",
+          desde: 2016,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mini",
+          model: "F56",
+          desde: 2016,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Mitsubishi",
+          model: "Mirage",
+          desde: 2017,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Nissan",
+          model: "Skyline",
+          desde: 2e3,
+          hasta: 2001,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Peugeot",
+          model: "308",
+          desde: 2013,
+          hasta: 2015,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Renault",
+          model: "Kadjar",
+          desde: 2017,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Renault",
+          model: "Trafic",
+          desde: 2014,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Skoda",
+          model: "Superb B6",
+          desde: 2014,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "SWM",
+          model: "G01",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Auris",
+          desde: 2015,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Avalon",
+          desde: 2020,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Lc Prado",
+          desde: 2019,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "LC79",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Scion",
+          desde: 2014,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Toyota",
+          model: "Supra",
+          desde: 1993,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Volkswagen",
+          model: "Atlas V6",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Volkswagen",
+          model: "Voyage",
+          desde: 2013,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Volvo",
+          model: "V60 Cross",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "Zotye",
+          model: "T300",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 2
+        },
+        {
+          make: "212",
+          model: "T01",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Acura",
+          model: "Tlx",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Agrale",
+          model: "AM200",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Alfa Romeo",
+          model: "Mito",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Aston Martin",
+          model: "DB11",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Aston Martin",
+          model: "Vanquish",
+          desde: 2002,
+          hasta: 2002,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Audi",
+          model: "8RB0RY Q5",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Audi",
+          model: "A7",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Audi",
+          model: "A8 L55",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Audi",
+          model: "Q3 40",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Audi",
+          model: "Q3 45",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Baic",
+          model: "BJ40",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Baic",
+          model: "X65",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BAW",
+          model: "Baw2033cgb1",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Bentley",
+          model: "Arnage",
+          desde: 2003,
+          hasta: 2003,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Bisu",
+          model: "T3",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Bisu",
+          model: "T5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "116",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "118",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "118D",
+          desde: 2010,
+          hasta: 2010,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "216D",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "225I",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "228I",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "235",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "318IA Sport",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "320",
+          desde: 2008,
+          hasta: 2008,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "320IA",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "330",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "340I",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "435",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "435I",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "4SERIES",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "528I",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "535I",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "550E",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "630I",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "Ac",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "I8",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M135I",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M235",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M235I",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M5",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M6",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "M850",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "S1",
+          desde: 2010,
+          hasta: 2010,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "Serie 1",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "TS6 X3",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "X1sdrive",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "X2xdr28i",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "X5 35",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "X6M",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "YH11",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "BMW",
+          model: "Z3M",
+          desde: 1999,
+          hasta: 1999,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Brilliance",
+          model: "H530",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Brilliance",
+          model: "V7",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Buick",
+          model: "Encore",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Buick",
+          model: "Verano",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Cadillac",
+          model: "Cts",
+          desde: 2009,
+          hasta: 2009,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Cadillac",
+          model: "De",
+          desde: 2005,
+          hasta: 2005,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Cadillac",
+          model: "Srx",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Changan",
+          model: "CX70",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Changan",
+          model: "Sc6452abe6",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Changan",
+          model: "Sc6493abc6",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Changan",
+          model: "Sc6493abe6",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chery",
+          model: "Arrizo 6",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chery",
+          model: "Chery",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chery",
+          model: "Qq",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chery",
+          model: "Sqr7150t15t2",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chery",
+          model: "Tiggo 3",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "1500",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Alto",
+          desde: 2001,
+          hasta: 2001,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Classic",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "E30E",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "E30F",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "E722",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Express",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Lsgen53a",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Optra",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Orlando",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Prisma",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Sonic",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Spin",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Sprint",
+          desde: 1993,
+          hasta: 1993,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Traverse Z71",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chevrolet",
+          model: "Vitara",
+          desde: 1999,
+          hasta: 1999,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chrysler",
+          model: "300",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chrysler",
+          model: "Grand Voyager",
+          desde: 2010,
+          hasta: 2010,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chrysler",
+          model: "Pacifica",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Chrysler",
+          model: "Voyager",
+          desde: 2006,
+          hasta: 2006,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Citroen",
+          model: "GC4",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Citroen",
+          model: "N-C4",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Citroen",
+          model: "NDS3CAB",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Cooper",
+          model: "Cooper",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "79H",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "JD1",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "Nuovo",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "Prestige",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "Sd-lodgy",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dacia",
+          model: "Sr",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Daihatsu",
+          model: "Terios",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dallara",
+          model: "Stradale",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dfsk",
+          model: "560",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dfsk",
+          model: "K0711",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dodge",
+          model: "Avenger",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dodge",
+          model: "Dart",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dodge",
+          model: "Mini",
+          desde: 1990,
+          hasta: 1990,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dodge",
+          model: "R1",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dongfeng",
+          model: "Joyear",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Dongfeng",
+          model: "Suv",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "DR",
+          model: "Dr",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "FAW",
+          model: "Ca1027va1 T80",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "FAW",
+          model: "Oley",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "FAW",
+          model: "Suv D60",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "500X Cross",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Barchetta",
+          desde: 2005,
+          hasta: 2005,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Cronos",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Freemont",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Palio",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Panda 3",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Strada",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Talento",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Fiat",
+          model: "Tipo",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "B-MAX",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "C-MAX",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "Dxa-xxdc1v-c-max",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "Eco Sport",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "F",
+          desde: 1993,
+          hasta: 1993,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "F450",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "Fiesta Plus",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "H1-J",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford",
+          model: "Ka",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ford Truck",
+          model: "Bronco",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Geely",
+          model: "EC-7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Geely",
+          model: "Mr7151icenx21a2",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Geely",
+          model: "SX11",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Great Wall",
+          model: "C30",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Great Wall",
+          model: "Cc7151sma0d",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Great Wall",
+          model: "Haval",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Great Wall",
+          model: "Steed 5",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Haval",
+          model: "F7",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "Cr",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "CR-V15",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "CR-V2",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "Crvlx",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "Element",
+          desde: 2007,
+          hasta: 2007,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "HR-VEXL",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Honda",
+          model: "Yf685gjn",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hongqi",
+          model: "H9",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hummer",
+          model: "H2",
+          desde: 2009,
+          hasta: 2009,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Elentra",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Genesis G80",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Genesis G90",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Grandeur",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "IX20",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "IX35",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Ney",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Starex 9",
+          desde: 2003,
+          hasta: 2003,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Stargazer",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Tucson Plus",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Hyundai",
+          model: "Tucson Sport",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ineos",
+          model: "Grenadier",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Infiniti",
+          model: "QX55",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Infiniti",
+          model: "QX80",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Isuzu",
+          model: "D-MAX",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Isuzu",
+          model: "Dmax",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Isuzu",
+          model: "Passenger",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Isuzu",
+          model: "Pick",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "JAC",
+          model: "Hfc1037d5kst T9",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "JAC",
+          model: "Hfc7130a1f",
+          desde: 2011,
+          hasta: 2011,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "JAC",
+          model: "JS9",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jaguar",
+          model: "Xe",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jaguar",
+          model: "Xjl",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "New",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "Gladiador",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "Gr",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "Longitude",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "Rubicon",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jeep",
+          model: "Wkjh74-23e",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jetour",
+          model: "Traveller T2",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jinbei",
+          model: "Konect",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Jinbei",
+          model: "Sy6548msibh",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Joylong",
+          model: "J6",
+          desde: 2027,
+          hasta: 2027,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kaiyi",
+          model: "X7",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Flx",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "K5",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Mohave",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Morning",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Rio 4",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Rio Cross",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Kia",
+          model: "Venga",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "King Long",
+          model: "Kingry",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "King Long",
+          model: "Minivan",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "KYC",
+          model: "V5",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lada",
+          model: "21121",
+          desde: 2006,
+          hasta: 2006,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lada",
+          model: "Granta",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Land Rover",
+          model: "Freelander",
+          desde: 2011,
+          hasta: 2011,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Landrover",
+          model: "Defender",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Leopaard",
+          model: "Mattu",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lexus",
+          model: "Is",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lexus",
+          model: "LX470",
+          desde: 2006,
+          hasta: 2006,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lexus",
+          model: "NX300",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lexus",
+          model: "RX350",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lexus",
+          model: "RX350H",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lifan",
+          model: "650",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lifan",
+          model: "Lf7160li",
+          desde: 2010,
+          hasta: 2010,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lifan",
+          model: "LF7162C",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lifan",
+          model: "M7",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lincoln",
+          model: "Mkc",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lincoln",
+          model: "Mkx",
+          desde: 2007,
+          hasta: 2007,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lincoln",
+          model: "Silver",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lincoln Truck",
+          model: "Mkc",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Lotus",
+          model: "Elise",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Maextro",
+          model: "S800",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mahindra",
+          model: "Kuv100-k6",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mahindra",
+          model: "Mahindra",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Maserati",
+          model: "MC20",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "B2500",
+          desde: 2005,
+          hasta: 2005,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "Cam6461e6",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "Cx 9",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "CX-7",
+          desde: 2010,
+          hasta: 2010,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "CX5 Sport",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "KA3N",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "M3S",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "M6",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "Mazda",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "MAZDA5",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "MAZDA5 Sport",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "Mpv",
+          desde: 2005,
+          hasta: 2005,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "MX5",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mazda",
+          model: "Cx",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mclaren",
+          model: "570S",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mclaren",
+          model: "720S",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mclaren",
+          model: "Gt",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "A180",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C200 Sport",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C250W",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C300L",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "C300W4",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Citan",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Cla 35",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Class",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E-350",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E300",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E350W",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E400",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "E53",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G320",
+          desde: 2009,
+          hasta: 2009,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "G55",
+          desde: 2004,
+          hasta: 2004,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gl",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GL450",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gla-class",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLA250W",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gla250w4",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glb 35",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLB250",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glc-class",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLC63",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glk",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Glk-class",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLS450",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "GLS550 4",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Gtc",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "M-CLASS",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Pkw",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Pkw E200",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "R",
+          desde: 2008,
+          hasta: 2008,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "S560V",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "S600",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "SL500",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "SL550R",
+          desde: 2009,
+          hasta: 2009,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Slk",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "Vito",
+          desde: 2007,
+          hasta: 2007,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercedes Benz",
+          model: "X-CLASS",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mercury",
+          model: "Grand Marquis",
+          desde: 2001,
+          hasta: 2001,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mini",
+          model: "Clubmann",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mini",
+          model: "Hatch",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mini",
+          model: "Morris",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mini",
+          model: "XS11",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "4W",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Diamante",
+          desde: 1997,
+          hasta: 1997,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Gm4wxtuczl",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Gmc",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Gmc6473f",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Lancer Sport",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Mitsubishi",
+          model: "Mirage G4",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "370Z",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Advance",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Almera",
+          desde: 1997,
+          hasta: 1997,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "D23",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Dc",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "GT-R",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Gtr",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "J11",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Murano Z51",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "NV200",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Pathfinder V6",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Pick",
+          desde: 1998,
+          hasta: 1998,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Primastar",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Qashqai-j11",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Quest",
+          desde: 2012,
+          hasta: 2012,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Rouge",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Tiida",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "X-TERRA",
+          desde: 2008,
+          hasta: 2008,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "X-TRAIL T33",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Xtrail",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Nissan",
+          model: "Z",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Opel",
+          model: "CORSA-E",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Opel",
+          model: "Meriva",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Opel",
+          model: "Vivaro-b",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "107",
+          desde: 2008,
+          hasta: 2008,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "207",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "408",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "508",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "N3008",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Peugeot",
+          model: "N5008",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Pontiac",
+          model: "Vibe",
+          desde: 2005,
+          hasta: 2005,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Porsche",
+          model: "991",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Qoros",
+          model: "5S",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Qoros",
+          model: "7",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "RAM",
+          model: "2500",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "RAM",
+          model: "3500",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Range Rover",
+          model: "Voge",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Clio 4",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Gran",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Grand Scenic",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Laguna",
+          desde: 2003,
+          hasta: 2003,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Longan",
+          desde: 2020,
+          hasta: 2020,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Renault",
+          model: "Oroch",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Scion",
+          model: "Xd",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Seat",
+          model: "Ibiza",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Seat",
+          model: "KN24OX",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Seat",
+          model: "Leon",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Seat",
+          model: "Toledo",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Shineray",
+          model: "Swm G05",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Shineray",
+          model: "Swm S406",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Smart",
+          model: "Fortwo",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ssangyong",
+          model: "Stavic 11",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ssangyong",
+          model: "Tivoli G12",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Ssangyong",
+          model: "Tivoli G16",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Subaru",
+          model: "Crosstrek Sport",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Subaru",
+          model: "Impreza Sport",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Subaru",
+          model: "Legacy",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Subaru",
+          model: "Levorg",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Suzuki",
+          model: "Ba12b5bc",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Suzuki",
+          model: "Baleno",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Suzuki",
+          model: "Ertiga",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Suzuki",
+          model: "Ignis",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Tata",
+          model: "207",
+          desde: 2002,
+          hasta: 2002,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Aygo",
+          desde: 2014,
+          hasta: 2014,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Ca64662ghev",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Ca64664ghev",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Cct",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Cdt",
+          desde: 2011,
+          hasta: 2011,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Celica",
+          desde: 1995,
+          hasta: 1995,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Fjcruiser",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Gc-rzn169h-prpqk",
+          desde: 2003,
+          hasta: 2003,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "GR86",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "GTM7",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Hiace",
+          desde: 2007,
+          hasta: 2007,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Highlander V6",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Lexus",
+          desde: 1997,
+          hasta: 1997,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Rav",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "RAV4 Sport",
+          desde: 2011,
+          hasta: 2011,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Rav4-hybrid",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Station",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Tacoma-sr",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Tv",
+          desde: 2021,
+          hasta: 2021,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Tv64506p",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "Verso",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Toyota",
+          model: "XP13M",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Venucia",
+          model: "D60 Plus",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Venucia",
+          model: "Star",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Amarok V6",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Bora",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Caddy",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Golf A7",
+          desde: 2017,
+          hasta: 2017,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Jetta Sport",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Saveiro Cross",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "T",
+          desde: 2026,
+          hasta: 2026,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Tiguan Sport",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Up",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volkswagen",
+          model: "Voyage Plus",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "C70",
+          desde: 2006,
+          hasta: 2006,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "S60 T5",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "S80",
+          desde: 2002,
+          hasta: 2002,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "V40 D2",
+          desde: 2016,
+          hasta: 2016,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "V60 T3",
+          desde: 2018,
+          hasta: 2018,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "XC40 B3",
+          desde: 2024,
+          hasta: 2024,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "XC40 T3",
+          desde: 2019,
+          hasta: 2019,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "XC60 D4",
+          desde: 2015,
+          hasta: 2015,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Volvo",
+          model: "XC70",
+          desde: 2013,
+          hasta: 2013,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Yamaha",
+          model: "Yxf10wrans",
+          desde: 2022,
+          hasta: 2022,
+          combustibles: [
+            "gasolina"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Yutong",
+          model: "Zk5045xxy",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Yutong",
+          model: "Zk5046xxy",
+          desde: 2025,
+          hasta: 2025,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        },
+        {
+          make: "Zxauto",
+          model: "Grand Lion",
+          desde: 2023,
+          hasta: 2023,
+          combustibles: [
+            "diesel"
+          ],
+          unidades: 1
+        }
+      ]
+    };
+  }
+});
+
 // packages/api/dist/application/content/aceite.js
 function normasDe(texto8) {
   const out = [];
@@ -126017,11 +139978,24 @@ function guiaGeneral(combustible, anio) {
 }
 function opcionesCalculadora() {
   const marcas = {};
+  const pliega = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const nombreMarca = /* @__PURE__ */ new Map();
+  const suma2 = (make, model, desde, hasta, comb) => {
+    const mk = nombreMarca.get(pliega(make)) ?? make;
+    nombreMarca.set(pliega(make), mk);
+    const m = marcas[mk] ??= {};
+    const clave = Object.keys(m).find((x) => pliega(x) === pliega(model)) ?? model;
+    const prev = m[clave];
+    m[clave] = prev ? { desde: Math.min(prev.desde, desde), hasta: Math.max(prev.hasta, hasta), combustibles: [.../* @__PURE__ */ new Set([...prev.combustibles, ...comb])] } : { desde, hasta, combustibles: comb };
+  };
   for (const e9 of CATALOGO.entries) {
-    const m = marcas[e9.make] ??= {};
-    const prev = m[e9.model];
     const comb = e9.fuelId === "hev" ? ["hev"] : e9.fuelId === "gasolina" ? ["gasolina"] : ["gasolina", "diesel"];
-    m[e9.model] = prev ? { desde: Math.min(prev.desde, e9.yearFrom), hasta: Math.max(prev.hasta, e9.yearTo), combustibles: [.../* @__PURE__ */ new Set([...prev.combustibles, ...comb])] } : { desde: e9.yearFrom, hasta: e9.yearTo, combustibles: comb };
+    suma2(e9.make, e9.model, e9.yearFrom, e9.yearTo, comb);
+  }
+  for (const f of calculadora_familias_default.entries) {
+    const comb = f.combustibles.filter((c) => c === "gasolina" || c === "diesel" || c === "hev");
+    if (comb.length)
+      suma2(f.make, f.model, f.desde, f.hasta, comb);
   }
   return marcas;
 }
@@ -126030,6 +140004,7 @@ var init_aceite = __esm({
   "packages/api/dist/application/content/aceite.js"() {
     "use strict";
     init_ecuador_vehicle_catalog();
+    init_calculadora_familias();
     CATALOGO = ecuador_vehicle_catalog_default;
     ROMANO = { I: "1", II: "2", III: "3", IV: "4", V: "5", VI: "6" };
   }
@@ -127439,10 +141414,10 @@ res.appendChild(txt('div','total','Referencial: '+usd(s.usd)));var fila=document
 res.appendChild(txt('p','','Si te cobran bastante m\xE1s, pide la cotizaci\xF3n por escrito y pregunta qu\xE9 incluye: marca del repuesto, mano de obra y garant\xEDa.'));
 res.appendChild(txt('p','fuente','Precio referencial del cat\xE1logo de servicios; cada taller pone su precio.'));}
 function mostrarProblemas(a){var l=window.amtProblemas(mk.value,md.value,a);res.appendChild(txt('b','','Problemas que se reportan con m\xE1s frecuencia'));
-if(!l.length){res.appendChild(txt('p','','No encontramos llamados a revisi\xF3n ni quejas publicadas para este modelo y a\xF1o en las fuentes consultadas.'));}
+if(!l.length){var edad=Math.max(0,new Date().getFullYear()-a);var nombreC={gasolina:'a gasolina',diesel:'di\xE9sel',hev:'h\xEDbrido'}[cb.value]||'';res.appendChild(txt('p','','Para un auto '+nombreC+' de '+(edad<1?'menos de un a\xF1o':edad+(edad===1?' a\xF1o':' a\xF1os'))+', esto es lo que m\xE1s conviene revisar:'));var km=edad*15000;var ol=document.createElement('ol');ol.className='lista';servicios(cb.value).filter(function(s){return s.km&&s.km<=Math.max(km,20000);}).sort(function(x,y){return y.usd-x.usd;}).slice(0,6).forEach(function(s){ol.appendChild(txt('li','',s.nombre+(s.detalle?': '+s.detalle:'')));});res.appendChild(ol);}
 l.forEach(function(p){var d=document.createElement('div');d.className='problema';d.appendChild(txt('span','et',(p.tipo==='llamado_revision'?'Llamado a revisi\xF3n':'Quejas de due\xF1os sin verificar')+' \xB7 '+p.mercado+' \xB7 '+p.sistema+(p.motor?' \xB7 motor '+p.motor:'')));d.appendChild(txt('span','',p.sintoma));d.appendChild(txt('span','','Qu\xE9 revisar: '+p.revisar));
 d.appendChild(txt('span','et','Referencia para tu taller: '+p.referencia));res.appendChild(d);});
-res.appendChild(txt('p','fuente','Son datos de otros mercados y no est\xE1n confirmados para tu veh\xEDculo: rev\xEDsalo con tu taller y, si es un llamado a revisi\xF3n, pide que lo verifiquen con el VIN.'));}
+res.appendChild(txt('p','fuente',l.length?'Son datos de otros mercados y no est\xE1n confirmados para tu veh\xEDculo: rev\xEDsalo con tu taller y, si es un llamado a revisi\xF3n, pide que lo verifiquen con el VIN.':'Seg\xFAn el plan preventivo para un auto de esa antig\xFCedad y unos 15.000 km al a\xF1o; rev\xEDsalo con tu taller.'));}
 function guardar(a){var l=document.createElement('a');l.className='guardar';l.href='/cuenta?perfil=dueno&marca='+encodeURIComponent(mk.value)+'&modelo='+encodeURIComponent(md.value)+'&comb='+encodeURIComponent(cb.value)+'&anio='+a+'#crear';l.textContent='Gu\xE1rdalo y av\xEDsame del pr\xF3ximo servicio';res.appendChild(l);}
 function mostrar(){var a=Number(an.value);$('ac-x-costo').hidden=TAB!=='costo';$('ac-x-precio').hidden=TAB!=='precio';if(TAB==='precio')llenarServicios();
 if(!mk.value||!md.value||!cb.value||!a){res.hidden=true;return;}res.textContent='';
@@ -128227,11 +142202,15 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
 .board .aguja circle{fill:var(--c-ink)}
 .home .escaner .auto{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
 @media (min-width:1200px){
- .home .escaner{display:grid!important;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;column-gap:14px!important}
- .home .escaner .auto{width:100%!important;max-width:none!important;max-height:none!important;align-self:center}
- .home .escaner .leyenda{grid-template-columns:minmax(0,1fr)!important;align-self:center;row-gap:0!important}
- .home .escaner .leyenda li{padding:3px 0}
  .home .escaner .leyenda li{font-size:12.8px;gap:5px}
+}
+/* Escritorio (22/12/2026): la inspecci\xF3n llega hasta el alto de la columna izquierda, con el auto grande arriba y la leyenda
+   en 4 columnas debajo; antes quedaba un espacio vac\xEDo bajo la tarjeta. */
+@media (min-width:1000px){
+ ${PESO3} body .home .escaner{display:flex!important;flex-direction:column;align-self:stretch!important;gap:10px!important}
+ ${PESO3} body .home .escaner .auto{flex:1 1 auto;width:100%!important;max-width:none!important;max-height:none!important;min-height:230px;aspect-ratio:auto!important}
+ ${PESO3} body .home .escaner .leyenda{grid-template-columns:repeat(4,minmax(0,1fr))!important;row-gap:2px!important}
+ ${PESO3} body .home .escaner .leyenda .nm{white-space:normal;overflow:visible;line-height:1.15}
 }
 @media (max-width:480px){${PESO3} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO3} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
 @keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
