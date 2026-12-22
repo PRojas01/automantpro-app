@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='6260628e218db3d9f3d8069a4ce02446f123bb0f'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='249b1256e1acddc6c277bb0e1684aba7b84a16fa'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -48363,6 +48363,1298 @@ var init_ficha = __esm({
   }
 });
 
+// packages/api/dist/application/content/landings.js
+function kmTable(fuelId) {
+  const seen = /* @__PURE__ */ new Set();
+  const rows81 = [];
+  for (const rule2 of resolveRules("liviano", fuelId)) {
+    if (seen.has(rule2.serviceId))
+      continue;
+    seen.add(rule2.serviceId);
+    const km11 = typeof rule2.intervalKm === "number" ? rule2.intervalKm : null;
+    const factor = typeof rule2.severeFactor === "number" ? rule2.severeFactor : null;
+    rows81.push({
+      name: SUBSERVICE_NAMES.get(rule2.serviceId) ?? rule2.serviceId,
+      km: km11,
+      months: typeof rule2.intervalMonths === "number" ? rule2.intervalMonths : null,
+      severeKm: km11 !== null && factor !== null ? Math.round(km11 * factor / 500) * 500 : null
+    });
+  }
+  return rows81.sort((a, b) => (a.km ?? Number.MAX_SAFE_INTEGER) - (b.km ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "es"));
+}
+var PROFILE_NAMES, SIN_APP, LANDING_PAGES, findLanding, SUBSERVICE_NAMES;
+var init_landings = __esm({
+  "packages/api/dist/application/content/landings.js"() {
+    "use strict";
+    init_catalogs();
+    init_maintenance();
+    PROFILE_NAMES = {
+      dueno: "Due\xF1os de veh\xEDculos",
+      taller: "Talleres mec\xE1nicos",
+      flota: "Flotas y empresas",
+      almacen: "Almacenes de repuestos"
+    };
+    SIN_APP = "No. Todo funciona por WhatsApp y, si lo necesitas, en un panel web. No hay que instalar nada ni crear contrase\xF1as.";
+    LANDING_PAGES = [
+      {
+        slug: "sistema-de-mantenimiento-vehicular",
+        ref: "lp:sistema",
+        profile: "dueno",
+        keyword: "sistema de mantenimiento vehicular",
+        title: "Sistema de mantenimiento vehicular por WhatsApp, registro gratis",
+        description: "AutoMantPro es un sistema de mantenimiento vehicular para Ecuador: plan por kilometraje, recordatorios, historial y talleres por WhatsApp. El registro es gratis.",
+        h1: "Sistema de mantenimiento vehicular por WhatsApp",
+        intro: "AutoMantPro lleva el mantenimiento de tu auto desde WhatsApp: arma el plan seg\xFAn tu veh\xEDculo y tu kilometraje, te avisa qu\xE9 toca, guarda el historial y te conecta con talleres y almacenes de repuestos en Ecuador.",
+        cta: "Registrarme gratis por WhatsApp",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero mi plan de mantenimiento.",
+        product: true,
+        blocks: [
+          {
+            title: "Qu\xE9 hace el sistema",
+            list: [
+              "Plan de mantenimiento a la medida: clase de veh\xEDculo, combustible, uso y kilometraje.",
+              "Recordatorios por fecha o por kilometraje, antes de que el servicio se pase.",
+              "\xABEstado\xBB muestra con sem\xE1foro qu\xE9 est\xE1 urgente, qu\xE9 viene pronto y qu\xE9 est\xE1 al d\xEDa.",
+              "Respondes \xABHecho\xBB y el servicio queda anotado en el historial del veh\xEDculo.",
+              "Citas en talleres, presupuestos que apruebas desde el chat y seguimiento de la orden de trabajo.",
+              "Cotizaci\xF3n del mismo repuesto en varios almacenes para comparar precio, marca y garant\xEDa."
+            ]
+          },
+          {
+            title: "C\xF3mo empiezas",
+            steps: [
+              "Escribes por WhatsApp desde el bot\xF3n de esta p\xE1gina.",
+              "Das el modelo, el a\xF1o y el kilometraje de tu veh\xEDculo.",
+              "Recibes tu plan con lo que toca ahora y lo que viene despu\xE9s."
+            ]
+          },
+          {
+            title: "Para qui\xE9n es",
+            text: [
+              "Para due\xF1os de autos, camionetas y comerciales livianos en Ecuador que quieren dejar de depender de la memoria, del sticker del parabrisas o de un cuaderno. Tambi\xE9n hay versiones para talleres, flotas y almacenes de repuestos."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFQu\xE9 es un sistema de mantenimiento vehicular?", a: "Es una herramienta que calcula qu\xE9 servicios necesita un veh\xEDculo y cu\xE1ndo, avisa a tiempo y guarda lo que se hizo. AutoMantPro lo hace por WhatsApp, con reglas por kilometraje y por meses para cada tipo de veh\xEDculo y combustible." },
+          { q: "\xBFCu\xE1nto cuesta?", a: "El registro es gratis e incluye funciones b\xE1sicas sin costo: tu plan de mantenimiento, recordatorios y b\xFAsqueda de talleres cercanos. Los servicios (trabajos del taller, repuestos) se pagan a quien los presta. El plan Premium agrega m\xE1s veh\xEDculos, talleres revisados y cotizaciones sin tope. Los precios vigentes est\xE1n en automantpro.app/planes." },
+          { q: "\xBFNecesito instalar una aplicaci\xF3n?", a: SIN_APP },
+          { q: "\xBFSirve para cualquier modelo?", a: "S\xED. El plan base usa intervalos conservadores por tipo de veh\xEDculo y combustible; cuando tenemos los intervalos del fabricante (por ejemplo, los modelos con manual cargado), el plan avanzado los usa." },
+          { q: "\xBFFunciona en todo Ecuador?", a: "El plan y los recordatorios funcionan en cualquier ciudad. Los talleres revisados todav\xEDa no est\xE1n en todas: en automantpro.app/mapa ves d\xF3nde hay hoy y puedes invitar al tuyo." }
+        ],
+        related: ["tabla-de-mantenimiento-por-kilometraje", "recordatorio-cambio-de-aceite", "historial-de-mantenimiento-del-auto", "diagnostico-de-fallas-del-auto"]
+      },
+      {
+        slug: "tabla-de-mantenimiento-por-kilometraje",
+        ref: "lp:tabla-km",
+        profile: "dueno",
+        keyword: "tabla de mantenimiento por kilometraje",
+        title: "Tabla de mantenimiento por kilometraje de un auto",
+        description: "Cada cu\xE1ntos kil\xF3metros se cambia el aceite, los filtros, las buj\xEDas, el refrigerante y el l\xEDquido de frenos: tabla para autos a gasolina, di\xE9sel e h\xEDbridos en Ecuador.",
+        h1: "Tabla de mantenimiento por kilometraje",
+        intro: "Estos son los intervalos que usa AutoMantPro para autos y camionetas livianas. Son referenciales y conservadores; manda siempre el manual de tu veh\xEDculo. En uso severo (Sierra, pendientes, tr\xE1fico pesado o carga) los intervalos se acortan.",
+        cta: "Recibir el plan de MI veh\xEDculo",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero saber qu\xE9 mantenimiento le toca seg\xFAn el kilometraje.",
+        blocks: [
+          {
+            title: "Uso normal y uso severo",
+            text: [
+              "La columna de uso severo aplica el factor que usamos para Quito y la Sierra (altitud y pendientes), para tr\xE1fico de ciudad con muchas paradas, caminos de tierra o carga frecuente. Si dudas, usa la de uso severo.",
+              "Lo que ocurra primero manda: si llegas a los meses antes que a los kil\xF3metros, el servicio ya toca."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite?", a: "En un auto a gasolina, como referencia cada 5.000 km o 6 meses con aceite convencional; en uso severo, antes. Con aceite sint\xE9tico y si el manual lo permite, el intervalo puede ser mayor (algunos fabricantes indican 10.000 km en uso normal y 5.000 km en uso severo)." },
+          { q: "\xBFQu\xE9 es el mantenimiento de los 10.000 km?", a: "Normalmente incluye cambio de aceite y filtro, rotaci\xF3n de neum\xE1ticos, alineaci\xF3n y balanceo, e inspecci\xF3n general. A los 30.000 km se suman buj\xEDas, filtro de combustible, pastillas de freno y revisi\xF3n de suspensi\xF3n." },
+          { q: "\xBFCada cu\xE1nto se cambia el l\xEDquido de frenos?", a: "Como referencia cada 40.000 km o 2 a\xF1os, lo que ocurra primero, porque absorbe humedad aunque el auto se use poco." },
+          { q: "\xBFEsta tabla reemplaza el manual?", a: "No. Es una gu\xEDa conservadora para cuando no tienes el manual a mano. Si escribes tu modelo y a\xF1o por WhatsApp, AutoMantPro arma el plan de tu veh\xEDculo y usa los intervalos del fabricante cuando los tiene." }
+        ],
+        related: ["recordatorio-cambio-de-aceite", "sistema-de-mantenimiento-vehicular", "historial-de-mantenimiento-del-auto"]
+      },
+      {
+        slug: "recordatorio-cambio-de-aceite",
+        ref: "lp:aceite",
+        profile: "dueno",
+        keyword: "recordatorio cambio de aceite",
+        title: "Recordatorio de cambio de aceite por WhatsApp",
+        description: "Recibe por WhatsApp el aviso del pr\xF3ximo cambio de aceite seg\xFAn tu kilometraje y tu forma de manejar. Sin apps ni stickers; el registro es gratis.",
+        h1: "Recordatorio de cambio de aceite por WhatsApp",
+        intro: "El sticker del parabrisas se despega y el cuaderno se pierde. AutoMantPro calcula cu\xE1ndo toca el pr\xF3ximo cambio de aceite seg\xFAn tu kilometraje y tu uso, y te avisa por WhatsApp antes de que se pase.",
+        cta: "Activar mi recordatorio",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero el recordatorio del cambio de aceite.",
+        blocks: [
+          {
+            title: "C\xF3mo funciona",
+            steps: [
+              "Escribes por WhatsApp el modelo, el a\xF1o y el kilometraje actual.",
+              "Calculamos cu\xE1ntos kil\xF3metros recorres al d\xEDa con tus lecturas, sin pedirte nada m\xE1s.",
+              "Te avisamos cuando se acerca el cambio; respondes \xABHecho\xBB y queda en el historial."
+            ]
+          },
+          {
+            title: "No solo el aceite",
+            list: [
+              "Filtro de aire y filtro de cabina.",
+              "Rotaci\xF3n, alineaci\xF3n y balanceo.",
+              "L\xEDquido de frenos y refrigerante.",
+              "Bater\xEDa, buj\xEDas y revisi\xF3n antes de la RTV."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCu\xE1nto cuesta el recordatorio?", a: "El registro es gratis y los recordatorios est\xE1n entre las funciones b\xE1sicas sin costo, junto con tu plan de mantenimiento y la b\xFAsqueda de talleres cercanos. Los servicios del taller y los planes con m\xE1s funciones tienen costo (automantpro.app/planes)." },
+          { q: "\xBFC\xF3mo sabe mi kilometraje?", a: "Lo escribes cuando quieras (por ejemplo al cargar combustible). Con dos o m\xE1s lecturas estimamos tu recorrido diario y ajustamos la fecha del aviso." },
+          { q: "\xBFNecesito instalar una aplicaci\xF3n?", a: SIN_APP },
+          { q: "\xBFPuedo dejar de recibir avisos?", a: "S\xED. Lo pides en el mismo chat y dejamos de enviarte recordatorios; tambi\xE9n puedes pedir que borremos tus datos seg\xFAn la LOPDP." }
+        ],
+        related: ["tabla-de-mantenimiento-por-kilometraje", "sistema-de-mantenimiento-vehicular", "historial-de-mantenimiento-del-auto"]
+      },
+      {
+        slug: "historial-de-mantenimiento-del-auto",
+        ref: "lp:historial",
+        profile: "dueno",
+        keyword: "historial de mantenimiento del auto",
+        title: "Historial de mantenimiento del auto, para venderlo mejor",
+        description: "Guarda cada servicio de tu auto con fecha, kilometraje, taller y orden de trabajo. Un historial ordenado da confianza al comprador cuando vendes. Registro gratis por WhatsApp.",
+        h1: "Historial de mantenimiento de tu auto",
+        intro: "Quien compra un auto usado pregunta primero por el mantenimiento. Con AutoMantPro cada servicio queda anotado con fecha, kilometraje y taller, y lo puedes compartir cuando lo necesites.",
+        cta: "Empezar mi historial",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero llevar el historial de mantenimiento.",
+        blocks: [
+          {
+            title: "Qu\xE9 queda registrado",
+            list: [
+              "Cada servicio con fecha y kilometraje.",
+              "El taller que lo hizo y la orden de trabajo con presupuesto aprobado.",
+              "La garant\xEDa anotada en la orden de trabajo.",
+              "Lo que viene despu\xE9s, seg\xFAn tu plan de mantenimiento."
+            ]
+          },
+          {
+            title: "Cu\xE1ndo te sirve",
+            list: [
+              "Al vender el auto: el comprador ve que se cuid\xF3.",
+              "Al cambiar de taller: el nuevo mec\xE1nico sabe qu\xE9 se hizo.",
+              "Ante una falla: sabes cu\xE1ndo se cambi\xF3 cada pieza y si sigue en garant\xEDa."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFPuedo cargar servicios antiguos?", a: "S\xED. Escribes por WhatsApp qu\xE9 se hizo, cu\xE1ndo y a qu\xE9 kilometraje, y queda en el historial." },
+          { q: "\xBFPuedo exportar el historial?", a: "El historial exportable es parte del plan Premium; en el plan gratuito lo consultas desde el chat." },
+          { q: "\xBFMis datos est\xE1n protegidos?", a: "S\xED. Tratamos los datos seg\xFAn la Ley Org\xE1nica de Protecci\xF3n de Datos Personales (LOPDP) de Ecuador; la pol\xEDtica est\xE1 en automantpro.app/privacidad." }
+        ],
+        related: ["sistema-de-mantenimiento-vehicular", "recordatorio-cambio-de-aceite", "tabla-de-mantenimiento-por-kilometraje"]
+      },
+      {
+        slug: "diagnostico-de-fallas-del-auto",
+        ref: "lp:diagnostico",
+        profile: "dueno",
+        keyword: "diagn\xF3stico de fallas del auto",
+        title: "Qu\xE9 le pasa a mi auto: diagn\xF3stico orientativo por WhatsApp",
+        description: "Cuenta el s\xEDntoma (ruido, luz del tablero, vibraci\xF3n, humo) y recibe una orientaci\xF3n de la posible causa, si es riesgoso seguir y qu\xE9 taller lo atiende en Ecuador.",
+        h1: "\xBFQu\xE9 le pasa a mi auto? Diagn\xF3stico orientativo",
+        intro: "Describe por WhatsApp lo que notas y AutoMantPro te orienta: posibles causas, si conviene seguir manejando y qu\xE9 tipo de taller lo resuelve. El diagn\xF3stico definitivo siempre lo hace un t\xE9cnico con el veh\xEDculo delante.",
+        cta: "Contar el s\xEDntoma por WhatsApp",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero contar una falla.",
+        blocks: [
+          {
+            title: "S\xEDntomas comunes y qu\xE9 suelen indicar",
+            list: [
+              "Chirrido al frenar: pastillas gastadas o con polvo; rev\xEDsalas pronto.",
+              "Luz de check engine encendida: falla registrada por la computadora; un escaneo de c\xF3digos dice cu\xE1l.",
+              "Temperatura subiendo o vapor del cap\xF3: detente; seguir puede da\xF1ar el motor.",
+              "Vibraci\xF3n del volante en carretera: balanceo o alineaci\xF3n, a veces neum\xE1ticos o suspensi\xF3n.",
+              "Auto que no enciende o arranca lento: bater\xEDa, bornes o alternador.",
+              "Humo azul o negro por el escape: aceite quemado o mezcla rica; conviene diagn\xF3stico."
+            ]
+          },
+          {
+            title: "Cu\xE1ndo NO seguir manejando",
+            list: [
+              "Luz roja de presi\xF3n de aceite o de temperatura.",
+              "Pedal de freno blando o que se va al fondo.",
+              "Olor a combustible o a quemado dentro del auto."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFEl diagn\xF3stico por WhatsApp reemplaza al mec\xE1nico?", a: "No. Es una orientaci\xF3n para que sepas qu\xE9 tan urgente es y a qu\xE9 taller ir. El diagn\xF3stico definitivo lo hace un t\xE9cnico con el veh\xEDculo." },
+          { q: "\xBFCu\xE1nto cuesta un escaneo de c\xF3digos en Ecuador?", a: "Los precios referenciales est\xE1n en automantpro.app/servicios/electronica-escaner; el precio final se acuerda con el taller antes de entrar." },
+          { q: "\xBFMe consiguen el taller?", a: "S\xED. Con tu zona te proponemos talleres cercanos; con el plan Premium, talleres revisados con el precio acordado antes de entrar." }
+        ],
+        related: ["sistema-de-mantenimiento-vehicular", "cotizar-repuestos-por-whatsapp", "tabla-de-mantenimiento-por-kilometraje"]
+      },
+      {
+        slug: "cotizar-repuestos-por-whatsapp",
+        ref: "lp:repuestos",
+        profile: "dueno",
+        keyword: "cotizar repuestos de autos",
+        title: "Cotizar repuestos de autos en varios almacenes por WhatsApp",
+        description: "Pide un repuesto una sola vez y recibe precio, marca, garant\xEDa y tiempo de entrega de varios almacenes de Ecuador por WhatsApp. Compara antes de comprar.",
+        h1: "Cotiza repuestos en varios almacenes a la vez",
+        intro: "En vez de llamar almac\xE9n por almac\xE9n, pides el repuesto una vez con los datos de tu veh\xEDculo y AutoMantPro lo env\xEDa a varios almacenes. Recibes las respuestas ordenadas para comparar precio, marca, garant\xEDa y entrega.",
+        cta: "Cotizar un repuesto",
+        chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero cotizar un repuesto.",
+        blocks: [
+          {
+            title: "C\xF3mo funciona",
+            steps: [
+              "Dices qu\xE9 pieza necesitas y para qu\xE9 veh\xEDculo (modelo, a\xF1o, motor).",
+              "Enviamos la solicitud a almacenes de tu zona con la pieza bien identificada.",
+              "Comparas las respuestas y eliges; el pedido se sigue hasta la entrega."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCu\xE1ntas cotizaciones puedo pedir gratis?", a: "El plan gratuito incluye cotizaciones al mes con tope; el plan Premium las da sin tope. El detalle vigente est\xE1 en automantpro.app/planes." },
+          { q: "\xBFVenden ustedes los repuestos?", a: "No. Conectamos con almacenes; cada almac\xE9n responde por su precio, su garant\xEDa y su entrega." }
+        ],
+        related: ["diagnostico-de-fallas-del-auto", "sistema-de-mantenimiento-vehicular", "clientes-para-almacenes-de-repuestos"]
+      },
+      {
+        slug: "sistema-para-talleres-mecanicos",
+        ref: "lp:taller",
+        profile: "taller",
+        keyword: "sistema para talleres mec\xE1nicos",
+        title: "Sistema para talleres mec\xE1nicos por WhatsApp",
+        description: "Software para talleres mec\xE1nicos en Ecuador: citas, \xF3rdenes de trabajo, presupuestos aprobados y Premium para tus clientes, en la web y por WhatsApp.",
+        h1: "Sistema para talleres mec\xE1nicos desde WhatsApp",
+        intro: "Lleva tu taller desde su panel web, con avisos por WhatsApp y chat con cada cliente: recibe citas, registra el ingreso del veh\xEDculo, arma la orden de trabajo, pide la aprobaci\xF3n del presupuesto y avisa al cliente cuando est\xE1 listo.",
+        cta: "Registrar mi taller gratis",
+        chatText: "Hola AutoMantPro, tengo un taller y quiero registrarlo.",
+        product: true,
+        blocks: [
+          {
+            title: "Qu\xE9 resuelve en el d\xEDa a d\xEDa",
+            list: [
+              "Citas que confirmas, reprogramas o rechazas desde tu panel.",
+              "Chat interno con el cliente y con el almac\xE9n, sin compartir tel\xE9fonos.",
+              "Pedidos de repuestos a los almacenes de tu zona.",
+              "Premium sin costo para tus clientes due\xF1os de autos: hasta 60 con Taller Pro y 150 con Taller Plus.",
+              "Ingreso del veh\xEDculo con su ficha, que compartes por enlace.",
+              "Orden de trabajo con presupuesto aprobado por el due\xF1o, avisos y entrega.",
+              "Tablero del d\xEDa con los clientes a los que conviene avisar por su pr\xF3ximo mantenimiento.",
+              "Perfil en el mapa de talleres de AutoMantPro, si lo autorizas."
+            ]
+          },
+          {
+            title: "C\xF3mo empiezas",
+            steps: [
+              "Escribes por WhatsApp y eliges \xABTengo un taller\xBB.",
+              "Das el nombre, el RUC, la direcci\xF3n y los servicios que atiendes.",
+              "Empiezas a recibir citas y a llevar tus \xF3rdenes de trabajo."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFEs gratis para talleres?", a: "S\xED, hay un plan gratuito con un tope de \xF3rdenes de trabajo al mes para un t\xE9cnico. Los planes Taller Pro y Taller Plus suben los topes y agregan perfil revisado y convenios con flotas; precios en automantpro.app/planes." },
+          { q: "\xBFNecesito computadora?", a: "No. El panel web funciona en el celular y los avisos tambi\xE9n llegan por WhatsApp." },
+          { q: "\xBFQu\xE9 es el Premium para mis clientes?", a: "Con un plan de pago activas Premium sin costo a los due\xF1os de autos que atiendes: hasta 60 con Taller Pro y 150 con Taller Plus, mientras tu plan siga vigente." },
+          { q: "\xBFC\xF3mo me llegan clientes?", a: "Los due\xF1os que usan AutoMantPro reciben propuestas de talleres cercanos seg\xFAn el servicio que necesitan, y los talleres revisados aparecen en el mapa p\xFAblico." },
+          { q: "\xBFQu\xE9 significa perfil revisado?", a: "Que revisamos el RUC, la direcci\xF3n y los servicios que ofrece el taller antes de recomendarlo." }
+        ],
+        related: ["orden-de-trabajo-taller-mecanico", "mantenimiento-de-flotas", "sistema-de-mantenimiento-vehicular"]
+      },
+      {
+        slug: "orden-de-trabajo-taller-mecanico",
+        ref: "lp:orden-trabajo",
+        profile: "taller",
+        keyword: "orden de trabajo taller mec\xE1nico",
+        title: "Orden de trabajo para taller mec\xE1nico: qu\xE9 debe llevar",
+        description: "Qu\xE9 datos lleva una orden de trabajo de taller mec\xE1nico (cliente, veh\xEDculo, kilometraje, trabajos, repuestos, presupuesto, garant\xEDa) y c\xF3mo llevarla digital por WhatsApp.",
+        h1: "Orden de trabajo para taller mec\xE1nico",
+        intro: "Una buena orden de trabajo evita reclamos: deja escrito qu\xE9 se pidi\xF3, qu\xE9 se encontr\xF3, cu\xE1nto cuesta y qu\xE9 garant\xEDa tiene. Esta es la lista de lo que debe llevar, y c\xF3mo AutoMantPro la arma por WhatsApp.",
+        cta: "Llevar mis \xF3rdenes por WhatsApp",
+        chatText: "Hola AutoMantPro, tengo un taller y quiero llevar mis \xF3rdenes de trabajo.",
+        blocks: [
+          {
+            title: "Qu\xE9 debe llevar una orden de trabajo",
+            list: [
+              "N\xFAmero de orden, fecha y hora de ingreso.",
+              "Datos del cliente y forma de contacto.",
+              "Veh\xEDculo: modelo, a\xF1o, placa y kilometraje al ingreso.",
+              "Estado al ingreso: golpes, nivel de combustible, objetos de valor.",
+              "Lo que pide el cliente y lo que encuentra el t\xE9cnico.",
+              "Trabajos y repuestos con su precio (presupuesto).",
+              "Aprobaci\xF3n del cliente antes de empezar, con fecha.",
+              "Fecha estimada de entrega, garant\xEDa del trabajo y firma o confirmaci\xF3n de entrega."
+            ]
+          },
+          {
+            title: "La orden en AutoMantPro",
+            steps: [
+              "Registras el ingreso del veh\xEDculo desde el chat.",
+              "Env\xEDas el presupuesto y el due\xF1o lo aprueba por WhatsApp; queda la constancia.",
+              "Avisas el avance y la entrega; la orden queda en el historial del veh\xEDculo con la garant\xEDa anotada."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFLa orden digital tiene validez?", a: "Deja constancia escrita de lo acordado y de la aprobaci\xF3n del cliente con fecha. Para facturaci\xF3n sigues usando tu sistema de facturaci\xF3n electr\xF3nica del SRI." },
+          { q: "\xBFCu\xE1ntas \xF3rdenes puedo llevar gratis?", a: "El plan gratuito para talleres incluye un tope de \xF3rdenes al mes; los planes pagados lo ampl\xEDan. Detalle en automantpro.app/planes." }
+        ],
+        related: ["sistema-para-talleres-mecanicos", "mantenimiento-de-flotas", "historial-de-mantenimiento-del-auto"]
+      },
+      {
+        slug: "mantenimiento-de-flotas",
+        ref: "lp:flotas",
+        profile: "flota",
+        keyword: "control de mantenimiento de flotas",
+        title: "Control de mantenimiento de flotas vehiculares en Ecuador",
+        description: "Plan de mantenimiento por veh\xEDculo, conductores, vencimientos, gastos y reporte mensual con descarga CSV, y citas en talleres con convenio. Para flotas desde 5 veh\xEDculos.",
+        h1: "Control de mantenimiento de flotas",
+        intro: "Para empresas con veh\xEDculos de trabajo: cada unidad con su plan de mantenimiento, los conductores reportan kilometraje por WhatsApp y el supervisor ve vencimientos, costos y el reporte mensual en un panel web.",
+        cta: "Registrar mi flota",
+        chatText: "Hola AutoMantPro, soy due\xF1o de una flota de veh\xEDculos y quiero registrarla.",
+        product: true,
+        blocks: [
+          {
+            title: "Qu\xE9 incluye",
+            list: [
+              "Registro de veh\xEDculos, conductores y supervisores.",
+              "Plan de mantenimiento avanzado para cada veh\xEDculo.",
+              "Vencimientos y servicios atrasados a la vista.",
+              "Costos por veh\xEDculo y reporte mensual con descarga CSV.",
+              "Citas en talleres con convenio."
+            ]
+          },
+          {
+            title: "C\xF3mo empiezas",
+            steps: [
+              "Escribes por WhatsApp que tienes una flota.",
+              "Cargas los veh\xEDculos (placa, modelo, a\xF1o y kilometraje) y los conductores.",
+              "Los conductores reportan kilometraje por WhatsApp y el panel avisa lo que vence."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFDesde cu\xE1ntos veh\xEDculos?", a: "El plan Flota aplica desde 5 veh\xEDculos, con precio por veh\xEDculo y descuento por volumen. Precios vigentes en automantpro.app/planes." },
+          { q: "\xBFLos conductores necesitan instalar algo?", a: "No. Reportan kilometraje y novedades por WhatsApp." },
+          { q: "\xBFPuedo sacar los datos a Excel?", a: "S\xED. El panel descarga los costos y vencimientos en CSV, que abre en Excel." }
+        ],
+        related: ["sistema-de-mantenimiento-vehicular", "sistema-para-talleres-mecanicos", "tabla-de-mantenimiento-por-kilometraje"]
+      },
+      {
+        slug: "clientes-para-almacenes-de-repuestos",
+        ref: "lp:almacen",
+        profile: "almacen",
+        keyword: "vender repuestos por WhatsApp",
+        title: "M\xE1s clientes para tu almac\xE9n de repuestos por WhatsApp",
+        description: "Recibe solicitudes de repuestos con el veh\xEDculo y la pieza ya identificados, responde precio, garant\xEDa y entrega por WhatsApp y sigue cada pedido. El registro es gratis.",
+        h1: "Clientes para tu almac\xE9n de repuestos",
+        intro: "Due\xF1os y talleres piden repuestos en AutoMantPro con el veh\xEDculo y la pieza bien identificados. Tu almac\xE9n recibe la solicitud por WhatsApp, responde y sigue el pedido hasta la entrega.",
+        cta: "Registrar mi almac\xE9n gratis",
+        chatText: "Hola AutoMantPro, tengo un almac\xE9n de repuestos y quiero registrarlo.",
+        blocks: [
+          {
+            title: "Qu\xE9 recibes",
+            list: [
+              "Solicitudes de tu zona con modelo, a\xF1o y pieza.",
+              "Respuesta por WhatsApp con precio, marca, garant\xEDa y tiempo de entrega.",
+              "Seguimiento de cada pedido hasta la entrega."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFEs gratis para almacenes?", a: "S\xED, el plan gratuito incluye un tope de cotizaciones respondidas al mes. El plan Almac\xE9n Pro sube el tope y agrega cat\xE1logo y perfil revisado; precios en automantpro.app/planes." },
+          { q: "\xBFCobran comisi\xF3n por venta?", a: "En esta etapa no: AutoMantPro solo cobra la suscripci\xF3n del plan elegido, y el almac\xE9n vende y cobra directamente al cliente." }
+        ],
+        related: ["cotizar-repuestos-por-whatsapp", "sistema-para-talleres-mecanicos"]
+      }
+    ];
+    findLanding = (slug) => LANDING_PAGES.find((p) => p.slug === slug) ?? null;
+    SUBSERVICE_NAMES = new Map(serviceTaxonomy.categories.flatMap((category) => category.subservices.map((sub) => [sub.id, sub.name])));
+  }
+});
+
+// packages/api/dist/application/content/catalog.js
+function slugify(text21) {
+  return text21.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+function buildServicePages() {
+  return serviceTaxonomy.categories.map((category) => {
+    const items = category.subservices.filter((sub) => !sub.name.toLowerCase().includes("moto") && !sub.detail?.toLowerCase().includes("motocicleta")).map((sub) => ({
+      name: sub.name,
+      detail: sub.detail ?? "",
+      durationMin: typeof sub.durationMin === "number" ? sub.durationMin : null,
+      costRefUsd: typeof sub.costRefUsd === "number" ? sub.costRefUsd : null,
+      costNote: sub.costNote ?? null
+    }));
+    const precios = items.map((i) => i.costRefUsd).filter((v) => typeof v === "number");
+    const priceFrom = precios.length ? Math.min(...precios) : null;
+    const priceTo = precios.length ? Math.max(...precios) : null;
+    const rango = priceFrom === null ? "" : priceFrom === priceTo ? ` Precio referencial: ${money3(priceFrom)}.` : ` Precios referenciales desde ${money3(priceFrom)} hasta ${money3(priceTo)}.`;
+    return {
+      slug: slugify(category.name),
+      id: category.id,
+      name: category.name,
+      title: `${category.name} para tu veh\xEDculo en Ecuador \xB7 precios y talleres`,
+      description: `${category.name}: qu\xE9 incluye, cu\xE1nto demora y cu\xE1nto cuesta en Ecuador.${rango} Agenda en un taller revisado por WhatsApp, sin instalar nada.`,
+      items,
+      priceFrom,
+      priceTo
+    };
+  });
+}
+function serviceFaq(page3) {
+  const principal = page3.items[0];
+  const faq = [
+    {
+      q: `\xBFCu\xE1nto cuesta ${page3.name.toLowerCase()} en Ecuador?`,
+      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El precio exacto se acuerda antes de entrar.`
+    },
+    {
+      q: `\xBFCu\xE1nto demora?`,
+      a: principal?.durationMin ? `${principal.name} toma alrededor de ${principal.durationMin} minutos en un taller con turno reservado.` : `Depende del trabajo; al agendar te decimos cu\xE1nto tiempo va a estar el veh\xEDculo en el taller.`
+    },
+    {
+      q: `\xBFC\xF3mo consigo un taller de confianza para esto?`,
+      a: `Nos escribes por WhatsApp, nos cuentas qu\xE9 necesitas y te coordinamos el turno en un taller revisado. La garant\xEDa queda anotada en la orden de trabajo.`
+    },
+    {
+      q: `\xBFNecesito instalar una aplicaci\xF3n?`,
+      a: `No. Todo ocurre en WhatsApp: no hay que instalar nada ni crear contrase\xF1as.`
+    }
+  ];
+  return faq;
+}
+function cityFaq(city) {
+  return [
+    {
+      q: `\xBFC\xF3mo encuentro un taller mec\xE1nico en ${city.name}?`,
+      a: `Escribes por WhatsApp qu\xE9 le pasa a tu veh\xEDculo y en qu\xE9 zona de ${city.name} est\xE1s (${city.zones.slice(0, 3).join(", ")}\u2026) y te proponemos talleres cercanos; con el plan Premium, talleres revisados con el precio acordado antes de entrar.`
+    },
+    {
+      q: `\xBFQu\xE9 significa que un taller est\xE9 revisado?`,
+      a: `Que revisamos su RUC, su direcci\xF3n y los servicios que ofrece antes de recomendarlo. Adem\xE1s, queda constancia y puedes abrir un reclamo.`
+    },
+    {
+      q: `\xBFAtienden mi marca en ${city.name}?`,
+      a: `Trabajamos con talleres multimarca y especializados para autos, camionetas y comerciales livianos. Si ninguno cubre tu caso, te lo decimos de frente.`
+    },
+    {
+      q: `\xBFCu\xE1nto cuesta usar AutoMantPro?`,
+      a: `El plan gratuito incluye tu plan de mantenimiento, recordatorios y b\xFAsqueda de talleres cercanos. El plan Premium agrega talleres revisados, cotizaci\xF3n de repuestos en varios almacenes y garant\xEDa anotada en la orden de trabajo.`
+    }
+  ];
+}
+var money3, SERVICE_PAGES, CITY_PAGES, findService, findCity;
+var init_catalog2 = __esm({
+  "packages/api/dist/application/content/catalog.js"() {
+    "use strict";
+    init_maintenance();
+    money3 = (value2) => `US$ ${value2.toFixed(0)}`;
+    SERVICE_PAGES = buildServicePages();
+    CITY_PAGES = [
+      { slug: "quito", name: "Quito", province: "Pichincha", zones: ["Norte", "Centro", "Sur", "Valle de los Chillos", "Cumbay\xE1"] },
+      { slug: "guayaquil", name: "Guayaquil", province: "Guayas", zones: ["Norte", "Centro", "Sur", "V\xEDa a la Costa", "Samborond\xF3n"] },
+      { slug: "cuenca", name: "Cuenca", province: "Azuay", zones: ["Centro", "El Ejido", "Totoracocha", "Ricaurte"] },
+      { slug: "ambato", name: "Ambato", province: "Tungurahua", zones: ["Centro", "Ficoa", "Huachi", "Izamba"] },
+      { slug: "manta", name: "Manta", province: "Manab\xED", zones: ["Centro", "Tarqui", "Los Esteros"] },
+      { slug: "santo-domingo", name: "Santo Domingo", province: "Santo Domingo de los Ts\xE1chilas", zones: ["Centro", "V\xEDa Quevedo", "V\xEDa Quinind\xE9"] },
+      { slug: "machala", name: "Machala", province: "El Oro", zones: ["Centro", "Puerto Bol\xEDvar", "V\xEDa Pasaje"] },
+      { slug: "loja", name: "Loja", province: "Loja", zones: ["Centro", "Norte", "Sur"] },
+      { slug: "ibarra", name: "Ibarra", province: "Imbabura", zones: ["Centro", "Caranqui", "Alpachaca"] },
+      { slug: "riobamba", name: "Riobamba", province: "Chimborazo", zones: ["Centro", "Norte", "Sur"] }
+    ].map((city) => ({
+      ...city,
+      title: `Talleres mec\xE1nicos en ${city.name} \xB7 turnos y precios por WhatsApp`,
+      description: `Encuentra taller mec\xE1nico en ${city.name} (${city.province}) sin dar vueltas: cuentas el problema por WhatsApp y te coordinamos el turno con precio acordado antes de entrar.`
+    }));
+    findService = (slug) => SERVICE_PAGES.find((p) => p.slug === slug) ?? null;
+    findCity = (slug) => CITY_PAGES.find((p) => p.slug === slug) ?? null;
+  }
+});
+
+// packages/api/dist/application/content/guides.js
+var UPDATED, money4, serviceRange, oilRow, oilGas, oilDiesel, fmt, brakePrice, rule, itemPrice, every3, SIN_PROMESA, GUIDES, findGuide;
+var init_guides = __esm({
+  "packages/api/dist/application/content/guides.js"() {
+    "use strict";
+    init_landings();
+    init_catalog2();
+    UPDATED = "2026-12-15";
+    money4 = (value2) => value2 === null ? "" : `US$ ${value2.toFixed(0)}`;
+    serviceRange = (slug) => {
+      const page3 = SERVICE_PAGES.find((p) => p.slug === slug);
+      if (!page3 || page3.priceFrom === null || page3.priceTo === null)
+        return "";
+      return page3.priceFrom === page3.priceTo ? money4(page3.priceFrom) : `${money4(page3.priceFrom)} a ${money4(page3.priceTo)}`;
+    };
+    oilRow = (fuel2) => kmTable(fuel2).find((row2) => row2.name.startsWith("Cambio de aceite"));
+    oilGas = oilRow("gasolina");
+    oilDiesel = oilRow("diesel");
+    fmt = (n3) => typeof n3 === "number" ? n3.toLocaleString("es-EC") : "";
+    brakePrice = serviceRange("frenos");
+    rule = (name, fuel2 = "gasolina") => kmTable(fuel2).find((row2) => row2.name.startsWith(name));
+    itemPrice = (name) => {
+      for (const page3 of SERVICE_PAGES) {
+        const item2 = page3.items.find((i) => i.name === name);
+        if (item2 && item2.costRefUsd !== null)
+          return money4(item2.costRefUsd);
+      }
+      return "";
+    };
+    every3 = (name, fuel2 = "gasolina") => {
+      const r = rule(name, fuel2);
+      if (!r)
+        return "";
+      return `cada ${fmt(r.km)} km o ${r.months} meses, lo que ocurra primero (${fmt(r.severeKm)} km en uso severo)`;
+    };
+    SIN_PROMESA = "Los valores son una referencia: el manual del fabricante y la revisi\xF3n de un mec\xE1nico de confianza mandan sobre cualquier tabla.";
+    GUIDES = [
+      {
+        slug: "cada-cuantos-kilometros-cambiar-el-aceite",
+        keyword: "cada cu\xE1ntos kil\xF3metros cambiar el aceite",
+        title: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite del motor? Gu\xEDa pr\xE1ctica",
+        description: `Intervalo de cambio de aceite y filtro seg\xFAn combustible y tipo de uso: ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses en gasolina, ${fmt(oilGas?.severeKm)} km en uso severo. Cu\xE1nto cuesta y qu\xE9 viscosidad elegir.`,
+        h1: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite del motor?",
+        updated: UPDATED,
+        answer: `Como referencia, en un auto liviano a gasolina el aceite y el filtro se cambian cada ${fmt(oilGas?.km)} km o cada ${oilGas?.months ?? 6} meses, lo que ocurra primero; en uso severo (ciudad con tr\xE1fico, trayectos cortos, polvo o pendientes) cada ${fmt(oilGas?.severeKm)} km. En di\xE9sel, cada ${fmt(oilDiesel?.km)} km o ${oilDiesel?.months ?? 6} meses. ${SIN_PROMESA}`,
+        sections: [
+          {
+            title: "Intervalos de referencia",
+            list: [
+              `Gasolina, uso normal: cada ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses.`,
+              `Gasolina, uso severo: cada ${fmt(oilGas?.severeKm)} km.`,
+              `Di\xE9sel, uso normal: cada ${fmt(oilDiesel?.km)} km o ${oilDiesel?.months ?? 6} meses.`,
+              `Di\xE9sel, uso severo: cada ${fmt(oilDiesel?.severeKm)} km.`,
+              "El filtro de aceite se cambia en cada cambio de aceite."
+            ]
+          },
+          {
+            title: "Qu\xE9 cuenta como uso severo",
+            text: ["El aceite se degrada m\xE1s r\xE1pido cuando el motor trabaja en condiciones exigentes. Si te pasa algo de esto con frecuencia, usa el intervalo corto:"],
+            list: [
+              "Tr\xE1fico pesado con arranques y paradas constantes.",
+              "Trayectos cortos en los que el motor no llega a calentarse del todo.",
+              "Caminos con polvo, lodo o pendientes fuertes.",
+              "Remolcar o llevar carga pesada.",
+              "Altura y clima fr\xEDo, comunes en la Sierra."
+            ]
+          },
+          {
+            title: "Qu\xE9 viscosidad y tipo de aceite elegir",
+            text: [
+              "La viscosidad correcta es la que indica el manual de tu veh\xEDculo (por ejemplo 5W-30, 10W-40 o 20W-50). Un n\xFAmero bajo antes de la W significa que fluye mejor en fr\xEDo; el segundo n\xFAmero indica el espesor con el motor caliente.",
+              "El tipo (mineral, semisint\xE9tico o sint\xE9tico) cambia cu\xE1nto aguanta el aceite, no la viscosidad. Si el manual pide una norma (API, ACEA) o una especificaci\xF3n del fabricante, esa norma debe estar escrita en el envase.",
+              "Cambiar a un aceite m\xE1s espeso o m\xE1s fluido que el recomendado no es una mejora: puede aumentar el desgaste o el consumo."
+            ]
+          },
+          {
+            title: "Cu\xE1nto cuesta cambiar el aceite",
+            text: [
+              "El precio depende de la cantidad de aceite que lleva el motor, de su tipo (mineral, semisint\xE9tico o sint\xE9tico) y del filtro. Pide el valor por escrito antes de entrar al taller, con el aceite, su viscosidad y el filtro detallados, y que quede en la orden de trabajo.",
+              "Si el taller ofrece un precio muy bajo, pregunta qu\xE9 aceite incluye: lo que cambia entre una oferta y otra suele ser la calidad del aceite o del filtro."
+            ]
+          },
+          {
+            title: "Se\xF1ales de que el aceite ya no da m\xE1s",
+            list: [
+              "Luz de presi\xF3n de aceite encendida: det\xE9n el veh\xEDculo y no sigas conduciendo.",
+              "Aceite muy oscuro y espeso en la varilla, o con part\xEDculas.",
+              "Ruido met\xE1lico o de golpeteo del motor.",
+              "Olor a quemado o consumo de aceite entre cambios."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite en un auto a gasolina?", a: `Como referencia, cada ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses, lo que ocurra primero, y cada ${fmt(oilGas?.severeKm)} km en uso severo. Confirma siempre con el manual del fabricante.` },
+          { q: "\xBFSe puede pasar el kilometraje si uso aceite sint\xE9tico?", a: "El sint\xE9tico suele aguantar m\xE1s, pero el intervalo lo define el fabricante. Si el manual permite un intervalo m\xE1s largo con ese aceite, sigue el manual; si no lo dice, mant\xE9n la referencia y no pases los 12 meses." },
+          { q: "\xBFHay que cambiar el filtro cada vez?", a: "S\xED. Un filtro viejo deja el aceite nuevo sucio desde el primer d\xEDa." },
+          { q: "\xBFSi casi no uso el auto, igual lo cambio?", a: "S\xED: el aceite se degrada con el tiempo aunque no recorras kil\xF3metros. Por eso el intervalo incluye meses." }
+        ],
+        related: [
+          { href: "/servicios/lubricacion-aceite", label: "Lubricaci\xF3n y aceite: qu\xE9 incluye y cu\xE1nto cuesta" },
+          { href: "/recordatorio-cambio-de-aceite", label: "Recibe el recordatorio del cambio de aceite" },
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+        ],
+        chatText: "Hola AutoMantPro, quiero que me avisen cu\xE1ndo toca cambiar el aceite de mi veh\xEDculo."
+      },
+      {
+        slug: "cuando-cambiar-las-pastillas-de-freno",
+        keyword: "cu\xE1ndo cambiar las pastillas de freno",
+        title: "\xBFCu\xE1ndo cambiar las pastillas de freno? Se\xF1ales y precio referencial",
+        description: `Se\xF1ales de pastillas de freno gastadas (chillido, vibraci\xF3n, pedal bajo), qu\xE9 hacer y cu\xE1nto cuesta ${brakePrice ? `(${brakePrice} referencial)` : "el servicio"}. Gu\xEDa para saber cu\xE1ndo revisarlas.`,
+        h1: "\xBFCu\xE1ndo cambiar las pastillas de freno?",
+        updated: UPDATED,
+        answer: "Las pastillas se cambian cuando el material de fricci\xF3n queda muy delgado, algo que se nota por chillido met\xE1lico al frenar, vibraci\xF3n en el pedal o mayor distancia para detenerse; no hay un kilometraje fijo porque depende de c\xF3mo y d\xF3nde manejas. Lo m\xE1s seguro es revisarlas en cada mantenimiento y no esperar al ruido.",
+        sections: [
+          {
+            title: "Se\xF1ales de que toca cambiarlas",
+            list: [
+              "Chillido agudo al frenar: muchas pastillas traen un indicador que suena cuando queda poco material.",
+              "Ruido de metal contra metal (rechinar fuerte): el material ya se acab\xF3 y se est\xE1 da\xF1ando el disco.",
+              "El auto tarda m\xE1s en detenerse o hay que pisar el pedal m\xE1s a fondo.",
+              "Vibraci\xF3n en el pedal o el volante al frenar.",
+              "El auto se jala hacia un lado al frenar.",
+              "Luz de advertencia de frenos en el tablero."
+            ]
+          },
+          {
+            title: "Por qu\xE9 no conviene esperar",
+            text: [
+              "Con la pastilla totalmente gastada se da\xF1a el disco y la reparaci\xF3n sube de precio. Lo principal: la distancia de frenado aumenta y es un riesgo de seguridad."
+            ]
+          },
+          {
+            title: "De qu\xE9 depende el desgaste",
+            list: [
+              "Tr\xE1fico urbano con frenadas frecuentes frente a carretera.",
+              "Bajadas largas, com\xFAn en la Sierra, que calientan el sistema.",
+              "Peso del veh\xEDculo y carga habitual.",
+              "Estilo de manejo y calidad de la pastilla."
+            ]
+          },
+          {
+            title: "Qu\xE9 se revisa y cu\xE1nto cuesta",
+            text: [
+              brakePrice ? `En el cat\xE1logo de AutoMantPro los servicios de frenos van de ${brakePrice} de referencia, seg\xFAn el trabajo (cambio de pastillas, rectificaci\xF3n de discos, l\xEDquido, etc.) y el veh\xEDculo. El precio exacto se acuerda antes de entrar al taller.` : "El precio depende del veh\xEDculo y del trabajo. Pide un presupuesto por escrito antes de autorizar.",
+              "Pide que te muestren las pastillas y los discos viejos y que el presupuesto detalle repuestos y mano de obra."
+            ]
+          },
+          {
+            title: "Qu\xE9 hacer si el freno falla o se siente raro",
+            steps: [
+              "Reduce la velocidad con el freno de motor y busca un lugar seguro para detenerte.",
+              "No sigas conduciendo si el pedal llega al fondo o hay fuga de l\xEDquido.",
+              "Pide una gr\xFAa o ll\xE9valo despacio a un taller de confianza."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian las pastillas de freno?", a: "No hay un n\xFAmero \xFAnico: depende del uso, del peso y del tipo de pastilla. Por eso se revisan en cada mantenimiento y se cambian seg\xFAn el espesor que quede, no por kilometraje." },
+          { q: "\xBFSe pueden cambiar solo las pastillas de un lado?", a: "No. Se cambian siempre por eje (las dos ruedas delanteras o las dos traseras) para que el veh\xEDculo frene parejo." },
+          { q: "\xBFEl chillido siempre significa pastillas gastadas?", a: "Muchas veces, pero tambi\xE9n puede ser humedad, polvo o pastillas nuevas que se asientan. Si persiste o suena met\xE1lico, hay que revisar." },
+          { q: "\xBFY el l\xEDquido de frenos?", a: "Absorbe humedad con el tiempo y pierde eficacia; se cambia por tiempo (cada pocos a\xF1os), no solo por kil\xF3metros. Revisa el intervalo en el manual." }
+        ],
+        related: [
+          { href: "/servicios/frenos", label: "Servicios de frenos: qu\xE9 incluyen y cu\xE1nto cuestan" },
+          { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" },
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+        ],
+        chatText: "Hola AutoMantPro, quiero revisar los frenos de mi veh\xEDculo."
+      },
+      {
+        slug: "como-elegir-un-taller-mecanico",
+        keyword: "c\xF3mo elegir un taller mec\xE1nico de confianza",
+        title: "C\xF3mo elegir un taller mec\xE1nico de confianza: 8 puntos antes de dejar tu auto",
+        description: "Qu\xE9 revisar antes de dejar tu veh\xEDculo en un taller: presupuesto por escrito, orden de trabajo, garant\xEDa, repuestos y reclamos. Lista pr\xE1ctica para no llevarte sorpresas.",
+        h1: "C\xF3mo elegir un taller mec\xE1nico de confianza",
+        updated: UPDATED,
+        answer: "Un taller de confianza te da el presupuesto por escrito antes de empezar, te explica el trabajo, pide tu aprobaci\xF3n antes de cambiar cualquier cosa fuera del presupuesto, te entrega una orden de trabajo con la garant\xEDa anotada y te devuelve las piezas cambiadas si las pides. Si algo de esto falta, busca otra opci\xF3n.",
+        sections: [
+          {
+            title: "Los 8 puntos que conviene revisar",
+            steps: [
+              "Existencia real: direcci\xF3n verificable y datos del negocio (RUC) a la vista.",
+              "Presupuesto por escrito, con repuestos y mano de obra por separado.",
+              "Aprobaci\xF3n previa: nada se cambia fuera del presupuesto sin tu autorizaci\xF3n.",
+              "Orden de trabajo con el kilometraje de entrada, el estado del veh\xEDculo y lo que se hizo.",
+              "Garant\xEDa escrita: qu\xE9 cubre y por cu\xE1nto tiempo, anotada en la orden.",
+              "Repuestos: te dicen marca y origen, y puedes pedir las piezas cambiadas.",
+              "Tiempos claros: fecha de entrega y aviso si cambia.",
+              "Una forma de reclamar si algo sale mal, con constancia del trabajo."
+            ]
+          },
+          {
+            title: "Se\xF1ales de alerta",
+            list: [
+              "Solo hablan de precio por tel\xE9fono y se niegan a ponerlo por escrito.",
+              "Presi\xF3n para decidir \xABahora mismo\xBB o lista enorme de arreglos urgentes sin explicarlos.",
+              "No quieren mostrarte la pieza da\xF1ada.",
+              "Cobran un valor distinto del acordado al entregar.",
+              "No dan comprobante ni garant\xEDa."
+            ]
+          },
+          {
+            title: "C\xF3mo ayuda AutoMantPro",
+            text: [
+              "AutoMantPro recomienda talleres con RUC y direcci\xF3n revisados, y coordina el turno por WhatsApp con el precio acordado antes de entrar. El trabajo queda con orden, garant\xEDa anotada e historial del veh\xEDculo, y puedes abrir un reclamo si algo no queda bien."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFEs mejor el concesionario o un taller independiente?", a: "Depende del veh\xEDculo, de la garant\xEDa de f\xE1brica y del trabajo. El concesionario suele ser necesario mientras dure la garant\xEDa de f\xE1brica; para mantenimiento com\xFAn, un taller independiente bien elegido puede ser una buena opci\xF3n." },
+          { q: "\xBFQu\xE9 hago si el precio final sube?", a: "Si el aumento no fue autorizado antes, tienes derecho a pedir la explicaci\xF3n por escrito. Por eso conviene que el presupuesto quede aprobado en la orden de trabajo." },
+          { q: "\xBFPuedo pedir las piezas viejas?", a: "S\xED, es una pr\xE1ctica habitual y sirve para comprobar que se cambi\xF3 lo que se cobr\xF3." },
+          { q: "\xBFC\xF3mo comparo varios talleres?", a: "Pide el mismo presupuesto escrito a dos o tres y compara repuestos, mano de obra, garant\xEDa y tiempos, no solo el precio total." }
+        ],
+        related: [
+          { href: "/talleres", label: "Talleres mec\xE1nicos por ciudad" },
+          { href: "/mapa", label: "Mapa de talleres" },
+          { href: "/orden-de-trabajo-taller-mecanico", label: "Orden de trabajo para talleres" }
+        ],
+        chatText: "Hola AutoMantPro, busco un taller mec\xE1nico de confianza."
+      },
+      {
+        slug: "como-cotizar-repuestos-de-auto",
+        keyword: "c\xF3mo cotizar repuestos de auto",
+        title: "C\xF3mo cotizar repuestos de auto sin equivocarte: datos que pedir y c\xF3mo comparar",
+        description: "Qu\xE9 datos del veh\xEDculo necesitas, c\xF3mo comparar precio, marca, garant\xEDa y entrega entre almacenes, y c\xF3mo evitar comprar la pieza equivocada.",
+        h1: "C\xF3mo cotizar repuestos de auto sin equivocarte",
+        updated: UPDATED,
+        answer: "Para cotizar un repuesto con precisi\xF3n necesitas el modelo, el a\xF1o, el motor y, si se puede, el n\xFAmero de chasis (VIN) y la foto de la pieza; luego compara en al menos tres almacenes el precio, la marca del repuesto, la garant\xEDa y el tiempo de entrega, no solo el valor m\xE1s bajo.",
+        sections: [
+          {
+            title: "Datos que debes tener a la mano",
+            list: [
+              "Modelo y a\xF1o del veh\xEDculo.",
+              "Motor y combustible (por ejemplo 1.6 gasolina o 2.4 di\xE9sel).",
+              "N\xFAmero de chasis o VIN, que est\xE1 en la matr\xEDcula y en el tablero junto al parabrisas.",
+              "Tracci\xF3n y transmisi\xF3n (manual o autom\xE1tica) cuando la pieza depende de ellas.",
+              "Foto de la pieza o su n\xFAmero de parte si lo conoces."
+            ]
+          },
+          {
+            title: "C\xF3mo comparar cotizaciones",
+            steps: [
+              "Pide lo mismo a cada almac\xE9n: pieza, marca y calidad (original, alterno de l\xEDnea o gen\xE9rico).",
+              "Anota precio, garant\xEDa (tiempo y qu\xE9 cubre) y tiempo de entrega.",
+              "Confirma si el precio incluye IVA e instalaci\xF3n.",
+              "Pregunta por devoluci\xF3n si la pieza no coincide.",
+              "Elige por el conjunto: un repuesto algo m\xE1s caro con garant\xEDa escrita suele salir mejor."
+            ]
+          },
+          {
+            title: "Errores frecuentes",
+            list: [
+              "Comprar solo por el precio m\xE1s bajo sin comparar marca ni garant\xEDa.",
+              "Pedir la pieza sin el a\xF1o o el motor y recibir una versi\xF3n distinta.",
+              "No guardar factura ni comprobante, y perder la garant\xEDa.",
+              "Que el taller compre un repuesto distinto del acordado sin avisarte."
+            ]
+          },
+          {
+            title: "C\xF3mo ayuda AutoMantPro",
+            text: ["Pides el repuesto una sola vez por WhatsApp, con tu veh\xEDculo ya identificado, y recibes precio, marca, garant\xEDa y tiempo de entrega de varios almacenes para comparar antes de decidir."]
+          }
+        ],
+        faq: [
+          { q: "\xBFQu\xE9 diferencia hay entre repuesto original y alterno?", a: "El original lo fabrica o certifica el fabricante del veh\xEDculo; el alterno lo fabrica otro proveedor con la misma funci\xF3n. La calidad var\xEDa seg\xFAn la marca del alterno, por eso conviene pedir marca y garant\xEDa." },
+          { q: "\xBFD\xF3nde est\xE1 el n\xFAmero de chasis (VIN)?", a: "En la matr\xEDcula, en una placa junto al parabrisas lado conductor y en la puerta del conductor, seg\xFAn el modelo." },
+          { q: "\xBFConviene comprar el repuesto yo mismo o que lo compre el taller?", a: "Ambas formas sirven; lo importante es que el repuesto, la marca y la garant\xEDa queden anotados en la orden de trabajo." }
+        ],
+        related: [
+          { href: "/cotizar-repuestos-por-whatsapp", label: "Cotizar repuestos por WhatsApp" },
+          { href: "/clientes-para-almacenes-de-repuestos", label: "\xBFTienes un almac\xE9n de repuestos?" },
+          { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" }
+        ],
+        chatText: "Hola AutoMantPro, necesito cotizar un repuesto para mi veh\xEDculo."
+      },
+      {
+        slug: "luz-del-motor-encendida-que-hacer",
+        keyword: "luz del motor encendida qu\xE9 hacer",
+        title: "Luz del motor (check engine) encendida: qu\xE9 significa y qu\xE9 hacer",
+        description: "Qu\xE9 significa la luz de check engine fija o parpadeante, cu\xE1ndo debes parar de inmediato y c\xF3mo se diagnostica con un esc\xE1ner. Pasos claros para decidir.",
+        h1: "Luz del motor encendida: qu\xE9 significa y qu\xE9 hacer",
+        updated: UPDATED,
+        answer: "Si la luz del motor est\xE1 fija, el sistema detect\xF3 una falla y conviene escanear el veh\xEDculo pronto; si parpadea, hay una falla grave (por ejemplo, fallo de encendido) y debes reducir la marcha y detenerte cuanto antes para no da\xF1ar el motor o el catalizador. El c\xF3digo del esc\xE1ner indica d\xF3nde buscar, no qu\xE9 pieza cambiar.",
+        sections: [
+          {
+            title: "Fija o parpadeando",
+            list: [
+              "Fija: aver\xEDa detectada; puedes llegar a un taller con cuidado, sin esperar semanas.",
+              "Parpadeando: falla seria (fallo de encendido); reduce la velocidad y detente en un lugar seguro.",
+              "Con otras luces (presi\xF3n de aceite, temperatura, bater\xEDa) o p\xE9rdida de potencia: det\xE9n el veh\xEDculo."
+            ]
+          },
+          {
+            title: "Causas frecuentes",
+            list: [
+              "Tapa del tanque de combustible mal cerrada.",
+              "Sensor de ox\xEDgeno o de flujo de aire con falla.",
+              "Buj\xEDas o bobinas desgastadas.",
+              "Catalizador deteriorado.",
+              "Problemas de inyecci\xF3n o de mezcla de combustible."
+            ]
+          },
+          {
+            title: "Qu\xE9 hacer paso a paso",
+            steps: [
+              "Revisa que la tapa del combustible est\xE9 bien cerrada y que no haya otras luces encendidas.",
+              "Si la luz parpadea o notas p\xE9rdida de potencia, humo o vibraci\xF3n fuerte: detente.",
+              "Si est\xE1 fija y el auto anda normal, agenda un escaneo electr\xF3nico de c\xF3digos.",
+              "Pide el reporte de c\xF3digos por escrito y que expliquen qu\xE9 se comprob\xF3 antes de cambiar piezas.",
+              "Evita borrar el c\xF3digo sin diagnosticar: la luz volver\xE1 y perder\xE1s la pista."
+            ]
+          },
+          {
+            title: "Qu\xE9 es el escaneo electr\xF3nico",
+            text: ["Un esc\xE1ner lee los c\xF3digos que guarda la computadora del veh\xEDculo. El c\xF3digo orienta el diagn\xF3stico, pero hace falta comprobar sensores y cableado antes de cambiar una pieza."]
+          }
+        ],
+        faq: [
+          { q: "\xBFPuedo seguir conduciendo con la luz del motor encendida?", a: "Si est\xE1 fija y el veh\xEDculo funciona normal, puedes llegar a un taller con precauci\xF3n. Si parpadea o hay p\xE9rdida de potencia, ruido, humo o sobrecalentamiento, detente." },
+          { q: "\xBFLa luz puede apagarse sola?", a: "A veces s\xED, si la falla fue pasajera, pero el c\xF3digo queda guardado. Conviene escanearlo igual." },
+          { q: "\xBFCu\xE1nto cuesta el escaneo?", a: "El precio de referencia est\xE1 en el cat\xE1logo de servicios de electr\xF3nica y esc\xE1ner; acu\xE9rdalo antes de entrar al taller." }
+        ],
+        related: [
+          { href: "/diagnostico-de-fallas-del-auto", label: "Diagn\xF3stico de fallas del auto" },
+          { href: "/servicios/electronica-escaner", label: "Electr\xF3nica y esc\xE1ner" },
+          { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" }
+        ],
+        chatText: "Hola AutoMantPro, la luz del motor de mi veh\xEDculo est\xE1 encendida."
+      },
+      {
+        slug: "plan-de-mantenimiento-preventivo-del-auto",
+        keyword: "mantenimiento preventivo del auto qu\xE9 incluye",
+        title: "Mantenimiento preventivo del auto: qu\xE9 incluye y cada cu\xE1nto hacerlo",
+        description: "Qu\xE9 revisar y cambiar en un auto y cada cu\xE1ntos kil\xF3metros, con la tabla de referencia de AutoMantPro para gasolina y di\xE9sel. C\xF3mo armar tu plan.",
+        h1: "Mantenimiento preventivo del auto: qu\xE9 incluye y cada cu\xE1nto",
+        updated: UPDATED,
+        answer: "El mantenimiento preventivo es revisar y cambiar piezas antes de que fallen: aceite y filtro, neum\xE1ticos, frenos, filtros de aire y cabina, l\xEDquidos y revisi\xF3n general. Se organiza por kilometraje o por tiempo, lo que ocurra primero, y el intervalo exacto lo define el manual de tu veh\xEDculo.",
+        sections: [
+          {
+            title: "Qu\xE9 incluye, por frecuencia",
+            text: ["Referencia de AutoMantPro para un auto liviano a gasolina, en uso normal (el uso severo acorta los intervalos):"],
+            list: kmTable("gasolina").slice(0, 10).map((row2) => `${row2.name}: cada ${fmt(row2.km)} km${row2.months ? ` o ${row2.months} meses` : ""}.`)
+          },
+          {
+            title: "Por qu\xE9 conviene hacerlo",
+            list: [
+              "Evita aver\xEDas grandes: cambiar una pieza a tiempo cuesta menos que repararla al romperse.",
+              "Mantiene la seguridad: frenos, neum\xE1ticos y luces revisados.",
+              "Conserva el valor de reventa: el historial documentado se nota al vender."
+            ]
+          },
+          {
+            title: "C\xF3mo armar tu plan",
+            steps: [
+              "Re\xFAne el modelo, el a\xF1o, el combustible y el kilometraje.",
+              "Revisa el manual del fabricante para los intervalos exactos.",
+              "Anota los servicios hechos y la fecha o el kilometraje de cada uno.",
+              "Programa los pr\xF3ximos con aviso por kil\xF3metros y por fecha."
+            ]
+          },
+          {
+            title: "C\xF3mo ayuda AutoMantPro",
+            text: ["AutoMantPro arma el plan seg\xFAn tu veh\xEDculo y tu kilometraje, te avisa por WhatsApp qu\xE9 toca y guarda el historial de cada servicio. El registro es gratis."]
+          }
+        ],
+        faq: [
+          { q: "\xBFQu\xE9 pasa si me paso del kilometraje?", a: "Un retraso corto en un servicio como el aceite no suele ser grave, pero no lo repitas y no te pases del tiempo. En frenos, neum\xE1ticos y direcci\xF3n no conviene esperar." },
+          { q: "\xBFEl mantenimiento cambia entre gasolina y di\xE9sel?", a: "S\xED en algunos puntos: por ejemplo el filtro de combustible y los intervalos del aceite. La tabla de AutoMantPro muestra ambos." },
+          { q: "\xBFSirve igual para motos y camionetas?", a: "La referencia de esta gu\xEDa es para autos y camionetas livianas. Otros veh\xEDculos tienen intervalos distintos." }
+        ],
+        related: [
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" },
+          { href: "/servicios/mantenimiento-preventivo-por-km", label: "Mantenimiento preventivo por kilometraje" },
+          { href: "/historial-de-mantenimiento-del-auto", label: "Historial de mantenimiento del auto" }
+        ],
+        chatText: "Hola AutoMantPro, quiero mi plan de mantenimiento."
+      },
+      // ── Lote 2 (16/12/2026) ──────────────────────────────────────────────────────
+      {
+        slug: "cuando-cambiar-las-llantas",
+        keyword: "cu\xE1ndo cambiar las llantas",
+        title: "\xBFCu\xE1ndo cambiar las llantas? Profundidad, edad, presi\xF3n y rotaci\xF3n",
+        description: `C\xF3mo saber si tus llantas ya no dan m\xE1s: profundidad del dibujo, edad, grietas y desgaste desigual. Rotaci\xF3n ${every3("Rotaci\xF3n de neum\xE1ticos").split(",")[0]} y presi\xF3n revisada cada mes.`,
+        h1: "\xBFCu\xE1ndo cambiar las llantas del auto?",
+        updated: "2026-12-16",
+        answer: `Cambia las llantas cuando el dibujo llega al indicador de desgaste (1,6 mm), cuando tienen grietas, bultos o cortes, o cuando son muy viejas aunque parezcan buenas; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. R\xF3talas ${every3("Rotaci\xF3n de neum\xE1ticos")} y revisa la presi\xF3n cada mes. ${SIN_PROMESA}`,
+        sections: [
+          {
+            title: "C\xF3mo comprobar el desgaste",
+            list: [
+              "Indicador de desgaste (TWI): son peque\xF1os resaltes en el fondo de las ranuras; cuando el dibujo queda a su altura, la llanta lleg\xF3 a 1,6 mm y debe cambiarse.",
+              "Prueba de la moneda: si ves toda la figura de la moneda al meterla en la ranura, el dibujo est\xE1 muy bajo.",
+              "Muchos mec\xE1nicos recomiendan cambiarlas antes de llegar al l\xEDmite, sobre todo si manejas bajo lluvia, porque con poco dibujo el auto se desliza m\xE1s."
+            ]
+          },
+          {
+            title: "La edad tambi\xE9n cuenta",
+            text: [
+              "El caucho se endurece con el tiempo, el sol y el calor aunque el dibujo parezca bueno. En el costado de la llanta hay un c\xF3digo DOT; sus cuatro \xFAltimos d\xEDgitos dicen la semana y el a\xF1o de fabricaci\xF3n (por ejemplo 2321 es la semana 23 de 2021).",
+              "Muchos fabricantes piden que un mec\xE1nico revise las llantas con m\xE1s de 5 a\xF1os y que no pasen de unos 10 a\xF1os de antig\xFCedad. Confirma el criterio con el manual de tu veh\xEDculo o del fabricante de la llanta."
+            ]
+          },
+          {
+            title: "Se\xF1ales de que hay un problema",
+            list: [
+              "Desgaste solo en los bordes o solo en el centro: presi\xF3n incorrecta.",
+              "Desgaste en un solo lado: falta de alineaci\xF3n.",
+              "Ondulaciones o zonas \xABcomidas\xBB: suspensi\xF3n o balanceo.",
+              "Grietas en el costado, bultos o cortes: cambia la llanta, no es reparable.",
+              "Vibraci\xF3n en el volante: balanceo o llanta deformada."
+            ]
+          },
+          {
+            title: "Presi\xF3n y rotaci\xF3n",
+            list: [
+              "Presi\xF3n: rev\xEDsala cada mes y antes de viajes largos, con las llantas fr\xEDas. El valor correcto est\xE1 en la etiqueta de la puerta del conductor o en el manual, no en la llanta.",
+              `Rotaci\xF3n: ${every3("Rotaci\xF3n de neum\xE1ticos")}, para que se desgasten parejo.`,
+              `Revisi\xF3n de presi\xF3n y desgaste: ${every3("Revisi\xF3n de presi\xF3n y desgaste")}.`,
+              "Cambia siempre por eje (las dos delanteras o las dos traseras) y, si puedes, las cuatro iguales."
+            ]
+          },
+          {
+            title: "Cu\xE1nto cuesta",
+            text: [
+              `Precios referenciales del cat\xE1logo de AutoMantPro: cambio de neum\xE1ticos desde ${itemPrice("Cambio de neum\xE1ticos")} (por llanta, seg\xFAn medida y marca), alineaci\xF3n y balanceo ${itemPrice("Alineaci\xF3n y balanceo")}, rotaci\xF3n ${itemPrice("Rotaci\xF3n de neum\xE1ticos")} y revisi\xF3n de presi\xF3n ${itemPrice("Revisi\xF3n de presi\xF3n y desgaste")}. El valor final se acuerda con el taller antes de entrar.`
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian las llantas?", a: `Depende del uso y de la llanta; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. Lo definitivo es el estado del dibujo y la edad.` },
+          { q: "\xBFPuedo cambiar solo una llanta?", a: "Es mejor cambiar por pares en el mismo eje. Si cambias una sola, que sea de la misma marca, modelo y medida que las otras y que no haya mucha diferencia de desgaste." },
+          { q: "\xBFQu\xE9 medida de llanta necesita mi veh\xEDculo?", a: "Est\xE1 en la etiqueta de la puerta del conductor y en el costado de la llanta, con un formato como 205/55 R16. Usa la que indica el fabricante." },
+          { q: "\xBFUna llanta vieja pero con buen dibujo sirve?", a: "No necesariamente: el caucho envejece. Si tiene m\xE1s de 5 a\xF1os, pide una revisi\xF3n a un mec\xE1nico." }
+        ],
+        related: [
+          { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
+          { href: "/guias/alineacion-y-balanceo-cuando-hacerlos", label: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos" },
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+        ],
+        chatText: "Hola AutoMantPro, quiero revisar las llantas de mi veh\xEDculo."
+      },
+      {
+        slug: "cuando-cambiar-la-bateria-del-auto",
+        keyword: "cu\xE1ndo cambiar la bater\xEDa del auto",
+        title: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto? Vida \xFAtil, se\xF1ales y c\xF3mo cuidarla",
+        description: "Cu\xE1nto dura una bater\xEDa de auto, c\xF3mo saber si est\xE1 fallando (arranque lento, luces d\xE9biles, testigo) y qu\xE9 revisar antes de cambiarla. Gu\xEDa para no quedarte varado.",
+        h1: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto?",
+        updated: "2026-12-16",
+        answer: `Una bater\xEDa de auto suele durar entre 3 y 5 a\xF1os, aunque el calor, los trayectos cortos y los accesorios la acortan. C\xE1mbiala cuando el arranque sea lento, las luces bajen al encender el motor o una prueba de carga la d\xE9 por d\xE9bil; como referencia de AutoMantPro, la prueba y el mantenimiento de la bater\xEDa se hacen ${every3("Prueba y mantenimiento de bater\xEDa")}.`,
+        sections: [
+          {
+            title: "Se\xF1ales de que la bater\xEDa est\xE1 fallando",
+            list: [
+              "El motor gira lento o tarda en arrancar, sobre todo en la ma\xF1ana.",
+              "Las luces del tablero o los faros se ven d\xE9biles al arrancar.",
+              "Testigo de bater\xEDa encendido en el tablero.",
+              "Bornes con polvo blanco o verdoso (sulfataci\xF3n).",
+              "Caja de la bater\xEDa hinchada o con fugas.",
+              "Se descarga si el auto queda parado unos d\xEDas."
+            ]
+          },
+          {
+            title: "Antes de cambiarla, descarta el alternador",
+            text: ["Una bater\xEDa nueva tambi\xE9n se descarga si el alternador no la carga. Pide que revisen el sistema de carga y los bornes y cables: es una prueba corta que evita cambiar una bater\xEDa que estaba bien."],
+            list: [
+              `Revisi\xF3n de alternador / sistema de carga: referencial ${itemPrice("Revisi\xF3n de alternador / sistema de carga")}.`,
+              `Prueba y mantenimiento de bater\xEDa: referencial ${itemPrice("Prueba y mantenimiento de bater\xEDa")}.`
+            ]
+          },
+          {
+            title: "Qu\xE9 acorta la vida de la bater\xEDa",
+            list: [
+              "Trayectos muy cortos que no alcanzan a recargarla.",
+              "Calor intenso y tambi\xE9n el fr\xEDo fuerte.",
+              "Bornes flojos o sucios.",
+              "Dejar luces, radio o cargadores conectados con el motor apagado.",
+              "Accesorios de m\xE1s (alarmas, equipos de sonido) instalados sin revisar el consumo."
+            ]
+          },
+          {
+            title: "C\xF3mo elegir la nueva",
+            list: [
+              "Usa el tama\xF1o y los bornes que indica el manual del veh\xEDculo.",
+              "Revisa la capacidad (Ah) y la corriente de arranque (CCA): no deben ser menores que las originales.",
+              "Pide la fecha de fabricaci\xF3n (se imprime en la caja) y que la garant\xEDa quede por escrito.",
+              "Si tu veh\xEDculo tiene sistema de parada y arranque autom\xE1tico (start-stop), necesita el tipo de bater\xEDa que pide el fabricante."
+            ]
+          },
+          {
+            title: "Qu\xE9 hacer si no arranca",
+            steps: [
+              "Comprueba que los bornes est\xE9n firmes y limpios.",
+              "Si usas cables de arranque, con\xE9ctalos en el orden del manual y con el otro veh\xEDculo encendido.",
+              "Si arranca, no lo apagues de inmediato: conduce un rato y haz revisar el sistema de carga.",
+              "Si no arranca de nuevo, pide asistencia."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFCu\xE1ntos a\xF1os dura una bater\xEDa de auto?", a: "Lo habitual es de 3 a 5 a\xF1os, seg\xFAn clima, uso y calidad. Las pruebas de carga son m\xE1s confiables que el calendario." },
+          { q: "\xBFC\xF3mo s\xE9 si es la bater\xEDa o el alternador?", a: "Si el veh\xEDculo arranca con ayuda pero se vuelve a descargar o el testigo de carga se enciende con el motor andando, sospecha del alternador. Una prueba de carga lo confirma." },
+          { q: "\xBFSe puede recargar una bater\xEDa descargada?", a: "A veces s\xED, con un cargador adecuado, pero si se descarga seguido o ya sulfat\xF3, conviene cambiarla." },
+          { q: "\xBFLa bater\xEDa requiere mantenimiento?", a: "Limpiar bornes, revisar que est\xE9n firmes y comprobar la carga cada cierto tiempo alarga su vida." }
+        ],
+        related: [
+          { href: "/servicios/electrico-bateria", label: "El\xE9ctrico y bater\xEDa: qu\xE9 incluye y cu\xE1nto cuesta" },
+          { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+        ],
+        chatText: "Hola AutoMantPro, quiero revisar la bater\xEDa de mi veh\xEDculo."
+      },
+      {
+        slug: "que-aceite-usar-5w30-10w40-20w50",
+        keyword: "qu\xE9 aceite usar 5W-30 10W-40 20W-50",
+        title: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50: c\xF3mo leer la etiqueta",
+        description: "Qu\xE9 significan 5W-30, 10W-40 y 20W-50, cu\xE1ndo usar cada viscosidad, la diferencia entre mineral, semisint\xE9tico y sint\xE9tico y qu\xE9 pasa si eliges mal.",
+        h1: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50",
+        updated: "2026-12-16",
+        answer: "Usa la viscosidad y la norma que pide el manual de tu veh\xEDculo: el primer n\xFAmero (antes de la W) indica qu\xE9 tan bien fluye en fr\xEDo y el segundo, el espesor con el motor caliente. 5W-30, 10W-40 y 20W-50 no son intercambiables por gusto; el tipo (mineral, semisint\xE9tico o sint\xE9tico) cambia la protecci\xF3n y la duraci\xF3n, no la viscosidad.",
+        sections: [
+          {
+            title: "C\xF3mo leer 5W-30, 10W-40 y 20W-50",
+            list: [
+              "El n\xFAmero antes de la W (winter): a menor n\xFAmero, mejor fluye el aceite en fr\xEDo. 5W arranca m\xE1s f\xE1cil que 20W.",
+              "El n\xFAmero despu\xE9s de la gui\xF3n: espesor con el motor a temperatura de trabajo. 30 es m\xE1s fluido que 40 y 40 m\xE1s que 50.",
+              "5W-30: aceite fluido, com\xFAn en motores modernos que piden baja viscosidad.",
+              "10W-40: intermedio, usado en motores de uso general que lo permiten.",
+              "20W-50: m\xE1s espeso; algunos motores antiguos o con mucho kilometraje lo usan, solo si el fabricante lo permite."
+            ]
+          },
+          {
+            title: "Mineral, semisint\xE9tico y sint\xE9tico",
+            list: [
+              "Mineral: el m\xE1s b\xE1sico; exige cambios m\xE1s seguidos.",
+              "Semisint\xE9tico: mezcla; t\xE9rmino medio de protecci\xF3n y precio.",
+              "Sint\xE9tico: resiste mejor el calor y los cambios de temperatura; suele permitir intervalos m\xE1s largos si el fabricante lo autoriza.",
+              "Mezclar tipos de la misma viscosidad en una emergencia no da\xF1a de inmediato, pero lo correcto es completar con el mismo."
+            ]
+          },
+          {
+            title: "Normas y especificaciones que aparecen en el envase",
+            text: [
+              "Adem\xE1s de la viscosidad, el manual pide una norma de calidad (por ejemplo API o ACEA) o una especificaci\xF3n del fabricante del veh\xEDculo. Esa norma debe estar impresa en el envase. Los motores di\xE9sel con filtro de part\xEDculas suelen exigir aceites espec\xEDficos de bajo contenido de cenizas."
+            ]
+          },
+          {
+            title: "Qu\xE9 pasa si eliges mal",
+            list: [
+              "M\xE1s espeso de lo indicado: llega m\xE1s lento a las piezas al arrancar, aumenta el consumo de combustible y puede afectar sistemas que dependen de la presi\xF3n del aceite.",
+              "M\xE1s fluido de lo indicado: la pel\xEDcula protectora puede ser insuficiente en motores con holguras mayores.",
+              "Aceite sin la norma correcta: puede da\xF1ar el filtro de part\xEDculas o el catalizador."
+            ]
+          },
+          {
+            title: "D\xF3nde ver la recomendaci\xF3n",
+            steps: [
+              "Abre el manual del propietario, secci\xF3n de lubricantes y capacidades.",
+              "Anota la viscosidad, la norma y la cantidad de litros.",
+              "Pide al taller que te muestre el envase y que el aceite y el filtro queden escritos en la orden de trabajo."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFPuedo usar 10W-40 si mi manual pide 5W-30?", a: "No es lo recomendable: sigue la viscosidad del manual. Si el fabricante lista varias opciones seg\xFAn clima, elige entre esas." },
+          { q: "\xBFEl aceite sint\xE9tico dura m\xE1s kil\xF3metros?", a: `Suele aguantar m\xE1s, pero el intervalo lo define el fabricante. Como referencia de AutoMantPro: ${every3("Cambio de aceite y filtro de motor")}.` },
+          { q: "\xBFNecesito aceite distinto en la Sierra o en la Costa?", a: "La viscosidad la fija el manual; el clima y la altura pueden hacer que convenga acortar el intervalo en uso severo." },
+          { q: "\xBFSe puede mezclar aceite sint\xE9tico con mineral?", a: "En una emergencia no da\xF1a de inmediato, pero pierdes las ventajas del sint\xE9tico. Lo mejor es completar con el mismo tipo." }
+        ],
+        related: [
+          { href: "/guias/cada-cuantos-kilometros-cambiar-el-aceite", label: "Cada cu\xE1ntos kil\xF3metros cambiar el aceite" },
+          { href: "/recordatorio-cambio-de-aceite", label: "Recibe el recordatorio del cambio de aceite" },
+          { href: "/servicios/lubricacion-aceite", label: "Lubricaci\xF3n y aceite" }
+        ],
+        chatText: "Hola AutoMantPro, quiero saber qu\xE9 aceite necesita mi veh\xEDculo."
+      },
+      {
+        slug: "alineacion-y-balanceo-cuando-hacerlos",
+        keyword: "alineaci\xF3n y balanceo cu\xE1ndo hacerlo",
+        title: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos, se\xF1ales y diferencia entre ambos",
+        description: `Diferencia entre alineaci\xF3n y balanceo, se\xF1ales de que los necesitas (jala a un lado, volante vibra, desgaste desigual) y cada cu\xE1nto: ${every3("Alineaci\xF3n y balanceo").split(",")[0]}.`,
+        h1: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos",
+        updated: "2026-12-16",
+        answer: `La alineaci\xF3n corrige el \xE1ngulo de las ruedas para que el auto no se jale y las llantas se desgasten parejo; el balanceo corrige el peso de cada rueda para evitar vibraciones. Como referencia de AutoMantPro se hacen ${every3("Alineaci\xF3n y balanceo")}, y siempre despu\xE9s de un golpe fuerte, de cambiar llantas o de reparar la suspensi\xF3n. ${SIN_PROMESA}`,
+        sections: [
+          {
+            title: "Qu\xE9 es cada una",
+            list: [
+              "Alineaci\xF3n: ajusta los \xE1ngulos de las ruedas (convergencia, ca\xEDda y avance) para que sigan una l\xEDnea recta.",
+              "Balanceo: equilibra el conjunto llanta y aro con peque\xF1os contrapesos para que gire sin vibrar."
+            ]
+          },
+          {
+            title: "Se\xF1ales de que necesitas alineaci\xF3n",
+            list: [
+              "El auto se jala hacia un lado en una calle plana y recta.",
+              "El volante queda torcido cuando vas derecho.",
+              "Desgaste desigual de las llantas (un borde m\xE1s gastado).",
+              "Despu\xE9s de un hueco, un bordillo o un golpe fuerte.",
+              "Despu\xE9s de cambiar piezas de suspensi\xF3n o direcci\xF3n."
+            ]
+          },
+          {
+            title: "Se\xF1ales de que necesitas balanceo",
+            list: [
+              "Vibraci\xF3n en el volante a ciertas velocidades (a menudo entre 80 y 100 km/h).",
+              "Vibraci\xF3n en el asiento o el piso si el problema es el eje trasero.",
+              "Despu\xE9s de cambiar una llanta o de reparar un pinchazo."
+            ]
+          },
+          {
+            title: "Cada cu\xE1nto y cu\xE1nto cuesta",
+            text: [
+              `Referencia de AutoMantPro: ${every3("Alineaci\xF3n y balanceo")}. Precio referencial del cat\xE1logo: ${itemPrice("Alineaci\xF3n y balanceo")}; el valor final se acuerda con el taller antes de entrar.`,
+              "Pide el reporte de antes y despu\xE9s de la alineaci\xF3n: debe mostrar los valores medidos y los corregidos."
+            ]
+          },
+          {
+            title: "Si el problema sigue",
+            text: ["Si despu\xE9s de alinear y balancear el veh\xEDculo sigue jalando o vibrando, puede haber desgaste en r\xF3tulas, terminales, amortiguadores o rodamientos. Pide una revisi\xF3n de suspensi\xF3n y direcci\xF3n antes de repetir el trabajo."]
+          }
+        ],
+        faq: [
+          { q: "\xBFAlineaci\xF3n y balanceo es lo mismo?", a: "No. La alineaci\xF3n corrige \xE1ngulos de las ruedas; el balanceo corrige el peso de cada rueda. Suelen hacerse juntas, pero resuelven problemas distintos." },
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros alinear?", a: `Como referencia de AutoMantPro, ${every3("Alineaci\xF3n y balanceo")}.` },
+          { q: "\xBFHay que alinear al cambiar llantas?", a: "Es recomendable alinear y balancear al instalar llantas nuevas para que se desgasten parejo." },
+          { q: "\xBFCu\xE1nto demora?", a: "En un taller con turno, alrededor de una hora, seg\xFAn el veh\xEDculo." }
+        ],
+        related: [
+          { href: "/guias/cuando-cambiar-las-llantas", label: "Cu\xE1ndo cambiar las llantas" },
+          { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
+          { href: "/servicios/suspension-y-direccion", label: "Suspensi\xF3n y direcci\xF3n" }
+        ],
+        chatText: "Hola AutoMantPro, necesito alineaci\xF3n y balanceo para mi veh\xEDculo."
+      },
+      {
+        slug: "auto-sobrecalentado-refrigerante-que-hacer",
+        keyword: "auto sobrecalentado qu\xE9 hacer",
+        title: "Auto sobrecalentado: qu\xE9 hacer, causas y cu\xE1ndo cambiar el refrigerante",
+        description: `Qu\xE9 hacer si la aguja de temperatura sube, por qu\xE9 se sobrecalienta un motor y cada cu\xE1nto cambiar el refrigerante: ${every3("Cambio de refrigerante").split(",")[0]}.`,
+        h1: "Auto sobrecalentado: qu\xE9 hacer y por qu\xE9 pasa",
+        updated: "2026-12-16",
+        answer: `Si la aguja de temperatura sube o aparece el testigo, apaga el aire acondicionado, enciende la calefacci\xF3n al m\xE1ximo, busca un lugar seguro, apaga el motor y espera a que se enfr\xEDe antes de abrir nada; no abras la tapa del radiador caliente. Como referencia de AutoMantPro, el refrigerante se cambia ${every3("Cambio de refrigerante")}.`,
+        sections: [
+          {
+            title: "Qu\xE9 hacer paso a paso",
+            steps: [
+              "Apaga el aire acondicionado y enciende la calefacci\xF3n al m\xE1ximo para sacar calor del motor.",
+              "Busca un lugar seguro, detente y apaga el motor.",
+              "No abras la tapa del radiador ni del dep\xF3sito con el motor caliente: el l\xEDquido sale a presi\xF3n y quema.",
+              "Espera a que se enfr\xEDe (30 minutos o m\xE1s) y revisa el nivel del dep\xF3sito de expansi\xF3n.",
+              "Si falta l\xEDquido, completa con refrigerante (en emergencia, agua, y luego pide que lo cambien por la mezcla correcta).",
+              "Si vuelve a calentarse o ves fugas, pide gr\xFAa: seguir conduciendo puede da\xF1ar la culata y el motor."
+            ]
+          },
+          {
+            title: "Causas frecuentes",
+            list: [
+              "Poco refrigerante por fuga en mangueras, abrazaderas, radiador o bomba.",
+              "Termostato que no abre.",
+              "Ventilador del radiador que no gira.",
+              "Radiador tapado por sedimentos.",
+              "Bomba de agua desgastada.",
+              "Tapa del radiador que no sostiene la presi\xF3n.",
+              "Correa o cadena de accesorios en mal estado."
+            ]
+          },
+          {
+            title: "Cada cu\xE1nto cambiar el refrigerante",
+            text: [
+              `Referencia de AutoMantPro: ${every3("Cambio de refrigerante")}. El tipo y la mezcla correcta est\xE1n en el manual; no mezcles colores o tipos distintos sin confirmar que sean compatibles.`,
+              `Precios referenciales del cat\xE1logo: cambio de refrigerante ${itemPrice("Cambio de refrigerante / anticongelante")} y lavado del sistema ${itemPrice("Lavado de radiador / sistema")}. El valor final se acuerda con el taller antes de entrar.`
+            ]
+          },
+          {
+            title: "Se\xF1ales de que conviene revisar",
+            list: [
+              "Nivel del dep\xF3sito que baja sin explicaci\xF3n.",
+              "Charcos o gotas bajo el auto con olor dulce.",
+              "Calefacci\xF3n que no calienta bien.",
+              "Aguja de temperatura que sube en subidas o en tr\xE1fico.",
+              "Vapor saliendo del cap\xF3."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFPuedo echar agua al radiador?", a: "En una emergencia s\xED, para llegar a un taller, pero luego hay que cambiar por la mezcla correcta de refrigerante: el agua sola no protege contra la corrosi\xF3n ni el calentamiento." },
+          { q: "\xBFPor qu\xE9 se calienta solo en subidas o tr\xE1fico?", a: "Suele ser ventilador, termostato, radiador tapado o poco refrigerante. Hay que revisarlo, no esperar." },
+          { q: "\xBFEs peligroso seguir manejando si se calienta?", a: "S\xED: puede deformar la culata o fundir el motor. Detente y revisa." },
+          { q: "\xBFCada cu\xE1nto se cambia el refrigerante?", a: `Como referencia, ${every3("Cambio de refrigerante")}.` }
+        ],
+        related: [
+          { href: "/servicios/refrigeracion", label: "Refrigeraci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
+          { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
+          { href: "/guias/plan-de-mantenimiento-preventivo-del-auto", label: "Mantenimiento preventivo del auto" }
+        ],
+        chatText: "Hola AutoMantPro, mi veh\xEDculo se est\xE1 sobrecalentando."
+      },
+      {
+        slug: "cuando-cambiar-el-filtro-de-aire-y-de-cabina",
+        keyword: "cu\xE1ndo cambiar el filtro de aire y de cabina",
+        title: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos y qu\xE9 diferencia hay",
+        description: `Diferencia entre el filtro de aire del motor y el de cabina (aire acondicionado), se\xF1ales de que est\xE1n tapados y cada cu\xE1nto cambiarlos: ${every3("Cambio de filtro de aire").split(",")[0]}.`,
+        h1: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos",
+        updated: "2026-12-16",
+        answer: `El filtro de aire protege el motor del polvo y el de cabina limpia el aire que respiras con el aire acondicionado. Como referencia de AutoMantPro, ambos se cambian ${every3("Cambio de filtro de aire")}; con polvo, humo o ciudad con mucho tr\xE1fico conviene adelantar el cambio. ${SIN_PROMESA}`,
+        sections: [
+          {
+            title: "Diferencia entre los dos",
+            list: [
+              "Filtro de aire del motor: limpia el aire que entra a la combusti\xF3n; si est\xE1 tapado, el motor respira peor y puede gastar m\xE1s combustible.",
+              "Filtro de cabina (o de polen): limpia el aire que entra al habit\xE1culo por la ventilaci\xF3n y el aire acondicionado.",
+              "Son piezas distintas, con precio y lugar de instalaci\xF3n diferentes."
+            ]
+          },
+          {
+            title: "Se\xF1ales de que est\xE1n tapados",
+            list: [
+              "Filtro de aire: p\xE9rdida de potencia, consumo mayor, arranque o ralent\xED irregular, humo oscuro en algunos motores.",
+              "Filtro de cabina: poco caudal de aire en las salidas, olor a humedad, vidrios que se empa\xF1an m\xE1s, polvo dentro del auto.",
+              "A simple vista: filtro muy oscuro, con hojas o suciedad acumulada."
+            ]
+          },
+          {
+            title: "Cada cu\xE1nto y cu\xE1nto cuestan",
+            text: [
+              `Filtro de aire: ${every3("Cambio de filtro de aire")}. Precio referencial: ${itemPrice("Cambio de filtro de aire")} (12 a 35 USD seg\xFAn marca).`,
+              `Filtro de cabina: ${every3("Cambio de filtro de cabina")}. Precio referencial: ${itemPrice("Cambio de filtro de cabina")} (18 a 40 USD seg\xFAn marca).`,
+              "Si circulas por caminos de polvo, obras o zonas con mucha contaminaci\xF3n, rev\xEDsalos m\xE1s seguido."
+            ]
+          },
+          {
+            title: "C\xF3mo revisarlos",
+            steps: [
+              "Pide que te muestren el filtro viejo antes de cambiarlo.",
+              "Verifica que el nuevo sea el de tu modelo y a\xF1o (el c\xF3digo de pieza va en el empaque).",
+              "No limpies con aire a presi\xF3n un filtro de papel muy sucio: es mejor cambiarlo.",
+              "Anota el kilometraje del cambio en el historial."
+            ]
+          }
+        ],
+        faq: [
+          { q: "\xBFSe puede limpiar el filtro de aire en lugar de cambiarlo?", a: "Algunos filtros (de tela o espuma lavables) s\xED; los de papel no se lavan. Revisa el tipo de tu veh\xEDculo." },
+          { q: "\xBFEl filtro de cabina afecta el aire acondicionado?", a: "S\xED: tapado reduce el caudal y puede dar mal olor." },
+          { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian?", a: `Como referencia, ${every3("Cambio de filtro de aire")}.` },
+          { q: "\xBFSe cambian junto con el aceite?", a: "No necesariamente: el filtro de aceite s\xED va con cada cambio de aceite; los de aire y cabina tienen su propio intervalo." }
+        ],
+        related: [
+          { href: "/servicios/climatizacion", label: "Climatizaci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
+          { href: "/servicios/motor", label: "Motor: qu\xE9 incluye y cu\xE1nto cuesta" },
+          { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+        ],
+        chatText: "Hola AutoMantPro, quiero saber cu\xE1ndo toca cambiar los filtros de mi veh\xEDculo."
+      }
+    ];
+    findGuide = (slug) => GUIDES.find((guide) => guide.slug === slug) ?? null;
+  }
+});
+
+// packages/api/dist/application/content/guide-links.js
+function guideSlugFor(serviceId) {
+  for (const [re, slug] of GUIDE_BY_SERVICE)
+    if (re.test(serviceId))
+      return findGuide(slug) ? slug : null;
+  return null;
+}
+function guideHrefFor(serviceId) {
+  const slug = guideSlugFor(serviceId);
+  return slug ? `/guias/${slug}` : null;
+}
+var GUIDE_BY_SERVICE;
+var init_guide_links = __esm({
+  "packages/api/dist/application/content/guide-links.js"() {
+    "use strict";
+    init_guides();
+    GUIDE_BY_SERVICE = [
+      [/^aceite_/, "cada-cuantos-kilometros-cambiar-el-aceite"],
+      [/^freno_/, "cuando-cambiar-las-pastillas-de-freno"],
+      [/^(motor_filtro_aire|clima_filtro_cabina)$/, "cuando-cambiar-el-filtro-de-aire-y-de-cabina"],
+      [/^llanta_(alineacion|balanceo)/, "alineacion-y-balanceo-cuando-hacerlos"],
+      [/^llanta_/, "cuando-cambiar-las-llantas"],
+      [/^ref_/, "auto-sobrecalentado-refrigerante-que-hacer"],
+      [/^elec_bateria/, "cuando-cambiar-la-bateria-del-auto"]
+    ];
+  }
+});
+
 // packages/api/dist/application/panel/structured-plan.js
 function elementOf(serviceId, serviceName5) {
   const known = ELEMENTS[serviceId];
@@ -48419,6 +49711,7 @@ function buildStructuredPlan(items, recommendations, sources) {
       dueKm: known && hasKm ? item2.dueKm : null,
       level: serviceLevel(item2.serviceId),
       maintenanceType: classifyPlanItem(rec?.inspectionFinding),
+      ...whyOf(item2.serviceId),
       calc: { status: item2.status, dueKm: item2.dueKm, remainingKm: item2.remainingKm, remainingDays: item2.remainingDays, intervalKm: item2.intervalKm ?? null, intervalMonths: item2.intervalMonths ?? null, costRefUsd: item2.costRefUsd, costNote: costNoteOf(item2.serviceId), estimated: item2.estimated === true }
     };
     return { entry: entry2, item: item2, n: system.n, sysId: system.id };
@@ -48444,7 +49737,7 @@ function buildStructuredPlan(items, recommendations, sources) {
     fromManufacturer: entries.filter((e9) => sources[e9.item.serviceId] === "fabricante" || sources[e9.item.serviceId] === "marca").length
   };
 }
-var SOURCE_LABEL, ELEMENTS, VERBS, capital, WINDOW_KM, WINDOW_DAYS;
+var SOURCE_LABEL, ELEMENTS, VERBS, capital, WINDOW_KM, WINDOW_DAYS, whyOf;
 var init_structured_plan = __esm({
   "packages/api/dist/application/panel/structured-plan.js"() {
     "use strict";
@@ -48452,6 +49745,7 @@ var init_structured_plan = __esm({
     init_recommendations();
     init_levels();
     init_ficha();
+    init_guide_links();
     init_maintenance_type();
     SOURCE_LABEL = {
       fabricante: "Fabricante",
@@ -48542,6 +49836,10 @@ var init_structured_plan = __esm({
     capital = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     WINDOW_KM = 1e3;
     WINDOW_DAYS = 30;
+    whyOf = (serviceId) => {
+      const href = guideHrefFor(serviceId);
+      return href ? { whyHref: href } : {};
+    };
   }
 });
 
@@ -121631,6 +122929,7 @@ function siteLinks(site3) {
       { href: marketingUrl(site3, MARKETING_PATHS.servicios), label: "Servicios" },
       { href: marketingUrl(site3, MARKETING_PATHS.ciudades), label: "Talleres por ciudad" },
       { href: marketingUrl(site3, MARKETING_PATHS.preguntas), label: "Preguntas frecuentes" },
+      { href: "/negocios", label: "Talleres y almacenes" },
       { href: "/quienes-somos", label: "Qui\xE9nes somos" }
     ];
   }
@@ -121640,6 +122939,7 @@ function siteLinks(site3) {
     { href: "/servicios", label: "Servicios" },
     { href: "/talleres", label: "Talleres por ciudad" },
     // Junto a los demás enlaces del pie en todas las páginas (pedido de Pedro, 19/12/2026).
+    { href: "/negocios", label: "Talleres y almacenes" },
     { href: "/quienes-somos", label: "Qui\xE9nes somos" }
   ];
 }
@@ -123260,7 +124560,7 @@ var init_navegacion = __esm({
     SVG = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     SOL = SVG("sol", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>');
     LUNA = SVG("luna", '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>');
-    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}r.setAttribute('data-tema',t==='claro'?'claro':'oscuro');}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;var os=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var actual=function(){return r.getAttribute('data-tema')||(os?'oscuro':'claro');};var etiqueta=function(){b.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');};etiqueta();b.addEventListener('click',function(){var t=actual()==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',t);etiqueta();try{localStorage.setItem('amp-tema',t);}catch(e){}});})();";
+    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}r.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;var os=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var actual=function(){return r.getAttribute('data-tema')||(os?'oscuro':'claro');};var etiqueta=function(){b.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');};etiqueta();b.addEventListener('click',function(){var t=actual()==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',t);etiqueta();try{localStorage.setItem('amp-tema',t);}catch(e){}});})();";
     CAMPANA_AVISOS = `<button id="campana" class="campana hidden" type="button" aria-label="Notificaciones">${iconoLinea("campana")}<span id="campanaN" class="campana-n hidden" aria-hidden="true"></span></button>`;
     CAMPANA_CSS = `
 .campana{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;margin:0!important;background:transparent!important;color:var(--c-ink)!important;border:1px solid color-mix(in srgb,var(--c-ink) 22%,transparent)!important;cursor:pointer}
@@ -125109,7 +126409,7 @@ var init_head = __esm({
     e2 = (value2) => value2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     SITE = "https://automantpro.app";
     CONTENT_UPDATED = "2026-12-15";
-    OG_IMAGE = { path: "/og.png", width: 1200, height: 630, alt: "AutoMantPro: mantenimiento de tu veh\xEDculo por WhatsApp en Ecuador" };
+    OG_IMAGE = { path: "/og.png", width: 1200, height: 630, alt: "AutoMantPro: sistema de mantenimiento vehicular con avisos por WhatsApp" };
     ICON_LINKS = `<link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -125258,7 +126558,7 @@ var init_home_ads = __esm({
     init_house_ads();
     init_ad_strip();
     init_page();
-    HOME_ADS_STYLES = AD_STRIP_STYLES + ".ad-strip.portada{position:sticky;bottom:6px;z-index:5;box-shadow:0 6px 20px rgba(0,0,0,.12)}";
+    HOME_ADS_STYLES = AD_STRIP_STYLES + ".ad-strip.portada{position:static;margin-top:12px}";
   }
 });
 
@@ -125680,7 +126980,7 @@ function structuredData(input) {
         url: `${site3}/`,
         logo: { "@type": "ImageObject", url: `${site3}/icon-512.png`, width: 512, height: 512 },
         image: `${site3}${OG_IMAGE.path}`,
-        description: "Asistente de gesti\xF3n de mantenimiento automotriz por WhatsApp en Ecuador: plan por veh\xEDculo, talleres y almacenes de repuestos conectados.",
+        description: "Sistema de mantenimiento vehicular por WhatsApp: plan por veh\xEDculo, talleres y almacenes de repuestos conectados.",
         areaServed: { "@type": "Country", name: "Ecuador" },
         sameAs: [...input.marketing ? [`${input.marketing}/`] : [], ...SOCIAL_LINKS.map((s) => s.url)],
         ...telefono ? { telephone: telefono, contactPoint: { "@type": "ContactPoint", telephone: telefono, contactType: "customer service", availableLanguage: "es" } } : {}
@@ -125703,7 +127003,7 @@ function structuredData(input) {
         operatingSystem: "WhatsApp, Web",
         inLanguage: "es-EC",
         url: `${site3}/`,
-        description: "Sistema de mantenimiento vehicular por WhatsApp: plan por kilometraje, recordatorios, historial, talleres y cotizaci\xF3n de repuestos en Ecuador.",
+        description: "Sistema de mantenimiento vehicular por WhatsApp: plan por kilometraje, recordatorios, historial, talleres y cotizaci\xF3n de repuestos.",
         areaServed: { "@type": "Country", name: "Ecuador" },
         offers: { "@type": "Offer", price: 0, priceCurrency: "USD", description: "Registro gratis con funciones b\xE1sicas sin costo; los servicios y los planes con m\xE1s funciones tienen costo (automantpro.app/planes)." },
         publisher: { "@id": `${site3}/#organizacion` }
@@ -125741,11 +127041,10 @@ function portadaHtml(input) {
     return href ? `<a class="mas" href="${escapeHtml(href)}"${href.startsWith("http") ? ' rel="noopener"' : ""}>${label6}<span class="sr"> \xB7 ${escapeHtml(PERFIL_NOMBRE[key2] ?? key2)}</span></a>` : "";
   };
   const logo = `<a class="logo" href="/" aria-label="AutoMantPro, inicio">${logoImg()}</a>`;
-  const contact = links ? `<p class="small linea"><a href="${escapeHtml(links.wame)}" rel="noopener">${number2}</a></p>` : "";
   const access = links ? `<section class="access" aria-labelledby="access-title">
     <p class="section" id="access-title">\xBFC\xF3mo quieres entrar?</p>
-    <div class="access-actions"><a class="access-btn" href="/cuenta#entrar">Ingresar o crear cuenta</a><a class="access-btn secondary" href="${escapeHtml(links.wame)}" rel="noopener">Ingresar con WhatsApp</a></div>
-    <p class="access-note txt-sistema"><b>Si ya tienes cuenta, entra con WhatsApp:</b> se abre con el mensaje listo; env\xEDalo y recibir\xE1s un enlace seguro para entrar a tu cuenta. \xBFA\xFAn no tienes cuenta? <a href="/cuenta#crear">Crea tu cuenta gratis</a>, sin tarjeta. Mira <a href="/privacidad">c\xF3mo cuidamos tus datos</a>: puedes pedir que los eliminemos.</p>
+    <div class="access-actions"><a class="access-btn" href="/cuenta#entrar">Ya tengo cuenta</a><a class="access-btn secondary" href="${escapeHtml(links.wame)}" rel="noopener">Ingresar con WhatsApp</a></div>
+    <p class="access-note txt-sistema"><b>\xBFYa tienes cuenta?</b> Entra con WhatsApp y te llega un enlace seguro. Puedes pedir que <a href="/privacidad">eliminemos tus datos</a>.</p>
   </section>` : "";
   const menu2 = links ? `${access}<details class="gestionar"><summary><span class="section">\xBFQu\xE9 quieres gestionar?</span><span class="ver">Saber m\xE1s</span></summary>
     <div class="menu perfiles">${ENTRY_PROFILES.map((profile) => `<article class="profile-card">
@@ -125753,7 +127052,7 @@ function portadaHtml(input) {
           <span><b>${escapeHtml(profile.label)}</b><i>${escapeHtml(profile.hint)}</i>${masLink(profile.key, "Saber m\xE1s")}</span>
           <div class="profile-actions"><a class="access-btn" href="/?perfil=${escapeHtml(profile.key)}${refQuery}" rel="noopener">WhatsApp</a><a class="access-btn secondary" href="${profile.key === "flota" ? "/planes" : cuentaCrear}">Web</a></div>
         </article>`).join("")}</div></details>
-    ${contact}` : "";
+    ` : "";
   const acceso = (key2) => links ? `/?perfil=${key2}${refQuery}` : cuentaCrear;
   const red = `<ul class="red" aria-label="Entrar como">
       <li><a class="perfil" href="${acceso("dueno")}">${icon("auto")}Due\xF1os</a></li><li class="enlace" aria-hidden="true">\u21C4</li>
@@ -125803,7 +127102,7 @@ ${seoHead({
       <p class="lead txt-comercial">Tecnolog\xEDa que gestiona planes de mantenimiento por modelo, historial de servicios y alertas por WhatsApp, conectada a talleres y almacenes de repuestos.</p>
       <div class="promesa-cta">
         <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
-        <span class="cta-nota">Sin tarjeta \xB7 en 1 minuto</span>
+        <span class="cta-nota">Nombre, WhatsApp y ciudad. Te llega un mensaje para confirmar. Sin tarjeta.</span>
       </div>
     </div>
     ${red}
@@ -125815,7 +127114,7 @@ ${seoHead({
   </div>
   <div class="col-b">
   ${input.menu && links ? menu2 : `${button}
-  <a class="access-btn secondary entrar" href="/cuenta#entrar">Ingresar o crear cuenta</a>`}
+  <a class="access-btn secondary entrar" href="/cuenta#entrar">Ya tengo cuenta</a>`}
   </div>
   </div>
   ${homeAdsHtml()}
@@ -126039,7 +127338,7 @@ h1 em{font-style:normal;color:var(--c-accent)}
 @media (max-height:700px){h1{font-size:20px}.lead{font-size:14px}.hero{padding:12px 14px}}
 `;
     THEME_BOOT = `
-(function(){try{if(document.documentElement.hasAttribute('data-paleta'))return;var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='claro'?'claro':'oscuro');}catch(e){}})();
+(function(){try{if(document.documentElement.hasAttribute('data-paleta'))return;var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');}catch(e){}})();
 `;
     SCRIPT = `
 (function(){
@@ -126150,8 +127449,8 @@ h1 em{font-style:normal;color:var(--c-accent)}
 .access-note a{color:var(--c-ink);text-decoration:underline;text-underline-offset:2px}
 @media (prefers-reduced-motion:reduce){.access-btn{transition:none}.access-btn:not(.secondary):hover{transform:none}}
 `;
-    HOME_TITLE = "AutoMantPro \xB7 Mantenimiento, talleres y repuestos por WhatsApp en Ecuador";
-    HOME_DESCRIPTION = "Mantenimiento de tu veh\xEDculo por WhatsApp en Ecuador: plan de mantenimiento por kilometraje, diagn\xF3stico con IA, talleres mec\xE1nicos con orden de trabajo y cotizaci\xF3n de repuestos. Sin instalar nada.";
+    HOME_TITLE = "AutoMantPro \xB7 Mantenimiento vehicular, talleres y repuestos con avisos por WhatsApp";
+    HOME_DESCRIPTION = "Plan de mantenimiento por modelo, historial de servicios y avisos por WhatsApp, conectados a talleres y almacenes de repuestos. Registro gratis, sin instalar nada.";
     TITULO_REFERENCIA = `
 header.cabecera h1{grid-column:1/-1!important;grid-row:2!important;justify-self:center;text-align:center;white-space:nowrap;margin:6px 0 2px!important;font:600 min(21px,calc((100vw - 28px) / 24))/1.25 var(--c-display)!important;letter-spacing:0!important;color:var(--c-accent)!important;animation:titulo-entra .6s cubic-bezier(.2,.7,.2,1) .1s both!important}
 header.cabecera h1 em{background:none!important;padding:0!important;font-style:normal;animation:none!important}
@@ -145555,7 +146854,7 @@ function layout(input) {
 <main>${input.body}${pieSitio('<nav class="sitio" aria-label="Sitio p\xFAblico"><a href="/">Ir al sitio p\xFAblico</a></nav>')}</main></div><script nonce="${nonce2}">${TEMA_ADMIN_BOTONES}</script>` : `${cabeceraSitio(nonce2)}<main>${input.body}</main>${pieSitio()}`;
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>${escapeHtml(input.title)} \xB7 AutoMantPro Admin</title>
-<script nonce="${nonce2}">${TEMA_ADMIN_APLICA}</script><style nonce="${nonce2}">${suavizarColores(`${STYLES6}${THEME_ADMIN_LAYER}${SISTEMA}${TEMA_ADMIN_CSS}`)}</style></head><body>${shell2}</body></html>`;
+<script nonce="${nonce2}">${TEMA_ADMIN_APLICA}</script><style nonce="${nonce2}">${suavizarColores(`${STYLES7}${THEME_ADMIN_LAYER}${SISTEMA}${TEMA_ADMIN_CSS}`)}</style></head><body>${shell2}</body></html>`;
 }
 function loginView(error) {
   return `<form class="login" method="post" action="/admin/login" autocomplete="on">
@@ -145620,7 +146919,7 @@ function tableView(title, base, page3, columns) {
   const next = page3.items.length === page3.pageSize ? `<a href="${base}?page=${page3.page + 1}">Siguiente \u2192</a>` : "";
   return `<h1>${escapeHtml(title)}</h1><div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div><div class="pager">${prev}${next}</div>`;
 }
-var STYLES6, ICONS2, NAV, ACCOUNT, TEMA_ADMIN_APLICA, TEMA_ADMIN_BOTONES, TEMA_ADMIN_CSS, botonTemaAdmin, VALUE_LABEL;
+var STYLES7, ICONS2, NAV, ACCOUNT, TEMA_ADMIN_APLICA, TEMA_ADMIN_BOTONES, TEMA_ADMIN_CSS, botonTemaAdmin, VALUE_LABEL;
 var init_views = __esm({
   "packages/api/dist/interfaces/admin/views.js"() {
     "use strict";
@@ -145632,7 +146931,7 @@ var init_views = __esm({
     init_theme_layers();
     init_brand();
     init_permissions();
-    STYLES6 = `${THEME_TOKENS}
+    STYLES7 = `${THEME_TOKENS}
 :root{--bg:var(--c-bg);--card:var(--c-surface);--text:var(--c-ink);--muted:var(--c-muted);--line:var(--c-line);--cyan:var(--c-accent);--green:var(--c-ok);--red:var(--c-bad)}
 *{box-sizing:border-box}body{margin:0;background:var(--c-bg);color:var(--c-ink);font:14px/1.5 var(--c-font)}
 .brand{font-weight:700;letter-spacing:-.01em}.brand span{color:var(--c-accent)}
@@ -145791,7 +147090,7 @@ main table.pid td:nth-child(2){text-align:right;font-family:var(--c-mono);font-w
       ] }
     ];
     ACCOUNT = { href: "/admin/account", label: "Mi cuenta", capability: null, icon: "account" };
-    TEMA_ADMIN_APLICA = "(function(){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='claro'?'claro':'oscuro');})();";
+    TEMA_ADMIN_APLICA = "(function(){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');})();";
     TEMA_ADMIN_BOTONES = "(function(){var r=document.documentElement,bs=document.querySelectorAll('.tema-admin');var et=function(){var o=r.getAttribute('data-tema')==='oscuro';bs.forEach(function(b){b.setAttribute('aria-label',o?'Cambiar a tema claro':'Cambiar a tema oscuro');});};et();bs.forEach(function(b){b.addEventListener('click',function(){var n=r.getAttribute('data-tema')==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',n);try{localStorage.setItem('amp-tema',n);}catch(e){}et();});});})();";
     TEMA_ADMIN_CSS = `
 .tema-admin{margin-left:auto;width:36px;height:36px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--c-ink);background:var(--c-surface);border:1px solid var(--c-line);font:inherit;padding:0}
@@ -145883,7 +147182,7 @@ var init_views_setup = __esm({
 });
 
 // packages/api/dist/interfaces/admin/setup-wizard.js
-import { randomBytes as randomBytes32 } from "node:crypto";
+import { randomBytes as randomBytes33 } from "node:crypto";
 function qrSvg2(text21) {
   return QRCode2.toString(text21, { type: "svg", errorCorrectionLevel: "M", margin: 1, width: 220 });
 }
@@ -145915,7 +147214,7 @@ function registerSetupWizard(app2, deps) {
     return state;
   }
   function newState(reply) {
-    const state = { id: randomBytes32(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
+    const state = { id: randomBytes33(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
     states.set(state.id, state);
     reply.header("Set-Cookie", setupCookie(signSessionCookie(state.id, getAdminSessionSecret()), STATE_TTL_MS / 1e3));
     return state;
@@ -151273,7 +152572,7 @@ var init_settings = __esm({
 });
 
 // packages/api/dist/interfaces/admin/local-agent.js
-import { createHash as createHash21, randomBytes as randomBytes33 } from "node:crypto";
+import { createHash as createHash21, randomBytes as randomBytes34 } from "node:crypto";
 function registerLocalAgentAdminRoutes(app2, deps) {
   const tasks = deps.tasks ?? new MysqlLocalAgentTaskStore();
   const recent = async () => tasks.recent(20).catch(() => []);
@@ -151289,7 +152588,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
       <p>El equipo local consulta la cola por HTTPS y exige aprobaci\xF3n humana. Configurarlo no conecta WhatsApp ni env\xEDa mensajes autom\xE1ticamente.</p>
       ${input.token ? `<div class="card"><h2>Clave del equipo: se muestra una sola vez</h2><code id="local-agent-token">${escapeHtml(input.token)}</code>
       <p>Gu\xE1rdala en LOCAL_AGENT_TOKEN del .env privado del equipo (permiso 0600). No se puede recuperar desde el panel. La clave anterior ha quedado revocada.</p></div>` : ""}
-      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes33(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
+      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes34(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
       <div class="card"><h2>20 tareas recientes</h2><table><thead><tr><th>Tipo</th><th>Estado</th><th>Intentos</th><th>Fechas</th><th>Error</th><th>Resultado</th></tr></thead><tbody>${(input.recent ?? []).map((row2) => `<tr><td>${escapeHtml(String(row2.type ?? ""))}</td><td>${escapeHtml(String(row2.status ?? ""))}</td><td>${escapeHtml(String(row2.attempts ?? ""))}</td><td>${escapeHtml([row2.createdAt, row2.completedAt].filter(Boolean).map(String).join(" / "))}</td><td>${escapeHtml(String(row2.errorCode ?? ""))}</td><td>${escapeHtml(String(row2.result ?? "").slice(0, 500))}</td></tr>`).join("")}</tbody></table></div>
       <div class="card">${form("rotate", "Habilitar equipo y generar nueva clave")}</div>
       <div class="card"><p>Revocar corta solo al equipo local: las personas siguen entrando a su panel y sus mensajes esperan en la cola hasta que conectes una clave nueva.</p>${form("disable", "Revocar acceso del equipo")}</div>
@@ -151360,7 +152659,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 });
       }
-      const token2 = action === "rotate" ? randomBytes33(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes34(32).toString("base64url") : void 0;
       const value2 = JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash21("sha256").update(token2).digest("hex") : null });
       try {
         await deps.settings.set(LOCAL_AGENT_CONFIG_KEY2, value2, account.id);
@@ -151391,7 +152690,7 @@ var init_local_agent = __esm({
 });
 
 // packages/api/dist/interfaces/admin/agent-chat.js
-import { createHash as createHash22, randomBytes as randomBytes34 } from "node:crypto";
+import { createHash as createHash22, randomBytes as randomBytes35 } from "node:crypto";
 function registerAgentChatRoutes(app2, deps) {
   const instructions = deps.instructions ?? new MysqlAgentInstructionStore();
   const list9 = async () => instructions.recent(30).catch(() => []);
@@ -151413,7 +152712,7 @@ function registerAgentChatRoutes(app2, deps) {
       ${input.message ? `<p role="status">${escapeHtml(input.message)}</p>` : ""}
       <p>Solo t\xFA ves este chat. Leer y lo de bajo riesgo se env\xEDa solo y queda registrado; lo que tiene riesgo (verificar negocios, pagos, avisos masivos, reiniciar, cambiar reglas, instrucciones libres) queda propuesto hasta que lo confirmes.</p>
       <div class="card"><form method="post" action="/admin/agente/mensaje">${csrf}
-        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes34(12).toString("hex"))}">
+        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes35(12).toString("hex"))}">
         <label>Tipo<select name="kind">${options}</select></label>
         <label>Instrucci\xF3n o correcci\xF3n<textarea name="text" maxlength="${MAX_INSTRUCTION_TEXT}" rows="4" required></textarea></label>
         <button type="submit">Enviar al agente</button></form></div>
@@ -151491,7 +152790,7 @@ function registerAgentChatRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 }, await list9());
       }
-      const token2 = action === "rotate" ? randomBytes34(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes35(32).toString("base64url") : void 0;
       try {
         await deps.settings.set(LOCAL_AGENT_INSTRUCTIONS_KEY, JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash22("sha256").update(token2).digest("hex") : null }), account.id);
       } catch {
@@ -152805,7 +154104,7 @@ var init_views_registrations = __esm({
 });
 
 // packages/api/dist/interfaces/admin/registrations.js
-import { randomBytes as randomBytes35 } from "node:crypto";
+import { randomBytes as randomBytes36 } from "node:crypto";
 function dbError(err4) {
   const code6 = err4.code;
   if (code6 === "ER_DUP_ENTRY")
@@ -153002,7 +154301,7 @@ function registerRegistrationRoutes(app2, deps) {
       notes: data5.notes,
       consentVersion: CONSENT_VERSION,
       // Las cuentas creadas por el operador no inician sesión con contraseña: se guarda una aleatoria.
-      passwordHash: await hashPassword(randomBytes35(24).toString("hex"))
+      passwordHash: await hashPassword(randomBytes36(24).toString("hex"))
     });
     const operation = deps.platform ? await deps.platform() : null;
     if (operation && typeof body.city === "string" && body.city.trim() && !cityAllowed(body.city.trim(), operation.cities)) {
@@ -156197,7 +157496,7 @@ __export(admin_exports, {
   default: () => admin_default,
   resetEnrollmentsForTests: () => resetEnrollmentsForTests
 });
-import { randomBytes as randomBytes36 } from "node:crypto";
+import { randomBytes as randomBytes37 } from "node:crypto";
 function resetEnrollmentsForTests() {
   enrollments.clear();
 }
@@ -156259,7 +157558,7 @@ async function adminPanelRoutes(app2, options = {}) {
     }
   });
   app2.addHook("onRequest", async (request, reply) => {
-    request.cspNonce = randomBytes36(16).toString("base64");
+    request.cspNonce = randomBytes37(16).toString("base64");
     reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${request.cspNonce}'; style-src 'nonce-${request.cspNonce}'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`).header("X-Frame-Options", "DENY").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("Cache-Control", "no-store");
     if (!getAdminSessionSecret()) {
       return reply.code(503).type("text/html; charset=utf-8").send(layout({
@@ -156931,9 +158230,9 @@ function registrarFuentes(app2) {
     app2.get(`/fonts/${nombre}`, async (_request, reply) => reply.header("Cache-Control", "public, max-age=2592000").header("X-Content-Type-Options", "nosniff").type("font/woff2").send(archivo));
   }
   app2.addHook("onSend", async (_request, reply, payload) => {
-    const csp6 = reply.getHeader("content-security-policy");
-    if (typeof csp6 === "string" && csp6.includes("default-src 'none'") && !csp6.includes("font-src") && !csp6.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
-      reply.header("Content-Security-Policy", `${csp6.replace(/;\s*$/, "")}; font-src 'self'`);
+    const csp7 = reply.getHeader("content-security-policy");
+    if (typeof csp7 === "string" && csp7.includes("default-src 'none'") && !csp7.includes("font-src") && !csp7.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
+      reply.header("Content-Security-Policy", `${csp7.replace(/;\s*$/, "")}; font-src 'self'`);
     }
     return payload;
   });
@@ -156960,10 +158259,10 @@ var SWAPS = [
   [CREAR, `<a class="cta" href="/cuenta">Mi panel</a>`],
   [INGRESAR, MI_PANEL],
   [`<a class="pill" href="/cuenta#crear">Registro gratis</a>`, `<a class="pill" href="/cuenta">Mi panel</a>`],
-  [`<a class="access-btn secondary entrar" href="/cuenta#entrar">Ingresar o crear cuenta</a>`, `<a class="access-btn secondary entrar" href="/cuenta">Mi panel</a>`],
-  [`<a class="access-btn secondary" href="/cuenta#entrar">Ingresar o crear cuenta</a>`, `<a class="access-btn secondary" href="/cuenta">Mi panel</a>`],
+  [`<a class="access-btn secondary entrar" href="/cuenta#entrar">Ya tengo cuenta</a>`, `<a class="access-btn secondary entrar" href="/cuenta">Mi panel</a>`],
+  [`<a class="access-btn secondary" href="/cuenta#entrar">Ya tengo cuenta</a>`, `<a class="access-btn secondary" href="/cuenta">Mi panel</a>`],
   // Portada: «Ingresar o crear cuenta» es el botón destacado de «Cómo quieres entrar» (16/12/2026).
-  [`<a class="access-btn" href="/cuenta#entrar">Ingresar o crear cuenta</a>`, `<a class="access-btn" href="/cuenta">Mi panel</a>`]
+  [`<a class="access-btn" href="/cuenta#entrar">Ya tengo cuenta</a>`, `<a class="access-btn" href="/cuenta">Mi panel</a>`]
 ];
 function hasSessionMark(cookieHeader) {
   return (cookieHeader ?? "").split(";").some((part) => part.trim() === `${SESSION_MARK}=1`);
@@ -171838,1249 +173137,10 @@ async function agentRoutes(app2, options = {}) {
 // packages/api/dist/server.js
 init_entry();
 
-// packages/api/dist/application/content/catalog.js
-init_maintenance();
-function slugify(text21) {
-  return text21.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-var money3 = (value2) => `US$ ${value2.toFixed(0)}`;
-function buildServicePages() {
-  return serviceTaxonomy.categories.map((category) => {
-    const items = category.subservices.filter((sub) => !sub.name.toLowerCase().includes("moto") && !sub.detail?.toLowerCase().includes("motocicleta")).map((sub) => ({
-      name: sub.name,
-      detail: sub.detail ?? "",
-      durationMin: typeof sub.durationMin === "number" ? sub.durationMin : null,
-      costRefUsd: typeof sub.costRefUsd === "number" ? sub.costRefUsd : null,
-      costNote: sub.costNote ?? null
-    }));
-    const precios = items.map((i) => i.costRefUsd).filter((v) => typeof v === "number");
-    const priceFrom = precios.length ? Math.min(...precios) : null;
-    const priceTo = precios.length ? Math.max(...precios) : null;
-    const rango = priceFrom === null ? "" : priceFrom === priceTo ? ` Precio referencial: ${money3(priceFrom)}.` : ` Precios referenciales desde ${money3(priceFrom)} hasta ${money3(priceTo)}.`;
-    return {
-      slug: slugify(category.name),
-      id: category.id,
-      name: category.name,
-      title: `${category.name} para tu veh\xEDculo en Ecuador \xB7 precios y talleres`,
-      description: `${category.name}: qu\xE9 incluye, cu\xE1nto demora y cu\xE1nto cuesta en Ecuador.${rango} Agenda en un taller revisado por WhatsApp, sin instalar nada.`,
-      items,
-      priceFrom,
-      priceTo
-    };
-  });
-}
-var SERVICE_PAGES = buildServicePages();
-var CITY_PAGES = [
-  { slug: "quito", name: "Quito", province: "Pichincha", zones: ["Norte", "Centro", "Sur", "Valle de los Chillos", "Cumbay\xE1"] },
-  { slug: "guayaquil", name: "Guayaquil", province: "Guayas", zones: ["Norte", "Centro", "Sur", "V\xEDa a la Costa", "Samborond\xF3n"] },
-  { slug: "cuenca", name: "Cuenca", province: "Azuay", zones: ["Centro", "El Ejido", "Totoracocha", "Ricaurte"] },
-  { slug: "ambato", name: "Ambato", province: "Tungurahua", zones: ["Centro", "Ficoa", "Huachi", "Izamba"] },
-  { slug: "manta", name: "Manta", province: "Manab\xED", zones: ["Centro", "Tarqui", "Los Esteros"] },
-  { slug: "santo-domingo", name: "Santo Domingo", province: "Santo Domingo de los Ts\xE1chilas", zones: ["Centro", "V\xEDa Quevedo", "V\xEDa Quinind\xE9"] },
-  { slug: "machala", name: "Machala", province: "El Oro", zones: ["Centro", "Puerto Bol\xEDvar", "V\xEDa Pasaje"] },
-  { slug: "loja", name: "Loja", province: "Loja", zones: ["Centro", "Norte", "Sur"] },
-  { slug: "ibarra", name: "Ibarra", province: "Imbabura", zones: ["Centro", "Caranqui", "Alpachaca"] },
-  { slug: "riobamba", name: "Riobamba", province: "Chimborazo", zones: ["Centro", "Norte", "Sur"] }
-].map((city) => ({
-  ...city,
-  title: `Talleres mec\xE1nicos en ${city.name} \xB7 turnos y precios por WhatsApp`,
-  description: `Encuentra taller mec\xE1nico en ${city.name} (${city.province}) sin dar vueltas: cuentas el problema por WhatsApp y te coordinamos el turno con precio acordado antes de entrar.`
-}));
-var findService = (slug) => SERVICE_PAGES.find((p) => p.slug === slug) ?? null;
-var findCity = (slug) => CITY_PAGES.find((p) => p.slug === slug) ?? null;
-function serviceFaq(page3) {
-  const principal = page3.items[0];
-  const faq = [
-    {
-      q: `\xBFCu\xE1nto cuesta ${page3.name.toLowerCase()} en Ecuador?`,
-      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El precio exacto se acuerda antes de entrar.`
-    },
-    {
-      q: `\xBFCu\xE1nto demora?`,
-      a: principal?.durationMin ? `${principal.name} toma alrededor de ${principal.durationMin} minutos en un taller con turno reservado.` : `Depende del trabajo; al agendar te decimos cu\xE1nto tiempo va a estar el veh\xEDculo en el taller.`
-    },
-    {
-      q: `\xBFC\xF3mo consigo un taller de confianza para esto?`,
-      a: `Nos escribes por WhatsApp, nos cuentas qu\xE9 necesitas y te coordinamos el turno en un taller revisado. La garant\xEDa queda anotada en la orden de trabajo.`
-    },
-    {
-      q: `\xBFNecesito instalar una aplicaci\xF3n?`,
-      a: `No. Todo ocurre en WhatsApp: no hay que instalar nada ni crear contrase\xF1as.`
-    }
-  ];
-  return faq;
-}
-function cityFaq(city) {
-  return [
-    {
-      q: `\xBFC\xF3mo encuentro un taller mec\xE1nico en ${city.name}?`,
-      a: `Escribes por WhatsApp qu\xE9 le pasa a tu veh\xEDculo y en qu\xE9 zona de ${city.name} est\xE1s (${city.zones.slice(0, 3).join(", ")}\u2026) y te proponemos talleres cercanos; con el plan Premium, talleres revisados con el precio acordado antes de entrar.`
-    },
-    {
-      q: `\xBFQu\xE9 significa que un taller est\xE9 revisado?`,
-      a: `Que revisamos su RUC, su direcci\xF3n y los servicios que ofrece antes de recomendarlo. Adem\xE1s, queda constancia y puedes abrir un reclamo.`
-    },
-    {
-      q: `\xBFAtienden mi marca en ${city.name}?`,
-      a: `Trabajamos con talleres multimarca y especializados para autos, camionetas y comerciales livianos. Si ninguno cubre tu caso, te lo decimos de frente.`
-    },
-    {
-      q: `\xBFCu\xE1nto cuesta usar AutoMantPro?`,
-      a: `El plan gratuito incluye tu plan de mantenimiento, recordatorios y b\xFAsqueda de talleres cercanos. El plan Premium agrega talleres revisados, cotizaci\xF3n de repuestos en varios almacenes y garant\xEDa anotada en la orden de trabajo.`
-    }
-  ];
-}
-
-// packages/api/dist/application/content/landings.js
-init_catalogs();
-init_maintenance();
-var PROFILE_NAMES = {
-  dueno: "Due\xF1os de veh\xEDculos",
-  taller: "Talleres mec\xE1nicos",
-  flota: "Flotas y empresas",
-  almacen: "Almacenes de repuestos"
-};
-var SIN_APP = "No. Todo funciona por WhatsApp y, si lo necesitas, en un panel web. No hay que instalar nada ni crear contrase\xF1as.";
-var LANDING_PAGES = [
-  {
-    slug: "sistema-de-mantenimiento-vehicular",
-    ref: "lp:sistema",
-    profile: "dueno",
-    keyword: "sistema de mantenimiento vehicular",
-    title: "Sistema de mantenimiento vehicular por WhatsApp, registro gratis",
-    description: "AutoMantPro es un sistema de mantenimiento vehicular para Ecuador: plan por kilometraje, recordatorios, historial y talleres por WhatsApp. El registro es gratis.",
-    h1: "Sistema de mantenimiento vehicular por WhatsApp",
-    intro: "AutoMantPro lleva el mantenimiento de tu auto desde WhatsApp: arma el plan seg\xFAn tu veh\xEDculo y tu kilometraje, te avisa qu\xE9 toca, guarda el historial y te conecta con talleres y almacenes de repuestos en Ecuador.",
-    cta: "Registrarme gratis por WhatsApp",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero mi plan de mantenimiento.",
-    product: true,
-    blocks: [
-      {
-        title: "Qu\xE9 hace el sistema",
-        list: [
-          "Plan de mantenimiento a la medida: clase de veh\xEDculo, combustible, uso y kilometraje.",
-          "Recordatorios por fecha o por kilometraje, antes de que el servicio se pase.",
-          "\xABEstado\xBB muestra con sem\xE1foro qu\xE9 est\xE1 urgente, qu\xE9 viene pronto y qu\xE9 est\xE1 al d\xEDa.",
-          "Respondes \xABHecho\xBB y el servicio queda anotado en el historial del veh\xEDculo.",
-          "Citas en talleres, presupuestos que apruebas desde el chat y seguimiento de la orden de trabajo.",
-          "Cotizaci\xF3n del mismo repuesto en varios almacenes para comparar precio, marca y garant\xEDa."
-        ]
-      },
-      {
-        title: "C\xF3mo empiezas",
-        steps: [
-          "Escribes por WhatsApp desde el bot\xF3n de esta p\xE1gina.",
-          "Das el modelo, el a\xF1o y el kilometraje de tu veh\xEDculo.",
-          "Recibes tu plan con lo que toca ahora y lo que viene despu\xE9s."
-        ]
-      },
-      {
-        title: "Para qui\xE9n es",
-        text: [
-          "Para due\xF1os de autos, camionetas y comerciales livianos en Ecuador que quieren dejar de depender de la memoria, del sticker del parabrisas o de un cuaderno. Tambi\xE9n hay versiones para talleres, flotas y almacenes de repuestos."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFQu\xE9 es un sistema de mantenimiento vehicular?", a: "Es una herramienta que calcula qu\xE9 servicios necesita un veh\xEDculo y cu\xE1ndo, avisa a tiempo y guarda lo que se hizo. AutoMantPro lo hace por WhatsApp, con reglas por kilometraje y por meses para cada tipo de veh\xEDculo y combustible." },
-      { q: "\xBFCu\xE1nto cuesta?", a: "El registro es gratis e incluye funciones b\xE1sicas sin costo: tu plan de mantenimiento, recordatorios y b\xFAsqueda de talleres cercanos. Los servicios (trabajos del taller, repuestos) se pagan a quien los presta. El plan Premium agrega m\xE1s veh\xEDculos, talleres revisados y cotizaciones sin tope. Los precios vigentes est\xE1n en automantpro.app/planes." },
-      { q: "\xBFNecesito instalar una aplicaci\xF3n?", a: SIN_APP },
-      { q: "\xBFSirve para cualquier modelo?", a: "S\xED. El plan base usa intervalos conservadores por tipo de veh\xEDculo y combustible; cuando tenemos los intervalos del fabricante (por ejemplo, los modelos con manual cargado), el plan avanzado los usa." },
-      { q: "\xBFFunciona en todo Ecuador?", a: "El plan y los recordatorios funcionan en cualquier ciudad. Los talleres revisados todav\xEDa no est\xE1n en todas: en automantpro.app/mapa ves d\xF3nde hay hoy y puedes invitar al tuyo." }
-    ],
-    related: ["tabla-de-mantenimiento-por-kilometraje", "recordatorio-cambio-de-aceite", "historial-de-mantenimiento-del-auto", "diagnostico-de-fallas-del-auto"]
-  },
-  {
-    slug: "tabla-de-mantenimiento-por-kilometraje",
-    ref: "lp:tabla-km",
-    profile: "dueno",
-    keyword: "tabla de mantenimiento por kilometraje",
-    title: "Tabla de mantenimiento por kilometraje de un auto",
-    description: "Cada cu\xE1ntos kil\xF3metros se cambia el aceite, los filtros, las buj\xEDas, el refrigerante y el l\xEDquido de frenos: tabla para autos a gasolina, di\xE9sel e h\xEDbridos en Ecuador.",
-    h1: "Tabla de mantenimiento por kilometraje",
-    intro: "Estos son los intervalos que usa AutoMantPro para autos y camionetas livianas. Son referenciales y conservadores; manda siempre el manual de tu veh\xEDculo. En uso severo (Sierra, pendientes, tr\xE1fico pesado o carga) los intervalos se acortan.",
-    cta: "Recibir el plan de MI veh\xEDculo",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero saber qu\xE9 mantenimiento le toca seg\xFAn el kilometraje.",
-    blocks: [
-      {
-        title: "Uso normal y uso severo",
-        text: [
-          "La columna de uso severo aplica el factor que usamos para Quito y la Sierra (altitud y pendientes), para tr\xE1fico de ciudad con muchas paradas, caminos de tierra o carga frecuente. Si dudas, usa la de uso severo.",
-          "Lo que ocurra primero manda: si llegas a los meses antes que a los kil\xF3metros, el servicio ya toca."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite?", a: "En un auto a gasolina, como referencia cada 5.000 km o 6 meses con aceite convencional; en uso severo, antes. Con aceite sint\xE9tico y si el manual lo permite, el intervalo puede ser mayor (algunos fabricantes indican 10.000 km en uso normal y 5.000 km en uso severo)." },
-      { q: "\xBFQu\xE9 es el mantenimiento de los 10.000 km?", a: "Normalmente incluye cambio de aceite y filtro, rotaci\xF3n de neum\xE1ticos, alineaci\xF3n y balanceo, e inspecci\xF3n general. A los 30.000 km se suman buj\xEDas, filtro de combustible, pastillas de freno y revisi\xF3n de suspensi\xF3n." },
-      { q: "\xBFCada cu\xE1nto se cambia el l\xEDquido de frenos?", a: "Como referencia cada 40.000 km o 2 a\xF1os, lo que ocurra primero, porque absorbe humedad aunque el auto se use poco." },
-      { q: "\xBFEsta tabla reemplaza el manual?", a: "No. Es una gu\xEDa conservadora para cuando no tienes el manual a mano. Si escribes tu modelo y a\xF1o por WhatsApp, AutoMantPro arma el plan de tu veh\xEDculo y usa los intervalos del fabricante cuando los tiene." }
-    ],
-    related: ["recordatorio-cambio-de-aceite", "sistema-de-mantenimiento-vehicular", "historial-de-mantenimiento-del-auto"]
-  },
-  {
-    slug: "recordatorio-cambio-de-aceite",
-    ref: "lp:aceite",
-    profile: "dueno",
-    keyword: "recordatorio cambio de aceite",
-    title: "Recordatorio de cambio de aceite por WhatsApp",
-    description: "Recibe por WhatsApp el aviso del pr\xF3ximo cambio de aceite seg\xFAn tu kilometraje y tu forma de manejar. Sin apps ni stickers; el registro es gratis.",
-    h1: "Recordatorio de cambio de aceite por WhatsApp",
-    intro: "El sticker del parabrisas se despega y el cuaderno se pierde. AutoMantPro calcula cu\xE1ndo toca el pr\xF3ximo cambio de aceite seg\xFAn tu kilometraje y tu uso, y te avisa por WhatsApp antes de que se pase.",
-    cta: "Activar mi recordatorio",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero el recordatorio del cambio de aceite.",
-    blocks: [
-      {
-        title: "C\xF3mo funciona",
-        steps: [
-          "Escribes por WhatsApp el modelo, el a\xF1o y el kilometraje actual.",
-          "Calculamos cu\xE1ntos kil\xF3metros recorres al d\xEDa con tus lecturas, sin pedirte nada m\xE1s.",
-          "Te avisamos cuando se acerca el cambio; respondes \xABHecho\xBB y queda en el historial."
-        ]
-      },
-      {
-        title: "No solo el aceite",
-        list: [
-          "Filtro de aire y filtro de cabina.",
-          "Rotaci\xF3n, alineaci\xF3n y balanceo.",
-          "L\xEDquido de frenos y refrigerante.",
-          "Bater\xEDa, buj\xEDas y revisi\xF3n antes de la RTV."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCu\xE1nto cuesta el recordatorio?", a: "El registro es gratis y los recordatorios est\xE1n entre las funciones b\xE1sicas sin costo, junto con tu plan de mantenimiento y la b\xFAsqueda de talleres cercanos. Los servicios del taller y los planes con m\xE1s funciones tienen costo (automantpro.app/planes)." },
-      { q: "\xBFC\xF3mo sabe mi kilometraje?", a: "Lo escribes cuando quieras (por ejemplo al cargar combustible). Con dos o m\xE1s lecturas estimamos tu recorrido diario y ajustamos la fecha del aviso." },
-      { q: "\xBFNecesito instalar una aplicaci\xF3n?", a: SIN_APP },
-      { q: "\xBFPuedo dejar de recibir avisos?", a: "S\xED. Lo pides en el mismo chat y dejamos de enviarte recordatorios; tambi\xE9n puedes pedir que borremos tus datos seg\xFAn la LOPDP." }
-    ],
-    related: ["tabla-de-mantenimiento-por-kilometraje", "sistema-de-mantenimiento-vehicular", "historial-de-mantenimiento-del-auto"]
-  },
-  {
-    slug: "historial-de-mantenimiento-del-auto",
-    ref: "lp:historial",
-    profile: "dueno",
-    keyword: "historial de mantenimiento del auto",
-    title: "Historial de mantenimiento del auto, para venderlo mejor",
-    description: "Guarda cada servicio de tu auto con fecha, kilometraje, taller y orden de trabajo. Un historial ordenado da confianza al comprador cuando vendes. Registro gratis por WhatsApp.",
-    h1: "Historial de mantenimiento de tu auto",
-    intro: "Quien compra un auto usado pregunta primero por el mantenimiento. Con AutoMantPro cada servicio queda anotado con fecha, kilometraje y taller, y lo puedes compartir cuando lo necesites.",
-    cta: "Empezar mi historial",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero llevar el historial de mantenimiento.",
-    blocks: [
-      {
-        title: "Qu\xE9 queda registrado",
-        list: [
-          "Cada servicio con fecha y kilometraje.",
-          "El taller que lo hizo y la orden de trabajo con presupuesto aprobado.",
-          "La garant\xEDa anotada en la orden de trabajo.",
-          "Lo que viene despu\xE9s, seg\xFAn tu plan de mantenimiento."
-        ]
-      },
-      {
-        title: "Cu\xE1ndo te sirve",
-        list: [
-          "Al vender el auto: el comprador ve que se cuid\xF3.",
-          "Al cambiar de taller: el nuevo mec\xE1nico sabe qu\xE9 se hizo.",
-          "Ante una falla: sabes cu\xE1ndo se cambi\xF3 cada pieza y si sigue en garant\xEDa."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFPuedo cargar servicios antiguos?", a: "S\xED. Escribes por WhatsApp qu\xE9 se hizo, cu\xE1ndo y a qu\xE9 kilometraje, y queda en el historial." },
-      { q: "\xBFPuedo exportar el historial?", a: "El historial exportable es parte del plan Premium; en el plan gratuito lo consultas desde el chat." },
-      { q: "\xBFMis datos est\xE1n protegidos?", a: "S\xED. Tratamos los datos seg\xFAn la Ley Org\xE1nica de Protecci\xF3n de Datos Personales (LOPDP) de Ecuador; la pol\xEDtica est\xE1 en automantpro.app/privacidad." }
-    ],
-    related: ["sistema-de-mantenimiento-vehicular", "recordatorio-cambio-de-aceite", "tabla-de-mantenimiento-por-kilometraje"]
-  },
-  {
-    slug: "diagnostico-de-fallas-del-auto",
-    ref: "lp:diagnostico",
-    profile: "dueno",
-    keyword: "diagn\xF3stico de fallas del auto",
-    title: "Qu\xE9 le pasa a mi auto: diagn\xF3stico orientativo por WhatsApp",
-    description: "Cuenta el s\xEDntoma (ruido, luz del tablero, vibraci\xF3n, humo) y recibe una orientaci\xF3n de la posible causa, si es riesgoso seguir y qu\xE9 taller lo atiende en Ecuador.",
-    h1: "\xBFQu\xE9 le pasa a mi auto? Diagn\xF3stico orientativo",
-    intro: "Describe por WhatsApp lo que notas y AutoMantPro te orienta: posibles causas, si conviene seguir manejando y qu\xE9 tipo de taller lo resuelve. El diagn\xF3stico definitivo siempre lo hace un t\xE9cnico con el veh\xEDculo delante.",
-    cta: "Contar el s\xEDntoma por WhatsApp",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero contar una falla.",
-    blocks: [
-      {
-        title: "S\xEDntomas comunes y qu\xE9 suelen indicar",
-        list: [
-          "Chirrido al frenar: pastillas gastadas o con polvo; rev\xEDsalas pronto.",
-          "Luz de check engine encendida: falla registrada por la computadora; un escaneo de c\xF3digos dice cu\xE1l.",
-          "Temperatura subiendo o vapor del cap\xF3: detente; seguir puede da\xF1ar el motor.",
-          "Vibraci\xF3n del volante en carretera: balanceo o alineaci\xF3n, a veces neum\xE1ticos o suspensi\xF3n.",
-          "Auto que no enciende o arranca lento: bater\xEDa, bornes o alternador.",
-          "Humo azul o negro por el escape: aceite quemado o mezcla rica; conviene diagn\xF3stico."
-        ]
-      },
-      {
-        title: "Cu\xE1ndo NO seguir manejando",
-        list: [
-          "Luz roja de presi\xF3n de aceite o de temperatura.",
-          "Pedal de freno blando o que se va al fondo.",
-          "Olor a combustible o a quemado dentro del auto."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFEl diagn\xF3stico por WhatsApp reemplaza al mec\xE1nico?", a: "No. Es una orientaci\xF3n para que sepas qu\xE9 tan urgente es y a qu\xE9 taller ir. El diagn\xF3stico definitivo lo hace un t\xE9cnico con el veh\xEDculo." },
-      { q: "\xBFCu\xE1nto cuesta un escaneo de c\xF3digos en Ecuador?", a: "Los precios referenciales est\xE1n en automantpro.app/servicios/electronica-escaner; el precio final se acuerda con el taller antes de entrar." },
-      { q: "\xBFMe consiguen el taller?", a: "S\xED. Con tu zona te proponemos talleres cercanos; con el plan Premium, talleres revisados con el precio acordado antes de entrar." }
-    ],
-    related: ["sistema-de-mantenimiento-vehicular", "cotizar-repuestos-por-whatsapp", "tabla-de-mantenimiento-por-kilometraje"]
-  },
-  {
-    slug: "cotizar-repuestos-por-whatsapp",
-    ref: "lp:repuestos",
-    profile: "dueno",
-    keyword: "cotizar repuestos de autos",
-    title: "Cotizar repuestos de autos en varios almacenes por WhatsApp",
-    description: "Pide un repuesto una sola vez y recibe precio, marca, garant\xEDa y tiempo de entrega de varios almacenes de Ecuador por WhatsApp. Compara antes de comprar.",
-    h1: "Cotiza repuestos en varios almacenes a la vez",
-    intro: "En vez de llamar almac\xE9n por almac\xE9n, pides el repuesto una vez con los datos de tu veh\xEDculo y AutoMantPro lo env\xEDa a varios almacenes. Recibes las respuestas ordenadas para comparar precio, marca, garant\xEDa y entrega.",
-    cta: "Cotizar un repuesto",
-    chatText: "Hola AutoMantPro, soy due\xF1o de un veh\xEDculo y quiero cotizar un repuesto.",
-    blocks: [
-      {
-        title: "C\xF3mo funciona",
-        steps: [
-          "Dices qu\xE9 pieza necesitas y para qu\xE9 veh\xEDculo (modelo, a\xF1o, motor).",
-          "Enviamos la solicitud a almacenes de tu zona con la pieza bien identificada.",
-          "Comparas las respuestas y eliges; el pedido se sigue hasta la entrega."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCu\xE1ntas cotizaciones puedo pedir gratis?", a: "El plan gratuito incluye cotizaciones al mes con tope; el plan Premium las da sin tope. El detalle vigente est\xE1 en automantpro.app/planes." },
-      { q: "\xBFVenden ustedes los repuestos?", a: "No. Conectamos con almacenes; cada almac\xE9n responde por su precio, su garant\xEDa y su entrega." }
-    ],
-    related: ["diagnostico-de-fallas-del-auto", "sistema-de-mantenimiento-vehicular", "clientes-para-almacenes-de-repuestos"]
-  },
-  {
-    slug: "sistema-para-talleres-mecanicos",
-    ref: "lp:taller",
-    profile: "taller",
-    keyword: "sistema para talleres mec\xE1nicos",
-    title: "Sistema para talleres mec\xE1nicos por WhatsApp",
-    description: "Software para talleres mec\xE1nicos en Ecuador: citas, \xF3rdenes de trabajo, presupuestos aprobados y Premium para tus clientes, en la web y por WhatsApp.",
-    h1: "Sistema para talleres mec\xE1nicos desde WhatsApp",
-    intro: "Lleva tu taller desde su panel web, con avisos por WhatsApp y chat con cada cliente: recibe citas, registra el ingreso del veh\xEDculo, arma la orden de trabajo, pide la aprobaci\xF3n del presupuesto y avisa al cliente cuando est\xE1 listo.",
-    cta: "Registrar mi taller gratis",
-    chatText: "Hola AutoMantPro, tengo un taller y quiero registrarlo.",
-    product: true,
-    blocks: [
-      {
-        title: "Qu\xE9 resuelve en el d\xEDa a d\xEDa",
-        list: [
-          "Citas que confirmas, reprogramas o rechazas desde tu panel.",
-          "Chat interno con el cliente y con el almac\xE9n, sin compartir tel\xE9fonos.",
-          "Pedidos de repuestos a los almacenes de tu zona.",
-          "Premium sin costo para tus clientes due\xF1os de autos: hasta 60 con Taller Pro y 150 con Taller Plus.",
-          "Ingreso del veh\xEDculo con su ficha, que compartes por enlace.",
-          "Orden de trabajo con presupuesto aprobado por el due\xF1o, avisos y entrega.",
-          "Tablero del d\xEDa con los clientes a los que conviene avisar por su pr\xF3ximo mantenimiento.",
-          "Perfil en el mapa de talleres de AutoMantPro, si lo autorizas."
-        ]
-      },
-      {
-        title: "C\xF3mo empiezas",
-        steps: [
-          "Escribes por WhatsApp y eliges \xABTengo un taller\xBB.",
-          "Das el nombre, el RUC, la direcci\xF3n y los servicios que atiendes.",
-          "Empiezas a recibir citas y a llevar tus \xF3rdenes de trabajo."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFEs gratis para talleres?", a: "S\xED, hay un plan gratuito con un tope de \xF3rdenes de trabajo al mes para un t\xE9cnico. Los planes Taller Pro y Taller Plus suben los topes y agregan perfil revisado y convenios con flotas; precios en automantpro.app/planes." },
-      { q: "\xBFNecesito computadora?", a: "No. El panel web funciona en el celular y los avisos tambi\xE9n llegan por WhatsApp." },
-      { q: "\xBFQu\xE9 es el Premium para mis clientes?", a: "Con un plan de pago activas Premium sin costo a los due\xF1os de autos que atiendes: hasta 60 con Taller Pro y 150 con Taller Plus, mientras tu plan siga vigente." },
-      { q: "\xBFC\xF3mo me llegan clientes?", a: "Los due\xF1os que usan AutoMantPro reciben propuestas de talleres cercanos seg\xFAn el servicio que necesitan, y los talleres revisados aparecen en el mapa p\xFAblico." },
-      { q: "\xBFQu\xE9 significa perfil revisado?", a: "Que revisamos el RUC, la direcci\xF3n y los servicios que ofrece el taller antes de recomendarlo." }
-    ],
-    related: ["orden-de-trabajo-taller-mecanico", "mantenimiento-de-flotas", "sistema-de-mantenimiento-vehicular"]
-  },
-  {
-    slug: "orden-de-trabajo-taller-mecanico",
-    ref: "lp:orden-trabajo",
-    profile: "taller",
-    keyword: "orden de trabajo taller mec\xE1nico",
-    title: "Orden de trabajo para taller mec\xE1nico: qu\xE9 debe llevar",
-    description: "Qu\xE9 datos lleva una orden de trabajo de taller mec\xE1nico (cliente, veh\xEDculo, kilometraje, trabajos, repuestos, presupuesto, garant\xEDa) y c\xF3mo llevarla digital por WhatsApp.",
-    h1: "Orden de trabajo para taller mec\xE1nico",
-    intro: "Una buena orden de trabajo evita reclamos: deja escrito qu\xE9 se pidi\xF3, qu\xE9 se encontr\xF3, cu\xE1nto cuesta y qu\xE9 garant\xEDa tiene. Esta es la lista de lo que debe llevar, y c\xF3mo AutoMantPro la arma por WhatsApp.",
-    cta: "Llevar mis \xF3rdenes por WhatsApp",
-    chatText: "Hola AutoMantPro, tengo un taller y quiero llevar mis \xF3rdenes de trabajo.",
-    blocks: [
-      {
-        title: "Qu\xE9 debe llevar una orden de trabajo",
-        list: [
-          "N\xFAmero de orden, fecha y hora de ingreso.",
-          "Datos del cliente y forma de contacto.",
-          "Veh\xEDculo: modelo, a\xF1o, placa y kilometraje al ingreso.",
-          "Estado al ingreso: golpes, nivel de combustible, objetos de valor.",
-          "Lo que pide el cliente y lo que encuentra el t\xE9cnico.",
-          "Trabajos y repuestos con su precio (presupuesto).",
-          "Aprobaci\xF3n del cliente antes de empezar, con fecha.",
-          "Fecha estimada de entrega, garant\xEDa del trabajo y firma o confirmaci\xF3n de entrega."
-        ]
-      },
-      {
-        title: "La orden en AutoMantPro",
-        steps: [
-          "Registras el ingreso del veh\xEDculo desde el chat.",
-          "Env\xEDas el presupuesto y el due\xF1o lo aprueba por WhatsApp; queda la constancia.",
-          "Avisas el avance y la entrega; la orden queda en el historial del veh\xEDculo con la garant\xEDa anotada."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFLa orden digital tiene validez?", a: "Deja constancia escrita de lo acordado y de la aprobaci\xF3n del cliente con fecha. Para facturaci\xF3n sigues usando tu sistema de facturaci\xF3n electr\xF3nica del SRI." },
-      { q: "\xBFCu\xE1ntas \xF3rdenes puedo llevar gratis?", a: "El plan gratuito para talleres incluye un tope de \xF3rdenes al mes; los planes pagados lo ampl\xEDan. Detalle en automantpro.app/planes." }
-    ],
-    related: ["sistema-para-talleres-mecanicos", "mantenimiento-de-flotas", "historial-de-mantenimiento-del-auto"]
-  },
-  {
-    slug: "mantenimiento-de-flotas",
-    ref: "lp:flotas",
-    profile: "flota",
-    keyword: "control de mantenimiento de flotas",
-    title: "Control de mantenimiento de flotas vehiculares en Ecuador",
-    description: "Plan de mantenimiento por veh\xEDculo, conductores, vencimientos, gastos y reporte mensual con descarga CSV, y citas en talleres con convenio. Para flotas desde 5 veh\xEDculos.",
-    h1: "Control de mantenimiento de flotas",
-    intro: "Para empresas con veh\xEDculos de trabajo: cada unidad con su plan de mantenimiento, los conductores reportan kilometraje por WhatsApp y el supervisor ve vencimientos, costos y el reporte mensual en un panel web.",
-    cta: "Registrar mi flota",
-    chatText: "Hola AutoMantPro, soy due\xF1o de una flota de veh\xEDculos y quiero registrarla.",
-    product: true,
-    blocks: [
-      {
-        title: "Qu\xE9 incluye",
-        list: [
-          "Registro de veh\xEDculos, conductores y supervisores.",
-          "Plan de mantenimiento avanzado para cada veh\xEDculo.",
-          "Vencimientos y servicios atrasados a la vista.",
-          "Costos por veh\xEDculo y reporte mensual con descarga CSV.",
-          "Citas en talleres con convenio."
-        ]
-      },
-      {
-        title: "C\xF3mo empiezas",
-        steps: [
-          "Escribes por WhatsApp que tienes una flota.",
-          "Cargas los veh\xEDculos (placa, modelo, a\xF1o y kilometraje) y los conductores.",
-          "Los conductores reportan kilometraje por WhatsApp y el panel avisa lo que vence."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFDesde cu\xE1ntos veh\xEDculos?", a: "El plan Flota aplica desde 5 veh\xEDculos, con precio por veh\xEDculo y descuento por volumen. Precios vigentes en automantpro.app/planes." },
-      { q: "\xBFLos conductores necesitan instalar algo?", a: "No. Reportan kilometraje y novedades por WhatsApp." },
-      { q: "\xBFPuedo sacar los datos a Excel?", a: "S\xED. El panel descarga los costos y vencimientos en CSV, que abre en Excel." }
-    ],
-    related: ["sistema-de-mantenimiento-vehicular", "sistema-para-talleres-mecanicos", "tabla-de-mantenimiento-por-kilometraje"]
-  },
-  {
-    slug: "clientes-para-almacenes-de-repuestos",
-    ref: "lp:almacen",
-    profile: "almacen",
-    keyword: "vender repuestos por WhatsApp",
-    title: "M\xE1s clientes para tu almac\xE9n de repuestos por WhatsApp",
-    description: "Recibe solicitudes de repuestos con el veh\xEDculo y la pieza ya identificados, responde precio, garant\xEDa y entrega por WhatsApp y sigue cada pedido. El registro es gratis.",
-    h1: "Clientes para tu almac\xE9n de repuestos",
-    intro: "Due\xF1os y talleres piden repuestos en AutoMantPro con el veh\xEDculo y la pieza bien identificados. Tu almac\xE9n recibe la solicitud por WhatsApp, responde y sigue el pedido hasta la entrega.",
-    cta: "Registrar mi almac\xE9n gratis",
-    chatText: "Hola AutoMantPro, tengo un almac\xE9n de repuestos y quiero registrarlo.",
-    blocks: [
-      {
-        title: "Qu\xE9 recibes",
-        list: [
-          "Solicitudes de tu zona con modelo, a\xF1o y pieza.",
-          "Respuesta por WhatsApp con precio, marca, garant\xEDa y tiempo de entrega.",
-          "Seguimiento de cada pedido hasta la entrega."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFEs gratis para almacenes?", a: "S\xED, el plan gratuito incluye un tope de cotizaciones respondidas al mes. El plan Almac\xE9n Pro sube el tope y agrega cat\xE1logo y perfil revisado; precios en automantpro.app/planes." },
-      { q: "\xBFCobran comisi\xF3n por venta?", a: "En esta etapa no: AutoMantPro solo cobra la suscripci\xF3n del plan elegido, y el almac\xE9n vende y cobra directamente al cliente." }
-    ],
-    related: ["cotizar-repuestos-por-whatsapp", "sistema-para-talleres-mecanicos"]
-  }
-];
-var findLanding = (slug) => LANDING_PAGES.find((p) => p.slug === slug) ?? null;
-var SUBSERVICE_NAMES = new Map(serviceTaxonomy.categories.flatMap((category) => category.subservices.map((sub) => [sub.id, sub.name])));
-function kmTable(fuelId) {
-  const seen = /* @__PURE__ */ new Set();
-  const rows81 = [];
-  for (const rule2 of resolveRules("liviano", fuelId)) {
-    if (seen.has(rule2.serviceId))
-      continue;
-    seen.add(rule2.serviceId);
-    const km11 = typeof rule2.intervalKm === "number" ? rule2.intervalKm : null;
-    const factor = typeof rule2.severeFactor === "number" ? rule2.severeFactor : null;
-    rows81.push({
-      name: SUBSERVICE_NAMES.get(rule2.serviceId) ?? rule2.serviceId,
-      km: km11,
-      months: typeof rule2.intervalMonths === "number" ? rule2.intervalMonths : null,
-      severeKm: km11 !== null && factor !== null ? Math.round(km11 * factor / 500) * 500 : null
-    });
-  }
-  return rows81.sort((a, b) => (a.km ?? Number.MAX_SAFE_INTEGER) - (b.km ?? Number.MAX_SAFE_INTEGER) || a.name.localeCompare(b.name, "es"));
-}
-
-// packages/api/dist/application/content/guides.js
-var UPDATED = "2026-12-15";
-var money4 = (value2) => value2 === null ? "" : `US$ ${value2.toFixed(0)}`;
-var serviceRange = (slug) => {
-  const page3 = SERVICE_PAGES.find((p) => p.slug === slug);
-  if (!page3 || page3.priceFrom === null || page3.priceTo === null)
-    return "";
-  return page3.priceFrom === page3.priceTo ? money4(page3.priceFrom) : `${money4(page3.priceFrom)} a ${money4(page3.priceTo)}`;
-};
-var oilRow = (fuel2) => kmTable(fuel2).find((row2) => row2.name.startsWith("Cambio de aceite"));
-var oilGas = oilRow("gasolina");
-var oilDiesel = oilRow("diesel");
-var fmt = (n3) => typeof n3 === "number" ? n3.toLocaleString("es-EC") : "";
-var brakePrice = serviceRange("frenos");
-var rule = (name, fuel2 = "gasolina") => kmTable(fuel2).find((row2) => row2.name.startsWith(name));
-var itemPrice = (name) => {
-  for (const page3 of SERVICE_PAGES) {
-    const item2 = page3.items.find((i) => i.name === name);
-    if (item2 && item2.costRefUsd !== null)
-      return money4(item2.costRefUsd);
-  }
-  return "";
-};
-var every3 = (name, fuel2 = "gasolina") => {
-  const r = rule(name, fuel2);
-  if (!r)
-    return "";
-  return `cada ${fmt(r.km)} km o ${r.months} meses, lo que ocurra primero (${fmt(r.severeKm)} km en uso severo)`;
-};
-var SIN_PROMESA = "Los valores son una referencia: el manual del fabricante y la revisi\xF3n de un mec\xE1nico de confianza mandan sobre cualquier tabla.";
-var GUIDES = [
-  {
-    slug: "cada-cuantos-kilometros-cambiar-el-aceite",
-    keyword: "cada cu\xE1ntos kil\xF3metros cambiar el aceite",
-    title: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite del motor? Gu\xEDa pr\xE1ctica",
-    description: `Intervalo de cambio de aceite y filtro seg\xFAn combustible y tipo de uso: ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses en gasolina, ${fmt(oilGas?.severeKm)} km en uso severo. Cu\xE1nto cuesta y qu\xE9 viscosidad elegir.`,
-    h1: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite del motor?",
-    updated: UPDATED,
-    answer: `Como referencia, en un auto liviano a gasolina el aceite y el filtro se cambian cada ${fmt(oilGas?.km)} km o cada ${oilGas?.months ?? 6} meses, lo que ocurra primero; en uso severo (ciudad con tr\xE1fico, trayectos cortos, polvo o pendientes) cada ${fmt(oilGas?.severeKm)} km. En di\xE9sel, cada ${fmt(oilDiesel?.km)} km o ${oilDiesel?.months ?? 6} meses. ${SIN_PROMESA}`,
-    sections: [
-      {
-        title: "Intervalos de referencia",
-        list: [
-          `Gasolina, uso normal: cada ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses.`,
-          `Gasolina, uso severo: cada ${fmt(oilGas?.severeKm)} km.`,
-          `Di\xE9sel, uso normal: cada ${fmt(oilDiesel?.km)} km o ${oilDiesel?.months ?? 6} meses.`,
-          `Di\xE9sel, uso severo: cada ${fmt(oilDiesel?.severeKm)} km.`,
-          "El filtro de aceite se cambia en cada cambio de aceite."
-        ]
-      },
-      {
-        title: "Qu\xE9 cuenta como uso severo",
-        text: ["El aceite se degrada m\xE1s r\xE1pido cuando el motor trabaja en condiciones exigentes. Si te pasa algo de esto con frecuencia, usa el intervalo corto:"],
-        list: [
-          "Tr\xE1fico pesado con arranques y paradas constantes.",
-          "Trayectos cortos en los que el motor no llega a calentarse del todo.",
-          "Caminos con polvo, lodo o pendientes fuertes.",
-          "Remolcar o llevar carga pesada.",
-          "Altura y clima fr\xEDo, comunes en la Sierra."
-        ]
-      },
-      {
-        title: "Qu\xE9 viscosidad y tipo de aceite elegir",
-        text: [
-          "La viscosidad correcta es la que indica el manual de tu veh\xEDculo (por ejemplo 5W-30, 10W-40 o 20W-50). Un n\xFAmero bajo antes de la W significa que fluye mejor en fr\xEDo; el segundo n\xFAmero indica el espesor con el motor caliente.",
-          "El tipo (mineral, semisint\xE9tico o sint\xE9tico) cambia cu\xE1nto aguanta el aceite, no la viscosidad. Si el manual pide una norma (API, ACEA) o una especificaci\xF3n del fabricante, esa norma debe estar escrita en el envase.",
-          "Cambiar a un aceite m\xE1s espeso o m\xE1s fluido que el recomendado no es una mejora: puede aumentar el desgaste o el consumo."
-        ]
-      },
-      {
-        title: "Cu\xE1nto cuesta cambiar el aceite",
-        text: [
-          "El precio depende de la cantidad de aceite que lleva el motor, de su tipo (mineral, semisint\xE9tico o sint\xE9tico) y del filtro. Pide el valor por escrito antes de entrar al taller, con el aceite, su viscosidad y el filtro detallados, y que quede en la orden de trabajo.",
-          "Si el taller ofrece un precio muy bajo, pregunta qu\xE9 aceite incluye: lo que cambia entre una oferta y otra suele ser la calidad del aceite o del filtro."
-        ]
-      },
-      {
-        title: "Se\xF1ales de que el aceite ya no da m\xE1s",
-        list: [
-          "Luz de presi\xF3n de aceite encendida: det\xE9n el veh\xEDculo y no sigas conduciendo.",
-          "Aceite muy oscuro y espeso en la varilla, o con part\xEDculas.",
-          "Ruido met\xE1lico o de golpeteo del motor.",
-          "Olor a quemado o consumo de aceite entre cambios."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambia el aceite en un auto a gasolina?", a: `Como referencia, cada ${fmt(oilGas?.km)} km o ${oilGas?.months ?? 6} meses, lo que ocurra primero, y cada ${fmt(oilGas?.severeKm)} km en uso severo. Confirma siempre con el manual del fabricante.` },
-      { q: "\xBFSe puede pasar el kilometraje si uso aceite sint\xE9tico?", a: "El sint\xE9tico suele aguantar m\xE1s, pero el intervalo lo define el fabricante. Si el manual permite un intervalo m\xE1s largo con ese aceite, sigue el manual; si no lo dice, mant\xE9n la referencia y no pases los 12 meses." },
-      { q: "\xBFHay que cambiar el filtro cada vez?", a: "S\xED. Un filtro viejo deja el aceite nuevo sucio desde el primer d\xEDa." },
-      { q: "\xBFSi casi no uso el auto, igual lo cambio?", a: "S\xED: el aceite se degrada con el tiempo aunque no recorras kil\xF3metros. Por eso el intervalo incluye meses." }
-    ],
-    related: [
-      { href: "/servicios/lubricacion-aceite", label: "Lubricaci\xF3n y aceite: qu\xE9 incluye y cu\xE1nto cuesta" },
-      { href: "/recordatorio-cambio-de-aceite", label: "Recibe el recordatorio del cambio de aceite" },
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
-    ],
-    chatText: "Hola AutoMantPro, quiero que me avisen cu\xE1ndo toca cambiar el aceite de mi veh\xEDculo."
-  },
-  {
-    slug: "cuando-cambiar-las-pastillas-de-freno",
-    keyword: "cu\xE1ndo cambiar las pastillas de freno",
-    title: "\xBFCu\xE1ndo cambiar las pastillas de freno? Se\xF1ales y precio referencial",
-    description: `Se\xF1ales de pastillas de freno gastadas (chillido, vibraci\xF3n, pedal bajo), qu\xE9 hacer y cu\xE1nto cuesta ${brakePrice ? `(${brakePrice} referencial)` : "el servicio"}. Gu\xEDa para saber cu\xE1ndo revisarlas.`,
-    h1: "\xBFCu\xE1ndo cambiar las pastillas de freno?",
-    updated: UPDATED,
-    answer: "Las pastillas se cambian cuando el material de fricci\xF3n queda muy delgado, algo que se nota por chillido met\xE1lico al frenar, vibraci\xF3n en el pedal o mayor distancia para detenerse; no hay un kilometraje fijo porque depende de c\xF3mo y d\xF3nde manejas. Lo m\xE1s seguro es revisarlas en cada mantenimiento y no esperar al ruido.",
-    sections: [
-      {
-        title: "Se\xF1ales de que toca cambiarlas",
-        list: [
-          "Chillido agudo al frenar: muchas pastillas traen un indicador que suena cuando queda poco material.",
-          "Ruido de metal contra metal (rechinar fuerte): el material ya se acab\xF3 y se est\xE1 da\xF1ando el disco.",
-          "El auto tarda m\xE1s en detenerse o hay que pisar el pedal m\xE1s a fondo.",
-          "Vibraci\xF3n en el pedal o el volante al frenar.",
-          "El auto se jala hacia un lado al frenar.",
-          "Luz de advertencia de frenos en el tablero."
-        ]
-      },
-      {
-        title: "Por qu\xE9 no conviene esperar",
-        text: [
-          "Con la pastilla totalmente gastada se da\xF1a el disco y la reparaci\xF3n sube de precio. Lo principal: la distancia de frenado aumenta y es un riesgo de seguridad."
-        ]
-      },
-      {
-        title: "De qu\xE9 depende el desgaste",
-        list: [
-          "Tr\xE1fico urbano con frenadas frecuentes frente a carretera.",
-          "Bajadas largas, com\xFAn en la Sierra, que calientan el sistema.",
-          "Peso del veh\xEDculo y carga habitual.",
-          "Estilo de manejo y calidad de la pastilla."
-        ]
-      },
-      {
-        title: "Qu\xE9 se revisa y cu\xE1nto cuesta",
-        text: [
-          brakePrice ? `En el cat\xE1logo de AutoMantPro los servicios de frenos van de ${brakePrice} de referencia, seg\xFAn el trabajo (cambio de pastillas, rectificaci\xF3n de discos, l\xEDquido, etc.) y el veh\xEDculo. El precio exacto se acuerda antes de entrar al taller.` : "El precio depende del veh\xEDculo y del trabajo. Pide un presupuesto por escrito antes de autorizar.",
-          "Pide que te muestren las pastillas y los discos viejos y que el presupuesto detalle repuestos y mano de obra."
-        ]
-      },
-      {
-        title: "Qu\xE9 hacer si el freno falla o se siente raro",
-        steps: [
-          "Reduce la velocidad con el freno de motor y busca un lugar seguro para detenerte.",
-          "No sigas conduciendo si el pedal llega al fondo o hay fuga de l\xEDquido.",
-          "Pide una gr\xFAa o ll\xE9valo despacio a un taller de confianza."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian las pastillas de freno?", a: "No hay un n\xFAmero \xFAnico: depende del uso, del peso y del tipo de pastilla. Por eso se revisan en cada mantenimiento y se cambian seg\xFAn el espesor que quede, no por kilometraje." },
-      { q: "\xBFSe pueden cambiar solo las pastillas de un lado?", a: "No. Se cambian siempre por eje (las dos ruedas delanteras o las dos traseras) para que el veh\xEDculo frene parejo." },
-      { q: "\xBFEl chillido siempre significa pastillas gastadas?", a: "Muchas veces, pero tambi\xE9n puede ser humedad, polvo o pastillas nuevas que se asientan. Si persiste o suena met\xE1lico, hay que revisar." },
-      { q: "\xBFY el l\xEDquido de frenos?", a: "Absorbe humedad con el tiempo y pierde eficacia; se cambia por tiempo (cada pocos a\xF1os), no solo por kil\xF3metros. Revisa el intervalo en el manual." }
-    ],
-    related: [
-      { href: "/servicios/frenos", label: "Servicios de frenos: qu\xE9 incluyen y cu\xE1nto cuestan" },
-      { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" },
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
-    ],
-    chatText: "Hola AutoMantPro, quiero revisar los frenos de mi veh\xEDculo."
-  },
-  {
-    slug: "como-elegir-un-taller-mecanico",
-    keyword: "c\xF3mo elegir un taller mec\xE1nico de confianza",
-    title: "C\xF3mo elegir un taller mec\xE1nico de confianza: 8 puntos antes de dejar tu auto",
-    description: "Qu\xE9 revisar antes de dejar tu veh\xEDculo en un taller: presupuesto por escrito, orden de trabajo, garant\xEDa, repuestos y reclamos. Lista pr\xE1ctica para no llevarte sorpresas.",
-    h1: "C\xF3mo elegir un taller mec\xE1nico de confianza",
-    updated: UPDATED,
-    answer: "Un taller de confianza te da el presupuesto por escrito antes de empezar, te explica el trabajo, pide tu aprobaci\xF3n antes de cambiar cualquier cosa fuera del presupuesto, te entrega una orden de trabajo con la garant\xEDa anotada y te devuelve las piezas cambiadas si las pides. Si algo de esto falta, busca otra opci\xF3n.",
-    sections: [
-      {
-        title: "Los 8 puntos que conviene revisar",
-        steps: [
-          "Existencia real: direcci\xF3n verificable y datos del negocio (RUC) a la vista.",
-          "Presupuesto por escrito, con repuestos y mano de obra por separado.",
-          "Aprobaci\xF3n previa: nada se cambia fuera del presupuesto sin tu autorizaci\xF3n.",
-          "Orden de trabajo con el kilometraje de entrada, el estado del veh\xEDculo y lo que se hizo.",
-          "Garant\xEDa escrita: qu\xE9 cubre y por cu\xE1nto tiempo, anotada en la orden.",
-          "Repuestos: te dicen marca y origen, y puedes pedir las piezas cambiadas.",
-          "Tiempos claros: fecha de entrega y aviso si cambia.",
-          "Una forma de reclamar si algo sale mal, con constancia del trabajo."
-        ]
-      },
-      {
-        title: "Se\xF1ales de alerta",
-        list: [
-          "Solo hablan de precio por tel\xE9fono y se niegan a ponerlo por escrito.",
-          "Presi\xF3n para decidir \xABahora mismo\xBB o lista enorme de arreglos urgentes sin explicarlos.",
-          "No quieren mostrarte la pieza da\xF1ada.",
-          "Cobran un valor distinto del acordado al entregar.",
-          "No dan comprobante ni garant\xEDa."
-        ]
-      },
-      {
-        title: "C\xF3mo ayuda AutoMantPro",
-        text: [
-          "AutoMantPro recomienda talleres con RUC y direcci\xF3n revisados, y coordina el turno por WhatsApp con el precio acordado antes de entrar. El trabajo queda con orden, garant\xEDa anotada e historial del veh\xEDculo, y puedes abrir un reclamo si algo no queda bien."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFEs mejor el concesionario o un taller independiente?", a: "Depende del veh\xEDculo, de la garant\xEDa de f\xE1brica y del trabajo. El concesionario suele ser necesario mientras dure la garant\xEDa de f\xE1brica; para mantenimiento com\xFAn, un taller independiente bien elegido puede ser una buena opci\xF3n." },
-      { q: "\xBFQu\xE9 hago si el precio final sube?", a: "Si el aumento no fue autorizado antes, tienes derecho a pedir la explicaci\xF3n por escrito. Por eso conviene que el presupuesto quede aprobado en la orden de trabajo." },
-      { q: "\xBFPuedo pedir las piezas viejas?", a: "S\xED, es una pr\xE1ctica habitual y sirve para comprobar que se cambi\xF3 lo que se cobr\xF3." },
-      { q: "\xBFC\xF3mo comparo varios talleres?", a: "Pide el mismo presupuesto escrito a dos o tres y compara repuestos, mano de obra, garant\xEDa y tiempos, no solo el precio total." }
-    ],
-    related: [
-      { href: "/talleres", label: "Talleres mec\xE1nicos por ciudad" },
-      { href: "/mapa", label: "Mapa de talleres" },
-      { href: "/orden-de-trabajo-taller-mecanico", label: "Orden de trabajo para talleres" }
-    ],
-    chatText: "Hola AutoMantPro, busco un taller mec\xE1nico de confianza."
-  },
-  {
-    slug: "como-cotizar-repuestos-de-auto",
-    keyword: "c\xF3mo cotizar repuestos de auto",
-    title: "C\xF3mo cotizar repuestos de auto sin equivocarte: datos que pedir y c\xF3mo comparar",
-    description: "Qu\xE9 datos del veh\xEDculo necesitas, c\xF3mo comparar precio, marca, garant\xEDa y entrega entre almacenes, y c\xF3mo evitar comprar la pieza equivocada.",
-    h1: "C\xF3mo cotizar repuestos de auto sin equivocarte",
-    updated: UPDATED,
-    answer: "Para cotizar un repuesto con precisi\xF3n necesitas el modelo, el a\xF1o, el motor y, si se puede, el n\xFAmero de chasis (VIN) y la foto de la pieza; luego compara en al menos tres almacenes el precio, la marca del repuesto, la garant\xEDa y el tiempo de entrega, no solo el valor m\xE1s bajo.",
-    sections: [
-      {
-        title: "Datos que debes tener a la mano",
-        list: [
-          "Modelo y a\xF1o del veh\xEDculo.",
-          "Motor y combustible (por ejemplo 1.6 gasolina o 2.4 di\xE9sel).",
-          "N\xFAmero de chasis o VIN, que est\xE1 en la matr\xEDcula y en el tablero junto al parabrisas.",
-          "Tracci\xF3n y transmisi\xF3n (manual o autom\xE1tica) cuando la pieza depende de ellas.",
-          "Foto de la pieza o su n\xFAmero de parte si lo conoces."
-        ]
-      },
-      {
-        title: "C\xF3mo comparar cotizaciones",
-        steps: [
-          "Pide lo mismo a cada almac\xE9n: pieza, marca y calidad (original, alterno de l\xEDnea o gen\xE9rico).",
-          "Anota precio, garant\xEDa (tiempo y qu\xE9 cubre) y tiempo de entrega.",
-          "Confirma si el precio incluye IVA e instalaci\xF3n.",
-          "Pregunta por devoluci\xF3n si la pieza no coincide.",
-          "Elige por el conjunto: un repuesto algo m\xE1s caro con garant\xEDa escrita suele salir mejor."
-        ]
-      },
-      {
-        title: "Errores frecuentes",
-        list: [
-          "Comprar solo por el precio m\xE1s bajo sin comparar marca ni garant\xEDa.",
-          "Pedir la pieza sin el a\xF1o o el motor y recibir una versi\xF3n distinta.",
-          "No guardar factura ni comprobante, y perder la garant\xEDa.",
-          "Que el taller compre un repuesto distinto del acordado sin avisarte."
-        ]
-      },
-      {
-        title: "C\xF3mo ayuda AutoMantPro",
-        text: ["Pides el repuesto una sola vez por WhatsApp, con tu veh\xEDculo ya identificado, y recibes precio, marca, garant\xEDa y tiempo de entrega de varios almacenes para comparar antes de decidir."]
-      }
-    ],
-    faq: [
-      { q: "\xBFQu\xE9 diferencia hay entre repuesto original y alterno?", a: "El original lo fabrica o certifica el fabricante del veh\xEDculo; el alterno lo fabrica otro proveedor con la misma funci\xF3n. La calidad var\xEDa seg\xFAn la marca del alterno, por eso conviene pedir marca y garant\xEDa." },
-      { q: "\xBFD\xF3nde est\xE1 el n\xFAmero de chasis (VIN)?", a: "En la matr\xEDcula, en una placa junto al parabrisas lado conductor y en la puerta del conductor, seg\xFAn el modelo." },
-      { q: "\xBFConviene comprar el repuesto yo mismo o que lo compre el taller?", a: "Ambas formas sirven; lo importante es que el repuesto, la marca y la garant\xEDa queden anotados en la orden de trabajo." }
-    ],
-    related: [
-      { href: "/cotizar-repuestos-por-whatsapp", label: "Cotizar repuestos por WhatsApp" },
-      { href: "/clientes-para-almacenes-de-repuestos", label: "\xBFTienes un almac\xE9n de repuestos?" },
-      { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" }
-    ],
-    chatText: "Hola AutoMantPro, necesito cotizar un repuesto para mi veh\xEDculo."
-  },
-  {
-    slug: "luz-del-motor-encendida-que-hacer",
-    keyword: "luz del motor encendida qu\xE9 hacer",
-    title: "Luz del motor (check engine) encendida: qu\xE9 significa y qu\xE9 hacer",
-    description: "Qu\xE9 significa la luz de check engine fija o parpadeante, cu\xE1ndo debes parar de inmediato y c\xF3mo se diagnostica con un esc\xE1ner. Pasos claros para decidir.",
-    h1: "Luz del motor encendida: qu\xE9 significa y qu\xE9 hacer",
-    updated: UPDATED,
-    answer: "Si la luz del motor est\xE1 fija, el sistema detect\xF3 una falla y conviene escanear el veh\xEDculo pronto; si parpadea, hay una falla grave (por ejemplo, fallo de encendido) y debes reducir la marcha y detenerte cuanto antes para no da\xF1ar el motor o el catalizador. El c\xF3digo del esc\xE1ner indica d\xF3nde buscar, no qu\xE9 pieza cambiar.",
-    sections: [
-      {
-        title: "Fija o parpadeando",
-        list: [
-          "Fija: aver\xEDa detectada; puedes llegar a un taller con cuidado, sin esperar semanas.",
-          "Parpadeando: falla seria (fallo de encendido); reduce la velocidad y detente en un lugar seguro.",
-          "Con otras luces (presi\xF3n de aceite, temperatura, bater\xEDa) o p\xE9rdida de potencia: det\xE9n el veh\xEDculo."
-        ]
-      },
-      {
-        title: "Causas frecuentes",
-        list: [
-          "Tapa del tanque de combustible mal cerrada.",
-          "Sensor de ox\xEDgeno o de flujo de aire con falla.",
-          "Buj\xEDas o bobinas desgastadas.",
-          "Catalizador deteriorado.",
-          "Problemas de inyecci\xF3n o de mezcla de combustible."
-        ]
-      },
-      {
-        title: "Qu\xE9 hacer paso a paso",
-        steps: [
-          "Revisa que la tapa del combustible est\xE9 bien cerrada y que no haya otras luces encendidas.",
-          "Si la luz parpadea o notas p\xE9rdida de potencia, humo o vibraci\xF3n fuerte: detente.",
-          "Si est\xE1 fija y el auto anda normal, agenda un escaneo electr\xF3nico de c\xF3digos.",
-          "Pide el reporte de c\xF3digos por escrito y que expliquen qu\xE9 se comprob\xF3 antes de cambiar piezas.",
-          "Evita borrar el c\xF3digo sin diagnosticar: la luz volver\xE1 y perder\xE1s la pista."
-        ]
-      },
-      {
-        title: "Qu\xE9 es el escaneo electr\xF3nico",
-        text: ["Un esc\xE1ner lee los c\xF3digos que guarda la computadora del veh\xEDculo. El c\xF3digo orienta el diagn\xF3stico, pero hace falta comprobar sensores y cableado antes de cambiar una pieza."]
-      }
-    ],
-    faq: [
-      { q: "\xBFPuedo seguir conduciendo con la luz del motor encendida?", a: "Si est\xE1 fija y el veh\xEDculo funciona normal, puedes llegar a un taller con precauci\xF3n. Si parpadea o hay p\xE9rdida de potencia, ruido, humo o sobrecalentamiento, detente." },
-      { q: "\xBFLa luz puede apagarse sola?", a: "A veces s\xED, si la falla fue pasajera, pero el c\xF3digo queda guardado. Conviene escanearlo igual." },
-      { q: "\xBFCu\xE1nto cuesta el escaneo?", a: "El precio de referencia est\xE1 en el cat\xE1logo de servicios de electr\xF3nica y esc\xE1ner; acu\xE9rdalo antes de entrar al taller." }
-    ],
-    related: [
-      { href: "/diagnostico-de-fallas-del-auto", label: "Diagn\xF3stico de fallas del auto" },
-      { href: "/servicios/electronica-escaner", label: "Electr\xF3nica y esc\xE1ner" },
-      { href: "/guias/como-elegir-un-taller-mecanico", label: "C\xF3mo elegir un taller mec\xE1nico" }
-    ],
-    chatText: "Hola AutoMantPro, la luz del motor de mi veh\xEDculo est\xE1 encendida."
-  },
-  {
-    slug: "plan-de-mantenimiento-preventivo-del-auto",
-    keyword: "mantenimiento preventivo del auto qu\xE9 incluye",
-    title: "Mantenimiento preventivo del auto: qu\xE9 incluye y cada cu\xE1nto hacerlo",
-    description: "Qu\xE9 revisar y cambiar en un auto y cada cu\xE1ntos kil\xF3metros, con la tabla de referencia de AutoMantPro para gasolina y di\xE9sel. C\xF3mo armar tu plan.",
-    h1: "Mantenimiento preventivo del auto: qu\xE9 incluye y cada cu\xE1nto",
-    updated: UPDATED,
-    answer: "El mantenimiento preventivo es revisar y cambiar piezas antes de que fallen: aceite y filtro, neum\xE1ticos, frenos, filtros de aire y cabina, l\xEDquidos y revisi\xF3n general. Se organiza por kilometraje o por tiempo, lo que ocurra primero, y el intervalo exacto lo define el manual de tu veh\xEDculo.",
-    sections: [
-      {
-        title: "Qu\xE9 incluye, por frecuencia",
-        text: ["Referencia de AutoMantPro para un auto liviano a gasolina, en uso normal (el uso severo acorta los intervalos):"],
-        list: kmTable("gasolina").slice(0, 10).map((row2) => `${row2.name}: cada ${fmt(row2.km)} km${row2.months ? ` o ${row2.months} meses` : ""}.`)
-      },
-      {
-        title: "Por qu\xE9 conviene hacerlo",
-        list: [
-          "Evita aver\xEDas grandes: cambiar una pieza a tiempo cuesta menos que repararla al romperse.",
-          "Mantiene la seguridad: frenos, neum\xE1ticos y luces revisados.",
-          "Conserva el valor de reventa: el historial documentado se nota al vender."
-        ]
-      },
-      {
-        title: "C\xF3mo armar tu plan",
-        steps: [
-          "Re\xFAne el modelo, el a\xF1o, el combustible y el kilometraje.",
-          "Revisa el manual del fabricante para los intervalos exactos.",
-          "Anota los servicios hechos y la fecha o el kilometraje de cada uno.",
-          "Programa los pr\xF3ximos con aviso por kil\xF3metros y por fecha."
-        ]
-      },
-      {
-        title: "C\xF3mo ayuda AutoMantPro",
-        text: ["AutoMantPro arma el plan seg\xFAn tu veh\xEDculo y tu kilometraje, te avisa por WhatsApp qu\xE9 toca y guarda el historial de cada servicio. El registro es gratis."]
-      }
-    ],
-    faq: [
-      { q: "\xBFQu\xE9 pasa si me paso del kilometraje?", a: "Un retraso corto en un servicio como el aceite no suele ser grave, pero no lo repitas y no te pases del tiempo. En frenos, neum\xE1ticos y direcci\xF3n no conviene esperar." },
-      { q: "\xBFEl mantenimiento cambia entre gasolina y di\xE9sel?", a: "S\xED en algunos puntos: por ejemplo el filtro de combustible y los intervalos del aceite. La tabla de AutoMantPro muestra ambos." },
-      { q: "\xBFSirve igual para motos y camionetas?", a: "La referencia de esta gu\xEDa es para autos y camionetas livianas. Otros veh\xEDculos tienen intervalos distintos." }
-    ],
-    related: [
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" },
-      { href: "/servicios/mantenimiento-preventivo-por-km", label: "Mantenimiento preventivo por kilometraje" },
-      { href: "/historial-de-mantenimiento-del-auto", label: "Historial de mantenimiento del auto" }
-    ],
-    chatText: "Hola AutoMantPro, quiero mi plan de mantenimiento."
-  },
-  // ── Lote 2 (16/12/2026) ──────────────────────────────────────────────────────
-  {
-    slug: "cuando-cambiar-las-llantas",
-    keyword: "cu\xE1ndo cambiar las llantas",
-    title: "\xBFCu\xE1ndo cambiar las llantas? Profundidad, edad, presi\xF3n y rotaci\xF3n",
-    description: `C\xF3mo saber si tus llantas ya no dan m\xE1s: profundidad del dibujo, edad, grietas y desgaste desigual. Rotaci\xF3n ${every3("Rotaci\xF3n de neum\xE1ticos").split(",")[0]} y presi\xF3n revisada cada mes.`,
-    h1: "\xBFCu\xE1ndo cambiar las llantas del auto?",
-    updated: "2026-12-16",
-    answer: `Cambia las llantas cuando el dibujo llega al indicador de desgaste (1,6 mm), cuando tienen grietas, bultos o cortes, o cuando son muy viejas aunque parezcan buenas; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. R\xF3talas ${every3("Rotaci\xF3n de neum\xE1ticos")} y revisa la presi\xF3n cada mes. ${SIN_PROMESA}`,
-    sections: [
-      {
-        title: "C\xF3mo comprobar el desgaste",
-        list: [
-          "Indicador de desgaste (TWI): son peque\xF1os resaltes en el fondo de las ranuras; cuando el dibujo queda a su altura, la llanta lleg\xF3 a 1,6 mm y debe cambiarse.",
-          "Prueba de la moneda: si ves toda la figura de la moneda al meterla en la ranura, el dibujo est\xE1 muy bajo.",
-          "Muchos mec\xE1nicos recomiendan cambiarlas antes de llegar al l\xEDmite, sobre todo si manejas bajo lluvia, porque con poco dibujo el auto se desliza m\xE1s."
-        ]
-      },
-      {
-        title: "La edad tambi\xE9n cuenta",
-        text: [
-          "El caucho se endurece con el tiempo, el sol y el calor aunque el dibujo parezca bueno. En el costado de la llanta hay un c\xF3digo DOT; sus cuatro \xFAltimos d\xEDgitos dicen la semana y el a\xF1o de fabricaci\xF3n (por ejemplo 2321 es la semana 23 de 2021).",
-          "Muchos fabricantes piden que un mec\xE1nico revise las llantas con m\xE1s de 5 a\xF1os y que no pasen de unos 10 a\xF1os de antig\xFCedad. Confirma el criterio con el manual de tu veh\xEDculo o del fabricante de la llanta."
-        ]
-      },
-      {
-        title: "Se\xF1ales de que hay un problema",
-        list: [
-          "Desgaste solo en los bordes o solo en el centro: presi\xF3n incorrecta.",
-          "Desgaste en un solo lado: falta de alineaci\xF3n.",
-          "Ondulaciones o zonas \xABcomidas\xBB: suspensi\xF3n o balanceo.",
-          "Grietas en el costado, bultos o cortes: cambia la llanta, no es reparable.",
-          "Vibraci\xF3n en el volante: balanceo o llanta deformada."
-        ]
-      },
-      {
-        title: "Presi\xF3n y rotaci\xF3n",
-        list: [
-          "Presi\xF3n: rev\xEDsala cada mes y antes de viajes largos, con las llantas fr\xEDas. El valor correcto est\xE1 en la etiqueta de la puerta del conductor o en el manual, no en la llanta.",
-          `Rotaci\xF3n: ${every3("Rotaci\xF3n de neum\xE1ticos")}, para que se desgasten parejo.`,
-          `Revisi\xF3n de presi\xF3n y desgaste: ${every3("Revisi\xF3n de presi\xF3n y desgaste")}.`,
-          "Cambia siempre por eje (las dos delanteras o las dos traseras) y, si puedes, las cuatro iguales."
-        ]
-      },
-      {
-        title: "Cu\xE1nto cuesta",
-        text: [
-          `Precios referenciales del cat\xE1logo de AutoMantPro: cambio de neum\xE1ticos desde ${itemPrice("Cambio de neum\xE1ticos")} (por llanta, seg\xFAn medida y marca), alineaci\xF3n y balanceo ${itemPrice("Alineaci\xF3n y balanceo")}, rotaci\xF3n ${itemPrice("Rotaci\xF3n de neum\xE1ticos")} y revisi\xF3n de presi\xF3n ${itemPrice("Revisi\xF3n de presi\xF3n y desgaste")}. El valor final se acuerda con el taller antes de entrar.`
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian las llantas?", a: `Depende del uso y de la llanta; como referencia de AutoMantPro, ${every3("Cambio de neum\xE1ticos")}. Lo definitivo es el estado del dibujo y la edad.` },
-      { q: "\xBFPuedo cambiar solo una llanta?", a: "Es mejor cambiar por pares en el mismo eje. Si cambias una sola, que sea de la misma marca, modelo y medida que las otras y que no haya mucha diferencia de desgaste." },
-      { q: "\xBFQu\xE9 medida de llanta necesita mi veh\xEDculo?", a: "Est\xE1 en la etiqueta de la puerta del conductor y en el costado de la llanta, con un formato como 205/55 R16. Usa la que indica el fabricante." },
-      { q: "\xBFUna llanta vieja pero con buen dibujo sirve?", a: "No necesariamente: el caucho envejece. Si tiene m\xE1s de 5 a\xF1os, pide una revisi\xF3n a un mec\xE1nico." }
-    ],
-    related: [
-      { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
-      { href: "/guias/alineacion-y-balanceo-cuando-hacerlos", label: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos" },
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
-    ],
-    chatText: "Hola AutoMantPro, quiero revisar las llantas de mi veh\xEDculo."
-  },
-  {
-    slug: "cuando-cambiar-la-bateria-del-auto",
-    keyword: "cu\xE1ndo cambiar la bater\xEDa del auto",
-    title: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto? Vida \xFAtil, se\xF1ales y c\xF3mo cuidarla",
-    description: "Cu\xE1nto dura una bater\xEDa de auto, c\xF3mo saber si est\xE1 fallando (arranque lento, luces d\xE9biles, testigo) y qu\xE9 revisar antes de cambiarla. Gu\xEDa para no quedarte varado.",
-    h1: "\xBFCu\xE1ndo cambiar la bater\xEDa del auto?",
-    updated: "2026-12-16",
-    answer: `Una bater\xEDa de auto suele durar entre 3 y 5 a\xF1os, aunque el calor, los trayectos cortos y los accesorios la acortan. C\xE1mbiala cuando el arranque sea lento, las luces bajen al encender el motor o una prueba de carga la d\xE9 por d\xE9bil; como referencia de AutoMantPro, la prueba y el mantenimiento de la bater\xEDa se hacen ${every3("Prueba y mantenimiento de bater\xEDa")}.`,
-    sections: [
-      {
-        title: "Se\xF1ales de que la bater\xEDa est\xE1 fallando",
-        list: [
-          "El motor gira lento o tarda en arrancar, sobre todo en la ma\xF1ana.",
-          "Las luces del tablero o los faros se ven d\xE9biles al arrancar.",
-          "Testigo de bater\xEDa encendido en el tablero.",
-          "Bornes con polvo blanco o verdoso (sulfataci\xF3n).",
-          "Caja de la bater\xEDa hinchada o con fugas.",
-          "Se descarga si el auto queda parado unos d\xEDas."
-        ]
-      },
-      {
-        title: "Antes de cambiarla, descarta el alternador",
-        text: ["Una bater\xEDa nueva tambi\xE9n se descarga si el alternador no la carga. Pide que revisen el sistema de carga y los bornes y cables: es una prueba corta que evita cambiar una bater\xEDa que estaba bien."],
-        list: [
-          `Revisi\xF3n de alternador / sistema de carga: referencial ${itemPrice("Revisi\xF3n de alternador / sistema de carga")}.`,
-          `Prueba y mantenimiento de bater\xEDa: referencial ${itemPrice("Prueba y mantenimiento de bater\xEDa")}.`
-        ]
-      },
-      {
-        title: "Qu\xE9 acorta la vida de la bater\xEDa",
-        list: [
-          "Trayectos muy cortos que no alcanzan a recargarla.",
-          "Calor intenso y tambi\xE9n el fr\xEDo fuerte.",
-          "Bornes flojos o sucios.",
-          "Dejar luces, radio o cargadores conectados con el motor apagado.",
-          "Accesorios de m\xE1s (alarmas, equipos de sonido) instalados sin revisar el consumo."
-        ]
-      },
-      {
-        title: "C\xF3mo elegir la nueva",
-        list: [
-          "Usa el tama\xF1o y los bornes que indica el manual del veh\xEDculo.",
-          "Revisa la capacidad (Ah) y la corriente de arranque (CCA): no deben ser menores que las originales.",
-          "Pide la fecha de fabricaci\xF3n (se imprime en la caja) y que la garant\xEDa quede por escrito.",
-          "Si tu veh\xEDculo tiene sistema de parada y arranque autom\xE1tico (start-stop), necesita el tipo de bater\xEDa que pide el fabricante."
-        ]
-      },
-      {
-        title: "Qu\xE9 hacer si no arranca",
-        steps: [
-          "Comprueba que los bornes est\xE9n firmes y limpios.",
-          "Si usas cables de arranque, con\xE9ctalos en el orden del manual y con el otro veh\xEDculo encendido.",
-          "Si arranca, no lo apagues de inmediato: conduce un rato y haz revisar el sistema de carga.",
-          "Si no arranca de nuevo, pide asistencia."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFCu\xE1ntos a\xF1os dura una bater\xEDa de auto?", a: "Lo habitual es de 3 a 5 a\xF1os, seg\xFAn clima, uso y calidad. Las pruebas de carga son m\xE1s confiables que el calendario." },
-      { q: "\xBFC\xF3mo s\xE9 si es la bater\xEDa o el alternador?", a: "Si el veh\xEDculo arranca con ayuda pero se vuelve a descargar o el testigo de carga se enciende con el motor andando, sospecha del alternador. Una prueba de carga lo confirma." },
-      { q: "\xBFSe puede recargar una bater\xEDa descargada?", a: "A veces s\xED, con un cargador adecuado, pero si se descarga seguido o ya sulfat\xF3, conviene cambiarla." },
-      { q: "\xBFLa bater\xEDa requiere mantenimiento?", a: "Limpiar bornes, revisar que est\xE9n firmes y comprobar la carga cada cierto tiempo alarga su vida." }
-    ],
-    related: [
-      { href: "/servicios/electrico-bateria", label: "El\xE9ctrico y bater\xEDa: qu\xE9 incluye y cu\xE1nto cuesta" },
-      { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
-    ],
-    chatText: "Hola AutoMantPro, quiero revisar la bater\xEDa de mi veh\xEDculo."
-  },
-  {
-    slug: "que-aceite-usar-5w30-10w40-20w50",
-    keyword: "qu\xE9 aceite usar 5W-30 10W-40 20W-50",
-    title: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50: c\xF3mo leer la etiqueta",
-    description: "Qu\xE9 significan 5W-30, 10W-40 y 20W-50, cu\xE1ndo usar cada viscosidad, la diferencia entre mineral, semisint\xE9tico y sint\xE9tico y qu\xE9 pasa si eliges mal.",
-    h1: "\xBFQu\xE9 aceite usar? 5W-30, 10W-40 y 20W-50",
-    updated: "2026-12-16",
-    answer: "Usa la viscosidad y la norma que pide el manual de tu veh\xEDculo: el primer n\xFAmero (antes de la W) indica qu\xE9 tan bien fluye en fr\xEDo y el segundo, el espesor con el motor caliente. 5W-30, 10W-40 y 20W-50 no son intercambiables por gusto; el tipo (mineral, semisint\xE9tico o sint\xE9tico) cambia la protecci\xF3n y la duraci\xF3n, no la viscosidad.",
-    sections: [
-      {
-        title: "C\xF3mo leer 5W-30, 10W-40 y 20W-50",
-        list: [
-          "El n\xFAmero antes de la W (winter): a menor n\xFAmero, mejor fluye el aceite en fr\xEDo. 5W arranca m\xE1s f\xE1cil que 20W.",
-          "El n\xFAmero despu\xE9s de la gui\xF3n: espesor con el motor a temperatura de trabajo. 30 es m\xE1s fluido que 40 y 40 m\xE1s que 50.",
-          "5W-30: aceite fluido, com\xFAn en motores modernos que piden baja viscosidad.",
-          "10W-40: intermedio, usado en motores de uso general que lo permiten.",
-          "20W-50: m\xE1s espeso; algunos motores antiguos o con mucho kilometraje lo usan, solo si el fabricante lo permite."
-        ]
-      },
-      {
-        title: "Mineral, semisint\xE9tico y sint\xE9tico",
-        list: [
-          "Mineral: el m\xE1s b\xE1sico; exige cambios m\xE1s seguidos.",
-          "Semisint\xE9tico: mezcla; t\xE9rmino medio de protecci\xF3n y precio.",
-          "Sint\xE9tico: resiste mejor el calor y los cambios de temperatura; suele permitir intervalos m\xE1s largos si el fabricante lo autoriza.",
-          "Mezclar tipos de la misma viscosidad en una emergencia no da\xF1a de inmediato, pero lo correcto es completar con el mismo."
-        ]
-      },
-      {
-        title: "Normas y especificaciones que aparecen en el envase",
-        text: [
-          "Adem\xE1s de la viscosidad, el manual pide una norma de calidad (por ejemplo API o ACEA) o una especificaci\xF3n del fabricante del veh\xEDculo. Esa norma debe estar impresa en el envase. Los motores di\xE9sel con filtro de part\xEDculas suelen exigir aceites espec\xEDficos de bajo contenido de cenizas."
-        ]
-      },
-      {
-        title: "Qu\xE9 pasa si eliges mal",
-        list: [
-          "M\xE1s espeso de lo indicado: llega m\xE1s lento a las piezas al arrancar, aumenta el consumo de combustible y puede afectar sistemas que dependen de la presi\xF3n del aceite.",
-          "M\xE1s fluido de lo indicado: la pel\xEDcula protectora puede ser insuficiente en motores con holguras mayores.",
-          "Aceite sin la norma correcta: puede da\xF1ar el filtro de part\xEDculas o el catalizador."
-        ]
-      },
-      {
-        title: "D\xF3nde ver la recomendaci\xF3n",
-        steps: [
-          "Abre el manual del propietario, secci\xF3n de lubricantes y capacidades.",
-          "Anota la viscosidad, la norma y la cantidad de litros.",
-          "Pide al taller que te muestre el envase y que el aceite y el filtro queden escritos en la orden de trabajo."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFPuedo usar 10W-40 si mi manual pide 5W-30?", a: "No es lo recomendable: sigue la viscosidad del manual. Si el fabricante lista varias opciones seg\xFAn clima, elige entre esas." },
-      { q: "\xBFEl aceite sint\xE9tico dura m\xE1s kil\xF3metros?", a: `Suele aguantar m\xE1s, pero el intervalo lo define el fabricante. Como referencia de AutoMantPro: ${every3("Cambio de aceite y filtro de motor")}.` },
-      { q: "\xBFNecesito aceite distinto en la Sierra o en la Costa?", a: "La viscosidad la fija el manual; el clima y la altura pueden hacer que convenga acortar el intervalo en uso severo." },
-      { q: "\xBFSe puede mezclar aceite sint\xE9tico con mineral?", a: "En una emergencia no da\xF1a de inmediato, pero pierdes las ventajas del sint\xE9tico. Lo mejor es completar con el mismo tipo." }
-    ],
-    related: [
-      { href: "/guias/cada-cuantos-kilometros-cambiar-el-aceite", label: "Cada cu\xE1ntos kil\xF3metros cambiar el aceite" },
-      { href: "/recordatorio-cambio-de-aceite", label: "Recibe el recordatorio del cambio de aceite" },
-      { href: "/servicios/lubricacion-aceite", label: "Lubricaci\xF3n y aceite" }
-    ],
-    chatText: "Hola AutoMantPro, quiero saber qu\xE9 aceite necesita mi veh\xEDculo."
-  },
-  {
-    slug: "alineacion-y-balanceo-cuando-hacerlos",
-    keyword: "alineaci\xF3n y balanceo cu\xE1ndo hacerlo",
-    title: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos, se\xF1ales y diferencia entre ambos",
-    description: `Diferencia entre alineaci\xF3n y balanceo, se\xF1ales de que los necesitas (jala a un lado, volante vibra, desgaste desigual) y cada cu\xE1nto: ${every3("Alineaci\xF3n y balanceo").split(",")[0]}.`,
-    h1: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos",
-    updated: "2026-12-16",
-    answer: `La alineaci\xF3n corrige el \xE1ngulo de las ruedas para que el auto no se jale y las llantas se desgasten parejo; el balanceo corrige el peso de cada rueda para evitar vibraciones. Como referencia de AutoMantPro se hacen ${every3("Alineaci\xF3n y balanceo")}, y siempre despu\xE9s de un golpe fuerte, de cambiar llantas o de reparar la suspensi\xF3n. ${SIN_PROMESA}`,
-    sections: [
-      {
-        title: "Qu\xE9 es cada una",
-        list: [
-          "Alineaci\xF3n: ajusta los \xE1ngulos de las ruedas (convergencia, ca\xEDda y avance) para que sigan una l\xEDnea recta.",
-          "Balanceo: equilibra el conjunto llanta y aro con peque\xF1os contrapesos para que gire sin vibrar."
-        ]
-      },
-      {
-        title: "Se\xF1ales de que necesitas alineaci\xF3n",
-        list: [
-          "El auto se jala hacia un lado en una calle plana y recta.",
-          "El volante queda torcido cuando vas derecho.",
-          "Desgaste desigual de las llantas (un borde m\xE1s gastado).",
-          "Despu\xE9s de un hueco, un bordillo o un golpe fuerte.",
-          "Despu\xE9s de cambiar piezas de suspensi\xF3n o direcci\xF3n."
-        ]
-      },
-      {
-        title: "Se\xF1ales de que necesitas balanceo",
-        list: [
-          "Vibraci\xF3n en el volante a ciertas velocidades (a menudo entre 80 y 100 km/h).",
-          "Vibraci\xF3n en el asiento o el piso si el problema es el eje trasero.",
-          "Despu\xE9s de cambiar una llanta o de reparar un pinchazo."
-        ]
-      },
-      {
-        title: "Cada cu\xE1nto y cu\xE1nto cuesta",
-        text: [
-          `Referencia de AutoMantPro: ${every3("Alineaci\xF3n y balanceo")}. Precio referencial del cat\xE1logo: ${itemPrice("Alineaci\xF3n y balanceo")}; el valor final se acuerda con el taller antes de entrar.`,
-          "Pide el reporte de antes y despu\xE9s de la alineaci\xF3n: debe mostrar los valores medidos y los corregidos."
-        ]
-      },
-      {
-        title: "Si el problema sigue",
-        text: ["Si despu\xE9s de alinear y balancear el veh\xEDculo sigue jalando o vibrando, puede haber desgaste en r\xF3tulas, terminales, amortiguadores o rodamientos. Pide una revisi\xF3n de suspensi\xF3n y direcci\xF3n antes de repetir el trabajo."]
-      }
-    ],
-    faq: [
-      { q: "\xBFAlineaci\xF3n y balanceo es lo mismo?", a: "No. La alineaci\xF3n corrige \xE1ngulos de las ruedas; el balanceo corrige el peso de cada rueda. Suelen hacerse juntas, pero resuelven problemas distintos." },
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros alinear?", a: `Como referencia de AutoMantPro, ${every3("Alineaci\xF3n y balanceo")}.` },
-      { q: "\xBFHay que alinear al cambiar llantas?", a: "Es recomendable alinear y balancear al instalar llantas nuevas para que se desgasten parejo." },
-      { q: "\xBFCu\xE1nto demora?", a: "En un taller con turno, alrededor de una hora, seg\xFAn el veh\xEDculo." }
-    ],
-    related: [
-      { href: "/guias/cuando-cambiar-las-llantas", label: "Cu\xE1ndo cambiar las llantas" },
-      { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" },
-      { href: "/servicios/suspension-y-direccion", label: "Suspensi\xF3n y direcci\xF3n" }
-    ],
-    chatText: "Hola AutoMantPro, necesito alineaci\xF3n y balanceo para mi veh\xEDculo."
-  },
-  {
-    slug: "auto-sobrecalentado-refrigerante-que-hacer",
-    keyword: "auto sobrecalentado qu\xE9 hacer",
-    title: "Auto sobrecalentado: qu\xE9 hacer, causas y cu\xE1ndo cambiar el refrigerante",
-    description: `Qu\xE9 hacer si la aguja de temperatura sube, por qu\xE9 se sobrecalienta un motor y cada cu\xE1nto cambiar el refrigerante: ${every3("Cambio de refrigerante").split(",")[0]}.`,
-    h1: "Auto sobrecalentado: qu\xE9 hacer y por qu\xE9 pasa",
-    updated: "2026-12-16",
-    answer: `Si la aguja de temperatura sube o aparece el testigo, apaga el aire acondicionado, enciende la calefacci\xF3n al m\xE1ximo, busca un lugar seguro, apaga el motor y espera a que se enfr\xEDe antes de abrir nada; no abras la tapa del radiador caliente. Como referencia de AutoMantPro, el refrigerante se cambia ${every3("Cambio de refrigerante")}.`,
-    sections: [
-      {
-        title: "Qu\xE9 hacer paso a paso",
-        steps: [
-          "Apaga el aire acondicionado y enciende la calefacci\xF3n al m\xE1ximo para sacar calor del motor.",
-          "Busca un lugar seguro, detente y apaga el motor.",
-          "No abras la tapa del radiador ni del dep\xF3sito con el motor caliente: el l\xEDquido sale a presi\xF3n y quema.",
-          "Espera a que se enfr\xEDe (30 minutos o m\xE1s) y revisa el nivel del dep\xF3sito de expansi\xF3n.",
-          "Si falta l\xEDquido, completa con refrigerante (en emergencia, agua, y luego pide que lo cambien por la mezcla correcta).",
-          "Si vuelve a calentarse o ves fugas, pide gr\xFAa: seguir conduciendo puede da\xF1ar la culata y el motor."
-        ]
-      },
-      {
-        title: "Causas frecuentes",
-        list: [
-          "Poco refrigerante por fuga en mangueras, abrazaderas, radiador o bomba.",
-          "Termostato que no abre.",
-          "Ventilador del radiador que no gira.",
-          "Radiador tapado por sedimentos.",
-          "Bomba de agua desgastada.",
-          "Tapa del radiador que no sostiene la presi\xF3n.",
-          "Correa o cadena de accesorios en mal estado."
-        ]
-      },
-      {
-        title: "Cada cu\xE1nto cambiar el refrigerante",
-        text: [
-          `Referencia de AutoMantPro: ${every3("Cambio de refrigerante")}. El tipo y la mezcla correcta est\xE1n en el manual; no mezcles colores o tipos distintos sin confirmar que sean compatibles.`,
-          `Precios referenciales del cat\xE1logo: cambio de refrigerante ${itemPrice("Cambio de refrigerante / anticongelante")} y lavado del sistema ${itemPrice("Lavado de radiador / sistema")}. El valor final se acuerda con el taller antes de entrar.`
-        ]
-      },
-      {
-        title: "Se\xF1ales de que conviene revisar",
-        list: [
-          "Nivel del dep\xF3sito que baja sin explicaci\xF3n.",
-          "Charcos o gotas bajo el auto con olor dulce.",
-          "Calefacci\xF3n que no calienta bien.",
-          "Aguja de temperatura que sube en subidas o en tr\xE1fico.",
-          "Vapor saliendo del cap\xF3."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFPuedo echar agua al radiador?", a: "En una emergencia s\xED, para llegar a un taller, pero luego hay que cambiar por la mezcla correcta de refrigerante: el agua sola no protege contra la corrosi\xF3n ni el calentamiento." },
-      { q: "\xBFPor qu\xE9 se calienta solo en subidas o tr\xE1fico?", a: "Suele ser ventilador, termostato, radiador tapado o poco refrigerante. Hay que revisarlo, no esperar." },
-      { q: "\xBFEs peligroso seguir manejando si se calienta?", a: "S\xED: puede deformar la culata o fundir el motor. Detente y revisa." },
-      { q: "\xBFCada cu\xE1nto se cambia el refrigerante?", a: `Como referencia, ${every3("Cambio de refrigerante")}.` }
-    ],
-    related: [
-      { href: "/servicios/refrigeracion", label: "Refrigeraci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
-      { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
-      { href: "/guias/plan-de-mantenimiento-preventivo-del-auto", label: "Mantenimiento preventivo del auto" }
-    ],
-    chatText: "Hola AutoMantPro, mi veh\xEDculo se est\xE1 sobrecalentando."
-  },
-  {
-    slug: "cuando-cambiar-el-filtro-de-aire-y-de-cabina",
-    keyword: "cu\xE1ndo cambiar el filtro de aire y de cabina",
-    title: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos y qu\xE9 diferencia hay",
-    description: `Diferencia entre el filtro de aire del motor y el de cabina (aire acondicionado), se\xF1ales de que est\xE1n tapados y cada cu\xE1nto cambiarlos: ${every3("Cambio de filtro de aire").split(",")[0]}.`,
-    h1: "Filtro de aire y filtro de cabina: cu\xE1ndo cambiarlos",
-    updated: "2026-12-16",
-    answer: `El filtro de aire protege el motor del polvo y el de cabina limpia el aire que respiras con el aire acondicionado. Como referencia de AutoMantPro, ambos se cambian ${every3("Cambio de filtro de aire")}; con polvo, humo o ciudad con mucho tr\xE1fico conviene adelantar el cambio. ${SIN_PROMESA}`,
-    sections: [
-      {
-        title: "Diferencia entre los dos",
-        list: [
-          "Filtro de aire del motor: limpia el aire que entra a la combusti\xF3n; si est\xE1 tapado, el motor respira peor y puede gastar m\xE1s combustible.",
-          "Filtro de cabina (o de polen): limpia el aire que entra al habit\xE1culo por la ventilaci\xF3n y el aire acondicionado.",
-          "Son piezas distintas, con precio y lugar de instalaci\xF3n diferentes."
-        ]
-      },
-      {
-        title: "Se\xF1ales de que est\xE1n tapados",
-        list: [
-          "Filtro de aire: p\xE9rdida de potencia, consumo mayor, arranque o ralent\xED irregular, humo oscuro en algunos motores.",
-          "Filtro de cabina: poco caudal de aire en las salidas, olor a humedad, vidrios que se empa\xF1an m\xE1s, polvo dentro del auto.",
-          "A simple vista: filtro muy oscuro, con hojas o suciedad acumulada."
-        ]
-      },
-      {
-        title: "Cada cu\xE1nto y cu\xE1nto cuestan",
-        text: [
-          `Filtro de aire: ${every3("Cambio de filtro de aire")}. Precio referencial: ${itemPrice("Cambio de filtro de aire")} (12 a 35 USD seg\xFAn marca).`,
-          `Filtro de cabina: ${every3("Cambio de filtro de cabina")}. Precio referencial: ${itemPrice("Cambio de filtro de cabina")} (18 a 40 USD seg\xFAn marca).`,
-          "Si circulas por caminos de polvo, obras o zonas con mucha contaminaci\xF3n, rev\xEDsalos m\xE1s seguido."
-        ]
-      },
-      {
-        title: "C\xF3mo revisarlos",
-        steps: [
-          "Pide que te muestren el filtro viejo antes de cambiarlo.",
-          "Verifica que el nuevo sea el de tu modelo y a\xF1o (el c\xF3digo de pieza va en el empaque).",
-          "No limpies con aire a presi\xF3n un filtro de papel muy sucio: es mejor cambiarlo.",
-          "Anota el kilometraje del cambio en el historial."
-        ]
-      }
-    ],
-    faq: [
-      { q: "\xBFSe puede limpiar el filtro de aire en lugar de cambiarlo?", a: "Algunos filtros (de tela o espuma lavables) s\xED; los de papel no se lavan. Revisa el tipo de tu veh\xEDculo." },
-      { q: "\xBFEl filtro de cabina afecta el aire acondicionado?", a: "S\xED: tapado reduce el caudal y puede dar mal olor." },
-      { q: "\xBFCada cu\xE1ntos kil\xF3metros se cambian?", a: `Como referencia, ${every3("Cambio de filtro de aire")}.` },
-      { q: "\xBFSe cambian junto con el aceite?", a: "No necesariamente: el filtro de aceite s\xED va con cada cambio de aceite; los de aire y cabina tienen su propio intervalo." }
-    ],
-    related: [
-      { href: "/servicios/climatizacion", label: "Climatizaci\xF3n: qu\xE9 incluye y cu\xE1nto cuesta" },
-      { href: "/servicios/motor", label: "Motor: qu\xE9 incluye y cu\xE1nto cuesta" },
-      { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
-    ],
-    chatText: "Hola AutoMantPro, quiero saber cu\xE1ndo toca cambiar los filtros de mi veh\xEDculo."
-  }
-];
-var findGuide = (slug) => GUIDES.find((guide) => guide.slug === slug) ?? null;
+// packages/api/dist/interfaces/seo/index.js
+init_catalog2();
+init_landings();
+init_guides();
 
 // packages/api/dist/application/content/shop-guide.js
 var SHOP_GUIDE_PATH = "/talleres/guia-ficha-google";
@@ -173229,6 +173289,9 @@ function planMarket(fuente) {
 }
 
 // packages/api/dist/application/content/model-pages.js
+init_catalog2();
+init_guides();
+init_guide_links();
 var MODEL_PAGE_POLICY = {
   /** Filas útiles (con intervalo, mercado claro y años claros) que pide cada modelo. */
   minRows: 8,
@@ -173357,15 +173420,6 @@ function kmTimeline(page3) {
   }
   return { step, rows: rows81, skipped };
 }
-var GUIDE_BY_SERVICE = [
-  [/^aceite_/, "cada-cuantos-kilometros-cambiar-el-aceite"],
-  [/^freno_/, "cuando-cambiar-las-pastillas-de-freno"],
-  [/^(motor_filtro_aire|clima_filtro_cabina)$/, "cuando-cambiar-el-filtro-de-aire-y-de-cabina"],
-  [/^llanta_(alineacion|balanceo)/, "alineacion-y-balanceo-cuando-hacerlos"],
-  [/^llanta_/, "cuando-cambiar-las-llantas"],
-  [/^ref_/, "auto-sobrecalentado-refrigerante-que-hacer"],
-  [/^elec_bateria/, "cuando-cambiar-la-bateria-del-auto"]
-];
 function modelPageContent(page3) {
   const years = yearsLabel(page3);
   const name = page3.modelo;
@@ -173410,12 +173464,11 @@ function modelPageContent(page3) {
   faq.push({ q: `\xBFC\xF3mo recibo recordatorios para mi ${name}?`, a: "Crea tu cuenta gratis en automantpro.app, registra el veh\xEDculo con su kilometraje y te avisamos cuando toque cada servicio." });
   const related = [];
   const guides = /* @__PURE__ */ new Set();
-  for (const s of page3.services)
-    for (const [re, slug] of GUIDE_BY_SERVICE)
-      if (re.test(s.serviceId)) {
-        guides.add(slug);
-        break;
-      }
+  for (const s of page3.services) {
+    const slug = guideSlugFor(s.serviceId);
+    if (slug)
+      guides.add(slug);
+  }
   guides.add("plan-de-mantenimiento-preventivo-del-auto");
   for (const slug of [...guides].slice(0, 4)) {
     const g = findGuide(slug);
@@ -173495,6 +173548,7 @@ function sitemapXml(site3, updated = CONTENT_UPDATED, marketing = null, models =
     // Páginas de aterrizaje por búsqueda y perfil: siempre en .app, son la puerta de registro.
     ["/soluciones", "0.9"],
     ["/quienes-somos", "0.6"],
+    ["/negocios", "0.7"],
     ...LANDING_PAGES.map((page3) => [`/${page3.slug}`, "0.9"]),
     // Con automantpro.com publicado, los textos (y su sitemap) están allá: aquí solo queda lo operativo.
     ["/mapa", "0.9"],
@@ -173691,7 +173745,7 @@ async function seoRoutes(app2, options = {}) {
 // packages/api/dist/server.js
 init_brand();
 init_navegacion();
-import { randomBytes as randomBytes37 } from "node:crypto";
+import { randomBytes as randomBytes38 } from "node:crypto";
 
 // packages/api/dist/interfaces/instalar.js
 init_navegacion();
@@ -173892,6 +173946,7 @@ async function founderPageRoutes(app2, options = {}) {
 
 // packages/api/dist/interfaces/content/index.js
 init_plan_formatter();
+init_catalog2();
 import { randomBytes as randomBytes20 } from "node:crypto";
 
 // packages/api/dist/interfaces/content/page.js
@@ -174168,7 +174223,7 @@ function cityBlocks(city) {
     {
       title: `C\xF3mo funciona en ${city.name}`,
       html: `<ol class="steps"><li>Cuentas por WhatsApp qu\xE9 le pasa a tu veh\xEDculo y en qu\xE9 zona est\xE1s.</li>
-      <li>Te proponemos talleres cercanos; con Premium, talleres revisados con precio acordado.</li>
+      <li>Te proponemos talleres cercanos, con el precio informado antes de entrar.</li>
       <li>Agendas el turno y el trabajo queda con orden, garant\xEDa e historial.</li></ol>
       <div class="zonas">${city.zones.map((z) => `<span>${escapeHtml(z)}</span>`).join("")}</div>
       <p><a href="/mapa?ciudad=${encodeURIComponent(city.name)}">Ver el mapa de talleres en ${escapeHtml(city.name)}</a></p>`
@@ -174273,10 +174328,10 @@ async function contentRoutes(app2, options = {}) {
       code: code6,
       nonce: nonce2,
       path: "/servicios",
-      title: "Servicios de mantenimiento y reparaci\xF3n en Ecuador \xB7 precios referenciales",
-      description: "Qu\xE9 incluye cada servicio del veh\xEDculo, cu\xE1nto demora y cu\xE1nto cuesta en Ecuador: frenos, aceite, motor, suspensi\xF3n, neum\xE1ticos, aire acondicionado y m\xE1s. Agenda por WhatsApp.",
+      title: "Servicios de mantenimiento y reparaci\xF3n \xB7 precios referenciales",
+      description: "Qu\xE9 incluye cada servicio del veh\xEDculo, cu\xE1nto demora y su precio referencial: frenos, aceite, motor, suspensi\xF3n, neum\xE1ticos, aire acondicionado y m\xE1s. Agenda por WhatsApp.",
       h1: "Servicios de mantenimiento y reparaci\xF3n",
-      intro: "Estos son los trabajos que coordinamos con talleres revisados, con su duraci\xF3n y su precio referencial en Ecuador. El precio exacto se acuerda antes de entrar al taller.",
+      intro: "Estos son los trabajos de mantenimiento y reparaci\xF3n, con su duraci\xF3n y su precio referencial. El precio final lo informa el taller antes de entrar.",
       blocks: [{ title: "Todos los servicios", html: `<ul class="enlaces">${lista2}</ul>` }],
       faq: [
         {
@@ -174346,11 +174401,11 @@ async function contentRoutes(app2, options = {}) {
       code: code6,
       nonce: nonce2,
       path: "/talleres",
-      title: "Talleres mec\xE1nicos en Ecuador por ciudad \xB7 turnos por WhatsApp",
-      description: "Talleres mec\xE1nicos en Quito, Guayaquil, Cuenca y m\xE1s ciudades del Ecuador: turno coordinado por WhatsApp, precio acordado antes de entrar y garant\xEDa anotada en la orden de trabajo.",
-      h1: "Talleres mec\xE1nicos en Ecuador",
+      title: "Talleres mec\xE1nicos por ciudad \xB7 turnos por WhatsApp",
+      description: "Talleres mec\xE1nicos en Quito, Guayaquil, Cuenca y m\xE1s ciudades: turno coordinado por WhatsApp, precio informado antes de entrar y garant\xEDa anotada en la orden de trabajo.",
+      h1: "Talleres mec\xE1nicos por ciudad",
       aviso: await dondeHay(),
-      intro: "Elige tu ciudad: te coordinamos el turno por WhatsApp, con el precio acordado antes de entrar y el trabajo registrado en el historial de tu veh\xEDculo.",
+      intro: "Elige tu ciudad: te coordinamos el turno por WhatsApp, con el precio informado antes de entrar y el trabajo registrado en el historial de tu veh\xEDculo.",
       blocks: [
         ...perfiles ? [{ title: "Talleres en AutoMantPro", html: perfiles }] : [],
         { title: "Mapa de talleres", html: `<p>Busca por ciudad, sector y servicio en el <a href="/mapa">mapa de talleres revisados</a>, con el motivo de cada recomendaci\xF3n.</p>` },
@@ -174361,7 +174416,7 @@ async function contentRoutes(app2, options = {}) {
       faq: [
         {
           q: "\xBFQu\xE9 pasa si mi ciudad no est\xE1 en la lista?",
-          a: "Mira el mapa de talleres revisados (automantpro.app/mapa), que cubre todo Ecuador y crece cada semana. Si en tu zona todav\xEDa no hay, desde el mismo mapa ves los talleres de Google Maps o invitas a tu mec\xE1nico de confianza."
+          a: "Mira el mapa de talleres (automantpro.app/mapa), que crece cada semana. Si en tu zona todav\xEDa no hay, desde el mismo mapa ves los talleres de Google Maps o invitas a tu mec\xE1nico de confianza."
         }
       ],
       related: SERVICE_PAGES.slice(0, 5).map((p) => ({ href: `/servicios/${p.slug}`, label: p.name })),
@@ -174445,6 +174500,7 @@ async function contentRoutes(app2, options = {}) {
 }
 
 // packages/api/dist/interfaces/content/landing.js
+init_landings();
 import { randomBytes as randomBytes21 } from "node:crypto";
 init_entry();
 init_page();
@@ -174679,12 +174735,12 @@ async function landingRoutes(app2, options = {}) {
       nonce: nonce2,
       path: "/soluciones",
       title: "AutoMantPro: mantenimiento vehicular para due\xF1os, talleres y flotas",
-      description: "Soluciones de AutoMantPro en Ecuador: plan y recordatorios de mantenimiento para due\xF1os, sistema para talleres mec\xE1nicos, control de flotas y clientes para almacenes de repuestos.",
+      description: "Soluciones de AutoMantPro: plan y recordatorios de mantenimiento para due\xF1os, sistema para talleres mec\xE1nicos, control de flotas y clientes para almacenes de repuestos.",
       h1: "Soluciones de mantenimiento vehicular",
       intro: "AutoMantPro conecta a due\xF1os de veh\xEDculos, talleres, flotas y almacenes de repuestos por WhatsApp. Elige lo que buscas; el registro es gratis.",
       blocks: [{ title: "Elige tu caso", html: `<div class="perfiles">${grupos}</div>` }, { title: "Manuales paso a paso", html: `<p class="texto">Gu\xEDas con capturas de cada pantalla, para empezar sin ayuda.</p><ul class="enlaces">${MANUAL_PROFILES.map((p) => `<li><a href="/manual/${p}">${escapeHtml(MANUAL_NAMES[p])}</a></li>`).join("")}</ul>` }],
       faq: [
-        { q: "\xBFQu\xE9 es AutoMantPro?", a: "Un sistema de mantenimiento vehicular por WhatsApp para Ecuador: arma el plan de cada veh\xEDculo, avisa qu\xE9 toca, guarda el historial y conecta con talleres y almacenes de repuestos." },
+        { q: "\xBFQu\xE9 es AutoMantPro?", a: "Un sistema de mantenimiento vehicular por WhatsApp: arma el plan de cada veh\xEDculo, avisa qu\xE9 toca, guarda el historial y conecta con talleres y almacenes de repuestos." },
         { q: "\xBFHay que instalar algo?", a: "No. Todo funciona por WhatsApp, con un panel web opcional para talleres y flotas." }
       ],
       related: [
@@ -174788,6 +174844,7 @@ async function landingRoutes(app2, options = {}) {
 }
 
 // packages/api/dist/interfaces/content/guides.js
+init_guides();
 import { randomBytes as randomBytes22 } from "node:crypto";
 init_entry();
 init_page();
@@ -174929,6 +174986,7 @@ async function guideRoutes(app2, options = {}) {
 
 // packages/api/dist/interfaces/content/model-pages.js
 import { randomBytes as randomBytes23 } from "node:crypto";
+init_guide_links();
 init_entry();
 init_page();
 init_head();
@@ -174998,8 +175056,22 @@ function modelSchema(page3, content) {
     }
   ];
 }
+function whyLink(serviceId) {
+  const href = guideHrefFor(serviceId);
+  return href ? ` <a class="por-que" href="${href}">\xBFPor qu\xE9?</a>` : "";
+}
+var OIL_CALCULATOR_HREF = "/#aceite-t";
+function generalBlocks() {
+  return [
+    {
+      title: "Mientras cargamos los modelos",
+      html: `<p class="texto">A\xFAn no hay planes por modelo verificados para publicar. Mientras tanto, esta es la tabla general de mantenimiento preventivo: intervalos referenciales por servicio para un veh\xEDculo liviano. El manual del fabricante manda sobre cualquier tabla.</p><p class="texto"><a href="${OIL_CALCULATOR_HREF}">Calcula el aceite correcto para tu auto</a>: viscosidad, norma y cantidad de referencia, gratis y sin registrarte.</p>`
+    },
+    ...kmTablesBlocks()
+  ];
+}
 function tableHtml(page3) {
-  const rows81 = page3.services.map((s) => `<tr><td>${escapeHtml(s.name)}</td><td>${s.km !== null ? km5(s.km) : "\u2014"}</td><td>${s.months !== null ? escapeHtml(String(s.months).replace(".", ",")) : "\u2014"}</td><td>${s.costRefUsd !== null ? `${s.costRefUsd.toFixed(0)}` : "\u2014"}</td></tr>`).join("");
+  const rows81 = page3.services.map((s) => `<tr><td>${escapeHtml(s.name)}${whyLink(s.serviceId)}</td><td>${s.km !== null ? km5(s.km) : "\u2014"}</td><td>${s.months !== null ? escapeHtml(String(s.months).replace(".", ",")) : "\u2014"}</td><td>${s.costRefUsd !== null ? `${s.costRefUsd.toFixed(0)}` : "\u2014"}</td></tr>`).join("");
   const note = page3.services.some((s) => s.costRefUsd !== null) ? `<p class="texto">Los costos son referenciales, del cat\xE1logo de servicios de AutoMantPro; el precio final se acuerda con el taller antes de entrar.</p>` : "";
   return `<p class="texto">Cada cu\xE1ntos kil\xF3metros o meses toca cada servicio; el costo es referencial, en d\xF3lares.</p><div class="tabla"><table class="km"><thead><tr><th>Servicio</th><th>Km</th><th>Meses</th><th>US$ ref.</th></tr></thead><tbody>${rows81}</tbody></table></div>${note}`;
 }
@@ -175042,7 +175114,7 @@ async function modelPageRoutes(app2, options) {
     const pages = await options.source.pages();
     const code6 = await visitCode(origin("indice", request.query), request.headers["user-agent"]);
     const nonce2 = randomBytes23(16).toString("base64");
-    const lista2 = pages.length ? pages.map((p) => `<article class="servicio"><h3><a href="${modelPath(p)}">Mantenimiento del ${escapeHtml(label4(p))}</a></h3><p>${escapeHtml(modelSummary(p))}</p></article>`).join("") : `<p class="texto">Estamos cargando los planes por modelo. Mientras tanto, crea tu cuenta y arma el plan de tu veh\xEDculo con su kilometraje.</p>`;
+    const blocks = pages.length ? [{ title: "Modelos disponibles", html: pages.map((p) => `<article class="servicio"><h3><a href="${modelPath(p)}">Mantenimiento del ${escapeHtml(label4(p))}</a></h3><p>${escapeHtml(modelSummary(p))}</p></article>`).join("") }] : generalBlocks();
     return send(reply, renderContentPage({
       number: await number2(),
       code: code6,
@@ -175052,10 +175124,11 @@ async function modelPageRoutes(app2, options) {
       description: "Planes de mantenimiento por modelo con intervalos en km y meses, la fuente de cada dato y costos referenciales. Elige tu modelo y mira qu\xE9 le toca.",
       h1: "Mantenimiento por modelo",
       intro: "Elige tu modelo para ver qu\xE9 servicios le tocan y cada cu\xE1ntos kil\xF3metros o meses, con la fuente del dato y costos referenciales.",
-      blocks: [{ title: pages.length ? "Modelos disponibles" : "Modelos", html: lista2 }],
+      blocks,
       faq: [],
       related: [
         { href: "/guias", label: "Gu\xEDas de mantenimiento del auto" },
+        ...pages.length ? [] : [{ href: OIL_CALCULATOR_HREF, label: "Calculadora de aceite" }],
         { href: "/servicios", label: "Servicios con precios referenciales" },
         { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
       ],
@@ -176329,6 +176402,146 @@ async function aboutPageRoutes(app2, options = {}) {
   });
 }
 
+// packages/api/dist/interfaces/content/business-page.js
+init_catalog();
+init_page();
+import { randomBytes as randomBytes27 } from "node:crypto";
+init_entry();
+init_marketing();
+var BUSINESS_PATH = "/negocios";
+var SIGNUP_SHOP = "/cuenta?perfil=taller#crear";
+var SIGNUP_STORE = "/cuenta?perfil=almacen#crear";
+var HEADERS8 = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Cache-Control": "public, max-age=600"
+};
+var csp6 = (nonce2) => `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`;
+var STYLES5 = `.ejemplo{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.ejemplo th,.ejemplo td{border-bottom:1px solid var(--c-line);padding:6px 4px;text-align:left;vertical-align:top}
+.ejemplo td.monto,.ejemplo th.monto{text-align:right;white-space:nowrap}
+.ejemplo tfoot td{font-weight:700;border-bottom:0}
+.ficticio{font-size:13px;color:var(--c-muted);margin:0 0 10px}
+.alta-negocio{display:grid;gap:10px}.alta-negocio .cta{margin:0}`;
+var GAINS = {
+  title: "Qu\xE9 ganas aunque no te lleguen clientes nuevos",
+  html: `<ul>
+<li><b>Tus clientes y citas en orden.</b> Cada auto con su due\xF1o, sus citas y sus trabajos, sin cuaderno ni chats perdidos.</li>
+<li><b>Avisos a tus propios clientes.</b> Cuando registras un trabajo, el due\xF1o recibe por WhatsApp el aviso del pr\xF3ximo servicio, y vuelve contigo.</li>
+<li><b>Historial de cada auto.</b> Lo que se hizo, cu\xE1ndo y con qu\xE9 kilometraje; el due\xF1o y tu taller ven el mismo registro.</li>
+<li><b>Pedidos con marca y modelo.</b> El almac\xE9n recibe cada pedido de repuestos con la marca, el modelo y el a\xF1o del auto, y responde con su precio.</li>
+</ul>
+<p>Si adem\xE1s llegan clientes nuevos por el sistema, mejor; pero no te lo prometemos: lo que s\xED recibes desde el primer d\xEDa es el orden.</p>`
+};
+var EXAMPLES = {
+  title: "As\xED se ve una orden y una cotizaci\xF3n",
+  html: `<p class="ficticio">Ejemplo con datos ficticios: el taller, el cliente, el auto y los precios son inventados para mostrar el formato.</p>
+<h3>Orden de trabajo OT-0001 \xB7 Taller Ejemplo</h3>
+<table class="ejemplo">
+<thead><tr><th>Trabajo</th><th class="monto">Valor</th></tr></thead>
+<tbody>
+<tr><td>Cambio de aceite y filtro de aceite</td><td class="monto">USD 35,00</td></tr>
+<tr><td>Revisi\xF3n de frenos delanteros</td><td class="monto">USD 15,00</td></tr>
+</tbody>
+<tfoot><tr><td>Total referencial</td><td class="monto">USD 50,00</td></tr></tfoot>
+</table>
+<p>Cliente: Cliente de ejemplo \xB7 Auto: Marca Modelo 2018, 85 000 km \xB7 Pr\xF3ximo servicio: a los 90 000 km \xB7 Garant\xEDa: anotada en la orden.</p>
+<h3>Cotizaci\xF3n de repuestos CT-0001 \xB7 Almac\xE9n Ejemplo</h3>
+<table class="ejemplo">
+<thead><tr><th>Repuesto</th><th class="monto">Precio</th></tr></thead>
+<tbody>
+<tr><td>Filtro de aceite (marca alterna)</td><td class="monto">USD 6,00</td></tr>
+<tr><td>Pastillas de freno delanteras</td><td class="monto">USD 28,00</td></tr>
+</tbody>
+<tfoot><tr><td>Total</td><td class="monto">USD 34,00</td></tr></tfoot>
+</table>
+<p>Pedido para: Marca Modelo 2018 \xB7 Respuesta del almac\xE9n con precio, marca del repuesto y disponibilidad.</p>`
+};
+var firstPaid = (catalog, key2) => {
+  const offer = findOfferByKey(key2, catalog);
+  return offer && offer.visible && !isFreeOffer(offer) ? offer : null;
+};
+function priceBlock(catalog) {
+  const lines = [firstPaid(catalog, "taller_pro"), firstPaid(catalog, "taller_plus"), firstPaid(catalog, "almacen_pro")].filter((o) => o !== null).map((o) => `<li><b>${escapeHtml(o.name)}:</b> ${escapeHtml(priceLine(o))}. ${escapeHtml(yearlyLine(o))}.</li>`).join("");
+  const free = [];
+  const shopFree = findOfferByKey("taller_gratis", catalog);
+  if (shopFree?.visible && isFreeOffer(shopFree))
+    free.push(`<li>Taller: plan Gratis con ${escapeHtml(shopFree.features.slice(0, 2).join(" y ").toLowerCase())}.</li>`);
+  const storeFree = findOfferByKey("almacen_gratis", catalog);
+  if (storeFree?.visible && isFreeOffer(storeFree))
+    free.push(`<li>Almac\xE9n: plan Gratis con ${escapeHtml((storeFree.features[0] ?? "").toLowerCase())}.</li>`);
+  free.push(`<li>Prueba de ${TRIAL_DAYS} d\xEDas al registrarte; el taller la hace con los topes de Taller Pro y hasta ${TRIAL_SHOP_CLIENTS} clientes.</li>`);
+  const premium = [firstPaid(catalog, "taller_pro"), firstPaid(catalog, "taller_plus")].map((o) => ({ offer: o, text: o?.features.find((f) => f.startsWith("Premium sin costo para tus clientes")) })).find((p) => Boolean(p.offer && p.text));
+  if (premium)
+    free.push(`<li>Con ${escapeHtml(premium.offer.name)}: ${escapeHtml(premium.text)}.</li>`);
+  return {
+    title: "Cu\xE1nto cuesta frente a otros",
+    html: `<p>Precios referenciales del cat\xE1logo de hoy, con IVA:</p>
+<ul>${lines}</ul>
+<p>Como referencia, los programas para talleres de otros pa\xEDses publican precios de unos USD 100 a 240 al mes (Estados Unidos) o desde unos 24 \u20AC al mes (Espa\xF1a), seg\xFAn sus p\xE1ginas p\xFAblicas a diciembre de 2026; pueden cambiar.</p>
+<p><b>Lo que hoy no cuesta:</b></p>
+<ul>${free.join("")}</ul>
+<p>El detalle de cada plan est\xE1 en <a href="/planes">planes</a>. Las asesor\xEDas y herramientas de \xABCrece con AutoMantPro\xBB se contratan aparte, y cada negocio decide y responde por lo que hace con ellas.</p>`
+  };
+}
+var SIGNUP = {
+  title: "Crea la cuenta de tu negocio",
+  html: `<p>Elige tu perfil; el registro es gratis y lleva unos minutos.</p>
+<div class="alta-negocio"><a class="cta" href="${escapeHtml(SIGNUP_SHOP)}">Crear cuenta de taller</a><a class="cta" href="${escapeHtml(SIGNUP_STORE)}">Crear cuenta de almac\xE9n</a></div>`
+};
+async function businessPageRoutes(app2, options = {}) {
+  const marketing = options.marketingSite === void 0 ? marketingSite() : options.marketingSite;
+  async function number2() {
+    try {
+      const digits = (await options.resolveNumber?.() ?? "").replace(/\D/g, "");
+      if (digits.length >= 8 && digits.length <= 15)
+        return digits;
+    } catch {
+    }
+    return publicNumber();
+  }
+  async function catalog() {
+    try {
+      return await options.loadCatalog?.() ?? mergeOffers(DEFAULT_OFFERS, {});
+    } catch {
+      return mergeOffers(DEFAULT_OFFERS, {});
+    }
+  }
+  app2.get(BUSINESS_PATH, async (request, reply) => {
+    if (!wantsPage(request.headers.accept, request.headers["user-agent"]))
+      return reply.callNotFound();
+    const code6 = await uniqueVisitCode(options.codeTaken);
+    if (options.onVisit) {
+      Promise.resolve().then(() => options.onVisit?.(code6, "negocios", null)).catch(() => void 0);
+    }
+    const nonce2 = randomBytes27(16).toString("base64");
+    for (const [name, value2] of Object.entries(HEADERS8))
+      reply.header(name, value2);
+    reply.header("Content-Security-Policy", csp6(nonce2));
+    const html = renderContentPage({
+      number: await number2(),
+      code: code6,
+      nonce: nonce2,
+      path: BUSINESS_PATH,
+      title: "Para talleres y almacenes \xB7 AutoMantPro",
+      description: "Clientes, citas, avisos, historial y pedidos de repuestos con marca y modelo, en orden desde el primer d\xEDa. Ejemplo de orden y cotizaci\xF3n, y precios referenciales.",
+      h1: "Para talleres y almacenes de repuestos",
+      intro: "Ordena a tus clientes, tus citas y tus pedidos en un solo lugar, aunque todav\xEDa no te llegue ning\xFAn cliente nuevo por el sistema.",
+      blocks: [GAINS, EXAMPLES, priceBlock(await catalog()), SIGNUP],
+      faq: [],
+      related: [],
+      footerNav: siteLinksNav(marketing),
+      breadcrumb: [
+        { href: "/", label: "Inicio" },
+        { href: BUSINESS_PATH, label: "Talleres y almacenes" }
+      ],
+      chatText: "Hola AutoMantPro, tengo un negocio y quiero saber m\xE1s."
+    }).replace("</style>", `${STYLES5}</style>`);
+    return reply.type("text/html; charset=utf-8").send(html);
+  });
+}
+
 // packages/api/dist/server.js
 init_catalog_store();
 init_apply();
@@ -176348,8 +176561,8 @@ init_head();
 init_documents();
 init_theme();
 init_theme_layers();
-import { randomBytes as randomBytes27 } from "node:crypto";
-var STYLES5 = `${THEME_TOKENS}
+import { randomBytes as randomBytes28 } from "node:crypto";
+var STYLES6 = `${THEME_TOKENS}
 *{box-sizing:border-box}
 body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.6 var(--c-font);padding:8px 0 24px}
 body>main{margin:0 16px}@media (min-width:1272px){body>main{margin:0 auto}}
@@ -176379,7 +176592,7 @@ function renderLegalPage(input) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(input.title)} \xB7 AutoMantPro</title>
 ${input.path ? seoHead({ path: input.path, title: `${input.title} \xB7 AutoMantPro`, description: input.description ?? input.title }) : ICON_LINKS}
-<style nonce="${nonce2}">${suavizarColores(`${STYLES5}${THEME_LEGAL_LAYER}${SISTEMA}`)}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES6}${THEME_LEGAL_LAYER}${SISTEMA}`)}</style>
 </head>
 <body>
 ${cabeceraSitio(nonce2)}
@@ -176417,7 +176630,7 @@ async function legalRoutes(app2, options = {}) {
       } catch {
         data5 = emptyLegalData();
       }
-      const nonce2 = randomBytes27(16).toString("base64");
+      const nonce2 = randomBytes28(16).toString("base64");
       return reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(renderLegalPage({ title: page3.title, path: page3.path, description: page3.description, sections: page3.sections(data5), complete: isLegalComplete(data5), nonce: nonce2 }));
     });
   }
@@ -177642,7 +177855,7 @@ init_sistema();
 init_theme();
 init_theme_layers();
 init_brand();
-import { randomBytes as randomBytes28 } from "node:crypto";
+import { randomBytes as randomBytes29 } from "node:crypto";
 function renderAssistantPage(nonce2) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Asistente \xB7 AutoMantPro</title>
 <style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}
@@ -177659,7 +177872,7 @@ async function assistantPageRoutes(app2, options = {}) {
   app2.get("/asistente", async (_request, reply) => {
     if (!enabled())
       return reply.callNotFound();
-    const nonce2 = randomBytes28(16).toString("base64");
+    const nonce2 = randomBytes29(16).toString("base64");
     return reply.header("Content-Security-Policy", `default-src 'none'; img-src 'self'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-store").type("text/html; charset=utf-8").send(renderAssistantPage(nonce2));
   });
 }
@@ -177678,7 +177891,7 @@ init_fleet_access();
 init_fleet_store();
 init_workflow();
 init_plan_filter();
-import { randomBytes as randomBytes29 } from "node:crypto";
+import { randomBytes as randomBytes30 } from "node:crypto";
 var rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
@@ -177833,7 +178046,7 @@ async function fleetPanelRoutes(app2, options = {}) {
   const expired = '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enlace vencido</title><h1>Este enlace ya no es v\xE1lido</h1><p>Pide uno nuevo por WhatsApp escribiendo: Panel flota</p><p><a href="/">Volver al inicio</a></p></html>';
   app2.get("/flota/:token", async (request, reply) => {
     const parsed = token.safeParse(request.params.token);
-    const nonce2 = randomBytes29(16).toString("base64");
+    const nonce2 = randomBytes30(16).toString("base64");
     headers(reply, nonce2);
     const data5 = parsed.success ? await load2(parsed.data) : null;
     if (!data5)
@@ -178078,7 +178291,7 @@ init_domain();
 init_security();
 init_page();
 init_theme();
-import { randomBytes as randomBytes30 } from "node:crypto";
+import { randomBytes as randomBytes31 } from "node:crypto";
 var e3 = (value2) => escapeHtml(String(value2 ?? ""));
 var buckets = /* @__PURE__ */ new Map();
 function defaultSession(request, reply, required = true) {
@@ -178105,7 +178318,7 @@ function page2(title, body, nonce2) {
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${e3(title)} \xB7 AutoMantPro</title><style nonce="${e3(nonce2)}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body>.cabecera-sitio,body>.pie-sitio{padding-left:0!important;padding-right:0!important}@media (min-width:760px){form[method=get]{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}form[method=get] button{margin:0}}body{max-width:1272px;margin:0 auto;padding:16px;background:var(--c-bg);color:var(--c-ink);font:15px/1.55 var(--c-font)}a{color:var(--c-accent);overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}nav a{display:inline-flex;align-items:center;min-height:24px;padding:4px 0}article,section{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-r);padding:clamp(14px,3vw,22px);margin:12px 0;min-width:0}h1,h2,h3{overflow-wrap:anywhere}.notice{background:var(--c-warn-bg);color:var(--c-warn);border-left:4px solid var(--c-warn);padding:12px}form{margin:12px 0}label{display:block;margin:10px 0;overflow-wrap:anywhere}input,textarea,button{max-width:100%;font:inherit}input,textarea{width:100%;padding:10px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-ink)}input[type=checkbox],input[type=radio]{width:auto}button{padding:10px 16px;border:0;border-radius:var(--c-pill);background:var(--c-promo);color:var(--c-on-promo);cursor:pointer}.locked{color:var(--c-muted)}ol{padding-left:24px}li{overflow-wrap:anywhere}${SISTEMA}body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body>.cabecera-sitio,body>.pie-sitio{padding-left:0;padding-right:0}`)}</style></head><body>${cabeceraSitio(nonce2)}<nav aria-label="Capacitaci\xF3n"><a href="/cursos">Cursos</a><a href="/mis-cursos">Mis cursos</a></nav><main id="contenido">${body}</main>${pieSitio()}</body></html>`;
 }
 function nonce(request) {
-  return String(request.cspNonce ?? randomBytes30(16).toString("base64"));
+  return String(request.cspNonce ?? randomBytes31(16).toString("base64"));
 }
 async function courseWebRoutes(app2, options = {}) {
   const store = options.store ?? new MysqlCoursesStore(() => openConnection());
@@ -178300,7 +178513,7 @@ var import_multipart = __toESM(require_multipart2(), 1);
 init_navegacion();
 init_color();
 init_zod();
-import { randomBytes as randomBytes31 } from "node:crypto";
+import { randomBytes as randomBytes32 } from "node:crypto";
 init_config();
 init_courses_store();
 init_apply();
@@ -178336,7 +178549,7 @@ async function expertRoutes(app2, options = {}) {
     }
   };
   app2.post("/expert/apply", { preHandler: [pilot, authenticate] }, async (request, reply) => {
-    const token2 = randomBytes31(32).toString("base64url");
+    const token2 = randomBytes32(32).toString("base64url");
     const conn = await openConnection();
     try {
       if (await isVerifiedExpert(conn, request.userId))
@@ -178455,7 +178668,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
   });
   app2.get("/experto/registro/:token", async (request, reply) => {
     const safe = escapeHtml(request.params.token);
-    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes31(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
+    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes32(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
   });
   app2.post("/experto/registro/:token", async (request, reply) => {
     let file;
@@ -178487,7 +178700,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
       const accepted2 = await store.submitExpertApplication(request.params.token, specialties, mime, file);
       if (!accepted2)
         return reply.code(410).send("El enlace venci\xF3 o ya fue utilizado.");
-      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes31(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
+      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes32(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
     } catch {
       return reply.code(503).send("No se pudo guardar la solicitud.");
     }
@@ -178813,24 +179026,31 @@ await app.register(modelPageRoutes, {
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
 });
 var catalogCache = null;
+var cachedCatalog = missingDbEnv().length === 0 ? async () => {
+  if (catalogCache && Date.now() - catalogCache.at < 6e4)
+    return catalogCache.offers;
+  const conn = await openConnection();
+  try {
+    catalogCache = { at: Date.now(), offers: await loadCatalog(conn) };
+    return catalogCache.offers;
+  } finally {
+    await conn.end().catch(() => void 0);
+  }
+} : void 0;
 await app.register(plansPageRoutes, {
   resolveNumber: () => whatsappNumber.get(),
-  loadCatalog: missingDbEnv().length === 0 ? async () => {
-    if (catalogCache && Date.now() - catalogCache.at < 6e4)
-      return catalogCache.offers;
-    const conn = await openConnection();
-    try {
-      catalogCache = { at: Date.now(), offers: await loadCatalog(conn) };
-      return catalogCache.offers;
-    } finally {
-      await conn.end().catch(() => void 0);
-    }
-  } : void 0,
+  loadCatalog: cachedCatalog,
   onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
 });
 await app.register(aboutPageRoutes, {
   resolveNumber: () => whatsappNumber.get(),
+  onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
+  codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
+});
+await app.register(businessPageRoutes, {
+  resolveNumber: () => whatsappNumber.get(),
+  loadCatalog: cachedCatalog,
   onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
 });
@@ -178849,7 +179069,7 @@ app.setNotFoundHandler((request, reply) => {
   const browsing = request.method === "GET" && String(request.headers.accept ?? "").includes("text/html") && !request.url.startsWith("/api/");
   if (!browsing)
     return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
-  const nonce2 = randomBytes37(16).toString("base64");
+  const nonce2 = randomBytes38(16).toString("base64");
   return reply.code(404).type("text/html; charset=utf-8").header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).send(noEncontradaHtml(nonce2));
 });
 try {
