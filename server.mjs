@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='623bddf07c04cbd33c892ff008d9abaef6dc1a6e'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='bf88c5482778175b8ff25d8331ce4595f088ecb2'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -260,7 +260,7 @@ var init_catalog = __esm({
         limits: { workOrdersPerMonth: 60, technicians: 3 },
         level: "intermedio",
         extra: "USD 0,30 + IVA por orden sobre el tope",
-        features: ["60 \xF3rdenes al mes", "Hasta 3 t\xE9cnicos", "Perfil revisado y visible en b\xFAsquedas", "Fichas de veh\xEDculo por enlace", "Plan Avanzado en las fichas de tus clientes", PREMIUM_CLIENTS_FEATURE, "Tablero web del taller"],
+        features: ["60 \xF3rdenes al mes", "Hasta 3 t\xE9cnicos", "Perfil completo y visible en b\xFAsquedas", "Fichas de veh\xEDculo por enlace", "Plan Avanzado en las fichas de tus clientes", PREMIUM_CLIENTS_FEATURE, "Tablero web del taller"],
         visible: true,
         recommended: true,
         order: 40
@@ -48790,8 +48790,8 @@ function buildServicePages() {
       slug: slugify(category.name),
       id: category.id,
       name: category.name,
-      title: `${category.name} para tu veh\xEDculo en Ecuador \xB7 precios y talleres`,
-      description: `${category.name}: qu\xE9 incluye, cu\xE1nto demora y cu\xE1nto cuesta en Ecuador.${rango} Agenda en un taller revisado por WhatsApp, sin instalar nada.`,
+      title: `${category.name} para tu veh\xEDculo \xB7 precios referenciales y talleres`,
+      description: `${category.name}: qu\xE9 incluye, cu\xE1nto demora y su precio referencial.${rango} Agenda tu turno por WhatsApp, sin instalar nada.`,
       items,
       priceFrom,
       priceTo
@@ -48802,8 +48802,8 @@ function serviceFaq(page3) {
   const principal = page3.items[0];
   const faq = [
     {
-      q: `\xBFCu\xE1nto cuesta ${page3.name.toLowerCase()} en Ecuador?`,
-      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El precio exacto se acuerda antes de entrar.`
+      q: `\xBFCu\xE1nto cuesta ${page3.name.toLowerCase()}?`,
+      a: page3.priceFrom === null ? `El precio depende del veh\xEDculo y del trabajo. Escribi\xE9ndonos por WhatsApp con el modelo y el a\xF1o te damos el precio antes de entrar al taller.` : `Como referencia, entre ${money3(page3.priceFrom)} y ${money3(page3.priceTo)} seg\xFAn el veh\xEDculo y el taller. El taller te informa el precio final antes de entrar.`
     },
     {
       q: `\xBFCu\xE1nto demora?`,
@@ -48811,7 +48811,7 @@ function serviceFaq(page3) {
     },
     {
       q: `\xBFC\xF3mo consigo un taller de confianza para esto?`,
-      a: `Nos escribes por WhatsApp, nos cuentas qu\xE9 necesitas y te coordinamos el turno en un taller revisado. La garant\xEDa queda anotada en la orden de trabajo.`
+      a: `Nos escribes por WhatsApp, nos cuentas qu\xE9 necesitas y te coordinamos el turno en un taller cercano, con el precio informado antes de entrar. La garant\xEDa queda anotada en la orden de trabajo.`
     },
     {
       q: `\xBFNecesito instalar una aplicaci\xF3n?`,
@@ -48861,7 +48861,7 @@ var init_catalog2 = __esm({
     ].map((city) => ({
       ...city,
       title: `Talleres mec\xE1nicos en ${city.name} \xB7 turnos y precios por WhatsApp`,
-      description: `Encuentra taller mec\xE1nico en ${city.name} (${city.province}) sin dar vueltas: cuentas el problema por WhatsApp y te coordinamos el turno con precio acordado antes de entrar.`
+      description: `Encuentra taller mec\xE1nico en ${city.name} (${city.province}) sin dar vueltas: cuentas el problema por WhatsApp y te coordinamos el turno con el precio informado antes de entrar.`
     }));
     findService = (slug) => SERVICE_PAGES.find((p) => p.slug === slug) ?? null;
     findCity = (slug) => CITY_PAGES.find((p) => p.slug === slug) ?? null;
@@ -122930,6 +122930,7 @@ function siteLinks(site3) {
       { href: marketingUrl(site3, MARKETING_PATHS.ciudades), label: "Talleres por ciudad" },
       { href: marketingUrl(site3, MARKETING_PATHS.preguntas), label: "Preguntas frecuentes" },
       { href: "/negocios", label: "Talleres y almacenes" },
+      { href: "/herramientas", label: "Herramientas gratis" },
       { href: "/quienes-somos", label: "Qui\xE9nes somos" }
     ];
   }
@@ -122940,6 +122941,7 @@ function siteLinks(site3) {
     { href: "/talleres", label: "Talleres por ciudad" },
     // Junto a los demás enlaces del pie en todas las páginas (pedido de Pedro, 19/12/2026).
     { href: "/negocios", label: "Talleres y almacenes" },
+    { href: "/herramientas", label: "Herramientas gratis" },
     { href: "/quienes-somos", label: "Qui\xE9nes somos" }
   ];
 }
@@ -126033,12 +126035,1289 @@ var init_aceite = __esm({
   }
 });
 
+// packages/api/dist/domain/maintenance/common-issues.json
+var common_issues_default;
+var init_common_issues = __esm({
+  "packages/api/dist/domain/maintenance/common-issues.json"() {
+    common_issues_default = {
+      note: "Problemas reportados por modelo (22/12/2026): llamados a revisi\xF3n de NHTSA y del gobierno de Australia, y quejas de due\xF1os en EE. UU. sin verificar. Ninguna fila est\xE1 confirmada para el mercado local: siempre \xABrev\xEDsalo con tu taller\xBB. Fuente y m\xE9todo: docs/planes-para-importar/fallas-comunes/.",
+      entries: [
+        {
+          id: "F001",
+          marca: "Kia",
+          familia: "Rio",
+          desde: 2012,
+          hasta: 2017,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Olor a quemado o humo en el vano del motor, incluso estacionado",
+          queRevisar: "Que el concesionario verifique por VIN si aplica; cambio del fusible del HECU",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V652 (Kia Rio (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V652",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F002",
+          marca: "Kia",
+          familia: "Rio",
+          desde: 2020,
+          hasta: 2021,
+          motor: null,
+          sistema: "Frenos",
+          tipo: "llamado_revision",
+          sintoma: "Pedal de freno que se va m\xE1s abajo o frena menos",
+          queRevisar: "Prueba de frenado y revisi\xF3n de fugas del cilindro maestro",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V936 (Kia Rio (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V936",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F003",
+          marca: "Kia",
+          familia: "Rio",
+          desde: 2021,
+          hasta: 2022,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Juego o ruido en el volante; en el extremo, p\xE9rdida de la direcci\xF3n",
+          queRevisar: "Verificar el apriete del perno que une la columna con la cremallera",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V304 (Kia Rio y Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V304",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F004",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2011,
+          hasta: 2013,
+          motor: "2.4 GDI y 2.0 T-GDI (no el 2.0 MPI)",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Golpeteo del motor, luz del motor, p\xE9rdida de potencia o motor que se apaga",
+          queRevisar: "Escuchar golpeteo, revisar nivel y presi\xF3n de aceite; inspecci\xF3n del motor",
+          aplica: "solo si el motor es 2.4 GDI o 2.0 T-GDI",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 17V224 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=17V224",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F005",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2011,
+          hasta: 2012,
+          motor: "seg\xFAn campa\xF1a",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Manchas de aceite bajo el carro; nivel de aceite que baja",
+          queRevisar: "Revisar fugas en el c\xE1rter y el nivel de aceite",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 19V101 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=19V101",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F006",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2011,
+          hasta: 2013,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Olor a quemado o humo en el vano del motor, incluso estacionado",
+          queRevisar: "Verificar por VIN; cambio del fusible del HECU",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V652 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V652",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F007",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2014,
+          hasta: 2016,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Luz del ABS, olor a quemado o humo en el vano del motor",
+          queRevisar: "Verificar por VIN; revisi\xF3n del m\xF3dulo HECU",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V051 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V051",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F008",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2017,
+          hasta: 2021,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Luz del ABS, olor a quemado o humo en el vano del motor",
+          queRevisar: "Verificar por VIN; cambio de fusibles del HECU",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V137 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V137",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F009",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2023,
+          hasta: 2023,
+          motor: null,
+          sistema: "Frenos",
+          tipo: "llamado_revision",
+          sintoma: "Pedal de freno duro, frena menos",
+          queRevisar: "Prueba del servofreno (booster)",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V410 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V410",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F010",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2023,
+          hasta: 2023,
+          motor: null,
+          sistema: "El\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Motor que se apaga o fallas el\xE9ctricas repentinas",
+          queRevisar: "Revisar el apriete del borne del alternador",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V651 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V651",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F011",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2024,
+          hasta: 2024,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Volante muy duro de repente (sin asistencia)",
+          queRevisar: "Revisar la asistencia de la direcci\xF3n y los c\xF3digos de falla",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 24V422 (Kia Sportage (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=24V422",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F012",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2014,
+          hasta: 2015,
+          motor: "1.8 / 2.0 GDI de EE. UU.",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Humo u olor a quemado mientras se maneja",
+          queRevisar: "Inspeccionar fugas de aceite y combustible; prueba del motor",
+          aplica: "confirmar motor y VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 20V750 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=20V750",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F013",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2014,
+          hasta: 2014,
+          motor: null,
+          sistema: "El\xE9ctrico / enfriamiento",
+          tipo: "llamado_revision",
+          sintoma: "El electroventilador deja de funcionar u olor a pl\xE1stico quemado",
+          queRevisar: "Revisar la resistencia y el conector del electroventilador",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 15V015 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=15V015",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F014",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2017,
+          hasta: 2018,
+          motor: "2.0 Nu MPI",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Luz de presi\xF3n de aceite, ruido del motor",
+          queRevisar: "Revisar presi\xF3n de aceite; inspecci\xF3n de la bomba",
+          aplica: "solo motor 2.0 Nu MPI",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V260 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V260",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F015",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2017,
+          hasta: 2018,
+          motor: null,
+          sistema: "Airbags",
+          tipo: "llamado_revision",
+          sintoma: "Luz del airbag encendida",
+          queRevisar: "Leer c\xF3digos del sistema de airbags",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V031 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V031",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F016",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2019,
+          hasta: 2019,
+          motor: null,
+          sistema: "Transmisi\xF3n / ejes",
+          tipo: "llamado_revision",
+          sintoma: "Golpe o ruido y el carro deja de avanzar",
+          queRevisar: "Inspecci\xF3n del palier delantero izquierdo",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 20V459 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=20V459",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F017",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2021,
+          hasta: 2022,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Juego o ruido en el volante",
+          queRevisar: "Verificar el apriete del perno de la columna",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V304 (Kia Forte y Rio (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V304",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F018",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2023,
+          hasta: 2023,
+          motor: null,
+          sistema: "Suspensi\xF3n / direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Ruido o carro que se va a un lado",
+          queRevisar: "Inspecci\xF3n de brazos de control y manguetas",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V649 (Kia Forte (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V649",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F019",
+          marca: "Hyundai",
+          familia: "Accent",
+          desde: 2012,
+          hasta: 2015,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Luz del ABS, olor a quemado o humo en el vano del motor",
+          queRevisar: "Verificar por VIN; revisi\xF3n del m\xF3dulo ABS",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V651 (Hyundai Accent (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V651",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F020",
+          marca: "Hyundai",
+          familia: "Accent",
+          desde: 2021,
+          hasta: 2021,
+          motor: null,
+          sistema: "Frenos",
+          tipo: "llamado_revision",
+          sintoma: "Pedal que se va m\xE1s abajo o frena menos",
+          queRevisar: "Prueba de frenado y revisi\xF3n del cilindro maestro",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V937 (Hyundai Accent (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V937",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F021",
+          marca: "Hyundai",
+          familia: "Accent",
+          desde: 2021,
+          hasta: 2022,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Juego o ruido en el volante",
+          queRevisar: "Verificar el apriete del perno de la columna",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V311 (Hyundai Accent (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V311",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F022",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2011,
+          hasta: 2013,
+          motor: "2.0 / 2.4 G",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Manchas de aceite bajo el carro; nivel que baja",
+          queRevisar: "Revisar fugas en el c\xE1rter y el nivel de aceite",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 19V063 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=19V063",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F023",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2011,
+          hasta: 2014,
+          motor: null,
+          sistema: "Airbags",
+          tipo: "llamado_revision",
+          sintoma: "El m\xF3dulo del airbag del volante se siente suelto",
+          queRevisar: "Revisar la fijaci\xF3n del airbag del volante",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 14V245 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=14V245",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F024",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2014,
+          hasta: 2015,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Luz del ABS, olor a quemado o humo en el vano del motor",
+          queRevisar: "Verificar por VIN; revisi\xF3n del m\xF3dulo ABS",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V056 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V056",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F025",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2016,
+          hasta: 2016,
+          motor: "1.6 T con caja de doble embrague (DCT) de 7 marchas",
+          sistema: "Transmisi\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "El carro no avanza al acelerar en tr\xE1fico lento y con calor",
+          queRevisar: "Actualizar el software de la caja (TCM)",
+          aplica: "solo 1.6 T con DCT",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 16V628 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=16V628",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F026",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2016,
+          hasta: 2021,
+          motor: null,
+          sistema: "Frenos ABS / el\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "Luz del ABS, olor a quemado o humo en el vano del motor",
+          queRevisar: "Verificar por VIN; cambio del fusible del HECU",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 20V543 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=20V543",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F027",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2017,
+          hasta: 2017,
+          motor: "seg\xFAn campa\xF1a",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "Golpeteo del motor, luz del motor",
+          queRevisar: "Escuchar golpeteo; inspecci\xF3n del motor",
+          aplica: "confirmar motor y VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V727 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V727",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F028",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2024,
+          hasta: 2024,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Volante muy duro de repente",
+          queRevisar: "Revisar la asistencia y los c\xF3digos de falla",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 24V412 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=24V412",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F029",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2025,
+          hasta: 2026,
+          motor: "seg\xFAn campa\xF1a",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "P\xE9rdida de potencia, ruido del motor o fuga de aceite",
+          queRevisar: "Inspecci\xF3n del motor",
+          aplica: "confirmar motor y VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 25V549 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=25V549",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F030",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2025,
+          hasta: 2026,
+          motor: null,
+          sistema: "Asistencias de manejo",
+          tipo: "llamado_revision",
+          sintoma: "El carro frena solo sin motivo",
+          queRevisar: "Actualizar el software de la c\xE1mara frontal",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 26V316 (Hyundai Tucson (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=26V316",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F031",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2014,
+          hasta: 2016,
+          motor: null,
+          sistema: "Suspensi\xF3n / direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Ruido o golpeteo adelante, direcci\xF3n floja",
+          queRevisar: "Revisar el apriete de los pernos amortiguador\u2013mangueta",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 16V203 (Mazda CX-5 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=16V203",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F032",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2013,
+          hasta: 2016,
+          motor: null,
+          sistema: "Carrocer\xEDa",
+          tipo: "llamado_revision",
+          sintoma: "La compuerta trasera no se sostiene o cae",
+          queRevisar: "Probar que la compuerta se sostenga abierta",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 16V644 (Mazda CX-5 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=16V644",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F033",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2018,
+          hasta: 2019,
+          motor: "seg\xFAn campa\xF1a",
+          sistema: "Motor",
+          tipo: "llamado_revision",
+          sintoma: "El motor se apaga mientras se maneja",
+          queRevisar: "Reprogramar el PCM",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 19V497 (Mazda CX-5 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=19V497",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F034",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2018,
+          hasta: 2019,
+          motor: "gasolina",
+          sistema: "Combustible",
+          tipo: "llamado_revision",
+          sintoma: "Tironeo, p\xE9rdida de potencia o el motor no arranca",
+          queRevisar: "Prueba de presi\xF3n de combustible; cambio de la bomba",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V875 (Mazda CX-5 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V875",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F035",
+          marca: "Nissan",
+          familia: "Versa",
+          desde: 2012,
+          hasta: 2015,
+          motor: null,
+          sistema: "Pedales",
+          tipo: "llamado_revision",
+          sintoma: "El zapato se engancha al pasar del acelerador al freno",
+          queRevisar: "Revisar el espacio entre la consola y el acelerador",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 15V507 (Nissan Versa sed\xE1n (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=15V507",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F036",
+          marca: "Nissan",
+          familia: "Versa",
+          desde: 2020,
+          hasta: 2020,
+          motor: null,
+          sistema: "Combustible",
+          tipo: "llamado_revision",
+          sintoma: "Olor a gasolina o goteo bajo el tanque",
+          queRevisar: "Inspecci\xF3n del tanque y sus costuras",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 20V112 (Nissan Versa (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=20V112",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F037",
+          marca: "Nissan",
+          familia: "Versa",
+          desde: 2021,
+          hasta: 2021,
+          motor: null,
+          sistema: "Direcci\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Volante duro de forma intermitente",
+          queRevisar: "Revisar la direcci\xF3n el\xE9ctrica y sus c\xF3digos (campa\xF1as 22V693 y 23V496)",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V496 (Nissan Versa y Kicks (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V496",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F038",
+          marca: "Chevrolet",
+          familia: "Spark",
+          desde: 2013,
+          hasta: 2015,
+          motor: "1.2 G",
+          sistema: "Carrocer\xEDa",
+          tipo: "llamado_revision",
+          sintoma: "El cap\xF3 no cierra bien o se abre",
+          queRevisar: "Probar el cierre del cap\xF3 y lubricar o cambiar el gancho",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 22V640 (Chevrolet Spark (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=22V640",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F039",
+          marca: "Chevrolet",
+          familia: "Spark",
+          desde: 2014,
+          hasta: 2014,
+          motor: "1.2 G",
+          sistema: "Suspensi\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Ruido o golpeteo adelante",
+          queRevisar: "Verificar el apriete de los pernos de los brazos",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 14V440 (Chevrolet Spark (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=14V440",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F040",
+          marca: "Chevrolet",
+          familia: "Captiva",
+          desde: 2011,
+          hasta: 2012,
+          motor: "2.4 G",
+          sistema: "Direcci\xF3n hidr\xE1ulica",
+          tipo: "llamado_revision",
+          sintoma: "Fuga de l\xEDquido de direcci\xF3n, olor a quemado",
+          queRevisar: "Revisar fugas en el dep\xF3sito; cambio del enfriador del l\xEDquido",
+          aplica: "confirmar motor y VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 11V591 (Chevrolet Captiva Sport (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=11V591",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F041",
+          marca: "Chevrolet",
+          familia: "Colorado",
+          desde: 2016,
+          hasta: 2016,
+          motor: null,
+          sistema: "Airbags",
+          tipo: "llamado_revision",
+          sintoma: "No da s\xEDntoma visible",
+          queRevisar: "Verificar por VIN",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 17V621 (Chevrolet Colorado (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=17V621",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F042",
+          marca: "Kia",
+          familia: "Seltos",
+          desde: 2023,
+          hasta: 2024,
+          motor: "con sistema de apagado en paradas (ISG)",
+          sistema: "Transmisi\xF3n",
+          tipo: "llamado_revision",
+          sintoma: "Luz de falla de la caja; el motor no se apaga en sem\xE1foros",
+          queRevisar: "Revisar c\xF3digos de la caja; cambio del controlador",
+          aplica: "confirmar motor y VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V531 (Kia Seltos (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V531",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F043",
+          marca: "Mazda",
+          familia: "CX-3",
+          desde: 2016,
+          hasta: 2021,
+          motor: "2.0 G",
+          sistema: "El\xE9ctrico",
+          tipo: "llamado_revision",
+          sintoma: "La c\xE1mara de retroceso parpadea o se ve distorsionada",
+          queRevisar: "Probar la c\xE1mara de retroceso",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 23V487 (Mazda CX-3 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=23V487",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F044",
+          marca: "Mazda",
+          familia: "CX-3",
+          desde: 2019,
+          hasta: 2019,
+          motor: "2.0 G",
+          sistema: "Combustible",
+          tipo: "llamado_revision",
+          sintoma: "Tironeo, p\xE9rdida de potencia o no arranca",
+          queRevisar: "Prueba de presi\xF3n de combustible",
+          aplica: "confirmar con VIN",
+          fuente: {
+            nombre: "NHTSA, llamado a revisi\xF3n 21V875 (Mazda CX-3 (EE. UU.))",
+            url: "https://www.nhtsa.gov/recalls?nhtsaId=21V875",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F051",
+          marca: "Mazda",
+          familia: "BT-50",
+          desde: 2020,
+          hasta: 2023,
+          motor: "3.0 D",
+          sistema: "Combustible",
+          tipo: "llamado_revision",
+          sintoma: "Olor a di\xE9sel o goteo en el vano del motor; riesgo de incendio",
+          queRevisar: "Inspeccionar y cambiar la manguera de combustible",
+          aplica: "confirmar: mismo motor 3.0 solo si la versi\xF3n local es TF 3.0",
+          fuente: {
+            nombre: "vehiclerecalls.gov.au, Mazda Australia",
+            url: "https://www.vehiclerecalls.gov.au/recalls/rec-005839",
+            mercado: "Australia",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F052",
+          marca: "Mazda",
+          familia: "BT-50",
+          desde: 2020,
+          hasta: 2021,
+          motor: "3.0 D",
+          sistema: "Combustible",
+          tipo: "llamado_revision",
+          sintoma: "Igual que el anterior (campa\xF1a de 2024 para unidades 2020\u20132021)",
+          queRevisar: "Inspeccionar y cambiar la manguera de combustible",
+          aplica: "confirmar",
+          fuente: {
+            nombre: "vehiclerecalls.gov.au, Mazda Australia",
+            url: "https://www.vehiclerecalls.gov.au/recalls/rec-006060",
+            mercado: "Australia",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F053",
+          marca: "Mazda",
+          familia: "BT-50",
+          desde: 2020,
+          hasta: 2021,
+          motor: null,
+          sistema: "Cinturones",
+          tipo: "llamado_revision",
+          sintoma: "El cintur\xF3n trasero puede no tensarse en un choque (no da s\xEDntoma visible)",
+          queRevisar: "Inspecci\xF3n del conector del pretensor trasero",
+          aplica: "confirmar",
+          fuente: {
+            nombre: "vehiclerecalls.gov.au, Mazda Australia",
+            url: "https://www.vehiclerecalls.gov.au/recalls/rec-000899",
+            mercado: "Australia",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F054",
+          marca: "Mazda",
+          familia: "BT-50",
+          desde: 2021,
+          hasta: 2023,
+          motor: "1.9 D",
+          sistema: "Luces",
+          tipo: "llamado_revision",
+          sintoma: "Luces de posici\xF3n y de placa no prenden por debajo de 10 km/h",
+          queRevisar: "Revisar las luces de posici\xF3n a baja velocidad; cambio del BCM",
+          aplica: "confirmar: solo motor 1.9",
+          fuente: {
+            nombre: "vehiclerecalls.gov.au, Mazda Australia",
+            url: "https://www.vehiclerecalls.gov.au/recalls/rec-005965",
+            mercado: "Australia",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F055",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2011,
+          hasta: 2016,
+          motor: "2.4 GDI / 2.0 T-GDI en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Golpeteo, p\xE9rdida de potencia, motor que se apaga o se funde",
+          queRevisar: "Nivel y consumo de aceite, golpeteo, luz del motor",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Sportage 2011\u20132016)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=SPORTAGE&modelYear=2012",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F056",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2017,
+          hasta: 2022,
+          motor: "2.4 GDI / 2.0 T-GDI en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Consumo de aceite entre cambios y luz del motor",
+          queRevisar: "Medir el nivel de aceite cada 1.000 km",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Sportage 2017\u20132022)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=SPORTAGE&modelYear=2017",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F057",
+          marca: "Kia",
+          familia: "Sportage",
+          desde: 2023,
+          hasta: 2026,
+          motor: null,
+          sistema: "El\xE9ctrico",
+          tipo: "quejas_frecuentes",
+          sintoma: "Pantalla del tablero o de la radio que se apaga o se congela",
+          queRevisar: "Actualizaciones de software pendientes",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Sportage 2023\u20132026)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=SPORTAGE&modelYear=2023",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F058",
+          marca: "Kia",
+          familia: "Rio",
+          desde: 2012,
+          hasta: 2017,
+          motor: "1.6 en EE. UU.",
+          sistema: "Frenos",
+          tipo: "quejas_frecuentes",
+          sintoma: "Quejas por frenos (ruido, pedal, ABS)",
+          queRevisar: "Pastillas, discos, l\xEDquido y luz del ABS",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Rio 2012\u20132017)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=RIO&modelYear=2013",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F059",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2014,
+          hasta: 2018,
+          motor: "1.8 / 2.0 en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Golpeteo, motor que se apaga, falla grave del motor",
+          queRevisar: "Nivel de aceite, golpeteo, fugas",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Forte 2014\u20132018)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=FORTE&modelYear=2014",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F060",
+          marca: "Kia",
+          familia: "Cerato",
+          desde: 2019,
+          hasta: 2024,
+          motor: "2.0 con IVT en EE. UU.",
+          sistema: "Transmisi\xF3n",
+          tipo: "quejas_frecuentes",
+          sintoma: "Tirones, dudas o fallas de la caja (en EE. UU. la mayor\xEDa es CVT/IVT)",
+          queRevisar: "Estado y nivel del aceite de la caja, c\xF3digos de falla",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Forte 2019\u20132024)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=FORTE&modelYear=2019",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F061",
+          marca: "Hyundai",
+          familia: "Accent",
+          desde: 2012,
+          hasta: 2017,
+          motor: "1.6 en EE. UU.",
+          sistema: "Frenos",
+          tipo: "quejas_frecuentes",
+          sintoma: "Quejas por frenos (ruido, pedal, ABS)",
+          queRevisar: "Pastillas, discos, l\xEDquido y luz del ABS",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Hyundai Accent 2012\u20132017)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=ACCENT&modelYear=2013",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F062",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2011,
+          hasta: 2015,
+          motor: "2.0 / 2.4 G en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Golpeteo, p\xE9rdida de potencia o falla grave del motor",
+          queRevisar: "Nivel y consumo de aceite, golpeteo",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Hyundai Tucson 2011\u20132015)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2013",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F063",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2016,
+          hasta: 2021,
+          motor: "2.0 G y 1.6 T en EE. UU.",
+          sistema: "Transmisi\xF3n",
+          tipo: "quejas_frecuentes",
+          sintoma: "Tirones, duda al acelerar o el carro no avanza (sobre todo 2016\u20132017)",
+          queRevisar: "Software y estado de la caja; en 1.6 T revisar la de doble embrague",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Hyundai Tucson 2016\u20132021)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2016",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F064",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2016,
+          hasta: 2021,
+          motor: "2.0 G y 1.6 T en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Consumo de aceite, golpeteo o falla del motor",
+          queRevisar: "Medir el nivel de aceite cada 1.000 km",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Hyundai Tucson 2016\u20132021)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2017",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F065",
+          marca: "Hyundai",
+          familia: "Tucson",
+          desde: 2022,
+          hasta: 2026,
+          motor: null,
+          sistema: "Asistencias de manejo",
+          tipo: "quejas_frecuentes",
+          sintoma: "El carro frena solo sin motivo",
+          queRevisar: "Software de la c\xE1mara y del radar frontal",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Hyundai Tucson 2022\u20132026)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=HYUNDAI&model=TUCSON&modelYear=2025",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F066",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2013,
+          hasta: 2016,
+          motor: "2.0 / 2.5 G",
+          sistema: "El\xE9ctrico",
+          tipo: "quejas_frecuentes",
+          sintoma: "Bater\xEDa que se descarga o el carro no arranca",
+          queRevisar: "Bater\xEDa, alternador y consumo con el carro apagado",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Mazda CX-5 2013\u20132016)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=MAZDA&model=CX-5&modelYear=2014",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F067",
+          marca: "Mazda",
+          familia: "CX-5",
+          desde: 2017,
+          hasta: 2026,
+          motor: "2.5 G en EE. UU.",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Fugas de aceite y olor a quemado o humo en el vano del motor (casi todas en 2018\u20132019)",
+          queRevisar: "Buscar fugas de aceite alrededor del motor y manchas bajo el carro",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Mazda CX-5 2017\u20132026)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=MAZDA&model=CX-5&modelYear=2019",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F068",
+          marca: "Nissan",
+          familia: "Versa",
+          desde: 2012,
+          hasta: 2019,
+          motor: "1.6 con CVT",
+          sistema: "Transmisi\xF3n (CVT)",
+          tipo: "quejas_frecuentes",
+          sintoma: "Tirones, vibraci\xF3n, ruido o el carro no acelera (caja CVT)",
+          queRevisar: "Estado y nivel del aceite de la CVT; c\xF3digos de falla",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Nissan Versa 2012\u20132019)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=NISSAN&model=VERSA&modelYear=2014",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F069",
+          marca: "Nissan",
+          familia: "Versa",
+          desde: 2020,
+          hasta: 2026,
+          motor: "1.6",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "El motor se apaga mientras se maneja (m\xE1s quejas en 2023\u20132024)",
+          queRevisar: "C\xF3digos de falla, bater\xEDa y sensores",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Nissan Versa 2020\u20132026)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=NISSAN&model=VERSA&modelYear=2024",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F070",
+          marca: "Chevrolet",
+          familia: "Spark",
+          desde: 2013,
+          hasta: 2015,
+          motor: "1.2 G",
+          sistema: "Transmisi\xF3n",
+          tipo: "quejas_frecuentes",
+          sintoma: "Fallas de la caja (en EE. UU. la autom\xE1tica es CVT)",
+          queRevisar: "Estado de la caja y su aceite",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Chevrolet Spark 2013\u20132015)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=CHEVROLET&model=SPARK&modelYear=2014",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        },
+        {
+          id: "F071",
+          marca: "Kia",
+          familia: "Seltos",
+          desde: 2021,
+          hasta: 2026,
+          motor: "2.0 Nu MPI en EE. UU. (aqu\xED 1.6 / 1.5)",
+          sistema: "Motor",
+          tipo: "quejas_frecuentes",
+          sintoma: "Consumo de aceite, motor que se apaga o falla grave (sobre todo 2021)",
+          queRevisar: "Nivel de aceite; en EE. UU. aplica al 2.0 Nu MPI (campa\xF1as 21V259 y 25V099, anillos de pist\xF3n)",
+          aplica: "confirmar (modelo de EE. UU.)",
+          fuente: {
+            nombre: "NHTSA, quejas de due\xF1os (Kia Seltos 2021\u20132026)",
+            url: "https://api.nhtsa.gov/complaints/complaintsByVehicle?make=KIA&model=SELTOS&modelYear=2021",
+            mercado: "EE. UU.",
+            consultado: "2026-12-22"
+          }
+        }
+      ]
+    };
+  }
+});
+
+// packages/api/dist/application/content/herramientas.js
+function serviciosCosto() {
+  const subs = /* @__PURE__ */ new Map();
+  for (const c of service_taxonomy_default.categories)
+    for (const s of c.subservices)
+      subs.set(s.id, s);
+  const out = [];
+  for (const r of Array.isArray(maintenance_rules_default) ? maintenance_rules_default : maintenance_rules_default.rules) {
+    if (!r.classId.includes("liviano"))
+      continue;
+    const s = subs.get(r.serviceId);
+    if (!s || typeof s.costRefUsd !== "number" || !r.intervalKm && !r.intervalMonths)
+      continue;
+    out.push({ id: r.serviceId, nombre: s.name, detalle: s.detail ?? "", minutos: typeof s.durationMin === "number" ? s.durationMin : null, usd: s.costRefUsd, km: r.intervalKm ?? null, meses: r.intervalMonths ?? null, severo: r.severeFactor ?? 1, combustibles: r.fuelId });
+  }
+  return out;
+}
+var PROBLEMAS;
+var init_herramientas = __esm({
+  "packages/api/dist/application/content/herramientas.js"() {
+    "use strict";
+    init_maintenance_rules();
+    init_service_taxonomy();
+    init_common_issues();
+    PROBLEMAS = common_issues_default.entries;
+  }
+});
+
 // packages/api/dist/interfaces/entry/aceite.js
 function aceiteDatos() {
   const conNormas = (g) => ({ ...g, normas: normasDe(g.norma) });
   const guia = { hev: conNormas(guiaGeneral("hev", 2020)), d15: conNormas(guiaGeneral("diesel", 2015)), d0: conNormas(guiaGeneral("diesel", 2e3)), g15: conNormas(guiaGeneral("gasolina", 2015)), g05: conNormas(guiaGeneral("gasolina", 2005)), g0: conNormas(guiaGeneral("gasolina", 2e3)) };
   const iv = vehicle_specs_default.filter((i) => i.model === "*" && i.intervals?.aceite_motor?.km).map((i) => ({ make: i.make, fuel: i.fuel, yearFrom: i.yearFrom, yearTo: i.yearTo, km: i.intervals.aceite_motor.km, severo: i.intervals.aceite_motor.severeKm ?? null }));
-  return { marcas: opcionesCalculadora(), fichas: oil_specs_default.entries.map(({ source: _s, sourceUrl: _u, ...f }) => ({ ...f, normas: normasDe(f.spec) })), intervalos: iv, guia };
+  const servicios2 = serviciosCosto().map((x) => ({ id: x.id, nombre: x.nombre, detalle: x.detalle, minutos: x.minutos, usd: x.usd, km: x.km, meses: x.meses, severo: x.severo, comb: x.combustibles }));
+  const problemas = PROBLEMAS.map((x) => ({ marca: x.marca, familia: x.familia, desde: x.desde, hasta: x.hasta, motor: x.motor, sistema: x.sistema, tipo: x.tipo, sintoma: x.sintoma, revisar: x.queRevisar, aplica: x.aplica, referencia: x.fuente.nombre, mercado: x.fuente.mercado }));
+  return { servicios: servicios2, problemas, marcas: opcionesCalculadora(), fichas: oil_specs_default.entries.map(({ source: _s, sourceUrl: _u, ...f }) => ({ ...f, normas: normasDe(f.spec) })), intervalos: iv, guia };
 }
 function aceiteHtml(nonce2) {
   return `<section class="aceite" aria-labelledby="aceite-t">
@@ -126046,15 +127325,28 @@ function aceiteHtml(nonce2) {
       <svg class="ac-gota" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.6 6.5 8.4 6.5 11.6A6.5 6.5 0 0 1 5.5 14.1C5.5 10.9 8.4 7.1 12 2.5z" fill="currentColor"/><path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.9" fill="none" stroke="#1a1408" stroke-width="1.6" stroke-linecap="round"/></svg>
       <div>
         <span class="ac-chip">Calculadora gratis</span>
-        <h2 id="aceite-t">El aceite correcto para tu auto</h2>
+        <h2 id="aceite-t">Calcula el mantenimiento de tu auto</h2>
       </div>
     </div>
-    <p class="note">Elige marca, modelo, combustible y a\xF1o: te damos la viscosidad, las normas API, ILSAC o ACEA y la cantidad de referencia. Gratis y sin registrarte.</p>
+    <p class="note">Elige marca, modelo, combustible y a\xF1o. Gratis y sin registrarte.</p>
+    <div class="ac-tabs" role="tablist" aria-label="Qu\xE9 quieres calcular">
+      <button type="button" role="tab" id="ac-t-aceite" aria-selected="true" aria-controls="ac-res">Aceite</button>
+      <button type="button" role="tab" id="ac-t-costo" aria-selected="false" aria-controls="ac-res">Costo por a\xF1o</button>
+      <button type="button" role="tab" id="ac-t-precio" aria-selected="false" aria-controls="ac-res">\xBFMe cobran bien?</button>
+      <button type="button" role="tab" id="ac-t-problemas" aria-selected="false" aria-controls="ac-res">Problemas reportados</button>
+    </div>
     <div class="campos">
       <label>Marca<select id="ac-marca"><option value="">Elige\u2026</option></select></label>
       <label>Modelo<select id="ac-modelo" disabled><option value="">\u2014</option></select></label>
       <label>Combustible<select id="ac-comb" disabled><option value="">\u2014</option></select></label>
       <label>A\xF1o<select id="ac-anio" disabled><option value="">\u2014</option></select></label>
+    </div>
+    <div class="extra" id="ac-x-costo" hidden>
+      <label>Kil\xF3metros al a\xF1o<select id="ac-km"><option value="10000">10.000 km</option><option value="15000" selected>15.000 km</option><option value="20000">20.000 km</option><option value="30000">30.000 km</option></select></label>
+      <label>Uso<select id="ac-uso"><option value="normal">Normal</option><option value="severo">Severo (polvo, carga, tr\xE1fico pesado)</option></select></label>
+    </div>
+    <div class="extra" id="ac-x-precio" hidden>
+      <label>Servicio<select id="ac-serv"><option value="">Elige\u2026</option></select></label>
     </div>
     <div class="res" id="ac-res" hidden aria-live="polite"></div>
   </section>
@@ -126067,6 +127359,7 @@ var init_aceite2 = __esm({
     init_aceite();
     init_oil_specs();
     init_vehicle_specs();
+    init_herramientas();
     esc = (s) => s.replace(/</g, "\\u003c");
     ACEITE_STYLES = `
 .aceite{order:6;display:grid;gap:8px;padding:12px;border-radius:12px;margin:0 0 6px}
@@ -126094,6 +127387,20 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body section.aceite h2{font
 .aceite .normas .et{font-size:12px;color:var(--c-muted);margin-right:2px}
 .aceite .normas .norma{font:600 13px/1 var(--c-font);padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--c-accent) 14%,transparent);border:1px solid color-mix(in srgb,var(--c-accent) 45%,transparent)}
 @media (max-width:760px){.aceite .campos{grid-template-columns:1fr 1fr}}
+.aceite .ac-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.aceite .ac-tabs button{font:600 13px/1 var(--c-font);padding:8px 12px;border-radius:999px;border:1px solid var(--c-line);background:transparent;color:var(--c-ink);cursor:pointer}
+.aceite .ac-tabs button[aria-selected="true"]{background:var(--c-accent);color:var(--c-on-accent);border-color:var(--c-accent)}
+.aceite .ac-tabs button:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}
+.aceite .extra{display:flex;flex-wrap:wrap;gap:8px}
+.aceite .extra[hidden]{display:none}
+.aceite .extra label{min-width:150px}
+.aceite .total{font:700 22px/1.1 var(--c-font);color:var(--c-accent)}
+.aceite .lista{margin:0;padding-left:18px;font-size:13px;display:grid;gap:3px}
+.aceite .problema{display:grid;gap:3px;padding:8px 0;border-top:1px solid var(--c-line);font-size:13px}
+.aceite .problema:first-of-type{border-top:0}
+.aceite .problema .et{font:600 11px/1.2 var(--c-font);color:var(--c-muted)}
+.aceite .problema a{color:var(--c-ink);text-decoration:underline;text-underline-offset:2px}
+.aceite .guardar{justify-self:start;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;font:700 14px/1.2 var(--c-font);text-decoration:none;background:var(--c-cta);color:var(--c-on-cta)}
 `;
     ACEITE_SCRIPT = (datos) => `(function(){var D=${esc(JSON.stringify(datos))};
 var $=function(i){return document.getElementById(i);};var mk=$('ac-marca'),md=$('ac-modelo'),cb=$('ac-comb'),an=$('ac-anio'),res=$('ac-res');if(!mk)return;
@@ -126108,12 +127415,40 @@ if(f){r.origen='ficha';r.verificacion=f.verification;r.motor=f.engine;r.viscosid
 else{r.origen='guia';r.verificacion='guia';r.motor=null;r.viscosidad=g.viscosidad;r.norma=g.norma;r.normas=g.normas;r.tipo=g.tipo;r.capacidadL=null;}
 return r;};
 function txt(tag,cls,t){var e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;return e;}
-function mostrar(){var a=Number(an.value);if(!mk.value||!md.value||!cb.value||!a){res.hidden=true;return;}var r=window.amtBuscarAceite(mk.value,md.value,cb.value,a);res.textContent='';
+function mostrarAceite(a){var r=window.amtBuscarAceite(mk.value,md.value,cb.value,a);
 res.appendChild(txt('div','visc',r.viscosidad.length?r.viscosidad.join(' o '):'Seg\xFAn el clima de uso'));if(r.normas&&r.normas.length){var nb=document.createElement('div');nb.className='normas';nb.appendChild(txt('span','et','Especificaciones'));r.normas.forEach(function(n){nb.appendChild(txt('span','norma',n));});res.appendChild(nb);}
 var fila=document.createElement('div');fila.className='fila';
 [['Detalle',r.norma],['Tipo',r.tipo],['Motor',r.motor],['Cantidad con filtro',r.capacidadL?r.capacidadL+' L':null],['Cambio',r.cambioKm?'cada '+r.cambioKm.toLocaleString('es-EC')+' km'+(r.cambioSeveroKm?' ('+r.cambioSeveroKm.toLocaleString('es-EC')+' km en uso severo)':''):null]].forEach(function(p){if(!p[1])return;var s=document.createElement('span');s.appendChild(txt('b','',p[0]+': '));s.appendChild(document.createTextNode(p[1]));fila.appendChild(s);});
 res.appendChild(fila);
-res.appendChild(txt('p','fuente','Informaci\xF3n referencial: confirma la viscosidad y la cantidad con tu taller o en el manual de tu veh\xEDculo antes de comprar.'));res.hidden=false;}
+res.appendChild(txt('p','fuente','Informaci\xF3n referencial: confirma la viscosidad y la cantidad con tu taller o en el manual de tu veh\xEDculo antes de comprar.'));}
+var TAB='aceite';var tabs=['aceite','costo','precio','problemas'];var km=$('ac-km'),uso=$('ac-uso'),sv=$('ac-serv');
+var usd=function(n){return 'USD '+Math.round(n).toLocaleString('es-EC');};
+function aplica(s,c){return s.comb.indexOf('*')>=0||s.comb.indexOf(c)>=0;}
+function servicios(c){var v={};return D.servicios.filter(function(s){if(!aplica(s,c)||v[s.id])return false;v[s.id]=1;return true;});}
+window.amtCostoAnual=function(c,k,sev){var it=servicios(c).map(function(s){var porKm=s.km?k/(s.km*(sev?s.severo:1)):0;var porT=s.meses?12/s.meses:0;var veces=Math.max(porKm,porT);return{nombre:s.nombre,veces:veces,usd:s.usd,total:veces*s.usd};}).sort(function(a,b){return b.total-a.total;});
+var t=Math.round(it.reduce(function(x,i){return x+i.total;},0)/10)*10;return{total:t,mensual:Math.round(t/12),principales:it.slice(0,5)};};
+function pliega(x){return String(x).normalize('NFD').replace(/[\u0300-\u036F]/g,'').trim().toLowerCase();}
+window.amtProblemas=function(m,mo,a){var x=pliega(mo);return D.problemas.filter(function(p){return pliega(p.marca)===pliega(m)&&x.indexOf(pliega(p.familia))===0&&(p.desde===null||a>=p.desde)&&(p.hasta===null||a<=p.hasta);});};
+function mostrarCosto(){var r=window.amtCostoAnual(cb.value,Number(km.value),uso.value==='severo');res.appendChild(txt('div','total','Unos '+usd(r.total)+' al a\xF1o'));
+res.appendChild(txt('p','','Cerca de '+usd(r.mensual)+' al mes si sigues todo el plan preventivo con '+Number(km.value).toLocaleString('es-EC')+' km al a\xF1o. Muchas revisiones se hacen juntas en la misma visita.'));
+var ol=document.createElement('ol');ol.className='lista';r.principales.forEach(function(i){ol.appendChild(txt('li','',i.nombre+': '+usd(i.total)+' al a\xF1o'));});res.appendChild(txt('b','','Lo que m\xE1s pesa'));res.appendChild(ol);
+res.appendChild(txt('p','fuente','Precios referenciales del cat\xE1logo de servicios; el precio final lo pone tu taller. No incluye reparaciones ni repuestos fuera del plan.'));}
+function llenarServicios(){var a=sv.value;op(sv,servicios(cb.value||'gasolina').sort(function(x,y){return x.nombre.localeCompare(y.nombre,'es');}).map(function(s){return[s.id,s.nombre];}),'Elige\u2026');sv.value=a;}
+function mostrarPrecio(){var s=null;D.servicios.forEach(function(x){if(!s&&x.id===sv.value)s=x;});if(!s){res.appendChild(txt('p','','Elige el servicio que te van a hacer.'));return;}
+res.appendChild(txt('div','total','Referencial: '+usd(s.usd)));var fila=document.createElement('div');fila.className='fila';[['Duraci\xF3n',s.minutos?s.minutos+' min':null],['Incluye',s.detalle||null]].forEach(function(p){if(!p[1])return;var e=document.createElement('span');e.appendChild(txt('b','',p[0]+': '));e.appendChild(document.createTextNode(p[1]));fila.appendChild(e);});res.appendChild(fila);
+res.appendChild(txt('p','','Si te cobran bastante m\xE1s, pide la cotizaci\xF3n por escrito y pregunta qu\xE9 incluye: marca del repuesto, mano de obra y garant\xEDa.'));
+res.appendChild(txt('p','fuente','Precio referencial del cat\xE1logo de servicios; cada taller pone su precio.'));}
+function mostrarProblemas(a){var l=window.amtProblemas(mk.value,md.value,a);res.appendChild(txt('b','','Problemas que se reportan con m\xE1s frecuencia'));
+if(!l.length){res.appendChild(txt('p','','No encontramos llamados a revisi\xF3n ni quejas publicadas para este modelo y a\xF1o en las fuentes consultadas.'));}
+l.forEach(function(p){var d=document.createElement('div');d.className='problema';d.appendChild(txt('span','et',(p.tipo==='llamado_revision'?'Llamado a revisi\xF3n':'Quejas de due\xF1os sin verificar')+' \xB7 '+p.mercado+' \xB7 '+p.sistema+(p.motor?' \xB7 motor '+p.motor:'')));d.appendChild(txt('span','',p.sintoma));d.appendChild(txt('span','','Qu\xE9 revisar: '+p.revisar));
+d.appendChild(txt('span','et','Referencia para tu taller: '+p.referencia));res.appendChild(d);});
+res.appendChild(txt('p','fuente','Son datos de otros mercados y no est\xE1n confirmados para tu veh\xEDculo: rev\xEDsalo con tu taller y, si es un llamado a revisi\xF3n, pide que lo verifiquen con el VIN.'));}
+function guardar(a){var l=document.createElement('a');l.className='guardar';l.href='/cuenta?perfil=dueno&marca='+encodeURIComponent(mk.value)+'&modelo='+encodeURIComponent(md.value)+'&comb='+encodeURIComponent(cb.value)+'&anio='+a+'#crear';l.textContent='Gu\xE1rdalo y av\xEDsame del pr\xF3ximo servicio';res.appendChild(l);}
+function mostrar(){var a=Number(an.value);$('ac-x-costo').hidden=TAB!=='costo';$('ac-x-precio').hidden=TAB!=='precio';if(TAB==='precio')llenarServicios();
+if(!mk.value||!md.value||!cb.value||!a){res.hidden=true;return;}res.textContent='';
+if(TAB==='aceite')mostrarAceite(a);else if(TAB==='costo')mostrarCosto();else if(TAB==='precio')mostrarPrecio();else mostrarProblemas(a);guardar(a);res.hidden=false;}
+tabs.forEach(function(t){var b=$('ac-t-'+t);if(!b)return;b.addEventListener('click',function(){TAB=t;tabs.forEach(function(u){var x=$('ac-t-'+u);if(x)x.setAttribute('aria-selected',u===t?'true':'false');});mostrar();});});
+km.addEventListener('change',mostrar);uso.addEventListener('change',mostrar);sv.addEventListener('change',mostrar);
 op(mk,Object.keys(D.marcas).sort().map(function(m){return[m,m];}),'Elige\u2026');
 mk.addEventListener('change',function(){var ms=D.marcas[mk.value]||{};op(md,Object.keys(ms).sort().map(function(m){return[m,m];}),mk.value?'Elige\u2026':'\u2014');op(cb,[],'\u2014');op(an,[],'\u2014');mostrar();});
 md.addEventListener('change',function(){var x=(D.marcas[mk.value]||{})[md.value];op(cb,x?x.combustibles.map(function(c){return[c,NOMBRE[c]||c];}):[],'Elige\u2026');if(x&&x.combustibles.length===1){cb.value=x.combustibles[0];}var anios=[];if(x)for(var y=x.hasta;y>=x.desde;y--)anios.push([String(y),String(y)]);op(an,anios,'Elige\u2026');mostrar();});
@@ -126438,7 +127773,7 @@ var init_taller_fondo = __esm({
   "packages/api/dist/interfaces/ui/taller-fondo.js"() {
     "use strict";
     AUTO = '<path d="M0 90 20 60Q30 50 60 48L130 45 190 10Q200 4 215 4H330Q345 4 355 12L410 45 450 52Q470 56 470 75V95Q470 100 465 100H420A40 40 0 0 0 340 100H130A40 40 0 0 0 50 100H5Q0 100 0 95Z"/><path d="M150 45 200 14H265V45ZM280 14H335L380 45H280Z"/><circle cx="90" cy="100" r="32"/><circle cx="90" cy="100" r="13"/><circle cx="380" cy="100" r="32"/><circle cx="380" cy="100" r="13"/><path d="M440 62h18M8 70h22M215 52h20M300 52h20"/>';
-    comoUrl = (svg) => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
+    comoUrl = (svg2) => `url("data:image/svg+xml,${encodeURIComponent(svg2).replace(/'/g, "%27")}")`;
     TALLER_FONDO = {
       claro: comoUrl(escena("#1d2633", "rgba(252,246,34,.16)")),
       oscuro: comoUrl(escena("#c6cfdc", "rgba(252,246,34,.07)"))
@@ -126861,7 +128196,7 @@ ver(sigue);})();
 });
 
 // packages/api/dist/interfaces/entry/tablero.js
-var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
+var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
   "packages/api/dist/interfaces/entry/tablero.js"() {
     "use strict";
@@ -126923,11 +128258,6 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
       const [x1, y1] = punto(value2, 24).split(" "), [x2, y2] = punto(value2, 41).split(" ");
       return `<g class="marcas" fill="none">${marcas}</g><g class="aguja"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.6"/></g>`;
     };
-    TABLERO_SCRIPT = `
-(function(){var t=document.querySelector('.board .estado>svg .valor');if(!t||!window.requestAnimationFrame||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-var fin=Number(t.textContent),ini=null;function paso(n){if(ini===null)ini=n+500;var k=Math.min(1,Math.max(0,(n-ini)/2200));
-t.textContent=String(Math.round(k<.45?100*k/.45:100-(100-fin)*(k-.45)/.55));if(k<1)window.requestAnimationFrame(paso);}window.requestAnimationFrame(paso);})();
-`;
     panel = (p) => {
       const s = (list9) => list9.split(",").map((x) => `${p} ${x.trim()}`).join(",");
       return `${p}{background:#121316!important;--c-muted:#b4b6bc}
@@ -127024,6 +128354,22 @@ function saberMas(key2, site3) {
     return marketingUrl(site3, com[key2]);
   return app2[key2] ?? null;
 }
+function comoFuncionaHtml(planes = DEFAULT_OFFERS) {
+  const premium = findOfferByKey("dueno_premium", planes);
+  const anual = premium && premium.priceYearly > 0 ? withIva(premium.priceYearly) : null;
+  const precio = anual ? `<p class="como-precio"><b>Gratis para 1 veh\xEDculo.</b> Premium: ${formatUsd(anual)} al a\xF1o, unos ${formatUsd(Math.round(anual / 12 * 100) / 100)} al mes. <a href="/planes">Ver planes</a></p>` : `<p class="como-precio"><b>Gratis para 1 veh\xEDculo.</b> <a href="/planes">Ver planes</a></p>`;
+  const taller = findOfferByKey("taller_pro", planes);
+  const clientes = taller?.features.some((f) => /premium sin costo/i.test(f)) ? " Con Taller Pro, tus clientes tienen Premium sin costo." : "";
+  return `<section class="como" aria-labelledby="como-t">
+    <div class="como-pasos"><p class="section" id="como-t">C\xF3mo funciona</p>
+      <ol><li><b>Crea tu cuenta gratis</b> con tu nombre y tu WhatsApp.</li><li><b>Agrega tu auto:</b> marca, modelo, a\xF1o y kilometraje.</li><li><b>Recibe el aviso</b> del pr\xF3ximo servicio por WhatsApp.</li></ol>
+      <p class="aviso-ejemplo" aria-label="Ejemplo de aviso por WhatsApp"><span class="et">Ejemplo de aviso</span>Tu auto llega a 45.000 km: toca cambio de aceite y filtro. \xBFAgendamos en un taller cercano?</p>
+    </div>
+    <div class="como-lado">${precio}
+      <p class="como-negocios"><b>\xBFTienes taller o almac\xE9n?</b>${clientes} Los pedidos de repuestos llegan con marca y modelo. <a href="/negocios">Ver c\xF3mo funciona</a></p>
+    </div>
+  </section>`;
+}
 function renderEntryPage(input) {
   const html = portadaHtml(input);
   return input.code ? conOrigen(html, `v=${escapeHtml(input.code)}`) : html;
@@ -127081,7 +128427,7 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -127102,7 +128448,7 @@ ${seoHead({
       <p class="lead txt-comercial">Tecnolog\xEDa que gestiona planes de mantenimiento por modelo, historial de servicios y alertas por WhatsApp, conectada a talleres y almacenes de repuestos.</p>
       <div class="promesa-cta">
         <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
-        <span class="cta-nota">Nombre, WhatsApp y ciudad. Te llega un mensaje para confirmar. Sin tarjeta.</span>
+        <span class="cta-nota">Nombre, WhatsApp y ciudad. Te llega un mensaje para confirmar. Sin tarjeta. <a href="/quienes-somos">Qui\xE9nes somos</a></span>
       </div>
     </div>
     ${red}
@@ -127110,6 +128456,7 @@ ${seoHead({
   </section>
   ${escanerHtml(nonce2)}
   ${aceiteHtml(nonce2)}
+  ${comoFuncionaHtml(input.planes)}
   ${beneficios}
   </div>
   <div class="col-b">
@@ -127125,13 +128472,13 @@ ${seoHead({
   ${copyrightLine()}
   </footer>
 </main>
-<script nonce="${nonce2}">${SCRIPT}${TABLERO_SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}</script>
+<script nonce="${nonce2}">${SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}</script>
 ${input.intro ? `${introHtml}
 <script nonce="${nonce2}">${INTRO_SCRIPT}</script>` : ""}
 </body>
 </html>`;
 }
-var ENTRY_PROFILES, PERFIL_NOMBRE, BENEFICIOS, ICONS, icon, STYLES, THEME_BOOT, SCRIPT, HOME_CONVERSION_STYLES, HOME_TITLE, HOME_DESCRIPTION, TITULO_REFERENCIA, HOME_UNA_PANTALLA, SCAN_STYLES, PORTADA_STYLES, COMPACTO_STYLES, BOARD, HOME_MARGENES;
+var ENTRY_PROFILES, PERFIL_NOMBRE, BENEFICIOS, ICONS, icon, STYLES, THEME_BOOT, SCRIPT, HOME_CONVERSION_STYLES, HOME_TITLE, HOME_DESCRIPTION, TITULO_REFERENCIA, HOME_UNA_PANTALLA, SCAN_STYLES, PORTADA_STYLES, COMPACTO_STYLES, BOARD, HOME_MARGENES, PESO_HOME, HOME_RECORRIDO_STYLES;
 var init_page = __esm({
   "packages/api/dist/interfaces/entry/page.js"() {
     "use strict";
@@ -127153,6 +128500,7 @@ var init_page = __esm({
     init_plan_ejemplo();
     init_tablero();
     init_efectos();
+    init_catalog();
     init_marketing();
     ENTRY_PROFILES = [
       {
@@ -127912,6 +129260,38 @@ main details.gestionar>.menu{margin-top:8px}
   ${planEjemploHtml()}
 </div>`;
     HOME_MARGENES = "body{padding-left:calc(14px + env(safe-area-inset-left))!important;padding-right:calc(14px + env(safe-area-inset-right))!important}";
+    PESO_HOME = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body";
+    HOME_RECORRIDO_STYLES = `
+.como{display:grid;gap:10px;margin:10px 0 6px}
+.como .section{margin:0 0 4px}
+.como ol{margin:0;padding-left:20px;display:grid;gap:4px;font-size:15px;color:var(--c-ink)}
+.como-lado{display:grid;gap:8px;align-content:start}
+.como-precio,.como-negocios{margin:0;padding:10px 12px;border-radius:12px;border:1px solid var(--c-line);background:var(--c-surface);font-size:15px;color:var(--c-ink)}
+.como a{color:var(--c-ink);text-decoration:underline;text-underline-offset:2px;font-weight:600}
+.aviso-ejemplo{position:relative;margin:8px 0 0;max-width:420px;padding:8px 12px;border-radius:12px 12px 12px 4px;background:color-mix(in srgb,#25d366 16%,var(--c-surface));border:1px solid color-mix(in srgb,#25d366 35%,transparent);font-size:14px;color:var(--c-ink)}
+.aviso-ejemplo .et{display:block;font:600 11px/1.3 var(--c-font);color:var(--c-muted);margin-bottom:2px}
+.cta-nota a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* Texto secundario legible (T8): 14 px como m\xEDnimo y contraste 4,5:1 en tema claro. */
+${PESO_HOME} .home .note,${PESO_HOME} .home .cta-nota,${PESO_HOME} .home .access-note{font-size:14px}
+:root[data-tema="claro"] .home{--c-muted:#4f545c}
+@media (min-width:651px){
+ ${PESO_HOME} .col-a>.como{grid-column:1/-1;grid-row:5;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+ ${PESO_HOME} .col-a>p.section:last-of-type{grid-row:6}
+ ${PESO_HOME} .beneficios{grid-row:7}
+}
+/* Tel\xE9fono: bot\xF3n \u2192 perfiles \u2192 calculadora \u2192 c\xF3mo funciona \u2192 informe \u2192 inspecci\xF3n \u2192 beneficios (E3). Menos efectos (E6). */
+@media (max-width:650px){
+ ${PESO_HOME} .hero>.red{order:2}
+ ${PESO_HOME} .col-a>.aceite{order:3}
+ ${PESO_HOME} .col-a>.como{order:4}
+ ${PESO_HOME} .hero>.board{order:5}
+ ${PESO_HOME} .col-a>p.section:first-of-type{order:6}
+ ${PESO_HOME} .escaner{order:7}
+ ${PESO_HOME} .col-a>p.section:last-of-type{order:8}
+ ${PESO_HOME} .beneficios{order:9}
+ ${PESO_HOME} .home .cta-principal::before{animation:none!important;opacity:0}
+ ${PESO_HOME} .home .hero::after{display:none}
+}`;
   }
 });
 
@@ -128017,7 +129397,8 @@ async function entryRoutes(app2, options = {}) {
     if (number2 && !bot && !("pagina" in query) && (mode === "directo" || profile)) {
       return reply.header("Cache-Control", "no-store").header("Referrer-Policy", "no-referrer").redirect(buildLinks(number2, code6, ref4, profile).wame, 302);
     }
-    const html = renderEntryPage({ number: number2, code: code6, ref: ref4, nonce: nonce2, menu: mode === "menu", marketing, intro });
+    const planes = options.loadCatalog ? await options.loadCatalog().catch(() => void 0) : void 0;
+    const html = renderEntryPage({ number: number2, code: code6, ref: ref4, nonce: nonce2, menu: mode === "menu", marketing, intro, planes });
     return reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:;${intro ? " media-src 'self';" : ""} base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-store").type("text/html; charset=utf-8").send(html);
   });
 }
@@ -147182,7 +148563,7 @@ var init_views_setup = __esm({
 });
 
 // packages/api/dist/interfaces/admin/setup-wizard.js
-import { randomBytes as randomBytes33 } from "node:crypto";
+import { randomBytes as randomBytes34 } from "node:crypto";
 function qrSvg2(text21) {
   return QRCode2.toString(text21, { type: "svg", errorCorrectionLevel: "M", margin: 1, width: 220 });
 }
@@ -147214,7 +148595,7 @@ function registerSetupWizard(app2, deps) {
     return state;
   }
   function newState(reply) {
-    const state = { id: randomBytes33(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
+    const state = { id: randomBytes34(24).toString("base64url"), csrfToken: createCsrfToken(), createdAt: Date.now() };
     states.set(state.id, state);
     reply.header("Set-Cookie", setupCookie(signSessionCookie(state.id, getAdminSessionSecret()), STATE_TTL_MS / 1e3));
     return state;
@@ -152572,7 +153953,7 @@ var init_settings = __esm({
 });
 
 // packages/api/dist/interfaces/admin/local-agent.js
-import { createHash as createHash21, randomBytes as randomBytes34 } from "node:crypto";
+import { createHash as createHash21, randomBytes as randomBytes35 } from "node:crypto";
 function registerLocalAgentAdminRoutes(app2, deps) {
   const tasks = deps.tasks ?? new MysqlLocalAgentTaskStore();
   const recent = async () => tasks.recent(20).catch(() => []);
@@ -152588,7 +153969,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
       <p>El equipo local consulta la cola por HTTPS y exige aprobaci\xF3n humana. Configurarlo no conecta WhatsApp ni env\xEDa mensajes autom\xE1ticamente.</p>
       ${input.token ? `<div class="card"><h2>Clave del equipo: se muestra una sola vez</h2><code id="local-agent-token">${escapeHtml(input.token)}</code>
       <p>Gu\xE1rdala en LOCAL_AGENT_TOKEN del .env privado del equipo (permiso 0600). No se puede recuperar desde el panel. La clave anterior ha quedado revocada.</p></div>` : ""}
-      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes34(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
+      <div class="card"><h2>Crear tarea local</h2><form method="post" action="/admin/local-agent/tasks"><input type="hidden" name="csrf" value="${escapeHtml(session.csrfToken)}"><input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes35(12).toString("hex"))}"><label>Tipo<select name="type">${LOCAL_TASK_TYPES.map((type) => `<option value="${type}"${type === "reporte_estado" ? " selected" : ""}>${type}</option>`).join("")}</select></label><label>Mensaje (obligatorio para responder o clasificar una consulta)<textarea name="message" maxlength="2000"></textarea></label><button type="submit">Encolar tarea</button></form></div>
       <div class="card"><h2>20 tareas recientes</h2><table><thead><tr><th>Tipo</th><th>Estado</th><th>Intentos</th><th>Fechas</th><th>Error</th><th>Resultado</th></tr></thead><tbody>${(input.recent ?? []).map((row2) => `<tr><td>${escapeHtml(String(row2.type ?? ""))}</td><td>${escapeHtml(String(row2.status ?? ""))}</td><td>${escapeHtml(String(row2.attempts ?? ""))}</td><td>${escapeHtml([row2.createdAt, row2.completedAt].filter(Boolean).map(String).join(" / "))}</td><td>${escapeHtml(String(row2.errorCode ?? ""))}</td><td>${escapeHtml(String(row2.result ?? "").slice(0, 500))}</td></tr>`).join("")}</tbody></table></div>
       <div class="card">${form("rotate", "Habilitar equipo y generar nueva clave")}</div>
       <div class="card"><p>Revocar corta solo al equipo local: las personas siguen entrando a su panel y sus mensajes esperan en la cola hasta que conectes una clave nueva.</p>${form("disable", "Revocar acceso del equipo")}</div>
@@ -152659,7 +154040,7 @@ function registerLocalAgentAdminRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 });
       }
-      const token2 = action === "rotate" ? randomBytes34(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes35(32).toString("base64url") : void 0;
       const value2 = JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash21("sha256").update(token2).digest("hex") : null });
       try {
         await deps.settings.set(LOCAL_AGENT_CONFIG_KEY2, value2, account.id);
@@ -152690,7 +154071,7 @@ var init_local_agent = __esm({
 });
 
 // packages/api/dist/interfaces/admin/agent-chat.js
-import { createHash as createHash22, randomBytes as randomBytes35 } from "node:crypto";
+import { createHash as createHash22, randomBytes as randomBytes36 } from "node:crypto";
 function registerAgentChatRoutes(app2, deps) {
   const instructions = deps.instructions ?? new MysqlAgentInstructionStore();
   const list9 = async () => instructions.recent(30).catch(() => []);
@@ -152712,7 +154093,7 @@ function registerAgentChatRoutes(app2, deps) {
       ${input.message ? `<p role="status">${escapeHtml(input.message)}</p>` : ""}
       <p>Solo t\xFA ves este chat. Leer y lo de bajo riesgo se env\xEDa solo y queda registrado; lo que tiene riesgo (verificar negocios, pagos, avisos masivos, reiniciar, cambiar reglas, instrucciones libres) queda propuesto hasta que lo confirmes.</p>
       <div class="card"><form method="post" action="/admin/agente/mensaje">${csrf}
-        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes35(12).toString("hex"))}">
+        <input type="hidden" name="idempotencyKey" value="${escapeHtml(randomBytes36(12).toString("hex"))}">
         <label>Tipo<select name="kind">${options}</select></label>
         <label>Instrucci\xF3n o correcci\xF3n<textarea name="text" maxlength="${MAX_INSTRUCTION_TEXT}" rows="4" required></textarea></label>
         <button type="submit">Enviar al agente</button></form></div>
@@ -152790,7 +154171,7 @@ function registerAgentChatRoutes(app2, deps) {
         recordLoginAttempt(account.email, request.ip, false);
         return render(request, reply, session, { message: "La contrase\xF1a actual no es correcta.", status: 400 }, await list9());
       }
-      const token2 = action === "rotate" ? randomBytes35(32).toString("base64url") : void 0;
+      const token2 = action === "rotate" ? randomBytes36(32).toString("base64url") : void 0;
       try {
         await deps.settings.set(LOCAL_AGENT_INSTRUCTIONS_KEY, JSON.stringify({ enabled: action === "rotate", tokenHash: token2 ? createHash22("sha256").update(token2).digest("hex") : null }), account.id);
       } catch {
@@ -154104,7 +155485,7 @@ var init_views_registrations = __esm({
 });
 
 // packages/api/dist/interfaces/admin/registrations.js
-import { randomBytes as randomBytes36 } from "node:crypto";
+import { randomBytes as randomBytes37 } from "node:crypto";
 function dbError(err4) {
   const code6 = err4.code;
   if (code6 === "ER_DUP_ENTRY")
@@ -154301,7 +155682,7 @@ function registerRegistrationRoutes(app2, deps) {
       notes: data5.notes,
       consentVersion: CONSENT_VERSION,
       // Las cuentas creadas por el operador no inician sesión con contraseña: se guarda una aleatoria.
-      passwordHash: await hashPassword(randomBytes36(24).toString("hex"))
+      passwordHash: await hashPassword(randomBytes37(24).toString("hex"))
     });
     const operation = deps.platform ? await deps.platform() : null;
     if (operation && typeof body.city === "string" && body.city.trim() && !cityAllowed(body.city.trim(), operation.cities)) {
@@ -157496,7 +158877,7 @@ __export(admin_exports, {
   default: () => admin_default,
   resetEnrollmentsForTests: () => resetEnrollmentsForTests
 });
-import { randomBytes as randomBytes37 } from "node:crypto";
+import { randomBytes as randomBytes38 } from "node:crypto";
 function resetEnrollmentsForTests() {
   enrollments.clear();
 }
@@ -157558,7 +158939,7 @@ async function adminPanelRoutes(app2, options = {}) {
     }
   });
   app2.addHook("onRequest", async (request, reply) => {
-    request.cspNonce = randomBytes37(16).toString("base64");
+    request.cspNonce = randomBytes38(16).toString("base64");
     reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${request.cspNonce}'; style-src 'nonce-${request.cspNonce}'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'`).header("X-Frame-Options", "DENY").header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("Cache-Control", "no-store");
     if (!getAdminSessionSecret()) {
       return reply.code(503).type("text/html; charset=utf-8").send(layout({
@@ -158230,9 +159611,9 @@ function registrarFuentes(app2) {
     app2.get(`/fonts/${nombre}`, async (_request, reply) => reply.header("Cache-Control", "public, max-age=2592000").header("X-Content-Type-Options", "nosniff").type("font/woff2").send(archivo));
   }
   app2.addHook("onSend", async (_request, reply, payload) => {
-    const csp7 = reply.getHeader("content-security-policy");
-    if (typeof csp7 === "string" && csp7.includes("default-src 'none'") && !csp7.includes("font-src") && !csp7.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
-      reply.header("Content-Security-Policy", `${csp7.replace(/;\s*$/, "")}; font-src 'self'`);
+    const csp8 = reply.getHeader("content-security-policy");
+    if (typeof csp8 === "string" && csp8.includes("default-src 'none'") && !csp8.includes("font-src") && !csp8.includes("sandbox") && String(reply.getHeader("content-type") ?? "").startsWith("text/html")) {
+      reply.header("Content-Security-Policy", `${csp8.replace(/;\s*$/, "")}; font-src 'self'`);
     }
     return payload;
   });
@@ -164196,7 +165577,7 @@ function planBlock(s,r,reload){const p=s.structuredPlan;const plegar=e=>{if(e.ty
  const row=e=>{const tags=[];if(e.maintenanceType&&e.maintenanceType!=='preventivo')tags.push(mtTag(e));if(e.state==='sin_dato')tags.push(h('span',{class:'tag tag-sd',text:'Por verificar'}));const appt=appts.find(a=>a.planServiceIds.includes(e.serviceId));if(appt)tags.push(h('span',{class:'tag tag-cita',text:'Pedido en '+appt.ref}));const comp=compOf[e.serviceId];const cite=e.cite||(comp&&comp.origin==='fabricante'&&comp.fuente?(e.source==='Fabricante'?Object.assign({},comp,{frequency:''}):comp):null);
   const n=(s.records||[]).filter(x=>x.serviceId===e.serviceId).length;
   const head=h('summary',{},h('span',{class:'led'}),h('span',{},e.code?h('span',{class:'tag',text:e.code}):null,h('b',{text:e.element}),' \xB7 '+e.action,...tags,h('span',{class:'when',text:[e.frequency,e.due&&e.state!=='urgente'?'Toca '+e.due:null,e.state==='urgente'||e.state==='pronto'?e.label:null,e.source].filter(Boolean).join(' \xB7 ')}),costSpan(e),cite?srcNote(cite):null,h('span',{class:'hist-link',text:n?'Ver historial ('+n+') \u25B8':(s.editor==='dueno'||s.editor==='taller'?'Agregar registro \u25B8':'Sin registros')})),h('span',{class:'pill',text:STATE_NAME[e.state]||'Sin dato'}));
-  const det=h('details',{},head);det.addEventListener('toggle',()=>{if(det.open&&det.children.length===1){const cd=costDetail(e);if(cd)det.append(cd);if(comp&&comp.subsystem)det.append(h('p',{class:'note',text:'Subsistema: '+comp.subsystem+(comp.parts.length?' \xB7 Partes principales (referencial): '+comp.parts.map(x=>x.name).join(', '):'')}));if(comp&&comp.confirmed)det.append(h('p',{class:'note',text:'Repuestos confirmados por taller: '+comp.confirmed.map(x=>(x.cantidad>1?x.cantidad+' \xD7 ':'')+x.nombre+' '+x.codigo).join('; ')}));det.append(entryHistory(s,e,reload));}});
+  const det=h('details',{},head);det.addEventListener('toggle',()=>{if(det.open&&det.children.length===1){const cd=costDetail(e);if(cd)det.append(cd);if(e.whyHref&&String(e.whyHref).indexOf('/guias/')===0)det.append(h('p',{class:'note'},h('a',{href:e.whyHref,text:'\xBFPor qu\xE9 toca este servicio? Lee la gu\xEDa'})));if(comp&&comp.subsystem)det.append(h('p',{class:'note',text:'Subsistema: '+comp.subsystem+(comp.parts.length?' \xB7 Partes principales (referencial): '+comp.parts.map(x=>x.name).join(', '):'')}));if(comp&&comp.confirmed)det.append(h('p',{class:'note',text:'Repuestos confirmados por taller: '+comp.confirmed.map(x=>(x.cantidad>1?x.cantidad+' \xD7 ':'')+x.nombre+' '+x.codigo).join('; ')}));det.append(entryHistory(s,e,reload));}});
   const li=h('li',{class:(SHEET_ST[e.state]||'sd')+' plan-it'});li.dataset.name=e.serviceName||'';
   if(owner){const box=h('input',{type:'checkbox','aria-label':'Incluir '+e.element+' en la cita'});box.checked=pick.has(e.serviceId);box.onchange=()=>{if(box.checked)pick.add(e.serviceId);else pick.delete(e.serviceId);savePick(s.id);for(const other of document.querySelectorAll('input[data-svc="'+e.serviceId+'"]'))other.checked=box.checked;refresh();};box.dataset.svc=e.serviceId;li.append(h('label',{class:'pick'},box));}
   li.append(det);return li;};
@@ -165471,7 +166852,8 @@ el('signupRole').onchange=()=>{rebuildSignup();addReminderField();};
 let perfilFijo=false;const PASO_TXT=['Paso 1 de 3: elige tu perfil.','Paso 2 de 3: completa tus datos.','Paso 3 de 3: confirma con el c\xF3digo de WhatsApp.'];const PASO_TXT_FIJO=['','Paso 1 de 2: completa tus datos.','Paso 2 de 2: confirma con el c\xF3digo de WhatsApp.'];function signupStep(n){if(n===1)perfilFijo=false;el('signupPaso1Tag').parentElement.classList.toggle('sin-perfil',perfilFijo);el('signupPaso2Tag').firstChild.textContent=perfilFijo?'1':'2';el('signupPaso3Tag').firstChild.textContent=perfilFijo?'2':'3';el('signupPaso1').classList.toggle('hidden',n!==1);el('signupPaso2').classList.toggle('hidden',n!==2);for(let i=1;i<=3;i++){const t=el('signupPaso'+i+'Tag');if(i===n)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');t.classList.toggle('hecho',i<n);}el('signupPasoTxt').textContent=(perfilFijo?PASO_TXT_FIJO:PASO_TXT)[n-1];}el('signupNext').onclick=()=>{if(!el('signupRole').value){el('signupRole').reportValidity();return;}pasoRegistro('perfil');signupStep(2);const f=el('signupFields').querySelector('input,select');if(f)f.focus();};el('signupBack').onclick=()=>{signupStep(1);el('signupRole').focus();};
 // Enlace enviado por WhatsApp (/cuenta?perfil=dueno#crear): el formulario abre con el perfil ya elegido.
 (()=>{const m=/^#enlace=([A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);status('Entrando con tu enlace seguro\u2026');api('/auth/link/verify',{method:'POST',body:JSON.stringify({token:m[1]})}).then(data=>{if(!['dueno','taller','almacen'].includes(data.user.role)){status('Esta p\xE1gina es para cuentas de due\xF1o, taller o almac\xE9n.');return;}acceptLogin(data);}).catch(err=>status(err.message));})();
-(()=>{const p=new URLSearchParams(location.search).get('perfil');if(['dueno','taller','almacen'].includes(p)){el('signupRole').value=p;rebuildSignup();addReminderField();perfilFijo=true;pasoRegistro('perfil');signupStep(2);}})();
+(()=>{const p=new URLSearchParams(location.search).get('perfil');if(['dueno','taller','almacen'].includes(p)){el('signupRole').value=p;rebuildSignup();addReminderField();perfilFijo=true;pasoRegistro('perfil');signupStep(2);// Desde la calculadora del home (22/12/2026, mejora E1): el auto llega ya elegido; solo falta el kilometraje.
+const q=new URLSearchParams(location.search);if(p==='dueno'&&q.get('marca')&&q.get('modelo')){const pon=(id,v)=>{const x=el(id);if(x&&v)x.value=String(v).slice(0,80);};pon('signupClass','liviano');pon('signupMake',q.get('marca'));pon('signupModel',q.get('modelo'));pon('signupFuel',q.get('comb'));pon('signupYear',/^\\d{4}$/.test(q.get('anio')||'')?q.get('anio'):'');const au=el('signupAuto');if(au)au.open=true;}}})();
 el('signupForm').onsubmit=async e=>{e.preventDefault();if(!el('signupForm').reportValidity())return;const profile=el('signupRole').value;const phone=el('signupPhone').value.trim();if(profile==='taller'&&!el('signupFields').querySelector('#signupServices input:checked')){status('Elige al menos un servicio que ofrece tu taller.');return;}const faltaAuto=autoIncompleto();if(faltaAuto){el('signupAuto').open=true;status('Para agregar tu auto falta: '+faltaAuto.join(', ')+'. O borra lo escrito y agr\xE9galo despu\xE9s en tu panel.');return;}try{if(!el('signupCodeLink'))await api('/auth/code/request',{method:'POST',body:JSON.stringify({phone,purpose:'signup'})});pasoRegistro('datos');signupValues.profile=profile;signupValues.phone=phone;signupValues.fields={};for(const input of el('signupFields').querySelectorAll('input,select'))signupValues.fields[input.id]=input.type==='checkbox'?(input.checked?'on':''):input.value.trim();signupValues.name=el('signupName').value.trim();signupValues.city=el('signupCity').value.trim();signupValues.email=el('signupEmail').value.trim();el('signupForm').classList.add('hidden');el('signupVerifyForm').classList.remove('hidden');signupStep(3);status(el('signupCodeLink')?'Pide tu c\xF3digo por WhatsApp y escr\xEDbelo aqu\xED.':'Revisa WhatsApp para ver tu c\xF3digo.');}catch(err){status(err.message);}};
 el('forgotBtn').onclick=async()=>{const login=el('phone').value.trim();if(login.length<3){status('Escribe tu celular o correo arriba y vuelve a tocar aqu\xED.');el('phone').focus();return;}el('forgotBtn').disabled=true;try{await api('/auth/password/forgot',{method:'POST',body:JSON.stringify({login,sitio:''})});status('Si hay una cuenta con ese dato, te enviamos un enlace seguro por WhatsApp y, si registraste correo, tambi\xE9n all\xED (revisa spam). Vale 3 d\xEDas: \xE1brelo y crea tu contrase\xF1a nueva.');}catch(err){status(err.message);}finally{el('forgotBtn').disabled=false;}};
 // Al elegir la marca (o al entrar al modelo de un veh\xEDculo ya registrado) se sugieren todos sus modelos del SRI.
@@ -167203,10 +168585,10 @@ var DIAGRAM_SYSTEMS = [...DIAGRAMS.keys()];
 function registerPlanDiagramRoutes(app2) {
   app2.get("/plan-diagrams/:file", async (request, reply) => {
     const file = String(request.params.file ?? "");
-    const svg = file.endsWith(".svg") ? DIAGRAMS.get(file.slice(0, -4)) : void 0;
-    if (!svg)
+    const svg2 = file.endsWith(".svg") ? DIAGRAMS.get(file.slice(0, -4)) : void 0;
+    if (!svg2)
       return reply.code(404).send({ data: null, error: { code: "NOT_FOUND" } });
-    return reply.type("image/svg+xml; charset=utf-8").header("Cache-Control", "public, max-age=86400").header("Content-Security-Policy", "default-src 'none'; sandbox").header("X-Content-Type-Options", "nosniff").send(svg);
+    return reply.type("image/svg+xml; charset=utf-8").header("Cache-Control", "public, max-age=86400").header("Content-Security-Policy", "default-src 'none'; sandbox").header("X-Content-Type-Options", "nosniff").send(svg2);
   });
 }
 
@@ -173194,6 +174576,548 @@ init_catalog2();
 init_landings();
 init_guides();
 
+// packages/api/dist/interfaces/content/herramientas/luces.js
+init_escaner();
+init_page();
+var URGENCIA = { detente: "Detente en un lugar seguro", revisa: "Sigue con cuidado y revisa pronto" };
+var ICONOS_PROPIOS = {
+  aceite: '<path d="M3 10.5h4l1.5-2h6l5.5-2.5v2l-3.5 6.5H8.5l-1.5-2H3z"/><path d="M20.5 15.5c0 .9-.6 1.5-1.3 1.5s-1.3-.6-1.3-1.5 1.3-2.4 1.3-2.4 1.3 1.5 1.3 2.4z"/>',
+  abs: '<circle cx="12" cy="12" r="6.5"/><path d="M4.5 5.5a9 9 0 0 0 0 13M19.5 5.5a9 9 0 0 1 0 13"/><text x="12" y="14.1" text-anchor="middle" font-size="5.4" font-weight="700" fill="currentColor" stroke="none">ABS</text>',
+  bolsa: '<circle cx="8" cy="4.8" r="1.8"/><path d="M8 8.2v5l4 1v5.3M8 13.2 6 19.5"/><path d="M12.5 9.5a5 5 0 1 1 6 6.6"/>'
+};
+var LUCES = [
+  {
+    id: "motor",
+    nombre: "Luz del motor (check engine)",
+    icono: 1,
+    urgencia: "revisa",
+    significa: "El sistema detect\xF3 una falla en el control de emisiones, en el motor o en la transmisi\xF3n.",
+    hacer: [
+      "Lleva el veh\xEDculo a revisar pronto: manejar con la luz encendida puede da\xF1ar el sistema de emisiones y el catalizador, y bajar la potencia o subir el consumo.",
+      "Pide el escaneo de c\xF3digos y que te expliquen qu\xE9 se comprob\xF3 antes de cambiar piezas."
+    ],
+    enlace: { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Gu\xEDa: luz del motor fija o parpadeante" }
+  },
+  {
+    id: "frenos",
+    nombre: "Sistema de frenos y freno de mano",
+    icono: 2,
+    urgencia: "detente",
+    significa: "Se enciende con el freno de mano puesto. Si sigue encendida con el freno de mano suelto, el l\xEDquido de frenos est\xE1 bajo.",
+    hacer: [
+      "Maneja con cuidado hasta un lugar seguro y det\xE9n el veh\xEDculo.",
+      "Con el motor apagado, revisa el nivel del l\xEDquido de frenos y busca fugas.",
+      "Si la luz sigue encendida, hay una fuga o los frenos no responden bien, no manejes: pide una gr\xFAa hasta el taller."
+    ]
+  },
+  {
+    id: "abs",
+    nombre: "Frenos antibloqueo (ABS)",
+    icono: "abs",
+    urgencia: "revisa",
+    significa: "Hay una falla en el ABS. Los frenos normales siguen funcionando, pero sin la ayuda del antibloqueo.",
+    hacer: [
+      "Haz revisar el sistema en un taller.",
+      "Si se encienden a la vez la luz del ABS y la de frenos, los frenos pueden no funcionar con normalidad: evita la velocidad alta y los frenazos, y ll\xE9valo a revisar cuanto antes."
+    ]
+  },
+  {
+    id: "bateria",
+    nombre: "Bater\xEDa o sistema de carga",
+    icono: 6,
+    urgencia: "detente",
+    significa: "El alternador o el sistema el\xE9ctrico de carga tiene una falla: la bater\xEDa no se est\xE1 cargando.",
+    hacer: [
+      "Maneja con cuidado hasta un lugar seguro y det\xE9n el veh\xEDculo.",
+      "Con el motor apagado, revisa si la banda del alternador est\xE1 floja o rota.",
+      "Si la banda est\xE1 bien, la falla est\xE1 en el sistema de carga: ll\xE9valo al taller."
+    ],
+    enlace: { href: "/guias/cuando-cambiar-la-bateria-del-auto", label: "Gu\xEDa: cu\xE1ndo cambiar la bater\xEDa" }
+  },
+  {
+    id: "aceite",
+    nombre: "Presi\xF3n de aceite del motor",
+    icono: "aceite",
+    urgencia: "detente",
+    significa: "La presi\xF3n del aceite del motor est\xE1 baja. Si el motor no se apaga pronto, puede sufrir un da\xF1o grave.",
+    hacer: [
+      "Detente apenas sea seguro y apaga el motor.",
+      "Revisa el nivel del aceite y, si est\xE1 bajo, completa hasta el nivel correcto.",
+      "Si la luz sigue encendida al volver a arrancar, apaga el motor de inmediato y ll\xE9valo al taller."
+    ],
+    enlace: { href: "/guias/cada-cuantos-kilometros-cambiar-el-aceite", label: "Gu\xEDa: cada cu\xE1ntos kil\xF3metros cambiar el aceite" }
+  },
+  {
+    id: "temperatura",
+    nombre: "Temperatura del refrigerante",
+    icono: 5,
+    urgencia: "detente",
+    significa: "El refrigerante del motor est\xE1 demasiado caliente: el motor se est\xE1 sobrecalentando y puede da\xF1arse.",
+    hacer: ["No sigas manejando con el motor sobrecalentado: detente en un lugar seguro y apaga el motor."],
+    enlace: { href: "/guias/auto-sobrecalentado-refrigerante-que-hacer", label: "Gu\xEDa: auto sobrecalentado, qu\xE9 hacer" }
+  },
+  {
+    id: "llantas",
+    nombre: "Presi\xF3n de llantas (TPMS)",
+    icono: 7,
+    urgencia: "revisa",
+    significa: "Al menos una llanta tiene bastante menos aire del que debe. La luz se apaga cuando todas tienen la presi\xF3n correcta.",
+    hacer: [
+      "Revisa y ajusta la presi\xF3n de las cuatro llantas lo antes posible, con el valor de la etiqueta de la puerta del conductor o del manual.",
+      "En ma\xF1anas fr\xEDas puede encenderse un rato y apagarse sola: revisa la presi\xF3n igual.",
+      "Si parpadea alrededor de un minuto y despu\xE9s queda fija, la falla es del propio sistema de control: ll\xE9valo a revisar."
+    ],
+    enlace: { href: "/herramientas/llantas", label: "Herramienta: lee la medida de tus llantas y cu\xE1ndo cambiarlas" }
+  },
+  {
+    id: "bolsa",
+    nombre: "Bolsa de aire (airbag)",
+    icono: "bolsa",
+    urgencia: "revisa",
+    significa: "Hay una falla en el sistema de bolsas de aire: puede que no se activen en un choque.",
+    hacer: ["Haz revisar el sistema en un taller lo antes posible."]
+  }
+];
+var svg = (icono, clase) => {
+  const trazo = typeof icono === "number" ? TESTIGO[icono] : ICONOS_PROPIOS[icono];
+  return `<svg class="${clase}" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazo ?? ""}</svg>`;
+};
+var LUCES_IDS = LUCES.map((luz) => luz.id);
+function lucesHtml() {
+  return `<p class="texto">Toca la luz que ves encendida.</p><div class="luces">${LUCES.map((luz) => `<details class="luz luz-${luz.urgencia}" id="luz-${luz.id}"><summary>${svg(luz.icono, "luz-icono")}<span class="luz-nombre">${escapeHtml(luz.nombre)}<small>${escapeHtml(URGENCIA[luz.urgencia])}</small></span></summary>
+<p class="texto"><b>Qu\xE9 significa:</b> ${escapeHtml(luz.significa)}</p>
+<ul class="puntos">${luz.hacer.map((paso) => `<li>${escapeHtml(paso)}</li>`).join("")}</ul>${luz.enlace ? `<p class="texto"><a href="${escapeHtml(luz.enlace.href)}">${escapeHtml(luz.enlace.label)}</a></p>` : ""}</details>`).join("")}</div>`;
+}
+var ESTILOS = `
+.luces{display:grid;gap:8px}
+details.luz{border:1px solid var(--c-line);border-left:4px solid var(--c-warn);border-radius:10px;background:var(--c-sunk);padding:0 12px}
+details.luz-detente{border-left-color:var(--c-bad)}
+details.luz summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0;font:600 15px/1.3 var(--c-font);color:var(--c-ink)}
+details.luz summary::-webkit-details-marker{display:none}
+details.luz summary::after{content:"+";margin-left:auto;color:var(--c-accent);font-size:22px;line-height:1}
+details.luz[open] summary::after{content:"\u2013"}
+.luz-icono{flex:none;color:var(--c-warn)}
+.luz-detente .luz-icono{color:var(--c-bad)}
+.luz-nombre small{display:block;font:500 13px/1.3 var(--c-font);color:var(--c-muted);margin-top:2px}
+details.luz .texto a{color:var(--c-accent);font-weight:600}
+@media (min-width:900px){.bloques>.card:has(.luces){grid-column:1/-1}.luces{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+`;
+var LUCES_TABLERO = {
+  slug: "luces-del-tablero",
+  ref: "luces",
+  nombre: "Luces del tablero",
+  title: "Luces del tablero: qu\xE9 significa cada testigo y qu\xE9 hacer",
+  description: "Elige la luz encendida en el tablero de tu auto y mira qu\xE9 significa, si puedes seguir manejando y qu\xE9 hacer: motor, frenos, ABS, bater\xEDa, aceite, temperatura, llantas y bolsa de aire.",
+  h1: "Luces del tablero: qu\xE9 significa cada una y qu\xE9 hacer",
+  intro: "Elige la luz que ves en el tablero: qu\xE9 significa, si puedes seguir manejando y qu\xE9 hacer. Los s\xEDmbolos cambian un poco entre fabricantes; el manual de tu veh\xEDculo manda.",
+  respuesta: "Al poner el contacto las luces se encienden unos segundos como prueba; despu\xE9s de arrancar deben apagarse. Si queda encendida la de frenos (con el freno de mano suelto), la de presi\xF3n de aceite, la de carga de la bater\xEDa o la de temperatura, detente en un lugar seguro. Con la del motor fija, ABS, bolsa de aire o presi\xF3n de llantas puedes seguir con cuidado, pero hazlo revisar pronto.",
+  updated: "2026-12-22",
+  blocks: [
+    { title: "Elige la luz", html: lucesHtml() },
+    {
+      title: "Antes de salir",
+      html: `<ul class="puntos"><li>Al poner el contacto, las luces de advertencia se encienden unos segundos y se apagan: es la prueba del sistema.</li>
+<li>Despu\xE9s de arrancar, todas deben estar apagadas. Si alguna sigue encendida, hay algo que atender.</li>
+<li>Si el auto se siente inestable, suelta el acelerador, frena suave y sal de la v\xEDa con calma: el control de presi\xF3n no avisa de un da\xF1o repentino en una llanta.</li></ul>`
+    }
+  ],
+  faq: [
+    { q: "\xBFEs normal que todas las luces se enciendan al poner el contacto?", a: "S\xED. Se encienden unos segundos como prueba y deben apagarse al arrancar. Si una queda encendida, revisa qu\xE9 significa." },
+    { q: "\xBFPuedo seguir manejando con una luz encendida?", a: "Con la de frenos, presi\xF3n de aceite, carga de la bater\xEDa o temperatura, no: detente en un lugar seguro. Con la del motor fija, ABS, bolsa de aire o presi\xF3n de llantas puedes llegar con cuidado a un taller pronto." },
+    { q: "Mi tablero tiene un s\xEDmbolo que no est\xE1 aqu\xED, \xBFqu\xE9 hago?", a: "Los s\xEDmbolos y su ubicaci\xF3n cambian entre fabricantes y modelos. B\xFAscalo en la secci\xF3n de luces de advertencia del manual de tu veh\xEDculo." }
+  ],
+  related: [
+    { href: "/guias/luz-del-motor-encendida-que-hacer", label: "Luz del motor encendida: qu\xE9 hacer" },
+    { href: "/servicios/electronica-escaner", label: "Electr\xF3nica y esc\xE1ner" }
+  ],
+  fuentes: [
+    { nombre: "Manual del propietario (2023), secci\xF3n \xABLuces de advertencia\xBB", url: "https://ownersmanual.kia.com/full_webhelp/AB/2023/en_GB/topics/chapter4_13_1.html" },
+    { nombre: "Manual del propietario (2022), secci\xF3n \xABLuces de advertencia\xBB", url: "https://ownersmanual.kia.com/full_webhelp/MQ4KH/2022/en_US/topics/chapter5_18_1.html" },
+    { nombre: "NHTSA (seguridad vial de EE. UU.): control de presi\xF3n de llantas", url: "https://www.nhtsa.gov/vehicle-safety/tires" }
+  ],
+  chatText: "Hola AutoMantPro, tengo una luz encendida en el tablero.",
+  styles: ESTILOS
+};
+
+// packages/api/dist/interfaces/content/herramientas/revision-tecnica.js
+init_page();
+var ANTES = [
+  {
+    titulo: "Luces",
+    items: ["Ninguna luz quemada: una luz que no enciende es de los defectos que m\xE1s hacen reprobar.", "En la revisi\xF3n se mide la intensidad de las luces y se revisa su estado."]
+  },
+  {
+    titulo: "Gases y ruido",
+    items: ["La emisi\xF3n de gases es uno de los cinco defectos m\xE1s comunes: si tienes dudas, haz revisar el motor antes de la cita.", "Tambi\xE9n se mide el ruido que emite el veh\xEDculo."]
+  },
+  {
+    titulo: "Frenos",
+    items: ["Si los frenos suenan o el frenado no es parejo, haz un chequeo antes de ir: en la revisi\xF3n se prueban en rodillos."]
+  },
+  {
+    titulo: "Suspensi\xF3n y alineaci\xF3n",
+    items: ["Se prueba la eficacia de los amortiguadores y el desequilibrio.", "Si el veh\xEDculo se va hacia un lado o el volante vibra, revisa la alineaci\xF3n y el balanceo: la alineaci\xF3n est\xE1 entre los defectos m\xE1s comunes."]
+  },
+  {
+    titulo: "Llantas",
+    items: ["Labrado de al menos 1,6 mm, el m\xEDnimo para circular; las llantas lisas est\xE1n entre los defectos m\xE1s comunes.", "Desgaste parejo y sin da\xF1os; revisa tambi\xE9n la llanta de emergencia."]
+  },
+  {
+    titulo: "Parte inferior",
+    items: ["Un t\xE9cnico revisa desde un foso, con linterna, el chasis y la suspensi\xF3n."]
+  }
+];
+var LLEVAR = [
+  "No tener valores pendientes con los organismos de tr\xE1nsito ni con el SRI (multas o convenios de pago vencidos).",
+  "C\xE9dula original (o pasaporte, carn\xE9 de refugiado o credencial diplom\xE1tica); para empresas, el nombramiento del representante legal y el RUC.",
+  "La especie original de la matr\xEDcula.",
+  "Los pagos hechos: la tasa de la revisi\xF3n del a\xF1o, el sticker y el impuesto al rodaje.",
+  "La cita agendada en l\xEDnea en la agencia de tr\xE1nsito.",
+  "Si va otra persona: la c\xE9dula original del due\xF1o y del familiar directo, o una carta de autorizaci\xF3n simple con la copia de la c\xE9dula del due\xF1o."
+];
+function antesHtml() {
+  return `<p class="texto">Marca lo que ya revisaste. Es la lista de lo que se inspecciona y de los defectos que m\xE1s hacen reprobar.</p>${ANTES.map((grupo) => `<fieldset class="chequeo"><legend>${escapeHtml(grupo.titulo)}</legend>${grupo.items.map((item2) => `<label><input type="checkbox"><span>${escapeHtml(item2)}</span></label>`).join("")}</fieldset>`).join("")}`;
+}
+var ESTILOS2 = `
+fieldset.chequeo{border:0;border-top:1px solid var(--c-line);margin:0;padding:10px 0 4px}
+fieldset.chequeo:first-of-type{border-top:0}
+fieldset.chequeo legend{font:700 14px/1.3 var(--c-font);color:var(--c-ink);padding:0}
+fieldset.chequeo label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;font-size:15px;line-height:1.45;cursor:pointer}
+fieldset.chequeo input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--c-accent)}
+fieldset.chequeo input:checked+span{color:var(--c-muted);text-decoration:line-through}
+@media (min-width:900px){.bloques>.card:has(.chequeo){grid-row:span 3}}
+`;
+var REVISION_TECNICA = {
+  slug: "revision-tecnica-vehicular",
+  ref: "revision",
+  nombre: "Lista para la revisi\xF3n t\xE9cnica",
+  title: "Lista para la revisi\xF3n t\xE9cnica vehicular: qu\xE9 revisan y qu\xE9 llevar",
+  description: "Lista gratis para pasar la revisi\xF3n t\xE9cnica vehicular a la primera: qu\xE9 se inspecciona, los defectos que m\xE1s hacen reprobar, qu\xE9 documentos llevar y qu\xE9 pasa si no apruebas.",
+  h1: "Lista para pasar la revisi\xF3n t\xE9cnica vehicular",
+  intro: "Revisa tu veh\xEDculo con esta lista antes de la cita: es lo que se inspecciona y lo que m\xE1s hace reprobar. Los requisitos y plazos son los del Distrito Metropolitano de Quito; en otra ciudad, conf\xEDrmalos con tu agencia de tr\xE1nsito.",
+  respuesta: "La revisi\xF3n t\xE9cnica vehicular es obligatoria una vez al a\xF1o y es requisito para renovar el documento anual de circulaci\xF3n. Ve sin deudas de tr\xE1nsito, con la c\xE9dula y la matr\xEDcula originales y los pagos hechos, y revisa antes luces, frenos, llantas (labrado de al menos 1,6 mm), alineaci\xF3n y emisi\xF3n de gases: son los cinco defectos que m\xE1s hacen reprobar.",
+  updated: "2026-12-22",
+  blocks: [
+    { title: "Revisa esto antes de ir", html: antesHtml() },
+    { title: "Qu\xE9 llevar", html: `<ul class="puntos">${LLEVAR.map((item2) => `<li>${escapeHtml(item2)}</li>`).join("")}</ul>` },
+    {
+      title: "C\xF3mo es la revisi\xF3n",
+      html: `<ol class="steps"><li>Luces, ruido y gases: se mide la intensidad de las luces, el ruido y, con un ducto en el tubo de escape, la emisi\xF3n de gases.</li>
+<li>Frenos, suspensi\xF3n y alineaci\xF3n: el veh\xEDculo pasa por plataformas y rodillos.</li>
+<li>Parte inferior: un t\xE9cnico revisa el chasis y la suspensi\xF3n desde un foso.</li></ol>`
+    },
+    {
+      title: "Si no apruebas",
+      html: `<ul class="puntos"><li>Recibes un certificado condicional con los defectos encontrados; si apruebas, el sticker, que vale un a\xF1o.</li>
+<li>Tienes 45 d\xEDas para la segunda revisi\xF3n y 30 d\xEDas para la tercera y para la cuarta, siempre dentro de la convocatoria del a\xF1o.</li>
+<li>Arregla primero lo que dice el certificado y lleva el veh\xEDculo a la siguiente cita.</li></ul>`
+    }
+  ],
+  faq: [
+    { q: "\xBFCada cu\xE1nto se hace la revisi\xF3n t\xE9cnica vehicular?", a: "Una vez al a\xF1o. Es requisito previo para renovar el documento anual de circulaci\xF3n." },
+    { q: "\xBFCu\xE1les son los defectos m\xE1s comunes?", a: "Seg\xFAn la Agencia Metropolitana de Tr\xE1nsito: emisi\xF3n de gases, frenos, luces, llantas lisas y alineaci\xF3n." },
+    { q: "\xBFCu\xE1l es el labrado m\xEDnimo de las llantas?", a: "1,6 mm, seg\xFAn el reglamento de tr\xE1nsito. Con menos, la llanta est\xE1 lisa y no pasa." },
+    { q: "\xBFQu\xE9 pasa si no apruebo?", a: "Te dan un certificado condicional con los defectos. Tienes hasta cuatro revisiones en la convocatoria: 45 d\xEDas para la segunda y 30 d\xEDas para cada una de las siguientes." }
+  ],
+  related: [
+    { href: "/guias/cuando-cambiar-las-llantas", label: "Cu\xE1ndo cambiar las llantas" },
+    { href: "/guias/alineacion-y-balanceo-cuando-hacerlos", label: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos" },
+    { href: "/servicios/escape-emisiones", label: "Escape y emisiones" }
+  ],
+  fuentes: [
+    { nombre: "gob.ec: tr\xE1mite de Revisi\xF3n T\xE9cnica Vehicular (Municipio de Quito)", url: "https://www.gob.ec/gaddmq/tramites/revision-tecnica-vehicular-rtv" },
+    { nombre: "Agencia Metropolitana de Tr\xE1nsito: qu\xE9 se le revisa a su veh\xEDculo en la RTV", url: "https://www.quitoinforma.gob.ec/2022/07/15/conozca-que-se-le-revisa-a-su-vehiculo-en-la-rtv/" },
+    { nombre: "Agencia Metropolitana de Tr\xE1nsito: cinco defectos m\xE1s comunes", url: "https://www.quitoinforma.gob.ec/2023/06/20/cinco-defectos-mas-comunes-que-impiden-aprobar-la-revision-tecnica-vehicular/" },
+    { nombre: "Agencia Metropolitana de Tr\xE1nsito: labrado m\xEDnimo de 1,6 mm", url: "https://www.quitoinforma.gob.ec/2023/05/08/1-6-mm-es-el-labrado-minimo-permitido-en-las-llantas-de-los-vehiculos/" }
+  ],
+  chatText: "Hola AutoMantPro, quiero preparar mi veh\xEDculo para la revisi\xF3n t\xE9cnica.",
+  styles: ESTILOS2
+};
+
+// packages/api/dist/interfaces/content/herramientas/llantas.js
+init_page();
+var MEDIDA = /^\s*(P|LT)?\s*(\d{3})\s*\/\s*(\d{2})\s*(ZR|R|D|B)?\s*(\d{2})\s*(?:(\d{2,3})\s*([A-Z])?)?\s*$/i;
+var PARTES = [
+  ["P o LT", "P es llanta para auto de pasajeros; LT, para camioneta o veh\xEDculo de carga liviana."],
+  ["205", "Ancho de la llanta en mil\xEDmetros, de un costado al otro. A mayor n\xFAmero, m\xE1s ancha."],
+  ["55", "Relaci\xF3n de aspecto: la altura del costado como porcentaje del ancho. 50 o menos es un costado bajo."],
+  ["R", "Construcci\xF3n radial, la habitual hoy."],
+  ["16", "Di\xE1metro del aro (la rueda) en pulgadas."],
+  ["91", "\xCDndice de carga: cu\xE1nto peso soporta cada llanta. No todas lo traen."],
+  ["V", "\xCDndice de velocidad: la velocidad m\xE1xima que soporta la llanta. No todas lo traen."]
+];
+function medidaHtml() {
+  return `<p class="texto">Escribe la medida que ves en el costado de tu llanta (est\xE1 tambi\xE9n en la etiqueta de la puerta del conductor).</p>
+<label class="campo-llanta"><span>Medida</span><input id="medida" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="205/55R16 91V" value="205/55R16 91V"></label>
+<div id="medida-salida" class="salida-llanta" aria-live="polite"></div>
+<table class="km"><thead><tr><th>Parte</th><th class="que">Qu\xE9 significa</th></tr></thead><tbody>${PARTES.map(([parte, texto8]) => `<tr><td><b>${escapeHtml(parte)}</b></td><td class="que">${escapeHtml(texto8)}</td></tr>`).join("")}</tbody></table>`;
+}
+function fechaHtml() {
+  return `<p class="texto">En el costado hay un c\xF3digo que empieza con \xABDOT\xBB. Sus cuatro \xFAltimos d\xEDgitos son la semana y el a\xF1o de fabricaci\xF3n: 3107 es la semana 31 de 2007.</p>
+<label class="campo-llanta"><span>\xDAltimos 4 d\xEDgitos</span><input id="dot" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="2321"></label>
+<div id="dot-salida" class="salida-llanta" aria-live="polite"></div>
+<p class="texto">El caucho envejece con el uso, el almacenamiento, el sol y el calor, y no se nota a simple vista. Pasa sobre todo en veh\xEDculos que se usan poco.</p>`;
+}
+var LLANTAS_SCRIPT = `(()=>{
+const $=(id)=>document.getElementById(id);
+const M=${MEDIDA.toString()};
+const pinta=(el,filas)=>{el.textContent="";for(const [k,v] of filas){const p=document.createElement("p");const b=document.createElement("b");b.textContent=k+": ";p.append(b,v);el.append(p);}};
+const medida=()=>{const m=M.exec($("medida").value);const out=$("medida-salida");
+if(!m){pinta(out,[["Revisa el formato","escribe algo como 205/55R16 91V"]]);return;}
+const ancho=+m[2],rel=+m[3],aro=+m[5],costado=Math.round(ancho*rel/100);
+const f=[["Ancho",ancho+" mm"],["Altura del costado",costado+" mm ("+rel+" % del ancho)"],["Aro",aro+" pulgadas"],["Di\xE1metro total aproximado",Math.round(aro*25.4+2*costado)+" mm"]];
+if(m[6])f.push(["\xCDndice de carga",m[6]]);if(m[7])f.push(["\xCDndice de velocidad",m[7].toUpperCase()]);pinta(out,f);};
+const dot=()=>{const v=$("dot").value.trim();const out=$("dot-salida");if(!v){out.textContent="";return;}
+const m=/^(\\d{2})(\\d{2})$/.exec(v);const s=m?+m[1]:0;
+if(!m||s<1||s>53){pinta(out,[["Revisa el c\xF3digo","son 4 d\xEDgitos: semana (01 a 53) y a\xF1o"]]);return;}
+const anio=2000+(+m[2]);const edad=new Date().getFullYear()-anio;
+pinta(out,[["Fabricada","semana "+s+" de "+anio],["Antig\xFCedad",edad<=0?"menos de un a\xF1o":"unos "+edad+(edad===1?" a\xF1o":" a\xF1os")]]);};
+$("medida").addEventListener("input",medida);$("dot").addEventListener("input",dot);medida();
+})();`;
+var ESTILOS3 = `
+.campo-llanta{display:grid;gap:6px;margin:0 0 10px;font:600 14px/1.3 var(--c-font);color:var(--c-ink)}
+.campo-llanta input{min-height:48px;padding:10px 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-sunk);color:var(--c-ink);font:600 17px/1.2 var(--c-font);letter-spacing:.02em}
+.campo-llanta input:focus-visible{outline:2px solid var(--c-accent);outline-offset:1px}
+.salida-llanta{display:grid;gap:4px;margin:0 0 12px;font-size:15px}
+.salida-llanta:empty{display:none}
+.km th.que{text-align:left;white-space:normal}
+.km td:first-child{white-space:nowrap}
+.salida-llanta p{margin:0;padding:6px 10px;border-radius:8px;background:var(--c-sunk)}
+`;
+var LLANTAS = {
+  slug: "llantas",
+  ref: "llantas",
+  nombre: "Llantas: medida y cambio",
+  title: "Llantas: c\xF3mo leer la medida y cu\xE1ndo cambiarlas",
+  description: "Escribe la medida de tu llanta (por ejemplo 205/55R16 91V) y mira qu\xE9 significa cada n\xFAmero, de qu\xE9 fecha es por el c\xF3digo DOT y cu\xE1ndo conviene cambiarla.",
+  h1: "Llantas: c\xF3mo leer la medida y cu\xE1ndo cambiarlas",
+  intro: "Escribe la medida y el c\xF3digo de fecha de tu llanta y mira qu\xE9 significan. Abajo est\xE1n las se\xF1ales para cambiarla y c\xF3mo revisar la presi\xF3n.",
+  respuesta: "La medida est\xE1 en el costado, por ejemplo 205/55R16 91V: 205 mm de ancho, un costado del 55 % del ancho, construcci\xF3n radial (R), aro de 16 pulgadas, \xEDndice de carga 91 y de velocidad V. C\xE1mbiala cuando el dibujo llegue a los indicadores de desgaste (1,6 mm, el m\xEDnimo para circular) o si tiene cortes, grietas, bultos o desgaste irregular.",
+  updated: "2026-12-22",
+  blocks: [
+    { title: "Lee tu medida", html: medidaHtml() },
+    { title: "\xBFDe qu\xE9 fecha es tu llanta?", html: fechaHtml() },
+    {
+      title: "Cu\xE1ndo cambiarlas",
+      html: `<ul class="puntos"><li>Cuando el dibujo queda al nivel de los indicadores de desgaste, unos resaltes en el fondo de las ranuras.</li>
+<li>Cuando el labrado baja de 1,6 mm, el m\xEDnimo para circular y uno de los defectos que hacen reprobar la revisi\xF3n t\xE9cnica.</li>
+<li>Si tiene cortes, grietas o bultos, o desgaste irregular por falta de aire o exceso de carga.</li>
+<li>Compra la misma medida que trajo el veh\xEDculo u otra que recomiende el fabricante.</li></ul>`
+    },
+    {
+      title: "Presi\xF3n correcta",
+      html: `<ol class="steps"><li>Busca la presi\xF3n recomendada en la etiqueta del borde o el marco de la puerta del conductor, o en el manual. La que trae la llanta en el costado es la m\xE1xima, no la recomendada.</li>
+<li>M\xEDdela con las llantas fr\xEDas, sin haber manejado por lo menos tres horas, en las cuatro y en la de emergencia.</li>
+<li>Si sobra, suelta aire poco a poco; si falta, agrega lo que falta hasta el valor recomendado.</li>
+<li>Rev\xEDsala por lo menos una vez al mes, junto con el dibujo.</li></ol>`
+    },
+    {
+      title: "Se\xF1ales de alerta al manejar",
+      html: `<ul class="puntos"><li>El veh\xEDculo pierde estabilidad al frenar.</li><li>Se va hacia la izquierda o la derecha: revisa la alineaci\xF3n y el balanceo.</li><li>Las llantas hacen ruido al girar o maniobrar.</li><li>El volante vibra al acelerar.</li></ul>`
+    }
+  ],
+  faq: [
+    { q: "\xBFPuedo poner llantas de otra medida?", a: "Usa la misma medida que trajo el veh\xEDculo u otra que recomiende el fabricante; est\xE1 en el manual y en la etiqueta de la puerta del conductor. Si tienes dudas, consulta en la tienda de llantas." },
+    { q: "\xBFQu\xE9 presi\xF3n debo poner?", a: "La que indica el fabricante del veh\xEDculo en la etiqueta de la puerta o en el manual, medida en fr\xEDo. El n\xFAmero del costado de la llanta es la presi\xF3n m\xE1xima." },
+    { q: "\xBFSirve la llanta de emergencia como una m\xE1s?", a: "No conviene: una llanta de emergencia de tama\xF1o completo es para emergencias, como reemplazar una pinchada, no para sustituir llantas gastadas. Revisa tambi\xE9n su presi\xF3n y su dibujo." },
+    { q: "\xBFCu\xE1l es el labrado m\xEDnimo?", a: "1,6 mm, seg\xFAn el reglamento de tr\xE1nsito. Cuando el dibujo llega a los indicadores de desgaste, toca cambiarla." }
+  ],
+  related: [
+    { href: "/guias/cuando-cambiar-las-llantas", label: "Gu\xEDa: cu\xE1ndo cambiar las llantas" },
+    { href: "/guias/alineacion-y-balanceo-cuando-hacerlos", label: "Alineaci\xF3n y balanceo: cu\xE1ndo hacerlos" },
+    { href: "/servicios/neumaticos-alineacion-balanceo", label: "Neum\xE1ticos, alineaci\xF3n y balanceo" }
+  ],
+  fuentes: [
+    { nombre: "NHTSA (seguridad vial de EE. UU.): llantas, medida, presi\xF3n, desgaste y envejecimiento", url: "https://www.nhtsa.gov/vehicle-safety/tires" },
+    { nombre: "Agencia Metropolitana de Tr\xE1nsito: labrado m\xEDnimo de 1,6 mm y se\xF1ales de alerta", url: "https://www.quitoinforma.gob.ec/2023/05/08/1-6-mm-es-el-labrado-minimo-permitido-en-las-llantas-de-los-vehiculos/" }
+  ],
+  chatText: "Hola AutoMantPro, quiero revisar las llantas de mi veh\xEDculo.",
+  styles: ESTILOS3,
+  script: LLANTAS_SCRIPT
+};
+
+// packages/api/dist/interfaces/content/herramientas/vencimientos.js
+init_page();
+init_rtv_calendar();
+var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+var nombreMes = (digito) => MESES[(mesPorDigito(digito) ?? 1) - 1] ?? "";
+var mesPorDigito = (digito) => NATIONAL_RTV_CALENDAR[digito] ?? null;
+function placaHtml() {
+  const filas2 = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => `<tr data-digito="${d}"><td>${d}</td><td class="que">${escapeHtml(nombreMes(d))}</td></tr>`).join("");
+  return `<p class="texto">La revisi\xF3n t\xE9cnica y la renovaci\xF3n del documento anual de circulaci\xF3n van en el mes del \xFAltimo d\xEDgito de tu placa.</p>
+<label class="campo-fecha"><span>\xDAltimo d\xEDgito de tu placa</span><input id="digito" type="text" inputmode="numeric" maxlength="1" autocomplete="off" placeholder="7"></label>
+<div id="digito-salida" class="salida-fecha" aria-live="polite"></div>
+<div class="tabla"><table class="km"><thead><tr><th>\xDAltimo d\xEDgito</th><th class="que">Mes</th></tr></thead><tbody>${filas2}</tbody></table></div>
+<p class="texto">Puedes adelantarte: cada mes tambi\xE9n atiende al d\xEDgito siguiente (en enero, al 1). En diciembre se atiende a todos, con recargo.</p>`;
+}
+function licenciaHtml() {
+  return `<p class="texto">La licencia de conducir vale 5 a\xF1os desde su emisi\xF3n y se puede renovar desde 90 d\xEDas antes de que caduque.</p>
+<label class="campo-fecha"><span>Fecha de emisi\xF3n de tu licencia</span><input id="emision" type="date" autocomplete="off"></label>
+<div id="emision-salida" class="salida-fecha" aria-live="polite"></div>
+<p class="texto">Para renovarla piden el examen psicosensom\xE9trico aprobado en una escuela autorizada; ese resultado vale 60 d\xEDas, as\xED que hazlo cerca de la fecha del tr\xE1mite.</p>`;
+}
+var VENCIMIENTOS_SCRIPT = `(()=>{
+const $=(id)=>document.getElementById(id);
+const MES=${JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((d) => [d, nombreMes(d)])))};
+const pinta=(el,filas)=>{el.textContent="";for(const [k,v] of filas){const p=document.createElement("p");const b=document.createElement("b");b.textContent=k+": ";p.append(b,v);el.append(p);}};
+const fecha=(d)=>d.toLocaleDateString("es",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+$("digito").addEventListener("input",()=>{const v=$("digito").value.trim();const out=$("digito-salida");
+for(const tr of document.querySelectorAll("tr[data-digito]"))tr.classList.toggle("elegido",tr.dataset.digito===v);
+if(!v){out.textContent="";return;}if(!(v in MES)){pinta(out,[["Revisa","escribe un solo n\xFAmero del 0 al 9"]]);return;}
+pinta(out,[["Tu mes",MES[v]],["Qu\xE9 toca","revisi\xF3n t\xE9cnica y renovaci\xF3n del documento anual de circulaci\xF3n"]]);});
+$("emision").addEventListener("input",()=>{const v=$("emision").value;const out=$("emision-salida");if(!v){out.textContent="";return;}
+const [a,m,d]=v.split("-").map(Number);const vence=new Date(Date.UTC(a+5,m-1,d));const desde=new Date(vence.getTime()-90*864e5);
+const hoy=new Date();const dias=Math.ceil((vence.getTime()-hoy.getTime())/864e5);
+pinta(out,[["Vence",fecha(vence)],["Puedes renovarla desde",fecha(desde)],["Faltan",dias<0?"ya venci\xF3":dias+(dias===1?" d\xEDa":" d\xEDas")]]);});
+})();`;
+var ESTILOS4 = `
+.campo-fecha{display:grid;gap:6px;margin:0 0 10px;font:600 14px/1.3 var(--c-font);color:var(--c-ink)}
+.campo-fecha input{min-height:48px;padding:10px 12px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-sunk);color:var(--c-ink);font:600 17px/1.2 var(--c-font);color-scheme:light dark}
+.campo-fecha input:focus-visible{outline:2px solid var(--c-accent);outline-offset:1px}
+.salida-fecha{display:grid;gap:4px;margin:0 0 12px;font-size:15px}
+.salida-fecha:empty{display:none}
+.km th.que{text-align:left}
+.salida-fecha p{margin:0;padding:6px 10px;border-radius:8px;background:var(--c-sunk)}
+tr.elegido td{background:var(--c-accent);color:var(--c-on-accent);font-weight:700}
+`;
+var VENCIMIENTOS = {
+  slug: "vencimientos",
+  ref: "vencimientos",
+  nombre: "Vencimientos del auto",
+  title: "Vencimientos del auto: qu\xE9 fechas anotar (revisi\xF3n, matr\xEDcula y licencia)",
+  description: "Qu\xE9 fechas conviene anotar para no olvidar tr\xE1mites: el mes de la revisi\xF3n t\xE9cnica y la matr\xEDcula seg\xFAn el \xFAltimo d\xEDgito de la placa, la licencia de conducir y los impuestos del veh\xEDculo.",
+  h1: "Vencimientos del auto: qu\xE9 fechas conviene anotar",
+  intro: "Escribe el \xFAltimo d\xEDgito de tu placa y la fecha de emisi\xF3n de tu licencia para ver tus fechas. El calendario es el de la Agencia Metropolitana de Tr\xE1nsito de Quito; en otra ciudad, conf\xEDrmalo con tu agencia de tr\xE1nsito.",
+  respuesta: "Anota cuatro fechas: el mes de la revisi\xF3n t\xE9cnica y de la renovaci\xF3n del documento anual de circulaci\xF3n (seg\xFAn el \xFAltimo d\xEDgito de la placa, de febrero para el 1 a noviembre para el 0), el pago de los impuestos del veh\xEDculo, que van con la matr\xEDcula, la caducidad de tu licencia (vale 5 a\xF1os y se renueva desde 90 d\xEDas antes) y la fecha o el kilometraje de tu pr\xF3ximo mantenimiento.",
+  updated: "2026-12-22",
+  blocks: [
+    { title: "Tu mes seg\xFAn la placa", html: placaHtml() },
+    { title: "Tu licencia de conducir", html: licenciaHtml() },
+    {
+      title: "Impuestos y matr\xEDcula",
+      html: `<ul class="puntos"><li>El impuesto a la propiedad del veh\xEDculo va incluido en el valor de la matr\xEDcula.</li>
+<li>Se puede pagar sin intereses dentro del mismo a\xF1o; despu\xE9s genera intereses.</li>
+<li>Los valores pendientes se consultan con la placa en el sitio del SRI (SRI en L\xEDnea, Veh\xEDculos).</li>
+<li>Para la revisi\xF3n t\xE9cnica no debes tener deudas pendientes con los organismos de tr\xE1nsito ni con el SRI.</li></ul>`
+    },
+    {
+      title: "Las fechas que m\xE1s se olvidan",
+      html: `<ol class="steps"><li>Revisi\xF3n t\xE9cnica y documento anual de circulaci\xF3n: cada a\xF1o, en el mes de tu d\xEDgito.</li>
+<li>Si no apruebas la revisi\xF3n: 45 d\xEDas para la segunda y 30 d\xEDas para cada una de las siguientes.</li>
+<li>Licencia de conducir: cada 5 a\xF1os; el examen previo vale 60 d\xEDas.</li>
+<li>Mantenimiento: el pr\xF3ximo servicio seg\xFAn el kilometraje o la fecha del plan de tu veh\xEDculo.</li></ol>`
+    }
+  ],
+  faq: [
+    { q: "\xBFEn qu\xE9 mes me toca la revisi\xF3n t\xE9cnica?", a: "Depende del \xFAltimo d\xEDgito de la placa: 1 en febrero, 2 en marzo y as\xED hasta el 0 en noviembre. Cada mes tambi\xE9n atiende al d\xEDgito siguiente, y en diciembre a todos con recargo." },
+    { q: "\xBFCada cu\xE1nto se renueva la licencia de conducir?", a: "Cada 5 a\xF1os desde su emisi\xF3n. Se puede renovar desde 90 d\xEDas antes de que caduque." },
+    { q: "\xBFEl impuesto del veh\xEDculo se paga aparte?", a: "El impuesto a la propiedad del veh\xEDculo va incluido en el valor de la matr\xEDcula. Se puede pagar sin intereses dentro del mismo a\xF1o." }
+  ],
+  related: [
+    { href: "/herramientas/revision-tecnica-vehicular", label: "Lista para la revisi\xF3n t\xE9cnica" },
+    { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" }
+  ],
+  fuentes: [
+    { nombre: "Agencia Metropolitana de Tr\xE1nsito: Calendarizaci\xF3n 2026", url: "https://www.amt.gob.ec/index.php/rtv-y-matriculacion/calendarizacion/" },
+    { nombre: "gob.ec: renovaci\xF3n del documento anual de circulaci\xF3n (Municipio de Quito)", url: "https://www.gob.ec/gaddmq/tramites/renovacion-documento-anual-circulacion" },
+    { nombre: "gob.ec: tr\xE1mite de Revisi\xF3n T\xE9cnica Vehicular (Municipio de Quito)", url: "https://www.gob.ec/gaddmq/tramites/revision-tecnica-vehicular-rtv" },
+    { nombre: "gob.ec: renovaci\xF3n de licencia de conducir no profesional (ANT)", url: "https://www.gob.ec/ant/tramites/renovacion-licencia-conducir-no-profesional-tipo-b-f" },
+    { nombre: "SRI: impuestos vehiculares", url: "https://www.sri.gob.ec/impuestos-vehiculares" }
+  ],
+  chatText: "Hola AutoMantPro, quiero que me avisen de los vencimientos de mi veh\xEDculo.",
+  styles: ESTILOS4,
+  script: VENCIMIENTOS_SCRIPT
+};
+
+// packages/api/dist/interfaces/content/herramientas/vender.js
+init_page();
+var REUNIR = [
+  "Las facturas y \xF3rdenes de trabajo de cada servicio, con fecha y kilometraje.",
+  "Los cambios de aceite con su kilometraje; si tienes los adhesivos de cambio de aceite en el vidrio, el marco de la puerta, la guantera o bajo el cap\xF3, d\xE9jalos.",
+  "Las reparaciones y los choques, con qu\xE9 se repar\xF3 y d\xF3nde.",
+  "El certificado de la \xFAltima revisi\xF3n t\xE9cnica aprobada, que se descarga del historial de RTV de la agencia de tr\xE1nsito.",
+  "Las llantas: cu\xE1ndo se cambiaron y a qu\xE9 kilometraje."
+];
+var REGISTRAR = ["Fecha", "Kilometraje del tablero", "Qu\xE9 se hizo y qu\xE9 piezas se cambiaron", "Taller que lo hizo", "Factura u orden de trabajo"];
+function reunirHtml() {
+  return `<p class="texto">Marca lo que ya tienes. <span id="avance" aria-live="polite"></span></p>
+<fieldset class="chequeo"><legend>Documentos del historial</legend>${REUNIR.map((item2) => `<label><input type="checkbox" class="reunir"><span>${escapeHtml(item2)}</span></label>`).join("")}</fieldset>`;
+}
+var VENDER_SCRIPT = `(()=>{
+const cajas=[...document.querySelectorAll("input.reunir")];const avance=document.getElementById("avance");
+const cuenta=()=>{const n=cajas.filter((c)=>c.checked).length;avance.textContent=n+" de "+cajas.length+" listos"+(n===cajas.length?": tu historial est\xE1 completo.":".");};
+for(const c of cajas)c.addEventListener("change",cuenta);cuenta();
+})();`;
+var ESTILOS5 = `
+fieldset.chequeo{border:0;margin:0;padding:0}
+fieldset.chequeo legend{font:700 14px/1.3 var(--c-font);color:var(--c-ink);padding:0 0 4px}
+fieldset.chequeo label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:6px 0;border-top:1px solid var(--c-line);font-size:15px;line-height:1.45;cursor:pointer}
+fieldset.chequeo label:first-of-type{border-top:0}
+fieldset.chequeo input{flex:none;width:20px;height:20px;margin:2px 0 0;accent-color:var(--c-accent)}
+fieldset.chequeo input:checked+span{color:var(--c-muted)}
+#avance{font-weight:700;color:var(--c-accent)}
+.registro{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0;list-style:none}
+.registro li{font:600 13px/1 var(--c-font);border:1px solid var(--c-line);border-radius:999px;padding:8px 12px;background:var(--c-sunk)}
+`;
+var HISTORIAL_VENDER = {
+  slug: "historial-para-vender-el-auto",
+  ref: "vender",
+  nombre: "Historial para vender el auto",
+  title: "Historial para vender tu auto: qu\xE9 registrar y c\xF3mo ayuda",
+  description: "Qu\xE9 registrar de cada servicio y qu\xE9 documentos reunir antes de vender tu auto, y por qu\xE9 un historial con fecha y kilometraje da confianza al comprador.",
+  h1: "Historial para vender tu auto: qu\xE9 registrar y c\xF3mo ayuda",
+  intro: "Re\xFAne los documentos con esta lista y anota cada servicio con fecha y kilometraje. Es lo que un comprador cuidadoso va a pedir y comparar.",
+  respuesta: "Registra cada servicio con la fecha, el kilometraje del tablero, qu\xE9 se hizo, el taller y la factura u orden de trabajo. Al vender, el comprador puede comparar el kilometraje del tablero con esos registros y ver reparaciones y choques: un historial completo y coherente responde sus dudas antes de que pregunte.",
+  updated: "2026-12-22",
+  blocks: [
+    { title: "Re\xFAne esto antes de vender", html: reunirHtml() },
+    {
+      title: "Qu\xE9 anotar de cada servicio",
+      html: `<ul class="registro">${REGISTRAR.map((item2) => `<li>${escapeHtml(item2)}</li>`).join("")}</ul>
+<p class="texto">El kilometraje es lo m\xE1s importante: es lo que el comprador compara con el tablero.</p>`
+    },
+    {
+      title: "Qu\xE9 mira el comprador",
+      html: `<ul class="puntos"><li>Compara el kilometraje del tablero con el de los registros de mantenimiento e inspecci\xF3n, y busca los adhesivos de cambio de aceite.</li>
+<li>Revisa que el desgaste de los pedales y de las llantas tenga sentido para ese kilometraje.</li>
+<li>Con un tablero digital, alterar el kilometraje es m\xE1s dif\xEDcil de notar: el estado del veh\xEDculo y un historial detallado son las mejores pistas.</li>
+<li>Puede pedir un informe de historial con due\xF1os anteriores, choques y reparaciones; ese informe no reemplaza una inspecci\xF3n independiente, as\xED que espera que la pida.</li></ul>`
+    },
+    {
+      title: "C\xF3mo te ayuda AutoMantPro",
+      html: `<ul class="puntos"><li>Cada servicio queda con fecha, kilometraje, taller y orden de trabajo.</li>
+<li>Puedes cargar servicios antiguos con lo que tengas en papel.</li>
+<li>Cuando vendes, puedes compartir el historial en lugar de buscar facturas sueltas.</li></ul>
+<p class="texto"><a href="/historial-de-mantenimiento-del-auto">As\xED funciona el historial de mantenimiento</a></p>`
+    }
+  ],
+  faq: [
+    { q: "\xBFQu\xE9 es lo m\xE1s importante del historial?", a: "Que cada servicio tenga fecha y kilometraje. El comprador los compara con el kilometraje del tablero." },
+    { q: "No guard\xE9 las facturas, \xBFsirve igual?", a: "S\xED: anota lo que recuerdes con la fecha y el kilometraje aproximados y pide copias al taller. Lo que tengas desde hoy ya cuenta." },
+    { q: "\xBFEl comprador igual va a revisar el auto?", a: "Probablemente s\xED, y conviene: un informe de historial no reemplaza una inspecci\xF3n independiente. Con el historial a la mano puedes responder sus preguntas." }
+  ],
+  related: [
+    { href: "/historial-de-mantenimiento-del-auto", label: "Historial de mantenimiento del auto" },
+    { href: "/herramientas/vencimientos", label: "Vencimientos del auto" }
+  ],
+  fuentes: [
+    { nombre: "NHTSA (seguridad vial de EE. UU.): c\xF3mo protegerse del fraude de kilometraje", url: "https://www.nhtsa.gov/vehicle-safety/odometer-fraud" },
+    { nombre: "FTC (protecci\xF3n al consumidor de EE. UU.): autos usados e informes de historial", url: "https://www.consumer.ftc.gov/features/feature-0040-used-cars" },
+    { nombre: "gob.ec: tr\xE1mite de Revisi\xF3n T\xE9cnica Vehicular, certificado de RTV aprobada (Municipio de Quito)", url: "https://www.gob.ec/gaddmq/tramites/revision-tecnica-vehicular-rtv" }
+  ],
+  chatText: "Hola AutoMantPro, quiero armar el historial de mi veh\xEDculo para venderlo.",
+  styles: ESTILOS5,
+  script: VENDER_SCRIPT
+};
+
+// packages/api/dist/interfaces/content/herramientas/lista.js
+var HERRAMIENTAS = [LUCES_TABLERO, REVISION_TECNICA, LLANTAS, VENCIMIENTOS, HISTORIAL_VENDER];
+var findHerramienta = (slug) => HERRAMIENTAS.find((h) => h.slug === slug) ?? null;
+
+// packages/api/dist/interfaces/content/herramientas/tipos.js
+var HERRAMIENTAS_PATH = "/herramientas";
+var herramientaPath = (slug) => `${HERRAMIENTAS_PATH}/${slug}`;
+
 // packages/api/dist/application/content/shop-guide.js
 var SHOP_GUIDE_PATH = "/talleres/guia-ficha-google";
 var SHOP_GUIDE_UPDATED = "2026-12-17";
@@ -173607,6 +175531,9 @@ function sitemapXml(site3, updated = CONTENT_UPDATED, marketing = null, models =
     // Guías descriptivas (15/12/2026): cada una con la fecha de su propia revisión.
     ["/guias", "0.8"],
     ...GUIDES.map((guide) => [`/guias/${guide.slug}`, "0.8", guide.updated]),
+    // Herramientas gratis sin registro (22/12/2026): el índice y cada una con su fecha de revisión.
+    [HERRAMIENTAS_PATH, "0.8", HERRAMIENTAS.map((h) => h.updated).sort().at(-1)],
+    ...HERRAMIENTAS.map((h) => [herramientaPath(h.slug), "0.8", h.updated]),
     // Mantenimiento por modelo (16/12/2026): solo los modelos publicables, con la fecha real de sus filas.
     ...models.length ? [["/mantenimiento", "0.8", models.map((m) => m.updated).sort().at(-1)], ...models.map((m) => [`/mantenimiento/${m.slug}`, "0.7", m.updated])] : [],
     ...marketing ? [] : [
@@ -173797,7 +175724,7 @@ async function seoRoutes(app2, options = {}) {
 // packages/api/dist/server.js
 init_brand();
 init_navegacion();
-import { randomBytes as randomBytes38 } from "node:crypto";
+import { randomBytes as randomBytes39 } from "node:crypto";
 
 // packages/api/dist/interfaces/instalar.js
 init_navegacion();
@@ -174143,7 +176070,7 @@ function renderContentPage(input) {
 ${THEME_COLOR_META}
 <title>${escapeHtml(input.title)}</title>
 ${seoHead({ path: input.path, title: input.title, description: input.description, type: input.type ?? "website", noindex: input.noindex })}
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${EXTRA}${THEME_ENTRY_LAYER}${SISTEMA}`)}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${EXTRA}${input.styles ?? ""}${THEME_ENTRY_LAYER}${SISTEMA}`)}</style>
 <script type="application/ld+json" nonce="${nonce2}">${structuredData2(input)}</script>
 </head>
 <body>
@@ -174160,14 +176087,15 @@ ${seoHead({ path: input.path, title: input.title, description: input.description
   ${input.ctaBottom ? cta : ""}
   ${pieSitio(input.footerNav)}
 </main>
+${input.script ? `<script nonce="${nonce2}">${input.script.replace(/<\//g, "<\\/")}</script>` : ""}
 </body>
 </html>`;
   return conOrigen(html, `v=${input.code}`);
 }
-var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+var MESES2 = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 function fechaLarga(iso5) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso5);
-  return m ? `${Number(m[3])} de ${MESES[Number(m[2]) - 1]} de ${m[1]}` : escapeHtml(iso5);
+  return m ? `${Number(m[3])} de ${MESES2[Number(m[2]) - 1]} de ${m[1]}` : escapeHtml(iso5);
 }
 var EXTRA = `${SHOP_PROFILES_STYLES}
 .captura{margin:.6rem 0 1rem}.captura img{display:block;max-width:100%;height:auto;border:1px solid var(--c-line,#d0d7de);border-radius:10px}
@@ -176454,22 +178382,154 @@ async function aboutPageRoutes(app2, options = {}) {
   });
 }
 
+// packages/api/dist/interfaces/content/herramientas/index.js
+import { randomBytes as randomBytes27 } from "node:crypto";
+init_entry();
+init_page();
+init_head();
+var HEADERS8 = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+  "Cache-Control": "private, max-age=0, no-cache"
+};
+var csp6 = (nonce2) => `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`;
+var CUENTA = {
+  title: "Lleva el control en tu cuenta gratis",
+  html: `<p class="texto">Las herramientas son gratis y no piden registro. Con tu cuenta gratis, AutoMantPro arma el plan de mantenimiento de tu auto, te avisa por WhatsApp cu\xE1ndo toca cada servicio y guarda el historial de cada trabajo.</p>
+<p class="texto"><a class="crear-cuenta" href="/cuenta#crear">Crear mi cuenta gratis</a></p>`
+};
+function fuentesHtml(h) {
+  return `<ul class="puntos fuentes">${h.fuentes.map((f) => `<li><a href="${escapeHtml(f.url)}" rel="noopener nofollow">${escapeHtml(f.nombre)}</a></li>`).join("")}</ul>
+<p class="texto">Es informaci\xF3n general: el manual de tu veh\xEDculo y tu mec\xE1nico mandan.</p>`;
+}
+function herramientaSchema(h) {
+  const url = `${SITE}${herramientaPath(h.slug)}`;
+  return [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#pagina`,
+      name: h.h1,
+      description: h.description,
+      url,
+      inLanguage: "es-EC",
+      dateModified: h.updated,
+      isAccessibleForFree: true,
+      isPartOf: { "@id": `${SITE}/#sitio` },
+      publisher: { "@id": `${SITE}/#organizacion`, "@type": "Organization", name: "AutoMantPro", url: `${SITE}/` },
+      citation: h.fuentes.map((f) => f.url)
+    }
+  ];
+}
+var ESTILOS6 = `.fuentes a{color:var(--c-accent);text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+.crear-cuenta{color:var(--c-accent);font-weight:700}`;
+async function herramientasRoutes(app2, options = {}) {
+  async function number2() {
+    try {
+      const digits = (await options.resolveNumber?.() ?? "").replace(/\D/g, "");
+      if (digits.length >= 8 && digits.length <= 15)
+        return digits;
+    } catch {
+    }
+    return publicNumber();
+  }
+  async function visitCode(ref4, userAgent) {
+    const code6 = await uniqueVisitCode(options.codeTaken);
+    if (options.onVisit && !isPreviewBot(userAgent)) {
+      Promise.resolve().then(() => options.onVisit?.(code6, ref4.slice(0, 32), null)).catch(() => void 0);
+    }
+    return code6;
+  }
+  const origin = (pageRef, query) => {
+    const ref4 = sanitizeRef(query?.ref);
+    return (ref4 ? `${ref4}:${pageRef}` : `herramienta:${pageRef}`).slice(0, 32);
+  };
+  const send = (reply, html, nonce2) => {
+    for (const [name, value2] of Object.entries(HEADERS8))
+      reply.header(name, value2);
+    reply.header("Content-Security-Policy", csp6(nonce2));
+    return reply.type("text/html; charset=utf-8").send(html);
+  };
+  app2.get(HERRAMIENTAS_PATH, async (request, reply) => {
+    if (!wantsPage(request.headers.accept, request.headers["user-agent"]))
+      return reply.callNotFound();
+    const code6 = await visitCode(origin("indice", request.query), request.headers["user-agent"]);
+    const nonce2 = randomBytes27(16).toString("base64");
+    const lista2 = HERRAMIENTAS.map((h) => `<article class="servicio"><h3><a href="${herramientaPath(h.slug)}">${escapeHtml(h.nombre)}</a></h3><p>${escapeHtml(h.description)}</p></article>`).join("");
+    return send(reply, renderContentPage({
+      number: await number2(),
+      code: code6,
+      nonce: nonce2,
+      path: HERRAMIENTAS_PATH,
+      title: "Herramientas gratis para el mantenimiento de tu auto \xB7 AutoMantPro",
+      description: "Herramientas gratis y sin registro para cuidar tu auto: qu\xE9 significa cada luz del tablero y qu\xE9 hacer, con fuentes oficiales y manuales del propietario.",
+      h1: "Herramientas gratis para tu auto",
+      intro: "Respuestas r\xE1pidas, sin registrarte, con fuentes oficiales y manuales del propietario. Cuando quieras llevar el control de tu auto, crea tu cuenta gratis.",
+      blocks: [{ title: "Todas las herramientas", html: lista2 }, CUENTA],
+      faq: [],
+      related: [
+        { href: "/guias", label: "Gu\xEDas de mantenimiento" },
+        { href: "/mantenimiento", label: "Mantenimiento por modelo" }
+      ],
+      breadcrumb: [
+        { href: "/", label: "Inicio" },
+        { href: HERRAMIENTAS_PATH, label: "Herramientas" }
+      ],
+      chatText: "Hola AutoMantPro, quiero mi plan de mantenimiento.",
+      ctaBottom: true,
+      styles: ESTILOS6
+    }), nonce2);
+  });
+  app2.get(`${HERRAMIENTAS_PATH}/:slug`, async (request, reply) => {
+    const h = findHerramienta(request.params.slug);
+    if (!h || !wantsPage(request.headers.accept, request.headers["user-agent"]))
+      return reply.callNotFound();
+    const code6 = await visitCode(origin(h.ref, request.query), request.headers["user-agent"]);
+    const nonce2 = randomBytes27(16).toString("base64");
+    return send(reply, renderContentPage({
+      number: await number2(),
+      code: code6,
+      nonce: nonce2,
+      path: herramientaPath(h.slug),
+      title: `${h.title} \xB7 AutoMantPro`,
+      description: h.description,
+      h1: h.h1,
+      intro: h.intro,
+      answer: { text: h.respuesta, updated: h.updated },
+      blocks: [...h.blocks, CUENTA, { title: "Fuentes", html: fuentesHtml(h) }],
+      faq: h.faq,
+      schema: herramientaSchema(h),
+      related: [...h.related, { href: HERRAMIENTAS_PATH, label: "Todas las herramientas gratis" }],
+      breadcrumb: [
+        { href: "/", label: "Inicio" },
+        { href: HERRAMIENTAS_PATH, label: "Herramientas" },
+        { href: herramientaPath(h.slug), label: h.nombre }
+      ],
+      chatText: h.chatText,
+      ctaBottom: true,
+      type: "article",
+      styles: `${ESTILOS6}${h.styles ?? ""}`,
+      script: h.script
+    }), nonce2);
+  });
+}
+
 // packages/api/dist/interfaces/content/business-page.js
 init_catalog();
 init_page();
-import { randomBytes as randomBytes27 } from "node:crypto";
+import { randomBytes as randomBytes28 } from "node:crypto";
 init_entry();
 init_marketing();
 var BUSINESS_PATH = "/negocios";
 var SIGNUP_SHOP = "/cuenta?perfil=taller#crear";
 var SIGNUP_STORE = "/cuenta?perfil=almacen#crear";
-var HEADERS8 = {
+var HEADERS9 = {
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "no-referrer",
   "X-Frame-Options": "DENY",
   "Cache-Control": "public, max-age=600"
 };
-var csp6 = (nonce2) => `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`;
+var csp7 = (nonce2) => `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`;
 var STYLES5 = `.ejemplo{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 8px;font-variant-numeric:tabular-nums}
 .ejemplo th,.ejemplo td{border-bottom:1px solid var(--c-line);padding:6px 4px;text-align:left;vertical-align:top}
 .ejemplo td.monto,.ejemplo th.monto{text-align:right;white-space:nowrap}
@@ -176567,10 +178627,10 @@ async function businessPageRoutes(app2, options = {}) {
     if (options.onVisit) {
       Promise.resolve().then(() => options.onVisit?.(code6, "negocios", null)).catch(() => void 0);
     }
-    const nonce2 = randomBytes27(16).toString("base64");
-    for (const [name, value2] of Object.entries(HEADERS8))
+    const nonce2 = randomBytes28(16).toString("base64");
+    for (const [name, value2] of Object.entries(HEADERS9))
       reply.header(name, value2);
-    reply.header("Content-Security-Policy", csp6(nonce2));
+    reply.header("Content-Security-Policy", csp7(nonce2));
     const html = renderContentPage({
       number: await number2(),
       code: code6,
@@ -176596,6 +178656,7 @@ async function businessPageRoutes(app2, options = {}) {
 
 // packages/api/dist/server.js
 init_catalog_store();
+init_catalog();
 init_apply();
 init_connection_pool();
 init_settings_store();
@@ -176613,7 +178674,7 @@ init_head();
 init_documents();
 init_theme();
 init_theme_layers();
-import { randomBytes as randomBytes28 } from "node:crypto";
+import { randomBytes as randomBytes29 } from "node:crypto";
 var STYLES6 = `${THEME_TOKENS}
 *{box-sizing:border-box}
 body{margin:0;background:var(--c-bg);color:var(--c-ink);font:15px/1.6 var(--c-font);padding:8px 0 24px}
@@ -176682,7 +178743,7 @@ async function legalRoutes(app2, options = {}) {
       } catch {
         data5 = emptyLegalData();
       }
-      const nonce2 = randomBytes28(16).toString("base64");
+      const nonce2 = randomBytes29(16).toString("base64");
       return reply.header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; manifest-src 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-cache").type("text/html; charset=utf-8").send(renderLegalPage({ title: page3.title, path: page3.path, description: page3.description, sections: page3.sections(data5), complete: isLegalComplete(data5), nonce: nonce2 }));
     });
   }
@@ -177907,7 +179968,7 @@ init_sistema();
 init_theme();
 init_theme_layers();
 init_brand();
-import { randomBytes as randomBytes29 } from "node:crypto";
+import { randomBytes as randomBytes30 } from "node:crypto";
 function renderAssistantPage(nonce2) {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Asistente \xB7 AutoMantPro</title>
 <style nonce="${nonce2}">${suavizarColores(`${THEME_TOKENS}
@@ -177924,7 +179985,7 @@ async function assistantPageRoutes(app2, options = {}) {
   app2.get("/asistente", async (_request, reply) => {
     if (!enabled())
       return reply.callNotFound();
-    const nonce2 = randomBytes29(16).toString("base64");
+    const nonce2 = randomBytes30(16).toString("base64");
     return reply.header("Content-Security-Policy", `default-src 'none'; img-src 'self'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`).header("X-Content-Type-Options", "nosniff").header("Referrer-Policy", "no-referrer").header("X-Frame-Options", "DENY").header("Cache-Control", "no-store").type("text/html; charset=utf-8").send(renderAssistantPage(nonce2));
   });
 }
@@ -177943,7 +180004,7 @@ init_fleet_access();
 init_fleet_store();
 init_workflow();
 init_plan_filter();
-import { randomBytes as randomBytes30 } from "node:crypto";
+import { randomBytes as randomBytes31 } from "node:crypto";
 var rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
@@ -178098,7 +180159,7 @@ async function fleetPanelRoutes(app2, options = {}) {
   const expired = '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Enlace vencido</title><h1>Este enlace ya no es v\xE1lido</h1><p>Pide uno nuevo por WhatsApp escribiendo: Panel flota</p><p><a href="/">Volver al inicio</a></p></html>';
   app2.get("/flota/:token", async (request, reply) => {
     const parsed = token.safeParse(request.params.token);
-    const nonce2 = randomBytes30(16).toString("base64");
+    const nonce2 = randomBytes31(16).toString("base64");
     headers(reply, nonce2);
     const data5 = parsed.success ? await load2(parsed.data) : null;
     if (!data5)
@@ -178343,7 +180404,7 @@ init_domain();
 init_security();
 init_page();
 init_theme();
-import { randomBytes as randomBytes31 } from "node:crypto";
+import { randomBytes as randomBytes32 } from "node:crypto";
 var e3 = (value2) => escapeHtml(String(value2 ?? ""));
 var buckets = /* @__PURE__ */ new Map();
 function defaultSession(request, reply, required = true) {
@@ -178370,7 +180431,7 @@ function page2(title, body, nonce2) {
   return `<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${e3(title)} \xB7 AutoMantPro</title><style nonce="${e3(nonce2)}">${suavizarColores(`${THEME_TOKENS}*{box-sizing:border-box}body>.cabecera-sitio,body>.pie-sitio{padding-left:0!important;padding-right:0!important}@media (min-width:760px){form[method=get]{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end}form[method=get] button{margin:0}}body{max-width:1272px;margin:0 auto;padding:16px;background:var(--c-bg);color:var(--c-ink);font:15px/1.55 var(--c-font)}a{color:var(--c-accent);overflow-wrap:anywhere}nav{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:22px}nav a{display:inline-flex;align-items:center;min-height:24px;padding:4px 0}article,section{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--c-r);padding:clamp(14px,3vw,22px);margin:12px 0;min-width:0}h1,h2,h3{overflow-wrap:anywhere}.notice{background:var(--c-warn-bg);color:var(--c-warn);border-left:4px solid var(--c-warn);padding:12px}form{margin:12px 0}label{display:block;margin:10px 0;overflow-wrap:anywhere}input,textarea,button{max-width:100%;font:inherit}input,textarea{width:100%;padding:10px;border:1px solid var(--c-line);border-radius:10px;background:var(--c-surface);color:var(--c-ink)}input[type=checkbox],input[type=radio]{width:auto}button{padding:10px 16px;border:0;border-radius:var(--c-pill);background:var(--c-promo);color:var(--c-on-promo);cursor:pointer}.locked{color:var(--c-muted)}ol{padding-left:24px}li{overflow-wrap:anywhere}${SISTEMA}body{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}body>.cabecera-sitio,body>.pie-sitio{padding-left:0;padding-right:0}`)}</style></head><body>${cabeceraSitio(nonce2)}<nav aria-label="Capacitaci\xF3n"><a href="/cursos">Cursos</a><a href="/mis-cursos">Mis cursos</a></nav><main id="contenido">${body}</main>${pieSitio()}</body></html>`;
 }
 function nonce(request) {
-  return String(request.cspNonce ?? randomBytes31(16).toString("base64"));
+  return String(request.cspNonce ?? randomBytes32(16).toString("base64"));
 }
 async function courseWebRoutes(app2, options = {}) {
   const store = options.store ?? new MysqlCoursesStore(() => openConnection());
@@ -178565,7 +180626,7 @@ var import_multipart = __toESM(require_multipart2(), 1);
 init_navegacion();
 init_color();
 init_zod();
-import { randomBytes as randomBytes32 } from "node:crypto";
+import { randomBytes as randomBytes33 } from "node:crypto";
 init_config();
 init_courses_store();
 init_apply();
@@ -178601,7 +180662,7 @@ async function expertRoutes(app2, options = {}) {
     }
   };
   app2.post("/expert/apply", { preHandler: [pilot, authenticate] }, async (request, reply) => {
-    const token2 = randomBytes32(32).toString("base64url");
+    const token2 = randomBytes33(32).toString("base64url");
     const conn = await openConnection();
     try {
       if (await isVerifiedExpert(conn, request.userId))
@@ -178720,7 +180781,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
   });
   app2.get("/experto/registro/:token", async (request, reply) => {
     const safe = escapeHtml(request.params.token);
-    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes32(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
+    return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Registro de experto</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes33(16).toString("base64"))}<h1>Registro de experto</h1><form method="post" action="/experto/registro/${safe}" enctype="multipart/form-data"><label>Especialidades <input name="especialidades" required maxlength="500"></label><label>Documento (imagen o PDF, m\xE1ximo 5 MB) <input name="documento" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label><button>Enviar para revisi\xF3n</button></form>${pieSitio()}</main></body></html>`);
   });
   app2.post("/experto/registro/:token", async (request, reply) => {
     let file;
@@ -178752,7 +180813,7 @@ async function expertRegistrationRoutes(app2, options = {}) {
       const accepted2 = await store.submitExpertApplication(request.params.token, specialties, mime, file);
       if (!accepted2)
         return reply.code(410).send("El enlace venci\xF3 o ya fue utilizado.");
-      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes32(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
+      return reply.type("text/html; charset=utf-8").send(`<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${THEME_COLOR_META}<title>Solicitud recibida</title><style>${suavizarColores(EXPERT_STYLES)}</style><body><main>${cabeceraSitio(randomBytes33(16).toString("base64"))}<h1>Solicitud recibida</h1><p>Tu perfil qued\xF3 pendiente de revisi\xF3n. Te avisaremos por WhatsApp cuando el equipo decida.</p>${pieSitio()}</main></body></html>`);
     } catch {
       return reply.code(503).send("No se pudo guardar la solicitud.");
     }
@@ -179050,7 +181111,9 @@ await app.register(entryRoutes, {
   resolveNumber: () => whatsappNumber.get(),
   onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0,
-  entryMode: async () => parseEntryMode(await entryMode.get())
+  entryMode: async () => parseEntryMode(await entryMode.get()),
+  // Precio en una línea del home (22/12/2026): el mismo catálogo de /planes; se lee al atender cada visita.
+  loadCatalog: async () => cachedCatalog ? cachedCatalog() : DEFAULT_OFFERS
 });
 var workshopMap = new MysqlWorkshopMapStore(() => openConnection());
 await app.register(contentRoutes, {
@@ -179106,6 +181169,11 @@ await app.register(businessPageRoutes, {
   onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
   codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
 });
+await app.register(herramientasRoutes, {
+  resolveNumber: () => whatsappNumber.get(),
+  onVisit: missingDbEnv().length === 0 ? (code6, ref4, profile) => visitStore.record(code6, ref4, profile) : void 0,
+  codeTaken: missingDbEnv().length === 0 ? (code6) => visitStore.exists(code6) : void 0
+});
 await app.register(seoRoutes, { resolveNumber: () => whatsappNumber.get(), modelPages: modelPageSource });
 await app.register(mapRoutes, {
   resolveNumber: () => whatsappNumber.get(),
@@ -179121,7 +181189,7 @@ app.setNotFoundHandler((request, reply) => {
   const browsing = request.method === "GET" && String(request.headers.accept ?? "").includes("text/html") && !request.url.startsWith("/api/");
   if (!browsing)
     return reply.code(404).send({ message: `Route ${request.method}:${request.url} not found`, error: "Not Found", statusCode: 404 });
-  const nonce2 = randomBytes38(16).toString("base64");
+  const nonce2 = randomBytes39(16).toString("base64");
   return reply.code(404).type("text/html; charset=utf-8").header("Content-Security-Policy", `default-src 'none'; script-src 'nonce-${nonce2}'; style-src 'nonce-${nonce2}'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`).send(noEncontradaHtml(nonce2));
 });
 try {
