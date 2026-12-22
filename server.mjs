@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='249b1256e1acddc6c277bb0e1684aba7b84a16fa'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='623bddf07c04cbd33c892ff008d9abaef6dc1a6e'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -162407,6 +162407,55 @@ function installCard(){
  return box;}
 `;
 
+// packages/api/dist/interfaces/first-steps-script.js
+var FIRST_STEPS_SCRIPT = `
+function primerosPasosClave(){return 'amp-primeros-pasos:'+(typeof userId==='string'?userId:'');}
+function primerosPasosEstado(){let raw=null,fresh=false;try{raw=localStorage.getItem(primerosPasosClave());fresh=sessionStorage.getItem('amp-recien-registrado')==='1';}catch{}
+ if(raw==='hecho')return null;
+ if(raw===null){if(!fresh)return null;raw='{}';try{localStorage.setItem(primerosPasosClave(),raw);}catch{}}
+ try{const s=JSON.parse(raw);return s&&typeof s==='object'?s:{};}catch{return {};}}
+function primerosPasosGuardar(s){try{localStorage.setItem(primerosPasosClave(),JSON.stringify(s));}catch{}}
+function primerosPasosTerminar(){try{localStorage.setItem(primerosPasosClave(),'hecho');}catch{}}
+function primerosPasosIr(id){const t=document.getElementById(id);if(!t)return;const quieto=Boolean(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);t.scrollIntoView({behavior:quieto?'auto':'smooth',block:'start'});}
+function firstStepsCard(d){
+ if(!d||d.role!=='dueno')return null;const s=primerosPasosEstado();if(!s)return null;
+ const kmListo=!(d.sheet&&!(Number(d.sheet.km)>0));
+ const hecho={auto:d.vehicles.length>0&&kmListo,plan:false,aviso:s.aviso===true};
+ hecho.plan=hecho.auto&&s.plan===true;
+ const lista=h('ol',{class:'pp-lista','aria-label':'Avance de los primeros pasos'});const cuenta=h('small',{});
+ const box=h('section',{class:'pcard primeros-pasos',id:'primeros-pasos'},h('h2',{},'Primeros pasos',cuenta),h('p',{class:'note',text:'Tres pasos para que el sistema lleve el mantenimiento de tu auto.'}),lista);
+ const marcar=k=>{if(hecho[k])return;hecho[k]=true;s[k]=true;primerosPasosGuardar(s);dibujar();};
+ const verPlan=()=>{marcar('plan');primerosPasosIr('su-plan');};
+ const encender=async b=>{b.disabled=true;try{const r=await api('/pilot/account/notifications',{method:'POST',body:JSON.stringify({reminders:true})});if(r&&r.reminders===true&&!r.whatsappOptOut)marcar('aviso');else if(r&&r.whatsappOptOut)status('Pediste no recibir avisos por WhatsApp. Para volver a recibirlos, entra a Mi cuenta y pulsa \xABVolver a recibir avisos\xBB.');}catch(err){status(err.message);}finally{b.disabled=false;}};
+ function paso(n,listo,titulo,ayuda,accion){const li=h('li',{class:listo?'hecho':null},h('span',{class:'pp-num','aria-hidden':'true',text:listo?'\u2713':String(n)}),h('div',{class:'pp-txt'},h('b',{text:titulo}),h('small',{text:listo?'Listo.':ayuda})),listo?null:accion);return li;}
+ function dibujar(){
+  const n=Number(hecho.auto)+Number(hecho.plan)+Number(hecho.aviso);
+  if(n===3){primerosPasosTerminar();box.remove();if(typeof status==='function')status('Listo: completaste los primeros pasos. Tu plan y tus avisos quedan en este panel.');return;}
+  cuenta.textContent=n+' de 3 listos';
+  const irAuto=d.vehicles.length?h('button',{type:'button',class:'ghost',onclick:()=>primerosPasosIr('su-plan')},'Escribir el kilometraje'):h('button',{type:'button',class:'ghost',onclick:()=>primerosPasosIr('agregar-auto')},'Agregar mi auto');
+  const irPlan=hecho.auto?h('button',{type:'button',class:'ghost',onclick:verPlan},'Ver su plan'):null;
+  const irAviso=h('button',{type:'button',class:'ghost',onclick:e=>void encender(e.currentTarget)},'Encender avisos');
+  lista.replaceChildren(
+   paso(1,hecho.auto,'Agrega tu auto y su kilometraje','Con marca, modelo, a\xF1o y kilometraje se arma su plan de mantenimiento.',irAuto),
+   paso(2,hecho.plan,'Mira su plan','Qu\xE9 le toca y cu\xE1ndo, seg\xFAn su kilometraje.'+(hecho.auto?'':' Primero agrega tu auto.'),irPlan),
+   paso(3,hecho.aviso,'Activa el primer aviso por WhatsApp','Te escribimos cuando se acerque el pr\xF3ximo servicio. Lo apagas cuando quieras en Mi cuenta.',irAviso));}
+ dibujar();
+ // Paso 2: tambi\xE9n se marca si la persona se queda viendo el plan unos segundos.
+ if(hecho.auto&&!hecho.plan&&'IntersectionObserver' in window){const t=document.getElementById('su-plan');if(t){let espera=null;const obs=new IntersectionObserver(es=>{const visto=es.some(x=>x.isIntersecting);if(visto&&!espera)espera=setTimeout(()=>{obs.disconnect();if(box.isConnected)marcar('plan');},2500);else if(!visto&&espera){clearTimeout(espera);espera=null;}},{threshold:0.5});obs.observe(t);}}
+ // Paso 3: si los avisos ya estaban encendidos (casilla del registro), se marca solo.
+ if(!hecho.aviso)api('/pilot/account/notifications').then(r=>{if(r&&r.reminders===true&&!r.whatsappOptOut&&box.isConnected)marcar('aviso');}).catch(()=>{});
+ return box;}
+`;
+var FIRST_STEPS_STYLES = `
+.primeros-pasos .pp-lista{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.primeros-pasos .pp-lista li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--c-line)}
+.primeros-pasos .pp-num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid currentColor;font:600 13px/1 var(--c-font);color:var(--c-muted)}
+.primeros-pasos .pp-txt{display:grid;gap:2px;min-width:0}
+.primeros-pasos li.hecho .pp-num{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-on-accent)}
+.primeros-pasos li.hecho b{color:var(--c-muted)}
+@media (max-width:420px){.primeros-pasos .pp-lista li{grid-template-columns:auto minmax(0,1fr)}.primeros-pasos .pp-lista li>button{grid-column:2}}
+`;
+
 // packages/api/dist/interfaces/shop-agent-panel-script.js
 var SHOP_AGENT_SCRIPT = `
 function shopAgentCard(d){
@@ -163959,6 +164008,7 @@ details.fold{margin:6px 0;padding:0;background:none;border:0;border-top:1px soli
  .agenda-slots>.line.slot-free{grid-column:auto;padding:6px 8px;min-height:0;flex-wrap:wrap}
 }
 .veh-switch{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}.veh-switch button{flex:none;white-space:nowrap}
+${FIRST_STEPS_STYLES}
 `;
 var PANEL_MARKUP = `${TESTIGO_SPRITE}<div id="panel" class="panel" aria-live="polite"></div>
 <datalist id="amp-marcas">${vehicleSuggestions().makes.map((m) => `<option value="${plain(m)}">`).join("")}</datalist><datalist id="amp-modelos">${vehicleSuggestions().models.map((m) => `<option value="${plain(m.model)}" label="${plain(m.make)}">`).join("")}</datalist><template id="vehicleFormTpl"><div class="grid2">
@@ -163991,7 +164041,7 @@ function foldSummary(d,text){const s=d.querySelector('summary small');if(s)s.tex
 function btn(label,cls,fn){return h('button',{type:'button',class:cls||'ghost',onclick:fn},label);}
 function chipGroup(values,current,onPick,cls){const g=h('div',{class:cls&&cls.includes('day')?'days':'chips',role:'group'});for(const v of values){const b=h('button',{type:'button',class:cls||'chip','aria-pressed':String(v.value===current),onclick:()=>{for(const x of g.children)x.setAttribute('aria-pressed','false');b.setAttribute('aria-pressed','true');onPick(v.value);}});if(v.top){b.append(h('span',{text:v.top}),h('b',{text:v.label}));}else b.textContent=v.label;g.append(b);}return g;}
 async function loadPanel(epoch,vehicleId){let data;try{data=await api('/pilot/panel'+(vehicleId?'?vehicleId='+encodeURIComponent(vehicleId):''));}catch(err){if(err.httpStatus===403&&epoch===generation){panelData=null;el('panel').replaceChildren();}throw err;}if(epoch!==generation||!token)return;panelData=data;panelVehicle=data.vehicleId||null;renderPanel();renderExpertCourses(Boolean(data.isVerifiedExpert));}
-function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;root.append(anchor(qaProfileCard(),'perfiles'));if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));if(typeof shopAgentCard==='function'){const sa=shopAgentCard(panelData);if(sa)root.append(anchor(sa,'version-local'));}root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof installCard==='function'){const ic=installCard();if(ic)root.append(ic);}goToSection();openPasswordFromLink();}
+function renderPanel(){const root=el('panel');root.replaceChildren();if(!panelData)return;root.append(anchor(qaProfileCard(),'perfiles'));if(panelData.role==='dueno')renderOwner(root,panelData);else if(panelData.role==='taller')renderShop(root,panelData);else renderStore(root,panelData);if(typeof qrScanBox==='function'){const qs=qrScanBox();if(qs)root.prepend(qs);}if(typeof withExamples==='function')withExamples(root,panelData);if(typeof qrLinkCard==='function'){const ql=qrLinkCard(panelData);if(ql)root.append(anchor(ql,'vinculo-qr'));}if(panelData.expertProfile)root.append(expertCard(panelData.expertProfile));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(premiumClientsCard(),'premium-clientes'));if(panelData.role==='taller'&&panelData.canManage)root.append(anchor(ownerNameCard(),'datos-fichas'));if(typeof shopAgentCard==='function'){const sa=shopAgentCard(panelData);if(sa)root.append(anchor(sa,'version-local'));}root.append(anchor(myPlanCard(),'mi-plan'));root.append(anchor(coursesCard(panelData),'cursos'));root.append(accountCard());if(typeof renderOutbox==='function')renderOutbox();if(typeof decorarPanel==='function')decorarPanel(root,panelData);root.prepend(anchor(chatsCard(),'chats'));if(typeof firstStepsCard==='function'){const fs=firstStepsCard(panelData);if(fs)root.prepend(fs);}if(typeof installCard==='function'){const ic=installCard();if(ic)root.append(ic);}goToSection();openPasswordFromLink();}
 function openPasswordFromLink(tries=0){if(new URLSearchParams(location.search).get('ir')!=='contrasena')return;const b=[...document.querySelectorAll('#panel button')].find(x=>x.textContent==='Crear o cambiar contrase\xF1a');if(!b){if(tries<20)setTimeout(()=>openPasswordFromLink(tries+1),300);return;}history.replaceState(null,'',location.pathname);b.scrollIntoView({block:'center'});b.click();}
 // Enlace de los avisos de WhatsApp (/cuenta#seccion): lleva una sola vez a la secci\xF3n donde se toma la misma decisi\xF3n.
 function anchor(n,id){if(n&&!n.id)n.id=id;return n;}
@@ -164252,11 +164302,11 @@ function inspectionCard(x,forShop){if(!x)return card('Inspecci\xF3n por sistemas
  return card('Inspecci\xF3n por sistemas',ecDate(x.date,{day:'numeric',month:'short',year:'numeric'})+' \xB7 '+x.shopName,ul,x.note?h('p',{class:'note',text:'Nota del taller: '+x.note}):null);}
 function renderOwner(root,d){
  const r=d.recommendations;const v=d.vehicles.find(x=>x.id===d.vehicleId);
- if(!d.vehicles.length){if(d.fleet)root.append(anchor(fleetCard(d),'flota'));root.append(card('Tu garaje',null,h('p',{class:'note',text:d.fleet?'No tienes veh\xEDculos propios. Si tienes uno, agr\xE9galo para calcular su plan de mantenimiento.':'Agrega tu auto para ver su plan de mantenimiento: con marca, modelo, a\xF1o y kilometraje el sistema arma su plan y te avisa del pr\xF3ximo servicio.'}),vehicleForm(),receiveVehicleBox(),acceptCardBox()));if(!d.fleet)root.append(anchor(fleetNoneCard(),'flota'));return;}
+ if(!d.vehicles.length){if(d.fleet)root.append(anchor(fleetCard(d),'flota'));root.append(anchor(card('Tu garaje',null,h('p',{class:'note',text:d.fleet?'No tienes veh\xEDculos propios. Si tienes uno, agr\xE9galo para calcular su plan de mantenimiento.':'Agrega tu auto para ver su plan de mantenimiento: con marca, modelo, a\xF1o y kilometraje el sistema arma su plan y te avisa del pr\xF3ximo servicio.'}),vehicleForm(),receiveVehicleBox(),acceptCardBox()),'agregar-auto'));if(!d.fleet)root.append(anchor(fleetNoneCard(),'flota'));return;}
  // Orden del panel del due\xF1o (pedido del 22/11/2026): primero la animaci\xF3n con los puntos de control y el plan
  // de mantenimiento; luego lo que est\xE1 en curso (citas, \xF3rdenes) y las dem\xE1s herramientas; la flota al final.
  if(d.vehicles.length>1)root.append(vehicleSwitch(d));
- if(d.sheet)root.append(sheetBoard(d.sheet,()=>loadPanel(generation,panelVehicle)));
+ if(d.sheet)root.append(anchor(sheetBoard(d.sheet,()=>loadPanel(generation,panelVehicle)),'su-plan'));
  const driving=d.sheet&&d.sheet.editor==='conductor';
  if(d.appointments&&d.appointments.length)root.append(anchor(appointmentsCard(d,()=>loadPanel(generation,panelVehicle)),'citas'));
  root.append(ordersCard(d));
@@ -164900,7 +164950,7 @@ function recontactCard(){const out=h('div',{class:'list'},h('p',{class:'note',te
 function waitlistBtn(p,date){const b=btn('Av\xEDsame si se libera','ghost',async()=>{b.disabled=true;try{const r=await api('/pilot/shops/'+encodeURIComponent(p.id)+'/waitlist',{method:'POST',body:JSON.stringify({date})});showResult(r.message);b.remove();}catch(err){b.disabled=false;status(err.message);}});return b;}
 function offerWaitlist(f,msg,err,p,date){const old=f.querySelector('.wl');if(old)old.remove();if(err.httpStatus!==409||!/ocupad/i.test(err.message)||!date)return;msg.after(h('div',{class:'chips wl'},waitlistBtn(p,date),h('span',{class:'note',text:'Te avisamos una sola vez si ese d\xEDa se cancela una cita de este taller. No reservamos nada.'})));}
 `;
-var PANEL_SCRIPT = PANEL_SCRIPT_BASE + COMPROBANTE_SCRIPT + HANDOVER_SCRIPT + ADS_SCRIPT + QR_LINK_SCRIPT + SHOP_FORMS_SCRIPT + SHOP_CATALOG_SCRIPT + EXAMPLES_SCRIPT + INSTALL_CARD_SCRIPT + SHOP_AGENT_SCRIPT + SHOP_TOOLS_SCRIPT;
+var PANEL_SCRIPT = PANEL_SCRIPT_BASE + COMPROBANTE_SCRIPT + HANDOVER_SCRIPT + ADS_SCRIPT + QR_LINK_SCRIPT + SHOP_FORMS_SCRIPT + SHOP_CATALOG_SCRIPT + EXAMPLES_SCRIPT + INSTALL_CARD_SCRIPT + FIRST_STEPS_SCRIPT + SHOP_AGENT_SCRIPT + SHOP_TOOLS_SCRIPT;
 
 // packages/api/dist/interfaces/pilot-page.js
 init_catalogs();
@@ -165318,6 +165368,7 @@ main #login>div>h2,main #login h2#entrar,main #login h2#crear{margin:0 0 12px!im
 .pasos li{display:flex;align-items:center;gap:6px;padding:8px 6px 8px 0;border-top:3px solid var(--c-line);font:600 13px/1.25 var(--c-font);color:var(--c-muted)}
 .pasos li span{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid currentColor;font-size:12px}
 .pasos li.hecho{border-top-color:var(--c-accent);color:var(--c-ink)}
+.pasos.sin-perfil{grid-template-columns:repeat(2,minmax(0,1fr))}.pasos.sin-perfil #signupPaso1Tag{display:none}
 .pasos li[aria-current="step"]{border-top-color:var(--c-accent);color:var(--c-accent)}
 .pasos li[aria-current="step"] span,.pasos li.hecho span{background:var(--c-accent);border-color:var(--c-accent);color:var(--c-on-accent)}
 .paso-txt{margin:0 0 4px;color:var(--c-muted);font-size:13px}
@@ -165416,10 +165467,11 @@ function rebuildSignup(){const box=el('signupFields');box.replaceChildren();cons
 function addReminderField(){if(el('signupRole').value!=='dueno')return;const c=field(el('signupAuto')||el('signupFields'),'signupReminders','Recibir recordatorios de mantenimiento por WhatsApp','checkbox',false);c.type='checkbox';c.checked=false;}
 el('signupRole').onchange=()=>{rebuildSignup();addReminderField();};
 // Gu\xEDa de registro en 3 pasos (25/11/2026): mismo formulario, mismos campos y mismo env\xEDo; solo se muestran por partes.
-const PASO_TXT=['Paso 1 de 3: elige tu perfil.','Paso 2 de 3: completa tus datos.','Paso 3 de 3: confirma con el c\xF3digo de WhatsApp.'];function signupStep(n){el('signupPaso1').classList.toggle('hidden',n!==1);el('signupPaso2').classList.toggle('hidden',n!==2);for(let i=1;i<=3;i++){const t=el('signupPaso'+i+'Tag');if(i===n)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');t.classList.toggle('hecho',i<n);}el('signupPasoTxt').textContent=PASO_TXT[n-1];}el('signupNext').onclick=()=>{if(!el('signupRole').value){el('signupRole').reportValidity();return;}pasoRegistro('perfil');signupStep(2);const f=el('signupFields').querySelector('input,select');if(f)f.focus();};el('signupBack').onclick=()=>{signupStep(1);el('signupRole').focus();};
+// E5 (22/12/2026): si se llega con ?perfil= el perfil ya est\xE1 elegido; la gu\xEDa muestra 2 pasos y no 3.
+let perfilFijo=false;const PASO_TXT=['Paso 1 de 3: elige tu perfil.','Paso 2 de 3: completa tus datos.','Paso 3 de 3: confirma con el c\xF3digo de WhatsApp.'];const PASO_TXT_FIJO=['','Paso 1 de 2: completa tus datos.','Paso 2 de 2: confirma con el c\xF3digo de WhatsApp.'];function signupStep(n){if(n===1)perfilFijo=false;el('signupPaso1Tag').parentElement.classList.toggle('sin-perfil',perfilFijo);el('signupPaso2Tag').firstChild.textContent=perfilFijo?'1':'2';el('signupPaso3Tag').firstChild.textContent=perfilFijo?'2':'3';el('signupPaso1').classList.toggle('hidden',n!==1);el('signupPaso2').classList.toggle('hidden',n!==2);for(let i=1;i<=3;i++){const t=el('signupPaso'+i+'Tag');if(i===n)t.setAttribute('aria-current','step');else t.removeAttribute('aria-current');t.classList.toggle('hecho',i<n);}el('signupPasoTxt').textContent=(perfilFijo?PASO_TXT_FIJO:PASO_TXT)[n-1];}el('signupNext').onclick=()=>{if(!el('signupRole').value){el('signupRole').reportValidity();return;}pasoRegistro('perfil');signupStep(2);const f=el('signupFields').querySelector('input,select');if(f)f.focus();};el('signupBack').onclick=()=>{signupStep(1);el('signupRole').focus();};
 // Enlace enviado por WhatsApp (/cuenta?perfil=dueno#crear): el formulario abre con el perfil ya elegido.
 (()=>{const m=/^#enlace=([A-Za-z0-9_-]{43})$/.exec(location.hash);if(!m)return;history.replaceState(null,'',location.pathname+location.search);status('Entrando con tu enlace seguro\u2026');api('/auth/link/verify',{method:'POST',body:JSON.stringify({token:m[1]})}).then(data=>{if(!['dueno','taller','almacen'].includes(data.user.role)){status('Esta p\xE1gina es para cuentas de due\xF1o, taller o almac\xE9n.');return;}acceptLogin(data);}).catch(err=>status(err.message));})();
-(()=>{const p=new URLSearchParams(location.search).get('perfil');if(['dueno','taller','almacen'].includes(p)){el('signupRole').value=p;rebuildSignup();addReminderField();signupStep(2);}})();
+(()=>{const p=new URLSearchParams(location.search).get('perfil');if(['dueno','taller','almacen'].includes(p)){el('signupRole').value=p;rebuildSignup();addReminderField();perfilFijo=true;pasoRegistro('perfil');signupStep(2);}})();
 el('signupForm').onsubmit=async e=>{e.preventDefault();if(!el('signupForm').reportValidity())return;const profile=el('signupRole').value;const phone=el('signupPhone').value.trim();if(profile==='taller'&&!el('signupFields').querySelector('#signupServices input:checked')){status('Elige al menos un servicio que ofrece tu taller.');return;}const faltaAuto=autoIncompleto();if(faltaAuto){el('signupAuto').open=true;status('Para agregar tu auto falta: '+faltaAuto.join(', ')+'. O borra lo escrito y agr\xE9galo despu\xE9s en tu panel.');return;}try{if(!el('signupCodeLink'))await api('/auth/code/request',{method:'POST',body:JSON.stringify({phone,purpose:'signup'})});pasoRegistro('datos');signupValues.profile=profile;signupValues.phone=phone;signupValues.fields={};for(const input of el('signupFields').querySelectorAll('input,select'))signupValues.fields[input.id]=input.type==='checkbox'?(input.checked?'on':''):input.value.trim();signupValues.name=el('signupName').value.trim();signupValues.city=el('signupCity').value.trim();signupValues.email=el('signupEmail').value.trim();el('signupForm').classList.add('hidden');el('signupVerifyForm').classList.remove('hidden');signupStep(3);status(el('signupCodeLink')?'Pide tu c\xF3digo por WhatsApp y escr\xEDbelo aqu\xED.':'Revisa WhatsApp para ver tu c\xF3digo.');}catch(err){status(err.message);}};
 el('forgotBtn').onclick=async()=>{const login=el('phone').value.trim();if(login.length<3){status('Escribe tu celular o correo arriba y vuelve a tocar aqu\xED.');el('phone').focus();return;}el('forgotBtn').disabled=true;try{await api('/auth/password/forgot',{method:'POST',body:JSON.stringify({login,sitio:''})});status('Si hay una cuenta con ese dato, te enviamos un enlace seguro por WhatsApp y, si registraste correo, tambi\xE9n all\xED (revisa spam). Vale 3 d\xEDas: \xE1brelo y crea tu contrase\xF1a nueva.');}catch(err){status(err.message);}finally{el('forgotBtn').disabled=false;}};
 // Al elegir la marca (o al entrar al modelo de un veh\xEDculo ya registrado) se sugieren todos sus modelos del SRI.
