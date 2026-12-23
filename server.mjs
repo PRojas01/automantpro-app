@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='7cd76b63d044b538abfde057b2876e1c557c1aa3'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fcb75bc9a8f8385fd54842720cb6723de205e2de'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -177349,6 +177349,13 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
  ${PESO3} body .home .escaner .auto{flex:1 1 auto;width:100%!important;max-width:none!important;max-height:none!important;min-height:230px;aspect-ratio:auto!important}
  ${PESO3} body .home .escaner .leyenda{grid-template-columns:repeat(4,minmax(0,1fr))!important;row-gap:2px!important}
  ${PESO3} body .home .escaner .leyenda .nm{white-space:normal;overflow:visible;line-height:1.15}
+ /* Etiquetas del esc\xE1ner (22/12/2026): cada diapositiva conserva la forma 2:1 de la imagen, as\xED las etiquetas, que se ubican
+    en % de la diapositiva, no se corren cuando la columna se alarga. Con el informe o el plan abiertos, el esc\xE1ner deja
+    de estirarse y queda con su tama\xF1o natural arriba. */
+ ${PESO3} body .home .escaner .pista{align-items:center!important}
+ ${PESO3} body .home .escaner .diapo{height:auto!important;aspect-ratio:2/1}
+ ${PESO3} body .home:has(.board details[open]) .escaner{align-self:start!important}
+ ${PESO3} body .home:has(.board details[open]) .escaner .auto{flex:none;aspect-ratio:2/1!important;min-height:0}
 }
 @media (max-width:480px){${PESO3} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO3} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
 @keyframes amp-aguja{from{transform:rotate(-210.6deg)}to{transform:rotate(0)}}
