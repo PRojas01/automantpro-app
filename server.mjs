@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='fcb75bc9a8f8385fd54842720cb6723de205e2de'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9d9434b9e09e2559eb763d885a506793244409a7'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -177576,7 +177576,6 @@ ${seoHead({
   <section class="hero">
     <svg class="silueta" viewBox="0 0 64 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.auto_hero}</svg>
     <div class="promesa-bloque">
-      <p class="lead txt-comercial">Tecnolog\xEDa que gestiona planes de mantenimiento por modelo, historial de servicios y alertas por WhatsApp, conectada a talleres y almacenes de repuestos.</p>
       <div class="promesa-cta">
         <a class="access-btn cta-principal" href="${cuentaCrear}">Crea tu cuenta gratis</a>
         <span class="cta-nota">Nombre, WhatsApp y ciudad. Te llega un mensaje para confirmar. Sin tarjeta. <a href="/quienes-somos">Qui\xE9nes somos</a></span>
@@ -178410,12 +178409,12 @@ ${PESO_HOME} .home .note,${PESO_HOME} .home .cta-nota,${PESO_HOME} .home .access
  ${PESO_HOME} .col-a>p.section:last-of-type{grid-row:6}
  ${PESO_HOME} .beneficios{grid-row:7}
 }
-/* Tel\xE9fono: bot\xF3n \u2192 perfiles \u2192 informe e inspecci\xF3n juntos (son el mismo estado del veh\xEDculo) \u2192 calculadora \u2192 c\xF3mo funciona \u2192 beneficios (pedido del titular, 23/12/2026). Menos efectos (E6). */
+/* Tel\xE9fono: bot\xF3n \u2192 perfiles \u2192 inspecci\xF3n con su animaci\xF3n \u2192 estado del informe \u2192 calculadora \u2192 c\xF3mo funciona \u2192 beneficios (pedido del titular, 23/12/2026). Menos efectos (E6). */
 @media (max-width:650px){
  ${PESO_HOME} .hero>.red{order:2}
- ${PESO_HOME} .hero>.board{order:3}
- ${PESO_HOME} .col-a>p.section:first-of-type{order:4}
- ${PESO_HOME} .escaner{order:5}
+ ${PESO_HOME} .hero>.board{order:5}
+ ${PESO_HOME} .col-a>p.section:first-of-type{order:3}
+ ${PESO_HOME} .escaner{order:4}
  ${PESO_HOME} .col-a>.aceite{order:6}
  ${PESO_HOME} .col-a>.como{order:7}
  ${PESO_HOME} .col-a>p.section:last-of-type{order:8}
