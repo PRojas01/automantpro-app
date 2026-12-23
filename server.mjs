@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='da468aa0f88f618e308580030e80840958979697'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='7cd76b63d044b538abfde057b2876e1c557c1aa3'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123775,7 +123775,7 @@ var init_negro_ambar = __esm({
     AMBAR = "#e0b050";
     NEGRO = "#111111";
     BLANCO = "#ffffff";
-    GRIS_CLARO = "#e6e7ea";
+    GRIS_CLARO = "#dcdee2";
     NA_CLARO = {
       bg: GRIS_CLARO,
       surface: BLANCO,
@@ -124493,7 +124493,7 @@ ${FUENTES_CSS}
 ${ESCALA_CSS}
 ${VIDRIO_CSS}`;
     THEME_COLOR = "#2a2b2e";
-    THEME_COLOR_LIGHT = "#e6e7ea";
+    THEME_COLOR_LIGHT = "#dcdee2";
     THEME_COLOR_META = `<meta name="theme-color" media="(prefers-color-scheme: light)" content="${THEME_COLOR_LIGHT}"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="${THEME_COLOR}">`;
   }
 });
@@ -177309,7 +177309,7 @@ ver(sigue);})();
 });
 
 // packages/api/dist/interfaces/entry/tablero.js
-var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, panel, PANEL_TABLERO_STYLES;
+var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
   "packages/api/dist/interfaces/entry/tablero.js"() {
     "use strict";
@@ -177351,13 +177351,15 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
  ${PESO3} body .home .escaner .leyenda .nm{white-space:normal;overflow:visible;line-height:1.15}
 }
 @media (max-width:480px){${PESO3} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO3} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
-@keyframes amp-aguja{0%{transform:rotate(-210.6deg)}45%{transform:rotate(59.4deg)}100%{transform:rotate(0)}}
+@keyframes amp-aguja{from{transform:rotate(-210.6deg)}to{transform:rotate(0)}}
 @keyframes amp-tope{0%{stroke-dasharray:.01 277}45%{stroke-dasharray:199.3 277}100%{stroke-dasharray:153.7 277}}
 @keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
 @keyframes amp-destello{0%{background-position:160% 0,0 0}35%,100%{background-position:-60% 0,0 0}}
 @keyframes amp-luz{0%,100%{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) brightness(1)}50%{filter:drop-shadow(0 16px 18px rgba(0,0,0,.45)) brightness(1.1)}}
 @media (prefers-reduced-motion:no-preference){
- .board .aguja{animation:amp-aguja 2.2s .5s cubic-bezier(.22,.8,.2,1) both}
+ /* La aguja barre de 0 al valor al mismo ritmo que se encienden las barras (efectos.ts: 0,5 s + 28 ms por barra).
+    Lleva !important y peso porque una capa com\xFAn apaga toda animaci\xF3n sin \xE9l (22/12/2026). */
+ ${PESO3} body .board .aguja{animation:amp-aguja .98s .5s linear both!important}
  .board .estado>svg .arco{animation:amp-tope 2.2s .5s cubic-bezier(.22,.8,.2,1) both!important}
  .board>ul li.bad .led{--testigo:var(--c-bad);animation:amp-testigo 1.6s ease-in-out infinite}
  .board>ul li.warn .led{--testigo:var(--c-warn);animation:amp-testigo 2.6s ease-in-out infinite}
@@ -177375,6 +177377,11 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
       const [x1, y1] = punto(value2, 24).split(" "), [x2, y2] = punto(value2, 41).split(" ");
       return `<g class="marcas" fill="none">${marcas}</g><g class="aguja"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.6"/></g>`;
     };
+    TABLERO_SCRIPT = `
+(function(){var t=document.querySelector('.board .estado>svg .valor');if(!t||!window.requestAnimationFrame||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+var fin=Number(t.textContent),ini=null;t.textContent='0';function paso(n){if(ini===null)ini=n+500;var k=Math.min(1,Math.max(0,(n-ini)/980));
+t.textContent=String(Math.round(fin*k));if(k<1)window.requestAnimationFrame(paso);}window.requestAnimationFrame(paso);})();
+`;
     panel = (p) => {
       const s = (list9) => list9.split(",").map((x) => `${p} ${x.trim()}`).join(",");
       return `${p}{background:#121316!important;--c-muted:#b4b6bc}
@@ -177589,7 +177596,7 @@ ${seoHead({
   ${copyrightLine()}
   </footer>
 </main>
-<script nonce="${nonce2}">${SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}</script>
+<script nonce="${nonce2}">${SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}${TABLERO_SCRIPT}</script>
 ${input.intro ? `${introHtml}
 <script nonce="${nonce2}">${INTRO_SCRIPT}</script>` : ""}
 </body>
@@ -224794,8 +224801,8 @@ function webManifest() {
     start_url: "/cuenta",
     scope: "/",
     display: "standalone",
-    background_color: "#e6e7ea",
-    theme_color: "#e6e7ea",
+    background_color: "#dcdee2",
+    theme_color: "#dcdee2",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
