@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='9d9434b9e09e2559eb763d885a506793244409a7'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='28620a7defcd4371e36df8eaf8dcdf93be8c6d87'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -122875,6 +122875,15 @@ var init_brand = __esm({
   }
 });
 
+// packages/api/dist/interfaces/ui/tema-hora.js
+var TEMA_APLICA;
+var init_tema_hora = __esm({
+  "packages/api/dist/interfaces/ui/tema-hora.js"() {
+    "use strict";
+    TEMA_APLICA = "var r=document.documentElement,t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}var h=new Date().getHours(),o=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var n=t==='oscuro'||t==='claro'?t:(o||h>=19||h<7?'oscuro':'claro');r.setAttribute('data-tema',n);if(n==='claro'&&h===18)r.setAttribute('data-franja','tarde');";
+  }
+});
+
 // packages/api/dist/interfaces/ui/color.js
 function desaturarHex(color) {
   const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
@@ -123768,14 +123777,15 @@ ${MUESTRAS}
 });
 
 // packages/api/dist/interfaces/ui/negro-ambar.js
-var AMBAR, NEGRO, BLANCO, GRIS_CLARO, NA_CLARO, GRIS_FONDO, NA_OSCURO, vars, P, OSCURO_SEL, OSCURO_FORZADO, NEGRO_AMBAR_CSS;
+var AMBAR, NEGRO, BLANCO, GRIS_CLARO, GRIS_TARDE, NA_CLARO, GRIS_FONDO, NA_OSCURO, vars, P, OSCURO_SEL, OSCURO_FORZADO, NEGRO_AMBAR_CSS;
 var init_negro_ambar = __esm({
   "packages/api/dist/interfaces/ui/negro-ambar.js"() {
     "use strict";
     AMBAR = "#e0b050";
     NEGRO = "#111111";
     BLANCO = "#ffffff";
-    GRIS_CLARO = "#dcdee2";
+    GRIS_CLARO = "#cfd2d7";
+    GRIS_TARDE = "#c2c6cd";
     NA_CLARO = {
       bg: GRIS_CLARO,
       surface: BLANCO,
@@ -123946,7 +123956,7 @@ ${oscuro(`${P2}:root[data-tema="oscuro"]`)}`;
 });
 
 // packages/api/dist/interfaces/ui/armonia.js
-var TEXTURA, TEXTURA_CLARA, ORO, MATE, TARJETAS2, oscuro2, SUPERFICIE, AJUSTES, ARMONIA;
+var TEXTURA, TEXTURA_CLARA, SUAVE, ORO, MATE, TARJETAS2, oscuro2, SUPERFICIE, AJUSTES, ARMONIA;
 var init_armonia = __esm({
   "packages/api/dist/interfaces/ui/armonia.js"() {
     "use strict";
@@ -123965,12 +123975,15 @@ var init_armonia = __esm({
       "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.55),transparent 70%)",
       GRIS_CLARO
     ].join(",");
+    SUAVE = 'html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root[data-tema="claro"]';
     ORO = "--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important;--c-accent:#f5b01c!important;--c-on-accent:#14100a!important;--oro-1:#ffd567!important;--oro-2:#f5b01c!important;--oro-3:#c98a06!important;--c-surface:#12161b!important;--c-sunk:#1a1f25!important;--c-ink:#ffffff!important;--c-title:#ffffff!important;--c-muted:#a9b3c0!important";
     MATE = "background:linear-gradient(180deg,#171b21 0,#101317 100%)!important;border:1px solid rgba(245,176,28,.16)!important;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)!important";
     TARJETAS2 = ".card,.option,.pcard,.beneficios li,.escaner,.trust,.tile,.proposal,.taller,.vacio,.choice,form.login,.reco,.veh,.kpi,.profile-card,.board,details.gestionar";
     oscuro2 = (sel2) => `
 ${sel2},${sel2} *{${ORO}}
 ${sel2},${sel2} body{background:${TEXTURA}!important;background-attachment:fixed!important}
+${SUAVE},${SUAVE} body{--c-muted:#3d434a!important}
+html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"],html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"] body{background-color:${GRIS_TARDE}!important}
 ${sel2} :is(${TARJETAS2}){${MATE}}
 ${sel2} :is(.board .board,.card .card,.pcard .pcard){background:transparent!important;box-shadow:none!important}
 ${sel2} .beneficios b .ico,${sel2} .pcard>h2 .sec-ico{color:#f5b01c!important}
@@ -124493,7 +124506,7 @@ ${FUENTES_CSS}
 ${ESCALA_CSS}
 ${VIDRIO_CSS}`;
     THEME_COLOR = "#2a2b2e";
-    THEME_COLOR_LIGHT = "#dcdee2";
+    THEME_COLOR_LIGHT = "#cfd2d7";
     THEME_COLOR_META = `<meta name="theme-color" media="(prefers-color-scheme: light)" content="${THEME_COLOR_LIGHT}"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="${THEME_COLOR}">`;
   }
 });
@@ -124540,6 +124553,7 @@ var init_navegacion = __esm({
   "packages/api/dist/interfaces/ui/navegacion.js"() {
     "use strict";
     init_brand();
+    init_tema_hora();
     init_color();
     init_marketing();
     init_sistema();
@@ -124562,7 +124576,7 @@ var init_navegacion = __esm({
     SVG = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     SOL = SVG("sol", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>');
     LUNA = SVG("luna", '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>');
-    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}r.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;var os=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var actual=function(){return r.getAttribute('data-tema')||(os?'oscuro':'claro');};var etiqueta=function(){b.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');};etiqueta();b.addEventListener('click',function(){var t=actual()==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',t);etiqueta();try{localStorage.setItem('amp-tema',t);}catch(e){}});})();";
+    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){" + TEMA_APLICA + "}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;var os=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var actual=function(){return r.getAttribute('data-tema')||(os?'oscuro':'claro');};var etiqueta=function(){b.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');};etiqueta();b.addEventListener('click',function(){var t=actual()==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',t);etiqueta();try{localStorage.setItem('amp-tema',t);}catch(e){}});})();";
     CAMPANA_AVISOS = `<button id="campana" class="campana hidden" type="button" aria-label="Notificaciones">${iconoLinea("campana")}<span id="campanaN" class="campana-n hidden" aria-hidden="true"></span></button>`;
     CAMPANA_CSS = `
 .campana{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;margin:0!important;background:transparent!important;color:var(--c-ink)!important;border:1px solid color-mix(in srgb,var(--c-ink) 22%,transparent)!important;cursor:pointer}
@@ -177612,6 +177626,7 @@ var ENTRY_PROFILES, PERFIL_NOMBRE, BENEFICIOS, ICONS, icon, STYLES, THEME_BOOT, 
 var init_page = __esm({
   "packages/api/dist/interfaces/entry/page.js"() {
     "use strict";
+    init_tema_hora();
     init_armonia();
     init_color();
     init_sobrio();
@@ -177816,7 +177831,7 @@ h1 em{font-style:normal;color:var(--c-accent)}
 @media (max-height:700px){h1{font-size:20px}.lead{font-size:14px}.hero{padding:12px 14px}}
 `;
     THEME_BOOT = `
-(function(){try{if(document.documentElement.hasAttribute('data-paleta'))return;var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');}catch(e){}})();
+(function(){try{if(document.documentElement.hasAttribute('data-paleta'))return;${TEMA_APLICA}}catch(e){}})();
 `;
     SCRIPT = `
 (function(){
@@ -197444,6 +197459,7 @@ var init_views = __esm({
   "packages/api/dist/interfaces/admin/views.js"() {
     "use strict";
     init_page();
+    init_tema_hora();
     init_navegacion();
     init_color();
     init_sistema();
@@ -197610,7 +197626,7 @@ main table.pid td:nth-child(2){text-align:right;font-family:var(--c-mono);font-w
       ] }
     ];
     ACCOUNT = { href: "/admin/account", label: "Mi cuenta", capability: null, icon: "account" };
-    TEMA_ADMIN_APLICA = "(function(){var t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}document.documentElement.setAttribute('data-tema',t==='oscuro'?'oscuro':'claro');})();";
+    TEMA_ADMIN_APLICA = `(function(){${TEMA_APLICA}})();`;
     TEMA_ADMIN_BOTONES = "(function(){var r=document.documentElement,bs=document.querySelectorAll('.tema-admin');var et=function(){var o=r.getAttribute('data-tema')==='oscuro';bs.forEach(function(b){b.setAttribute('aria-label',o?'Cambiar a tema claro':'Cambiar a tema oscuro');});};et();bs.forEach(function(b){b.addEventListener('click',function(){var n=r.getAttribute('data-tema')==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',n);try{localStorage.setItem('amp-tema',n);}catch(e){}et();});});})();";
     TEMA_ADMIN_CSS = `
 .tema-admin{margin-left:auto;width:36px;height:36px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--c-ink);background:var(--c-surface);border:1px solid var(--c-line);font:inherit;padding:0}
@@ -224807,8 +224823,8 @@ function webManifest() {
     start_url: "/cuenta",
     scope: "/",
     display: "standalone",
-    background_color: "#dcdee2",
-    theme_color: "#dcdee2",
+    background_color: "#cfd2d7",
+    theme_color: "#cfd2d7",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
