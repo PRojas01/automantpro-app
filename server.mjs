@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='28620a7defcd4371e36df8eaf8dcdf93be8c6d87'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='c78d654e732d6d3a0adbb5a9d1e0d6233ab4258d'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -123956,25 +123956,32 @@ ${oscuro(`${P2}:root[data-tema="oscuro"]`)}`;
 });
 
 // packages/api/dist/interfaces/ui/armonia.js
-var TEXTURA, TEXTURA_CLARA, SUAVE, ORO, MATE, TARJETAS2, oscuro2, SUPERFICIE, AJUSTES, ARMONIA;
+var metal, SOMBRA_CLARA, LUZ_OSCURA, METAL_OSCURO, TEXTURA, TRAMA_CLARA, clara, TEXTURA_CLARA, TEXTURA_TARDE, SUAVE, ORO, MATE, TARJETAS2, oscuro2, SUPERFICIE, AJUSTES, ARMONIA;
 var init_armonia = __esm({
   "packages/api/dist/interfaces/ui/armonia.js"() {
     "use strict";
     init_negro_ambar();
     init_acabado();
+    metal = (luz, sombra, l1, l2, s1, s2) => `linear-gradient(115deg,rgba(${luz},0) 12%,rgba(${luz},${l1}) 29%,rgba(${luz},0) 41%,rgba(${sombra},${s1}) 58%,rgba(${luz},${l2}) 74%,rgba(${luz},0) 84%,rgba(${sombra},${s2}) 100%)`;
+    SOMBRA_CLARA = { dia: 0.2, tarde: 0.12 };
+    LUZ_OSCURA = 0.27;
+    METAL_OSCURO = metal("190,205,225", "0,0,0", LUZ_OSCURA, 0.24, 0.75, 0.7);
     TEXTURA = [
+      METAL_OSCURO,
       "repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 1px,transparent 1px 4px)",
       "repeating-linear-gradient(-45deg,rgba(0,0,0,.12) 0 1px,transparent 1px 4px)",
       "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.05),transparent 70%)",
       "radial-gradient(90% 55% at 100% 0%,rgba(245,176,28,.08),transparent 60%)",
       GRIS_FONDO
     ].join(",");
-    TEXTURA_CLARA = [
+    TRAMA_CLARA = [
       "repeating-linear-gradient(45deg,rgba(0,0,0,.035) 0 1px,transparent 1px 4px)",
       "repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 1px,transparent 1px 4px)",
-      "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.55),transparent 70%)",
-      GRIS_CLARO
-    ].join(",");
+      "radial-gradient(120% 80% at 50% 0%,rgba(255,255,255,.55),transparent 70%)"
+    ];
+    clara = (sombra, gris) => [metal("255,255,255", "30,42,60", 0.95, 0.75, sombra, sombra - 0.02), ...TRAMA_CLARA, gris].join(",");
+    TEXTURA_CLARA = clara(SOMBRA_CLARA.dia, GRIS_CLARO);
+    TEXTURA_TARDE = clara(SOMBRA_CLARA.tarde, GRIS_TARDE);
     SUAVE = 'html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root[data-tema="claro"]';
     ORO = "--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important;--c-accent:#f5b01c!important;--c-on-accent:#14100a!important;--oro-1:#ffd567!important;--oro-2:#f5b01c!important;--oro-3:#c98a06!important;--c-surface:#12161b!important;--c-sunk:#1a1f25!important;--c-ink:#ffffff!important;--c-title:#ffffff!important;--c-muted:#a9b3c0!important";
     MATE = "background:linear-gradient(180deg,#171b21 0,#101317 100%)!important;border:1px solid rgba(245,176,28,.16)!important;box-shadow:0 10px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)!important";
@@ -123982,8 +123989,6 @@ var init_armonia = __esm({
     oscuro2 = (sel2) => `
 ${sel2},${sel2} *{${ORO}}
 ${sel2},${sel2} body{background:${TEXTURA}!important;background-attachment:fixed!important}
-${SUAVE},${SUAVE} body{--c-muted:#3d434a!important}
-html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"],html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"] body{background-color:${GRIS_TARDE}!important}
 ${sel2} :is(${TARJETAS2}){${MATE}}
 ${sel2} :is(.board .board,.card .card,.pcard .pcard){background:transparent!important;box-shadow:none!important}
 ${sel2} .beneficios b .ico,${sel2} .pcard>h2 .sec-ico{color:#f5b01c!important}
@@ -124036,6 +124041,8 @@ html:not(#a):not(#b) body,html:not(#a):not(#b) body *{backdrop-filter:none!impor
 .red li.enlace,.red li{transform:none!important}
 html #panel button.principal{background:var(--c-cta)!important;color:var(--c-on-cta)!important;border-color:transparent!important}
 html:not(#a):not(#b):root,html:not(#a):not(#b):root body{background:${TEXTURA_CLARA}!important;background-attachment:fixed!important}
+${SUAVE},${SUAVE} body{--c-muted:#3d434a!important}
+html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"],html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"] body{background:${TEXTURA_TARDE}!important;background-attachment:fixed!important}
 @media (prefers-color-scheme:dark){${oscuro2('html:not(#a):not(#b):root:not([data-tema="claro"])')}}
 ${oscuro2('html:not(#a):not(#b):root[data-tema="oscuro"]')}
 ${AJUSTES}
@@ -124359,20 +124366,24 @@ ${TODO}:root:root body :where(.legal){font-size:12px!important;line-height:1.4!i
 });
 
 // packages/api/dist/interfaces/ui/vidrio.js
-var TODO2, A, TARJETAS5, VIDRIO_CSS;
+var TODO2, A, BRILLOS, TARJETAS5, VIDRIO_CSS;
 var init_vidrio = __esm({
   "packages/api/dist/interfaces/ui/vidrio.js"() {
     "use strict";
+    init_armonia();
     TODO2 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):root:root body";
     A = "var(--c-accent)";
+    BRILLOS = `radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
+    radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
+    radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)`;
     TARJETAS5 = ":is(.card,.pcard,.tile,.profile-card,.board,form.login,.tool-block)";
     VIDRIO_CSS = `
 /* Brillo dorado del fondo: va en <html>, que no tiene imagen; body::before queda oculto por otra capa y la textura
    diagonal de <body> va encima (19/12/2026). El tema oscuro fija el fondo de <html> con 6 #no y un atributo: aqu\xED van 7. */
 html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root{background-attachment:fixed!important;
-  background-image:radial-gradient(1100px 620px at 88% -8%,color-mix(in srgb,${A} 18%,transparent),transparent 62%),
-    radial-gradient(900px 560px at -8% 105%,color-mix(in srgb,${A} 12%,transparent),transparent 60%),
-    radial-gradient(700px 420px at 50% 120%,color-mix(in srgb,${A} 5%,transparent),transparent 70%)!important}
+  background-image:${BRILLOS}!important}
+/* En oscuro este fondo es el que se ve: lleva tambi\xE9n las franjas met\xE1licas (24/12/2026). */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root:root[data-tema="oscuro"]{background-image:${METAL_OSCURO},${BRILLOS}!important}
 ${TODO2} ${TARJETAS5}{background-color:color-mix(in srgb,var(--c-surface) 52%,transparent)!important;
   background-image:linear-gradient(180deg,color-mix(in srgb,var(--c-ink) 6%,transparent),color-mix(in srgb,var(--c-ink) 1%,transparent) 55%,transparent)!important;
   border-color:color-mix(in srgb,var(--c-ink) 9%,transparent)!important;
