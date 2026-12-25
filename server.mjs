@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='d943c634a90d7e4199e83e74f19839db20139d12'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a9dd130cf3a4d8020290ab73009d0882e9996e26'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -179494,7 +179494,7 @@ var init_plan_ejemplo = __esm({
       const d = DIBUJO[v.id];
       const boton = (n4, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n4}" aria-pressed="${n4 === 1}" aria-label="${n4} ${CORTO[SISTEMAS_PLAN[n4 - 1]]}">${contenido}</button>`;
       return `<div class="carro"><img src="${vehiculoPath(d.id)}" alt="" width="1000" height="500" decoding="async" loading="lazy">${SISTEMAS_PLAN.map((_s, k) => boton(k + 1, `pt pp${k + 1}`, `${testigo(k + 1)}${k + 1}`)).join("")}</div>
-  <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span><span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
+  <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span>${testigo(k + 1)}<span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
     };
     hastaNivel = (v, n4) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n4)).length;
     pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n4) => `<button type="button" data-nivel="${n4}" aria-pressed="${n4 === "avanzado"}">${PLAN_LEVEL_LABELS[n4]} \xB7 ${hastaNivel(v, n4)}</button>`).join("")}</div>`;
@@ -179523,6 +179523,9 @@ var init_plan_ejemplo = __esm({
 .plan-veh .carro img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .plan-ejemplo .carro .pt{position:absolute;display:flex;align-items:center;gap:2px;width:auto;height:22px;min-height:0;min-width:0;margin:-11px 0 0 -18px;padding:0 6px 0 4px;border:2px solid var(--c-surface);border-radius:11px;background:var(--c-muted);color:var(--c-surface);font:700 12px/1 var(--c-font);cursor:pointer}
 .plan-ejemplo .carro .pt .tg{width:13px;height:13px;flex:none}
+.plan-ejemplo .informe .tg{width:15px;height:15px;flex:none}
+/* La tarjeta del plan llevaba el contenido pegado al borde en el tel\xE9fono. */
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .plan-ejemplo{padding:2px 12px 12px!important}
 .plan-ejemplo .carro .pt[aria-pressed="true"]{outline:3px solid var(--c-accent);outline-offset:1px}
 ${Object.entries(DIBUJO).map(([veh, d]) => d.puntos.map(([x, y], k) => `.plan-veh[data-veh="${veh}"] .pp${k + 1}{left:${x}%;top:${y}%}`).join("")).join("")}
 .plan-veh .informe-t{margin:8px 0 4px;font:600 13px/1.2 var(--c-font)}
@@ -180049,7 +180052,8 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}${LOGO_ANIMADO_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}
+.board ul .tg{display:inline-block!important;width:14px;height:14px;margin:0 6px 0 0;vertical-align:-2px}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}${LOGO_ANIMADO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -180525,8 +180529,8 @@ html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .promesa-cta .cta-prin
  .escaner .leyenda{gap:0 8px;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr)}
  .escaner .leyenda li{padding:1px 0;line-height:1.2}
  .escaner .leyenda>li{gap:4px;font-size:12px}
- /* En celulares angostos queda el n\xFAmero y se omite el testigo para que entren los nombres completos. */
- @media (max-width:380px){.escaner .leyenda>li .tg{display:none}}
+ /* En celulares angostos el testigo se achica (no se quita) para que entren los nombres completos. */
+ @media (max-width:380px){.escaner .leyenda>li{gap:3px}.escaner .leyenda>li .tg{width:12px;height:12px}.escaner .leyenda b{font-size:12px}}
  /* El auto escaneado entra en la primera pantalla y sigue justo antes de \xABLo que ganas\xBB; y el informe de ejemplo va antes de la frase de valor y sus tarjetas. */
  header.cabecera{margin-bottom:6px}
  .col-a{display:flex;flex-direction:column}
@@ -180848,26 +180852,26 @@ main details.gestionar>.menu{margin-top:8px}
   <p class="cap"><span>As\xED se ve el estado de tu veh\xEDculo</span><b>Ejemplo</b></p>
   ${CUADRO_HTML}
   <ul>
-    <li class="bad"><span class="led"></span><span>Motor y lubricaci\xF3n</span><span class="pill">Urgente</span></li>
-    <li class="warn"><span class="led"></span><span>Frenos</span><span class="pill">Pronto</span></li>
-    <li class="ok"><span class="led"></span><span>Suspensi\xF3n y direcci\xF3n</span><span class="pill">Al d\xEDa</span></li>
+    <li class="bad"><span class="led"></span><span>${testigo(1)}Motor y lubricaci\xF3n</span><span class="pill">Urgente</span></li>
+    <li class="warn"><span class="led"></span><span>${testigo(2)}Frenos</span><span class="pill">Pronto</span></li>
+    <li class="ok"><span class="led"></span><span>${testigo(3)}Suspensi\xF3n y direcci\xF3n</span><span class="pill">Al d\xEDa</span></li>
   </ul>
   <details class="informe-mas"><summary>Ver informe completo</summary>
   <p class="score-note txt-sistema">Puntaje 78 de 100: baja con cada servicio urgente, pr\xF3ximo o sin registro; lo que no tiene registro se muestra aparte, como \xABsin dato\xBB. Los testigos representan servicios de tu plan; no leen sensores del auto.</p>
   <section class="details" aria-labelledby="services-title">
     <h3 id="services-title">Pr\xF3ximos servicios</h3>
     <ul>
-      <li class="bad"><span class="led"></span><span><span class="code">M-ACE</span> Cambio de aceite<span class="when">Vencido hace <span class="num">310</span> km</span></span><span class="pill">Urgente</span></li>
-      <li class="warn"><span class="led"></span><span><span class="code">F-PAS</span> Pastillas de freno<span class="when">Faltan <span class="num">800</span> km</span></span><span class="pill">Pronto</span></li>
-      <li class="ok"><span class="led"></span><span><span class="code">S-ALI</span> Alineaci\xF3n y balanceo<span class="when">En <span class="num">4</span> meses</span></span><span class="pill">Al d\xEDa</span></li>
+      <li class="bad"><span class="led"></span><span>${testigo(1)}<span class="code">M-ACE</span> Cambio de aceite<span class="when">Vencido hace <span class="num">310</span> km</span></span><span class="pill">Urgente</span></li>
+      <li class="warn"><span class="led"></span><span>${testigo(2)}<span class="code">F-PAS</span> Pastillas de freno<span class="when">Faltan <span class="num">800</span> km</span></span><span class="pill">Pronto</span></li>
+      <li class="ok"><span class="led"></span><span>${testigo(3)}<span class="code">S-ALI</span> Alineaci\xF3n y balanceo<span class="when">En <span class="num">4</span> meses</span></span><span class="pill">Al d\xEDa</span></li>
     </ul>
   </section>
   <section class="details" aria-labelledby="alerts-title">
     <h3 id="alerts-title">Alertas</h3>
     <ul>
       <li class="warn"><span class="led"></span><span>RTV y matr\xEDcula \xB7 noviembre (placa terminada en <span class="num">0</span>).</span><span class="pill">Pronto</span></li>
-      <li class="warn"><span class="led"></span><span>Alerta programada \xB7 Revisi\xF3n de frenos a los <span class="num">86 000</span> km</span><span class="pill">Pronto</span></li>
-      <li class="bad"><span class="led"></span><span>Responde Hecho cuando cambies el aceite</span><span class="pill">Urgente</span></li>
+      <li class="warn"><span class="led"></span><span>${testigo(2)}Alerta programada \xB7 Revisi\xF3n de frenos a los <span class="num">86 000</span> km</span><span class="pill">Pronto</span></li>
+      <li class="bad"><span class="led"></span><span>${testigo(1)}Responde Hecho cuando cambies el aceite</span><span class="pill">Urgente</span></li>
     </ul>
   </section>
   </details>
