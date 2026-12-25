@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a9dd130cf3a4d8020290ab73009d0882e9996e26'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a27365b2d3cc4bf9b65089effd8bff51e82c3c61'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -126302,7 +126302,9 @@ html:not(#a):not(#b):root,html:not(#a):not(#b):root body{background:${TEXTURA_CL
 ${SUAVE},${SUAVE} body{--c-muted:#3d434a!important}
 html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"],html:not(#a):not(#b):not(#c):root[data-franja="tarde"][data-tema="claro"] body{background:${TEXTURA_TARDE}!important;background-attachment:fixed!important}
 /* En el gris de la tarde el texto secundario y el de aviso van m\xE1s oscuros, para que se sigan leyendo. */
-${SUAVE}[data-franja="tarde"],${SUAVE}[data-franja="tarde"] body,${SUAVE}[data-franja="tarde"] .home{--c-ink:#0b0c0e!important;--c-muted:#0b0c0e!important}
+${SUAVE}[data-franja="tarde"],${SUAVE}[data-franja="tarde"] body,${SUAVE}[data-franja="tarde"] body *{--c-ink:#0b0c0e!important;--c-muted:#0b0c0e!important;--c-surface:#a9adb3!important;--c-field:#b6bac0!important;--c-sunk:#9a9ea4!important;--c-line:#62666c!important;--c-bad:#6e0b05!important;--c-ok:#0b4222!important}
+/* Pedido del titular: el tono de la tarde en todos los elementos; lo que pinta blanco fijo toma la superficie intermedia. */
+${SUAVE}[data-franja="tarde"] body :is(.escaner,.aceite,details.plan-ejemplo,.promesa,.promesa-cta,.red a,.como .aviso-ejemplo,.como-precio,.como-negocios,.mobile-menu,.tema,select,input){background-color:var(--c-surface)!important;background-image:none!important}
 /* El t\xEDtulo con degradado y la palabra del estado no usan esas variables: se oscurecen aparte. */
 ${SUAVE}[data-franja="tarde"] body .cabecera h1{background-image:linear-gradient(90deg,#0b0c0e,#0b0c0e)!important}
 ${SUAVE}[data-franja="tarde"] body .board .cuadro .conteo b.word{color:#0b0c0e!important}
@@ -180053,7 +180055,9 @@ ${seoHead({
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
 <style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}
-.board ul .tg{display:inline-block!important;width:14px;height:14px;margin:0 6px 0 0;vertical-align:-2px}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}${LOGO_ANIMADO_STYLES}</style>
+/* En tel\xE9fono, el texto del bloque del estado entra lo mismo que el de las tarjetas (13 px), sin tocar el tablero ni la tarjeta del plan. */
+@media (max-width:760px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board>ul,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board .informe-mas>summary,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board .score-note,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board section.details{padding-left:13px!important;padding-right:13px!important}}
+.board ul .tg{display:block!important;width:18px;height:18px;margin:0;flex:none;color:var(--c-muted)}.board ul li.ok .tg{color:var(--c-ok)}.board ul li.warn .tg{color:var(--c-warn)}.board ul li.bad .tg{color:var(--c-bad)}.board li>.tg+span{flex:1}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}${LOGO_ANIMADO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -180852,26 +180856,26 @@ main details.gestionar>.menu{margin-top:8px}
   <p class="cap"><span>As\xED se ve el estado de tu veh\xEDculo</span><b>Ejemplo</b></p>
   ${CUADRO_HTML}
   <ul>
-    <li class="bad"><span class="led"></span><span>${testigo(1)}Motor y lubricaci\xF3n</span><span class="pill">Urgente</span></li>
-    <li class="warn"><span class="led"></span><span>${testigo(2)}Frenos</span><span class="pill">Pronto</span></li>
-    <li class="ok"><span class="led"></span><span>${testigo(3)}Suspensi\xF3n y direcci\xF3n</span><span class="pill">Al d\xEDa</span></li>
+    <li class="bad">${testigo(1)}<span>Motor y lubricaci\xF3n</span><span class="pill">Urgente</span></li>
+    <li class="warn">${testigo(2)}<span>Frenos</span><span class="pill">Pronto</span></li>
+    <li class="ok">${testigo(3)}<span>Suspensi\xF3n y direcci\xF3n</span><span class="pill">Al d\xEDa</span></li>
   </ul>
   <details class="informe-mas"><summary>Ver informe completo</summary>
   <p class="score-note txt-sistema">Puntaje 78 de 100: baja con cada servicio urgente, pr\xF3ximo o sin registro; lo que no tiene registro se muestra aparte, como \xABsin dato\xBB. Los testigos representan servicios de tu plan; no leen sensores del auto.</p>
   <section class="details" aria-labelledby="services-title">
     <h3 id="services-title">Pr\xF3ximos servicios</h3>
     <ul>
-      <li class="bad"><span class="led"></span><span>${testigo(1)}<span class="code">M-ACE</span> Cambio de aceite<span class="when">Vencido hace <span class="num">310</span> km</span></span><span class="pill">Urgente</span></li>
-      <li class="warn"><span class="led"></span><span>${testigo(2)}<span class="code">F-PAS</span> Pastillas de freno<span class="when">Faltan <span class="num">800</span> km</span></span><span class="pill">Pronto</span></li>
-      <li class="ok"><span class="led"></span><span>${testigo(3)}<span class="code">S-ALI</span> Alineaci\xF3n y balanceo<span class="when">En <span class="num">4</span> meses</span></span><span class="pill">Al d\xEDa</span></li>
+      <li class="bad">${testigo(1)}<span><span class="code">M-ACE</span> Cambio de aceite<span class="when">Vencido hace <span class="num">310</span> km</span></span><span class="pill">Urgente</span></li>
+      <li class="warn">${testigo(2)}<span><span class="code">F-PAS</span> Pastillas de freno<span class="when">Faltan <span class="num">800</span> km</span></span><span class="pill">Pronto</span></li>
+      <li class="ok">${testigo(3)}<span><span class="code">S-ALI</span> Alineaci\xF3n y balanceo<span class="when">En <span class="num">4</span> meses</span></span><span class="pill">Al d\xEDa</span></li>
     </ul>
   </section>
   <section class="details" aria-labelledby="alerts-title">
     <h3 id="alerts-title">Alertas</h3>
     <ul>
-      <li class="warn"><span class="led"></span><span>RTV y matr\xEDcula \xB7 noviembre (placa terminada en <span class="num">0</span>).</span><span class="pill">Pronto</span></li>
-      <li class="warn"><span class="led"></span><span>${testigo(2)}Alerta programada \xB7 Revisi\xF3n de frenos a los <span class="num">86 000</span> km</span><span class="pill">Pronto</span></li>
-      <li class="bad"><span class="led"></span><span>${testigo(1)}Responde Hecho cuando cambies el aceite</span><span class="pill">Urgente</span></li>
+      <li class="warn">${testigo(8)}<span>RTV y matr\xEDcula \xB7 noviembre (placa terminada en <span class="num">0</span>).</span><span class="pill">Pronto</span></li>
+      <li class="warn">${testigo(2)}<span>Alerta programada \xB7 Revisi\xF3n de frenos a los <span class="num">86 000</span> km</span><span class="pill">Pronto</span></li>
+      <li class="bad">${testigo(1)}<span>Responde Hecho cuando cambies el aceite</span><span class="pill">Urgente</span></li>
     </ul>
   </section>
   </details>
