@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='c78d654e732d6d3a0adbb5a9d1e0d6233ab4258d'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4680e327d938df6a8ac8de2eb3928790cfe998d5'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -336,7 +336,7 @@ var init_catalog = __esm({
         order: 80
       }
     ];
-    round2 = (n3) => Math.round(n3 * 100) / 100;
+    round2 = (n4) => Math.round(n4 * 100) / 100;
     isFreeOffer = (offer) => offer.priceMonthly === 0 && offer.priceYearly === 0;
     money = (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= 99999 ? round2(v) : void 0;
     count = (v) => typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1e5 ? v : void 0;
@@ -11474,35 +11474,35 @@ var require_packet = __commonJS({
         err4.sqlMessage = message2;
         return err4;
       }
-      writeInt32(n3) {
-        this.buffer.writeUInt32LE(n3, this.offset);
+      writeInt32(n4) {
+        this.buffer.writeUInt32LE(n4, this.offset);
         this.offset += 4;
       }
-      writeInt24(n3) {
-        this.writeInt8(n3 & 255);
-        this.writeInt16(n3 >> 8);
+      writeInt24(n4) {
+        this.writeInt8(n4 & 255);
+        this.writeInt16(n4 >> 8);
       }
-      writeInt16(n3) {
-        this.buffer.writeUInt16LE(n3, this.offset);
+      writeInt16(n4) {
+        this.buffer.writeUInt16LE(n4, this.offset);
         this.offset += 2;
       }
-      writeInt8(n3) {
-        this.buffer.writeUInt8(n3, this.offset);
+      writeInt8(n4) {
+        this.buffer.writeUInt8(n4, this.offset);
         this.offset++;
       }
-      writeDouble(n3) {
-        this.buffer.writeDoubleLE(n3, this.offset);
+      writeDouble(n4) {
+        this.buffer.writeDoubleLE(n4, this.offset);
         this.offset += 8;
       }
-      writeFloat(n3) {
-        this.buffer.writeFloatLE(n3, this.offset);
+      writeFloat(n4) {
+        this.buffer.writeFloatLE(n4, this.offset);
         this.offset += 4;
       }
-      writeUIntLE(n3, bytes) {
+      writeUIntLE(n4, bytes) {
         if (bytes === 8) {
-          this.buffer.writeBigUInt64LE(n3, this.offset);
+          this.buffer.writeBigUInt64LE(n4, this.offset);
         } else {
-          this.buffer.writeUIntLE(Number(n3), this.offset, bytes);
+          this.buffer.writeUIntLE(Number(n4), this.offset, bytes);
         }
         this.offset += bytes;
       }
@@ -11577,25 +11577,25 @@ var require_packet = __commonJS({
         b.copy(this.buffer, this.offset);
         this.offset += b.length;
       }
-      writeLengthCodedNumber(n3) {
-        if (n3 < 251) {
-          return this.writeInt8(n3);
+      writeLengthCodedNumber(n4) {
+        if (n4 < 251) {
+          return this.writeInt8(n4);
         }
-        if (n3 < 65535) {
+        if (n4 < 65535) {
           this.writeInt8(252);
-          return this.writeInt16(n3);
+          return this.writeInt16(n4);
         }
-        if (n3 < 16777215) {
+        if (n4 < 16777215) {
           this.writeInt8(253);
-          return this.writeInt24(n3);
+          return this.writeInt24(n4);
         }
-        if (n3 === null) {
+        if (n4 === null) {
           return this.writeInt8(251);
         }
         this.writeInt8(254);
-        this.buffer.writeUInt32LE(n3 >>> 0, this.offset);
+        this.buffer.writeUInt32LE(n4 >>> 0, this.offset);
         this.offset += 4;
-        this.buffer.writeUInt32LE(Math.floor(n3 / 4294967296), this.offset);
+        this.buffer.writeUInt32LE(Math.floor(n4 / 4294967296), this.offset);
         this.offset += 4;
         return this.offset;
       }
@@ -11648,14 +11648,14 @@ var require_packet = __commonJS({
         }
         return "";
       }
-      static lengthCodedNumberLength(n3) {
-        if (n3 < 251) {
+      static lengthCodedNumberLength(n4) {
+        if (n4 < 251) {
           return 1;
         }
-        if (n3 < 65535) {
+        if (n4 < 65535) {
           return 3;
         }
-        if (n3 < 16777215) {
+        if (n4 < 16777215) {
           return 4;
         }
         return 9;
@@ -13097,38 +13097,38 @@ var require_typed_parameter = __commonJS({
     function checkedInteger(value2, type, bytes, unsigned) {
       const name = Types[type];
       const bits = BigInt(bytes * 8);
-      const n3 = toInteger(value2, name);
+      const n4 = toInteger(value2, name);
       const min = unsigned ? 0n : -(1n << bits - 1n);
       const max = unsigned ? (1n << bits) - 1n : (1n << bits - 1n) - 1n;
-      if (n3 < min || n3 > max) {
+      if (n4 < min || n4 > max) {
         throw new RangeError(
-          `${name}${unsigned ? " UNSIGNED" : ""} parameter out of range: ${n3} is not within ${min}..${max}`
+          `${name}${unsigned ? " UNSIGNED" : ""} parameter out of range: ${n4} is not within ${min}..${max}`
         );
       }
-      return n3;
+      return n4;
     }
     function integerHint(value2, type, unsigned) {
       const bytes = INTEGER_BYTES[type];
       if (!bytes || !HINT_UPGRADABLE.has(type)) {
         return null;
       }
-      let n3;
+      let n4;
       if (typeof value2 === "bigint") {
-        n3 = value2;
+        n4 = value2;
       } else if (typeof value2 === "boolean") {
-        n3 = value2 ? 1n : 0n;
+        n4 = value2 ? 1n : 0n;
       } else if (typeof value2 === "number" && Number.isSafeInteger(value2)) {
-        n3 = BigInt(value2);
+        n4 = BigInt(value2);
       } else {
         return null;
       }
       const bits = BigInt(bytes * 8);
       const min = unsigned ? 0n : -(1n << bits - 1n);
       const max = unsigned ? (1n << bits) - 1n : (1n << bits - 1n) - 1n;
-      if (n3 < min || n3 > max) {
+      if (n4 < min || n4 > max) {
         return null;
       }
-      return new TypedParameter(type, n3, unsigned);
+      return new TypedParameter(type, n4, unsigned);
     }
     function wireType(type, jsonAsString) {
       if (type === Types.JSON && jsonAsString) {
@@ -18671,7 +18671,7 @@ var require_named_placeholders = __commonJS({
           qs += tree[0][i];
         }
       }
-      return [qs, varNames.map((n3) => params2[n3])];
+      return [qs, varNames.map((n4) => params2[n4])];
     }
     module.exports = createCompiler;
     module.exports.toNumbered = toNumbered;
@@ -23390,7 +23390,7 @@ var init_whatsapp_format = __esm({
     waCode = (text21) => wrap("`", text21);
     waBlock = (text21) => wrap("```", text21);
     waBullets = (items) => items.map((i) => `- ${i}`).join("\n");
-    waNumbered = (items) => items.map((i, n3) => `${n3 + 1}. ${i}`).join("\n");
+    waNumbered = (items) => items.map((i, n4) => `${n4 + 1}. ${i}`).join("\n");
     waTitle = (emoji, text21) => `${emoji} ${waBold(text21)}`;
     waField = (emoji, label6, value2) => `${emoji} ${waBold(`${label6}:`)} ${String(value2 ?? "")}`;
     waJoin = (...blocks) => blocks.filter((b) => !!b).join("\n\n");
@@ -23896,7 +23896,7 @@ function makerLimitsOf(items) {
   return items.flatMap((m) => m.catalog !== false && m.guide?.limiteNum ? [{ serviceId: m.serviceId, ...m.guide.limiteNum }] : []);
 }
 function withMakerLimits(items, limits) {
-  const round5 = (n3) => Math.round(n3 * 100) / 100;
+  const round5 = (n4) => Math.round(n4 * 100) / 100;
   return items.map((item2) => {
     const limit = item2.unit && item2.serviceId ? limits.find((l) => l.serviceId === item2.serviceId && l.unit === item2.unit.toLowerCase()) : void 0;
     if (!limit)
@@ -24519,8 +24519,8 @@ async function orderRecords(conn, orderIds) {
   for (const r of latest) {
     const own2 = marks3.filter((m) => m.inspectionId === r.id);
     const statuses = Object.fromEntries(own2.map((m) => [String(m.code), String(m.status)]));
-    const n3 = (st) => own2.filter((m) => m.status === st).length;
-    result.get(String(r.workOrderId)).inspections.push({ stage: r.stage === "entrega" ? "entrega" : "recepcion", date: new Date(r.createdAt).toISOString(), ok: n3("ok"), observar: n3("observar"), cambiar: n3("cambiar"), noAplica: n3("no_aplica"), flagged: own2.filter((m) => m.status === "cambiar" || m.status === "observar").map((m) => `${m.status === "cambiar" ? "Cambiar" : "Observar"}: ${INSPECTION_ITEMS.find((i) => i.code === m.code)?.name ?? String(m.code)}`), statuses, note: r.note ? String(r.note) : null });
+    const n4 = (st) => own2.filter((m) => m.status === st).length;
+    result.get(String(r.workOrderId)).inspections.push({ stage: r.stage === "entrega" ? "entrega" : "recepcion", date: new Date(r.createdAt).toISOString(), ok: n4("ok"), observar: n4("observar"), cambiar: n4("cambiar"), noAplica: n4("no_aplica"), flagged: own2.filter((m) => m.status === "cambiar" || m.status === "observar").map((m) => `${m.status === "cambiar" ? "Cambiar" : "Observar"}: ${INSPECTION_ITEMS.find((i) => i.code === m.code)?.name ?? String(m.code)}`), statuses, note: r.note ? String(r.note) : null });
   }
   for (const rec of result.values())
     rec.inspections.sort((a, b) => (a.stage === "recepcion" ? 0 : 1) - (b.stage === "recepcion" ? 0 : 1));
@@ -25202,7 +25202,7 @@ var init_shop_cash = __esm({
     err = (code6) => Object.assign(new Error(code6), { code: code6 });
     MISSING3 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
     isMissing2 = (e9) => MISSING3.includes(String(e9.code));
-    round = (n3) => Math.round(n3 * 100) / 100;
+    round = (n4) => Math.round(n4 * 100) / 100;
     CASH_STATEMENTS = [
       { kind: "createTable", target: "ShopExpense", sql: "CREATE TABLE IF NOT EXISTS `ShopExpense` (`id` VARCHAR(191) NOT NULL, `shopId` VARCHAR(191) NOT NULL, `category` VARCHAR(20) NOT NULL, `description` VARCHAR(160) NOT NULL, `amount` DECIMAL(10,2) NOT NULL, `spentOn` DATE NOT NULL, `createdBy` VARCHAR(191) NOT NULL, `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3), `voidedAt` DATETIME(3) NULL, `voidedBy` VARCHAR(191) NULL, `voidReason` VARCHAR(190) NULL, PRIMARY KEY (`id`), KEY `ShopExpense_shop_day_idx` (`shopId`, `spentOn`)) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci" }
     ];
@@ -25480,7 +25480,7 @@ async function resolveSupplyLines(conn, shopId, lines, fail29) {
 async function consumeApprovedSupplies(conn, workOrderId, userId) {
   try {
     const items = await rows11(conn, "SELECT i.id, i.partCode, i.quantity, w.shopId, s.name AS shopName, s.userId AS shopUserId FROM `WorkOrderItem` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE i.workOrderId = ? AND i.kind = 'insumo' AND i.partCode IS NOT NULL", [workOrderId]);
-    let n3 = 0;
+    let n4 = 0;
     for (const item2 of items) {
       const note = `presupuesto:${String(item2.id)}`;
       if ((await rows11(conn, "SELECT id FROM `ShopSupplyMove` WHERE workOrderId = ? AND note = ? LIMIT 1", [workOrderId, note])).length)
@@ -25493,7 +25493,7 @@ async function consumeApprovedSupplies(conn, workOrderId, userId) {
       const after = num(before - qty);
       await conn.query("UPDATE `ShopSupply` SET stock = ?, updatedAt = UTC_TIMESTAMP(3) WHERE id = ?", [after, supply.id]);
       const moveId = await move(conn, String(supply.id), String(item2.shopId), workOrderId, "consumo", -qty, note, userId);
-      n3++;
+      n4++;
       if (after <= num(supply.minStock) && !supply.lowNotifiedAt) {
         await conn.query("UPDATE `ShopSupply` SET lowNotifiedAt = UTC_TIMESTAMP(3) WHERE id = ?", [supply.id]);
         const ref4 = supplyRef(String(supply.id));
@@ -25502,7 +25502,7 @@ async function consumeApprovedSupplies(conn, workOrderId, userId) {
           await conn.query("INSERT INTO `NotificationOutbox` (id, dedupKey, recipientUserId, kind, payload) VALUES (?, ?, ?, 'care.supply', ?) ON DUPLICATE KEY UPDATE id = id", [randomUUID10(), `supply-low:${moveId}:${recipient}`.slice(0, 191), recipient, JSON.stringify({ message: `\u26A0\uFE0F ${String(item2.shopName)}: quedan ${qtyText(after)} ${String(supply.unit)} de ${String(supply.name)} (${ref4}), en el m\xEDnimo de ${qtyText(num(supply.minStock))} o debajo. Al reponer escribe: Entrada insumo ${ref4} | cantidad` })]);
       }
     }
-    return n3;
+    return n4;
   } catch (err4) {
     if (isMissing4(err4))
       return 0;
@@ -25520,7 +25520,7 @@ var init_supply_store = __esm({
     supplyRef = (id6) => `I-${id6.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     prefixOf = (code6) => `${code6.slice(2).toLowerCase()}%`;
     num = (v) => Math.round(Number(v ?? 0) * 100) / 100;
-    qtyText = (n3) => String(num(n3)).replace(".", ",");
+    qtyText = (n4) => String(num(n4)).replace(".", ",");
     item = (r) => ({ ref: supplyRef(String(r.id)), name: String(r.name), unit: String(r.unit), stock: num(r.stock), minStock: num(r.minStock), unitPriceUsd: r.unitPriceUsd === null || r.unitPriceUsd === void 0 ? null : num(r.unitPriceUsd), low: num(r.stock) <= num(r.minStock) });
     line = (s) => `${s.ref} \xB7 ${s.name}: ${qtyText(s.stock)} ${s.unit}${s.low ? ` \u26A0\uFE0F m\xEDnimo ${qtyText(s.minStock)}` : ""}`;
   }
@@ -26238,9 +26238,9 @@ function pressureText(value2) {
   if (!raw)
     return null;
   const nums = raw.split(/[\/;]/).map((x) => Number(x.trim().replace(",", ".")));
-  if (![2, 4].includes(nums.length) || nums.some((n3) => !Number.isFinite(n3) || n3 < 100 || n3 > 900))
+  if (![2, 4].includes(nums.length) || nums.some((n4) => !Number.isFinite(n4) || n4 < 100 || n4 > 900))
     return "bad";
-  const one = (n3) => `${Math.round(n3)} kPa (${Math.round(n3 * PSI_PER_KPA)} psi)`;
+  const one = (n4) => `${Math.round(n4)} kPa (${Math.round(n4 * PSI_PER_KPA)} psi)`;
   const [d, t, dc, tc] = nums;
   return `Delantera ${one(d)} \xB7 Trasera ${one(t)}${dc !== void 0 && tc !== void 0 ? ` \xB7 Con carga: delantera ${one(dc)}, trasera ${one(tc)}` : ""}`;
 }
@@ -26283,7 +26283,7 @@ function parseClearances(value2) {
     const [parametro = "", min = "", max = "", unidad = ""] = piece.split("|").map((x) => x.trim());
     const num13 = (s) => s === "" ? null : Number(s.replace(",", "."));
     const lo = num13(min), hi = num13(max);
-    if (!clean(parametro, 80) || !clean(unidad, 10) || lo === null && hi === null || [lo, hi].some((n3) => n3 !== null && !(Number.isFinite(n3) && n3 >= 0)) || lo !== null && hi !== null && lo > hi) {
+    if (!clean(parametro, 80) || !clean(unidad, 10) || lo === null && hi === null || [lo, hi].some((n4) => n4 !== null && !(Number.isFinite(n4) && n4 >= 0)) || lo !== null && hi !== null && lo > hi) {
       errors.push(`holgura \xAB${clean(piece, 60)}\xBB: usa par\xE1metro | m\xEDn | m\xE1x | unidad`);
       continue;
     }
@@ -26297,7 +26297,7 @@ function parseTools(value2) {
   const text21 = String(value2 ?? "");
   if (!text21.includes("|"))
     return [];
-  return text21.split(/[;\n]/).map((x) => x.split("|").map((y) => y.trim())).filter(([n3]) => clean(n3, 80)).slice(0, 12).map(([n3 = "", c = ""]) => ({ name: clean(n3, 80), code: clean(c, 40) || null }));
+  return text21.split(/[;\n]/).map((x) => x.split("|").map((y) => y.trim())).filter(([n4]) => clean(n4, 80)).slice(0, 12).map(([n4 = "", c = ""]) => ({ name: clean(n4, 80), code: clean(c, 40) || null }));
 }
 function guideErrors(extra) {
   const out = [];
@@ -26324,11 +26324,11 @@ function parseGuideParts(value2) {
     if (!clean(name, 80))
       continue;
     const u = clean(unit, 8);
-    const n3 = Number((qty || "1").replace(",", "."));
-    const valid = n3 > 0 && n3 < 1e3 && (Number.isInteger(n3) ? u !== "" || n3 < 100 : u !== "");
+    const n4 = Number((qty || "1").replace(",", "."));
+    const valid = n4 > 0 && n4 < 1e3 && (Number.isInteger(n4) ? u !== "" || n4 < 100 : u !== "");
     const extra = Object.fromEntries(Object.entries({ spec: clean(spec, 120), unit: u, alt: clean(alt, 120), kind: clean(kind, 12), page: clean(page3, 12), tol: clean(tol, 20), kit: clean(kit, 60) }).filter(([, v]) => v));
     const obligatorio = /^(s[ií]|1|true|obligatorio)$/i.test(required);
-    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n3 : 1, ...extra, ...obligatorio ? { required: true } : {} });
+    out.push({ name: clean(name, 80), code: clean(code6, 40) || null, qty: valid ? n4 : 1, ...extra, ...obligatorio ? { required: true } : {} });
     if (out.length === GUIDE_LIMITS.repuestos)
       break;
   }
@@ -26344,8 +26344,8 @@ function severeIntervals(extra) {
 }
 function limitNumber(extra) {
   const num13 = (v) => {
-    const n3 = Number(String(v ?? "").trim().replace(",", "."));
-    return Number.isFinite(n3) && n3 > 0 ? n3 : null;
+    const n4 = Number(String(v ?? "").trim().replace(",", "."));
+    return Number.isFinite(n4) && n4 > 0 ? n4 : null;
   };
   const value2 = num13(extra.limite);
   const unit = clean(extra.unidad_limite, 8).toLowerCase();
@@ -26416,13 +26416,13 @@ var init_plan_guide = __esm({
     ACTION_CODES = { I: "Inspeccionar y corregir o reemplazar si hace falta", A: "Ajustar", R: "Reemplazar", T: "Apretar al par especificado", L: "Lubricar", C: "Limpiar" };
     PSI_PER_KPA = 0.1450377;
     TORQUE_UNITS = [[/^n\s*[·.\-]?\s*m$/i, 1], [/^kgf?\s*[·.\-]?\s*m$/i, 9.80665], [/^(lbf?\s*[·.\-]?\s*ft|ft\s*[·.\-]?\s*lbf?|lb\s*ft)$/i, 1.355818], [/^(lbf?\s*[·.\-]?\s*in|in\s*[·.\-]?\s*lbf?)$/i, 0.1129848]];
-    nm = (n3) => Math.round(n3 * 10) / 10;
+    nm = (n4) => Math.round(n4 * 10) / 10;
     GUIDE_LIMITS = { operacion: 600, refProcedimiento: 200, repuestos: 12, especificacion: 200, torque: 300, herramientas: 300, codigoProcedimiento: 80, gama: 80, variante: 120, edicion: 40, condicion: 200, limite: 160, verificacion: 300, advertencias: 300 };
     CRITICIDADES = ["seguridad", "legal", "motor", "confort"];
     clean = (v, max) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
     whole = (v) => {
-      const n3 = Number(String(v ?? "").trim());
-      return Number.isInteger(n3) && n3 > 0 ? n3 : null;
+      const n4 = Number(String(v ?? "").trim());
+      return Number.isInteger(n4) && n4 > 0 ? n4 : null;
     };
     withoutTorque = ({ torque: _torque, pares: _pares, ...guide }) => guide;
     withoutReliability = ({ primerCambio: _a, criticidad: _b, condicion: _c, limite: _d, verificacion: _e, advertencias: _f, limiteNum: _g, holguras: _h, ...guide }) => ({
@@ -28184,7 +28184,7 @@ var init_system_components = __esm({
     ];
     fold5 = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     COMPONENT_IDS = new Set(COMPONENT_SYSTEMS.flatMap((s) => s.components.map((c) => c.id)));
-    nf = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, "\xA0");
+    nf = (n4) => String(n4).replace(/\B(?=(\d{3})+(?!\d))/g, "\xA0");
   }
 });
 
@@ -28265,8 +28265,8 @@ function previewImport(csv, existing = []) {
   const stored = new Map(existing.map((r) => [importKey(r), r]));
   const seen = /* @__PURE__ */ new Set();
   const lines = [];
-  for (let n3 = 1; n3 < table2.length; n3++) {
-    const cells = table2[n3].map((c, i) => neutralizeCell(c).slice(0, LONG_COLUMNS.has(extraKey(headers[i] ?? "")) ? IMPORT_LIMITS.maxLongCell : IMPORT_LIMITS.maxCell));
+  for (let n4 = 1; n4 < table2.length; n4++) {
+    const cells = table2[n4].map((c, i) => neutralizeCell(c).slice(0, LONG_COLUMNS.has(extraKey(headers[i] ?? "")) ? IMPORT_LIMITS.maxLongCell : IMPORT_LIMITS.maxCell));
     const get = (name) => {
       const i = map.indexOf(name);
       return i < 0 ? "" : cells[i] ?? "";
@@ -28320,14 +28320,14 @@ function previewImport(csv, existing = []) {
       seen.add(k);
     }
     if (errors.length) {
-      lines.push({ line: n3 + 1, status: "error", row: null, errors });
+      lines.push({ line: n4 + 1, status: "error", row: null, errors });
       continue;
     }
     const before = stored.get(importKey(row2));
     if (before)
       row2.extra = { ...before.extra, ...row2.extra };
     const same = before && JSON.stringify([before.intervalKm, before.intervalMonths, before.fuente, before.sourceUrl, before.verifiedAt, before.referencial, before.extra]) === JSON.stringify([row2.intervalKm, row2.intervalMonths, row2.fuente, row2.sourceUrl, row2.verifiedAt, row2.referencial, row2.extra]);
-    lines.push({ line: n3 + 1, status: !before ? "nueva" : same ? "sin_cambio" : "actualizada", row: row2, errors: [] });
+    lines.push({ line: n4 + 1, status: !before ? "nueva" : same ? "sin_cambio" : "actualizada", row: row2, errors: [] });
   }
   const counts2 = { nueva: 0, actualizada: 0, sin_cambio: 0, error: 0 };
   for (const l of lines)
@@ -34036,8 +34036,8 @@ function makerItems(vehicle, rows81) {
     used.add(serviceId);
     const guide = planGuide(x);
     const whole3 = (v) => {
-      const n3 = Number(String(v ?? "").trim());
-      return Number.isInteger(n3) && n3 > 0 ? n3 : void 0;
+      const n4 = Number(String(v ?? "").trim());
+      return Number.isInteger(n4) && n4 > 0 ? n4 : void 0;
     };
     const firstKm = whole3(x.primer_km), firstMonths = whole3(x.primer_meses), hours2 = whole3(x.horas), conditions = parseSevereConditions(x.severo_condiciones);
     const triggers = { ...firstKm ? { firstKm } : {}, ...firstMonths ? { firstMonths } : {}, ...hours2 ? { hours: hours2 } : {}, ...conditions.length ? { severeConditions: conditions } : {} };
@@ -42527,8 +42527,8 @@ function codePrefix(code6) {
   return code6.slice(2).toLowerCase();
 }
 function categoryKey(text21) {
-  const n3 = normalize(String(text21 ?? ""));
-  return CATEGORY_KEYS.get(n3) ?? n3;
+  const n4 = normalize(String(text21 ?? ""));
+  return CATEGORY_KEYS.get(n4) ?? n4;
 }
 function sectorLabel(zone) {
   const z = String(zone ?? "").trim();
@@ -42561,7 +42561,7 @@ var init_contracts = __esm({
     ref = external_exports.string().regex(/^[SC]-[0-9A-F]{6}$/);
     localCommandSchema = external_exports.discriminatedUnion("action", [
       external_exports.object({ action: external_exports.literal("request"), kind: external_exports.enum(["servicio", "repuesto"]), vehicleId: id, category: short, description: external_exports.string().trim().min(5).max(1e3), city: short, zone: short }).strict(),
-      external_exports.object({ action: external_exports.literal("offer"), requestId: id, priceUsd: external_exports.number().min(0).max(999999).refine((n3) => Math.abs(n3 * 100 - Math.round(n3 * 100)) < 1e-6), durationMin: external_exports.number().int().min(1).max(43200), proposedAt: external_exports.string().datetime({ offset: true }), notes: external_exports.string().trim().max(300).default(""), brand: external_exports.string().trim().max(120).optional(), quality: external_exports.enum(["original", "alterno", "usado"]).optional(), warrantyDays: external_exports.number().int().min(0).max(3650).optional() }).strict(),
+      external_exports.object({ action: external_exports.literal("offer"), requestId: id, priceUsd: external_exports.number().min(0).max(999999).refine((n4) => Math.abs(n4 * 100 - Math.round(n4 * 100)) < 1e-6), durationMin: external_exports.number().int().min(1).max(43200), proposedAt: external_exports.string().datetime({ offset: true }), notes: external_exports.string().trim().max(300).default(""), brand: external_exports.string().trim().max(120).optional(), quality: external_exports.enum(["original", "alterno", "usado"]).optional(), warrantyDays: external_exports.number().int().min(0).max(3650).optional() }).strict(),
       external_exports.object({ action: external_exports.literal("list"), requestId: id }).strict(),
       external_exports.object({ action: external_exports.literal("accept"), requestId: id, offerId: id }).strict(),
       external_exports.object({ action: external_exports.literal("cancel"), requestId: id }).strict(),
@@ -42577,7 +42577,7 @@ var init_contracts = __esm({
       external_exports.object({ action: external_exports.literal("acceptPosition"), requestRef: ref.optional(), position: external_exports.number().int().min(1).max(5) }).strict(),
       external_exports.object({ action: external_exports.literal("cancelMine"), requestRef: ref.optional() }).strict(),
       external_exports.object({ action: external_exports.literal("invitations") }).strict(),
-      external_exports.object({ action: external_exports.literal("offerRef"), requestRef: ref, priceUsd: external_exports.number().min(0).max(999999).refine((n3) => Math.abs(n3 * 100 - Math.round(n3 * 100)) < 1e-6), durationMin: external_exports.number().int().min(1).max(43200), proposedAt: external_exports.string().datetime({ offset: true }), notes: external_exports.string().trim().max(300).default(""), brand: external_exports.string().trim().max(120).optional(), quality: external_exports.enum(["original", "alterno", "usado"]).optional(), warrantyDays: external_exports.number().int().min(0).max(3650).optional() }).strict(),
+      external_exports.object({ action: external_exports.literal("offerRef"), requestRef: ref, priceUsd: external_exports.number().min(0).max(999999).refine((n4) => Math.abs(n4 * 100 - Math.round(n4 * 100)) < 1e-6), durationMin: external_exports.number().int().min(1).max(43200), proposedAt: external_exports.string().datetime({ offset: true }), notes: external_exports.string().trim().max(300).default(""), brand: external_exports.string().trim().max(120).optional(), quality: external_exports.enum(["original", "alterno", "usado"]).optional(), warrantyDays: external_exports.number().int().min(0).max(3650).optional() }).strict(),
       external_exports.object({ action: external_exports.literal("appointmentsMine") }).strict(),
       external_exports.object({ action: external_exports.literal("confirmRef"), appointmentRef: ref }).strict(),
       external_exports.object({ action: external_exports.literal("stockRef"), requestRef: ref, available: external_exports.boolean(), deliveryDate: external_exports.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), reason: external_exports.string().trim().min(1).max(300).optional() }).strict(),
@@ -42585,7 +42585,7 @@ var init_contracts = __esm({
       external_exports.object({ action: external_exports.literal("deliveredRef"), requestRef: ref }).strict(),
       external_exports.object({ action: external_exports.literal("receivedRef"), requestRef: ref }).strict(),
       // Cobro y devolución del repuesto (R4): el almacén informa lo cobrado y quien compró lo confirma u observa; la devolución la pide quien compró.
-      external_exports.object({ action: external_exports.literal("partCharge"), requestRef: ref, amountUsd: external_exports.number().positive().max(999999).refine((n3) => Math.abs(n3 * 100 - Math.round(n3 * 100)) < 1e-6), method: external_exports.enum(PAYMENT_METHODS), reference: external_exports.string().trim().max(120).nullable() }).strict(),
+      external_exports.object({ action: external_exports.literal("partCharge"), requestRef: ref, amountUsd: external_exports.number().positive().max(999999).refine((n4) => Math.abs(n4 * 100 - Math.round(n4 * 100)) < 1e-6), method: external_exports.enum(PAYMENT_METHODS), reference: external_exports.string().trim().max(120).nullable() }).strict(),
       external_exports.object({ action: external_exports.literal("partPaymentAnswer"), requestRef: ref, confirm: external_exports.boolean(), note: external_exports.string().trim().max(300).nullable() }).strict(),
       external_exports.object({ action: external_exports.literal("partReturn"), requestRef: ref, reason: external_exports.string().trim().max(300).nullable() }).strict(),
       external_exports.object({ action: external_exports.literal("partReturnAnswer"), requestRef: ref, accept: external_exports.boolean(), reason: external_exports.string().trim().max(300).nullable() }).strict(),
@@ -42690,7 +42690,7 @@ var init_vat = __esm({
       throw err4;
     };
     rows16 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-    round23 = (n3) => Math.round(n3 * 100) / 100;
+    round23 = (n4) => Math.round(n4 * 100) / 100;
     VAT_PERCENT_LABEL = `IVA ${Math.round(IVA_RATE * 100)} %`;
     vatOf = (netUsd, rate) => round23(netUsd * rate);
   }
@@ -44976,7 +44976,7 @@ var init_commands = __esm({
       external_exports.object({ action: external_exports.literal("inspection"), appointmentRef: code2("C"), items: external_exports.string().trim().min(2).max(1500), note: external_exports.string().trim().min(1).max(300).nullable() }).strict(),
       external_exports.object({ action: external_exports.literal("lastInspection"), plate: plate.optional() }).strict(),
       // Reception form: odometer, fuel, condition and damage, inventory and the services requested.
-      external_exports.object({ action: external_exports.literal("checkIn"), appointmentRef: code2("C"), km: external_exports.number().int().min(0).max(2e6), fuel: external_exports.enum(["reserva", "1/4", "1/2", "3/4", "lleno"]), condition: text3(3, 600), inventory: text3(2, 300), requested: text3(3, 500), damages: external_exports.record(external_exports.enum(INTAKE_ZONES), external_exports.string().trim().min(1).max(80)).optional(), items: external_exports.array(external_exports.string().trim().min(1).max(60)).max(20).optional(), notes: external_exports.string().trim().max(500).nullable().optional(), diagnosisFeeUsd: external_exports.number().positive().max(1e4).refine((n3) => Math.abs(n3 * 100 - Math.round(n3 * 100)) < 1e-6).nullable().optional() }).strict(),
+      external_exports.object({ action: external_exports.literal("checkIn"), appointmentRef: code2("C"), km: external_exports.number().int().min(0).max(2e6), fuel: external_exports.enum(["reserva", "1/4", "1/2", "3/4", "lleno"]), condition: text3(3, 600), inventory: text3(2, 300), requested: text3(3, 500), damages: external_exports.record(external_exports.enum(INTAKE_ZONES), external_exports.string().trim().min(1).max(80)).optional(), items: external_exports.array(external_exports.string().trim().min(1).max(60)).max(20).optional(), notes: external_exports.string().trim().max(500).nullable().optional(), diagnosisFeeUsd: external_exports.number().positive().max(1e4).refine((n4) => Math.abs(n4 * 100 - Math.round(n4 * 100)) < 1e-6).nullable().optional() }).strict(),
       // El taller informa un cobro; AutoMantPro solo lo registra. El dueño lo confirma u observa.
       external_exports.object({ action: external_exports.literal("shopPayment"), orderNumber: external_exports.number().int().min(1), amount: external_exports.number().positive().max(1e6), method: external_exports.enum(PAYMENT_METHODS), reference: external_exports.string().trim().max(120).nullable() }).strict(),
       external_exports.object({ action: external_exports.literal("paymentAnswer"), orderNumber: external_exports.number().int().min(1), confirm: external_exports.boolean(), note: external_exports.string().trim().max(300).nullable() }).strict(),
@@ -45674,12 +45674,12 @@ var require_bcrypt = __commonJS({
           return l;
         };
         utfx2.calculateUTF16asUTF8 = function(src) {
-          var n3 = 0, l = 0;
+          var n4 = 0, l = 0;
           utfx2.UTF16toUTF8(src, function(cp) {
-            ++n3;
+            ++n4;
             l += utfx2.calculateCodePoint(cp);
           });
-          return [n3, l];
+          return [n4, l];
         };
         return utfx2;
       })();
@@ -46745,88 +46745,88 @@ var require_bcrypt = __commonJS({
         1869963892
       ];
       function _encipher(lr, off2, P4, S) {
-        var n3, l = lr[off2], r = lr[off2 + 1];
+        var n4, l = lr[off2], r = lr[off2 + 1];
         l ^= P4[0];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[1];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[2];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[3];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[4];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[5];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[6];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[7];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[8];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[9];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[10];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[11];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[12];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[13];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[14];
-        n3 = S[l >>> 24];
-        n3 += S[256 | l >> 16 & 255];
-        n3 ^= S[512 | l >> 8 & 255];
-        n3 += S[768 | l & 255];
-        r ^= n3 ^ P4[15];
-        n3 = S[r >>> 24];
-        n3 += S[256 | r >> 16 & 255];
-        n3 ^= S[512 | r >> 8 & 255];
-        n3 += S[768 | r & 255];
-        l ^= n3 ^ P4[16];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[1];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[2];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[3];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[4];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[5];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[6];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[7];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[8];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[9];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[10];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[11];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[12];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[13];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[14];
+        n4 = S[l >>> 24];
+        n4 += S[256 | l >> 16 & 255];
+        n4 ^= S[512 | l >> 8 & 255];
+        n4 += S[768 | l & 255];
+        r ^= n4 ^ P4[15];
+        n4 = S[r >>> 24];
+        n4 += S[256 | r >> 16 & 255];
+        n4 ^= S[512 | r >> 8 & 255];
+        n4 += S[768 | r & 255];
+        l ^= n4 ^ P4[16];
         lr[off2] = r ^ P4[BLOWFISH_NUM_ROUNDS + 1];
         lr[off2 + 1] = l;
         return lr;
@@ -47070,7 +47070,7 @@ var init_schemas2 = __esm({
       make: req(external_exports.string().trim().min(1, "Indica la marca").max(60, "Marca demasiado larga")),
       model: req(external_exports.string().trim().min(1, "Indica el modelo").max(80, "Modelo demasiado largo")),
       year: req(external_exports.string().trim()).refine((v) => /^\d{4}$/.test(v), "A\xF1o no v\xE1lido").transform(Number).refine((y) => y >= 1970 && y <= (/* @__PURE__ */ new Date()).getFullYear() + 1, "El a\xF1o debe estar entre 1970 y el pr\xF3ximo a\xF1o"),
-      currentKm: req(external_exports.string()).transform((v) => v.replace(/[.\s,]/g, "")).refine((v) => /^\d{1,7}$/.test(v), "Kilometraje no v\xE1lido").transform(Number).refine((n3) => n3 <= 2e6, "Kilometraje no v\xE1lido"),
+      currentKm: req(external_exports.string()).transform((v) => v.replace(/[.\s,]/g, "")).refine((v) => /^\d{1,7}$/.test(v), "Kilometraje no v\xE1lido").transform(Number).refine((n4) => n4 <= 2e6, "Kilometraje no v\xE1lido"),
       plate: req(external_exports.string().trim()).transform((v, ctx) => {
         if (!v)
           return null;
@@ -47294,12 +47294,12 @@ var init_model_plan = __esm({
     fold13 = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
     truthy = (v) => v === true || v === 1 || v === "1" || String(v ?? "").trim().toLowerCase() === "true";
     positiveInt = (v) => {
-      const n3 = Number(v);
-      return Number.isFinite(n3) && n3 > 0 ? Math.round(n3) : null;
+      const n4 = Number(v);
+      return Number.isFinite(n4) && n4 > 0 ? Math.round(n4) : null;
     };
     positiveNum = (v) => {
-      const n3 = Number(v);
-      return Number.isFinite(n3) && n3 > 0 ? n3 : null;
+      const n4 = Number(v);
+      return Number.isFinite(n4) && n4 > 0 ? n4 : null;
     };
     GENERIC = "generico";
   }
@@ -47330,7 +47330,7 @@ function levelNote(vehicle, level) {
   const locked = lockedItems(all, level);
   if (!locked.length)
     return null;
-  const parts = ["intermedio", "avanzado"].map((l) => [l, locked.filter((i) => i.level === l).length]).filter(([, n3]) => n3 > 0).map(([l, n3]) => `${n3} en ${PLAN_LEVEL_LABELS[l]} (${PLAN_LEVEL_OFFER[l]}${l === "avanzado" ? ", solo flotas" : ""})`);
+  const parts = ["intermedio", "avanzado"].map((l) => [l, locked.filter((i) => i.level === l).length]).filter(([, n4]) => n4 > 0).map(([l, n4]) => `${n4} en ${PLAN_LEVEL_LABELS[l]} (${PLAN_LEVEL_OFFER[l]}${l === "avanzado" ? ", solo flotas" : ""})`);
   return `Plan ${PLAN_LEVEL_LABELS[level]}. Vista previa de lo que no incluye: ${parts.join(" y ")}. Escribe Planes para verlo.`;
 }
 function makerFit(m, vehicle, usage, classId) {
@@ -48064,8 +48064,8 @@ function formatMonth(date2) {
   const ec = new Date(date2.getTime() - 5 * 36e5);
   return `${MONTHS[ec.getUTCMonth()]} ${ec.getUTCFullYear()}`;
 }
-function days(n3) {
-  const d = Math.max(0, Math.round(n3));
+function days(n4) {
+  const d = Math.max(0, Math.round(n4));
   if (d >= 60) {
     const m = Math.round(d / 30.44);
     return `${m} meses`;
@@ -48254,8 +48254,8 @@ function systemNumber(serviceId) {
   return SYSTEM_OF_SERVICE.get(serviceId);
 }
 function systemOfService(serviceId) {
-  const n3 = systemNumber(serviceId);
-  const system = SYSTEMS.find((x) => x.n === n3);
+  const n4 = systemNumber(serviceId);
+  const system = SYSTEMS.find((x) => x.n === n4);
   return system ? { n: system.n, name: system.name, id: system.id } : { n: 9, name: "Otros", id: "otros" };
 }
 function fichaSystems(items, inspection) {
@@ -48886,7 +48886,7 @@ var init_guides = __esm({
     oilRow = (fuel2) => kmTable(fuel2).find((row2) => row2.name.startsWith("Cambio de aceite"));
     oilGas = oilRow("gasolina");
     oilDiesel = oilRow("diesel");
-    fmt = (n3) => typeof n3 === "number" ? n3.toLocaleString("es-EC") : "";
+    fmt = (n4) => typeof n4 === "number" ? n4.toLocaleString("es-EC") : "";
     brakePrice = serviceRange("frenos");
     rule = (name, fuel2 = "gasolina") => kmTable(fuel2).find((row2) => row2.name.startsWith(name));
     itemPrice = (name) => {
@@ -49926,9 +49926,9 @@ var init_vehicle_costs = __esm({
     FUEL_MIN_HISTORY = 2;
     MONTH_NAME = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
     monthLabel = (key2) => MONTH_NAME[Number(key2.slice(5, 7)) - 1] ?? key2;
-    kmText = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
-    perKm = (n3) => `USD ${n3.toFixed(2).replace(".", ",")}/km`;
-    round24 = (n3) => Math.round(n3 * 100) / 100;
+    kmText = (n4) => `${Math.round(n4).toLocaleString("es-EC")} km`;
+    perKm = (n4) => `USD ${n4.toFixed(2).replace(".", ",")}/km`;
+    round24 = (n4) => Math.round(n4 * 100) / 100;
     FUEL_LEVEL_TEXT = { bajo: "Bajo", medio: "Medio", alto: "Alto" };
     FUEL_LEVEL_LED = { bajo: "\u{1F7E2}", medio: "\u{1F7E1}", alto: "\u{1F534}" };
   }
@@ -50141,7 +50141,7 @@ var init_fleet_store = __esm({
     };
     short3 = (prefix, id6) => `${prefix}-${id6.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     prefixOf2 = (code6) => `${code6.slice(2).toLowerCase()}%`;
-    km2 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
+    km2 = (n4) => `${Math.round(n4).toLocaleString("es-EC")} km`;
     MEMBER_LIMIT = 200;
     PANEL_MINUTES = 60;
     ROLE_NAME = { owner: "titular", admin: "administrador", supervisor: "supervisor", conductor: "conductor" };
@@ -50794,8 +50794,8 @@ var init_shop_photo_store = __esm({
             if (kind === "logo")
               await conn.query("DELETE FROM `ShopPhoto` WHERE shopId = ? AND kind = 'logo'", [shopId]);
             else {
-              const [n3] = await rows28(conn, "SELECT COUNT(*) AS n FROM `ShopPhoto` WHERE shopId = ? AND kind = 'galeria'", [shopId]);
-              if (Number(n3?.n ?? 0) >= MAX_GALLERY)
+              const [n4] = await rows28(conn, "SELECT COUNT(*) AS n FROM `ShopPhoto` WHERE shopId = ? AND kind = 'galeria'", [shopId]);
+              if (Number(n4?.n ?? 0) >= MAX_GALLERY)
                 fail11("GALLERY_FULL");
             }
             await conn.query("INSERT INTO `ShopPhoto` (id, shopId, kind, mime, data) VALUES (?, ?, ?, ?, ?)", [id6, shopId, kind, photo.mime, photo.data]);
@@ -51040,10 +51040,10 @@ var init_profile_edit_store = __esm({
           if (raw === "")
             value2 = null;
           else {
-            const n3 = Number(raw);
-            if (!Number.isFinite(n3) || n3 < 0.5 || n3 > 9.9)
+            const n4 = Number(raw);
+            if (!Number.isFinite(n4) || n4 < 0.5 || n4 > 9.9)
               fail12("INVALID_EDIT_VALUE");
-            value2 = Math.round(n3 * 10) / 10;
+            value2 = Math.round(n4 * 10) / 10;
           }
         } else if (column2 === "severeConditions") {
           const raw = command.value.trim();
@@ -52068,9 +52068,9 @@ var init_courses_store = __esm({
   "packages/api/dist/infrastructure/courses/courses-store.js"() {
     "use strict";
     init_domain();
-    courseCode = (n3) => `CU-${String(n3).padStart(4, "0")}`;
-    enrollmentCode = (n3) => `IN-${String(n3).padStart(4, "0")}`;
-    certificateCode = (n3) => `C-${String(n3).padStart(4, "0")}`;
+    courseCode = (n4) => `CU-${String(n4).padStart(4, "0")}`;
+    enrollmentCode = (n4) => `IN-${String(n4).padStart(4, "0")}`;
+    certificateCode = (n4) => `C-${String(n4).padStart(4, "0")}`;
     rowsOf = (r) => Array.isArray(r[0]) ? r[0] : [];
     affected2 = (r) => Number(r[0].affectedRows ?? 0);
     fail14 = (code6) => {
@@ -52202,8 +52202,8 @@ var init_courses_store = __esm({
           if (rowsOf(await c.query("SELECT id FROM `Enrollment` WHERE userId=? AND courseId=?", [studentId, course.id])).length)
             return false;
           const id6 = randomUUID25();
-          const n3 = await this.nextNumber(c, "Enrollment");
-          await c.query("INSERT INTO `Enrollment` (id,code,courseId,userId,estado,beca,compartirConTaller,consentVersion,consentAt) VALUES (?,?,?,?,'solicitada',FALSE,FALSE,'pending',UTC_TIMESTAMP(3))", [id6, enrollmentCode(n3), course.id, studentId]);
+          const n4 = await this.nextNumber(c, "Enrollment");
+          await c.query("INSERT INTO `Enrollment` (id,code,courseId,userId,estado,beca,compartirConTaller,consentVersion,consentAt) VALUES (?,?,?,?,'solicitada',FALSE,FALSE,'pending',UTC_TIMESTAMP(3))", [id6, enrollmentCode(n4), course.id, studentId]);
           await c.query("INSERT INTO `NotificationOutbox` (id,dedupKey,recipientUserId,kind,payload) VALUES (?,?,?,'course.consent',?) ON DUPLICATE KEY UPDATE id=id", [randomUUID25(), `course-consent:${id6}`, studentId, JSON.stringify({ message: `Tu taller solicita inscribirte en ${courseCodeValue}. Para aceptar: Inscribirme ${courseCodeValue} | ACEPTO. Para compartir avance, a\xF1ade | COMPARTIR; para certificado p\xFAblico, a\xF1ade | PUBLICO. Son elecciones independientes.` })]);
           return true;
         });
@@ -52682,11 +52682,11 @@ ${options.map((o) => `${o.letra}. ${o.texto}`).join("\n")}`;
     if (!selection || selection.expiresAt <= Date.now())
       return null;
     const selected2 = [...new Set(text21.trim().split(/[ ,]+/).map(Number))];
-    if (selected2.some((n3) => n3 < 1 || n3 > selection.technicians.length))
+    if (selected2.some((n4) => n4 < 1 || n4 > selection.technicians.length))
       return "Selecciona \xFAnicamente n\xFAmeros de la lista de t\xE9cnicos de tu taller.";
     let count3 = 0;
-    for (const n3 of selected2)
-      if (await store.enrollTechnician(uid, selection.technicians[n3 - 1], selection.code))
+    for (const n4 of selected2)
+      if (await store.enrollTechnician(uid, selection.technicians[n4 - 1], selection.code))
         count3++;
     delete state.selection;
     await save();
@@ -54362,7 +54362,7 @@ async function productivityLines(conn, shopId, shopOwnerId, start) {
 async function shopTeamView(conn, shop, userId, orderCodes, now = /* @__PURE__ */ new Date()) {
   const manager = shop.isOwner || shop.isAdmin;
   const members = await rows35(conn, "SELECT id, userId, name, role FROM `ShopMember` WHERE shopId = ? AND status = 'active' AND userId IS NOT NULL ORDER BY name", [shop.id]);
-  const numbers = orderCodes.map((c) => Number(c.replace(/^OT-/, ""))).filter((n3) => Number.isInteger(n3) && n3 > 0);
+  const numbers = orderCodes.map((c) => Number(c.replace(/^OT-/, ""))).filter((n4) => Number.isInteger(n4) && n4 > 0);
   const assignments = {};
   if (numbers.length) {
     const list9 = await rows35(conn, "SELECT w.number, a.memberUserId FROM `WorkOrderAssignment` a JOIN `WorkOrder` w ON w.id = a.workOrderId WHERE w.shopId = ? AND w.number IN (?)", [shop.id, numbers]).catch(whenTableMissing5([]));
@@ -54554,7 +54554,7 @@ var init_reminder_done = __esm({
   "packages/api/dist/application/panel/reminder-done.js"() {
     "use strict";
     init_recommendations();
-    km3 = (n3, unit = "km") => `${Math.round(n3).toLocaleString("es-EC")} ${unit ?? "km"}`;
+    km3 = (n4, unit = "km") => `${Math.round(n4).toLocaleString("es-EC")} ${unit ?? "km"}`;
     fold23 = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase().replace(/\s+/g, " ");
   }
 });
@@ -55201,8 +55201,8 @@ ${out.join("\n")}` : out.join("\n") };
           await this.repairStarted(conn, String(order.id));
           return { userId, message: `Orden ${code6} en reparaci\xF3n. Avisamos al due\xF1o. Si encuentras algo m\xE1s: Novedad ${code6} | qu\xE9 se encontr\xF3 | repuesto: \u2026; mano de obra: \u2026` };
         }
-        const [{ n: n3 }] = await rows36(conn, "SELECT COUNT(*) AS n FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId = ? AND eventType = 'care.order.stage'", [order.id]);
-        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `orderstage:${String(order.id)}:${Number(n3)}`, "care.repair", stage === "esperando" ? `\u23F3 Tu orden ${code6} en ${shop.name} est\xE1 esperando repuestos. Te avisamos cuando siga.` : `\u{1F527} Tu orden ${code6} sigue en reparaci\xF3n en ${shop.name}.`);
+        const [{ n: n4 }] = await rows36(conn, "SELECT COUNT(*) AS n FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId = ? AND eventType = 'care.order.stage'", [order.id]);
+        await this.notifyOwner(conn, String(order.ownerId), String(order.vehicleId), `orderstage:${String(order.id)}:${Number(n4)}`, "care.repair", stage === "esperando" ? `\u23F3 Tu orden ${code6} en ${shop.name} est\xE1 esperando repuestos. Te avisamos cuando siga.` : `\u{1F527} Tu orden ${code6} sigue en reparaci\xF3n en ${shop.name}.`);
         return { userId, message: stage === "esperando" ? `Orden ${code6} esperando repuesto. Avisamos al due\xF1o. Cuando lleguen: Reanudar ${code6}` : `Orden ${code6} de vuelta en reparaci\xF3n. Avisamos al due\xF1o.` };
       }
       /** Workshop: another time for an appointment (the owner accepts or rejects it), or a decline with reason. Not once the vehicle came in. */
@@ -55457,19 +55457,19 @@ La orden queda en negociaci\xF3n y la cita sigue abierta. Env\xEDa otro presupue
       async partialApproval(conn, userId, scope, order, number2, lines) {
         const items = await rows36(conn, "SELECT id, kind, description, brand, quantity, unitPrice FROM `WorkOrderItem` WHERE workOrderId = ? ORDER BY createdAt, id", [order.id]);
         const wanted = [...new Set(lines)].sort((a, b) => a - b);
-        if (!items.length || wanted.some((n3) => n3 < 1 || n3 > items.length))
+        if (!items.length || wanted.some((n4) => n4 < 1 || n4 > items.length))
           fail18("BUDGET_LINES_INVALID");
         if (wanted.length === items.length)
           return null;
         const subtotal = (i) => Math.round(Number(i.quantity) * Number(i.unitPrice) * 100) / 100;
         const kept = items.filter((_, index) => wanted.includes(index + 1));
-        const dropped = items.map((item2, index) => ({ item: item2, n: index + 1 })).filter(({ n: n3 }) => !wanted.includes(n3));
+        const dropped = items.map((item2, index) => ({ item: item2, n: index + 1 })).filter(({ n: n4 }) => !wanted.includes(n4));
         const approvedNet = Math.round(kept.reduce((sum, i) => sum + subtotal(i), 0) * 100) / 100;
         const approvedVat = await orderVat(conn, String(order.id)) > 0 ? vatOf(approvedNet, IVA_RATE) : 0;
         const approvedTotal = Math.round((approvedNet + approvedVat) * 100) / 100;
         const quotedTotal = Number(order.total);
         checkLimit(scope, String(order.ownerId), approvedTotal);
-        const rejected = dropped.map(({ item: item2, n: n3 }) => ({ n: n3, kind: item2.kind, description: item2.description, brand: item2.brand, quantity: Number(item2.quantity), unitPrice: Number(item2.unitPrice) }));
+        const rejected = dropped.map(({ item: item2, n: n4 }) => ({ n: n4, kind: item2.kind, description: item2.description, brand: item2.brand, quantity: Number(item2.quantity), unitPrice: Number(item2.unitPrice) }));
         try {
           await conn.query("INSERT INTO `WorkOrderPartialApproval` (workOrderId, quotedTotal, approvedTotal, rejected, decidedBy) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE quotedTotal = VALUES(quotedTotal), approvedTotal = VALUES(approvedTotal), rejected = VALUES(rejected), decidedBy = VALUES(decidedBy), createdAt = CURRENT_TIMESTAMP(3)", [order.id, quotedTotal, approvedTotal, JSON.stringify(rejected), userId]);
         } catch (err4) {
@@ -55486,7 +55486,7 @@ La orden queda en negociaci\xF3n y la cita sigue abierta. Env\xEDa otro presupue
         const deferred = await addDeferredWork(conn, { vehicleId: String(order.vehicleId), shopId: order.shopId ? String(order.shopId) : null, createdBy: userId, code: code6, items: dropped.map(({ item: item2 }) => String(item2.description)) });
         const describe = (i) => `${i.kind === "mano_obra" ? "Mano de obra: " : i.kind === "insumo" ? "Insumo: " : ""}${String(i.description)}${i.brand ? ` (${String(i.brand)})` : ""} \u2014 ${formatUsd2(subtotal(i))}`;
         const approvedText = items.flatMap((i, index) => wanted.includes(index + 1) ? [`${index + 1}. ${describe(i)}`] : []).join("\n");
-        const rejectedText = dropped.map(({ item: item2, n: n3 }) => `${n3}. ${describe(item2)}`).join("\n");
+        const rejectedText = dropped.map(({ item: item2, n: n4 }) => `${n4}. ${describe(item2)}`).join("\n");
         const [decided] = await rows36(conn, "SELECT COUNT(*) AS n FROM `AuditLog` WHERE entityType = 'WorkOrder' AND entityId = ? AND eventType = 'workorder.budget.decided'", [order.id]);
         await this.notify(conn, String(order.shopUserId), `budget:${String(order.id)}:partial:${Number(decided?.n ?? 1)}`, "care.budget", `\u2705 El cliente aprob\xF3 en parte el presupuesto ${code6}: ${formatUsd2(approvedTotal)} de ${formatUsd2(quotedTotal)}.
 Aprobado:
@@ -63797,7 +63797,7 @@ var require_sonic_boom = __commonJS({
       if (this.minLength >= this.maxWrite) {
         throw new Error(`minLength should be smaller than maxWrite (${this.maxWrite})`);
       }
-      this.release = (err4, n3) => {
+      this.release = (err4, n4) => {
         if (err4) {
           if ((err4.code === "EAGAIN" || err4.code === "EBUSY") && this.retryEAGAIN(err4, this._writingBuf.length, this._len - this._writingBuf.length)) {
             if (this.sync) {
@@ -63816,8 +63816,8 @@ var require_sonic_boom = __commonJS({
           }
           return;
         }
-        this.emit("write", n3);
-        const releasedBufObj = releaseWritingBuf(this._writingBuf, this._len, n3);
+        this.emit("write", n4);
+        const releasedBufObj = releaseWritingBuf(this._writingBuf, this._len, n4);
         this._len = releasedBufObj.len;
         this._writingBuf = releasedBufObj.writingBuf;
         if (this._writingBuf.length) {
@@ -63827,8 +63827,8 @@ var require_sonic_boom = __commonJS({
           }
           try {
             do {
-              const n4 = fsWriteSync();
-              const releasedBufObj2 = releaseWritingBuf(this._writingBuf, this._len, n4);
+              const n5 = fsWriteSync();
+              const releasedBufObj2 = releaseWritingBuf(this._writingBuf, this._len, n5);
               this._len = releasedBufObj2.len;
               this._writingBuf = releasedBufObj2.writingBuf;
             } while (this._writingBuf.length);
@@ -63876,12 +63876,12 @@ var require_sonic_boom = __commonJS({
         this._periodicFlushTimer.unref();
       }
     }
-    function releaseWritingBuf(writingBuf, len, n3) {
+    function releaseWritingBuf(writingBuf, len, n4) {
       if (typeof writingBuf === "string") {
         writingBuf = Buffer.from(writingBuf);
       }
-      len = Math.max(len - n3, 0);
-      writingBuf = writingBuf.subarray(n3);
+      len = Math.max(len - n4, 0);
+      writingBuf = writingBuf.subarray(n4);
       return { writingBuf, len };
     }
     function emitDrain(sonic) {
@@ -64103,8 +64103,8 @@ var require_sonic_boom = __commonJS({
           buf = this._bufs[0];
         }
         try {
-          const n3 = Buffer.isBuffer(buf) ? fs.writeSync(this.fd, buf) : fs.writeSync(this.fd, buf, "utf8");
-          const releasedBufObj = releaseWritingBuf(buf, this._len, n3);
+          const n4 = Buffer.isBuffer(buf) ? fs.writeSync(this.fd, buf) : fs.writeSync(this.fd, buf, "utf8");
+          const releasedBufObj = releaseWritingBuf(buf, this._len, n4);
           buf = releasedBufObj.writingBuf;
           this._len = releasedBufObj.len;
           if (buf.length <= 0) {
@@ -64140,9 +64140,9 @@ var require_sonic_boom = __commonJS({
           buf = mergeBuf(this._bufs[0], this._lens[0]);
         }
         try {
-          const n3 = fs.writeSync(this.fd, buf);
-          buf = buf.subarray(n3);
-          this._len = Math.max(this._len - n3, 0);
+          const n4 = fs.writeSync(this.fd, buf);
+          buf = buf.subarray(n4);
+          this._len = Math.max(this._len - n4, 0);
           if (buf.length <= 0) {
             this._bufs.shift();
             this._lens.shift();
@@ -65240,7 +65240,7 @@ var require_tools = __commonJS({
       return function hookWrappedLog(...args) {
         hook.call(this, args, LOG, level);
       };
-      function LOG(o, ...n3) {
+      function LOG(o, ...n4) {
         if (typeof o === "object") {
           let msg = o;
           if (o !== null) {
@@ -65251,22 +65251,22 @@ var require_tools = __commonJS({
             }
           }
           let formatParams;
-          if (msg === null && n3.length === 0) {
+          if (msg === null && n4.length === 0) {
             formatParams = [null];
           } else {
-            msg = n3.shift();
-            formatParams = n3;
+            msg = n4.shift();
+            formatParams = n4;
           }
           if (typeof this[msgPrefixSym] === "string" && msg !== void 0 && msg !== null) {
             msg = this[msgPrefixSym] + msg;
           }
           this[writeSym](o, format(msg, formatParams, this[formatOptsSym]), level);
         } else {
-          let msg = o === void 0 ? n3.shift() : o;
+          let msg = o === void 0 ? n4.shift() : o;
           if (typeof this[msgPrefixSym] === "string" && msg !== void 0 && msg !== null) {
             msg = this[msgPrefixSym] + msg;
           }
-          this[writeSym](null, format(msg, n3, this[formatOptsSym]), level);
+          this[writeSym](null, format(msg, n4, this[formatOptsSym]), level);
         }
       }
     }
@@ -65823,7 +65823,7 @@ var require_proto = __commonJS({
       get levelVal() {
         return this[levelValSym];
       },
-      set levelVal(n3) {
+      set levelVal(n4) {
         throw Error("levelVal is read-only");
       },
       get msgPrefix() {
@@ -71021,17 +71021,17 @@ var require_codegen = __commonJS({
         this.nodes = nodes;
       }
       render(opts) {
-        return this.nodes.reduce((code6, n3) => code6 + n3.render(opts), "");
+        return this.nodes.reduce((code6, n4) => code6 + n4.render(opts), "");
       }
       optimizeNodes() {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n3 = nodes[i].optimizeNodes();
-          if (Array.isArray(n3))
-            nodes.splice(i, 1, ...n3);
-          else if (n3)
-            nodes[i] = n3;
+          const n4 = nodes[i].optimizeNodes();
+          if (Array.isArray(n4))
+            nodes.splice(i, 1, ...n4);
+          else if (n4)
+            nodes[i] = n4;
           else
             nodes.splice(i, 1);
         }
@@ -71041,16 +71041,16 @@ var require_codegen = __commonJS({
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n3 = nodes[i];
-          if (n3.optimizeNames(names, constants))
+          const n4 = nodes[i];
+          if (n4.optimizeNames(names, constants))
             continue;
-          subtractNames(names, n3.names);
+          subtractNames(names, n4.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n3) => addNames(names, n3.names), {});
+        return this.nodes.reduce((names, n4) => addNames(names, n4.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -71461,8 +71461,8 @@ var require_codegen = __commonJS({
       endFunc() {
         return this._endBlockNode(Func);
       }
-      optimize(n3 = 1) {
-        while (n3-- > 0) {
+      optimize(n4 = 1) {
+        while (n4-- > 0) {
           this._root.optimizeNodes();
           this._root.optimizeNames(this._root.names, this._constants);
         }
@@ -71476,19 +71476,19 @@ var require_codegen = __commonJS({
         this._nodes.push(node);
       }
       _endBlockNode(N1, N2) {
-        const n3 = this._currNode;
-        if (n3 instanceof N1 || N2 && n3 instanceof N2) {
+        const n4 = this._currNode;
+        if (n4 instanceof N1 || N2 && n4 instanceof N2) {
           this._nodes.pop();
           return this;
         }
         throw new Error(`CodeGen: not in block "${N2 ? `${N1.kind}/${N2.kind}` : N1.kind}"`);
       }
       _elseNode(node) {
-        const n3 = this._currNode;
-        if (!(n3 instanceof If)) {
+        const n4 = this._currNode;
+        if (!(n4 instanceof If)) {
           throw new Error('CodeGen: "else" without "if"');
         }
-        this._currNode = n3.else = node;
+        this._currNode = n4.else = node;
         return this;
       }
       get _root() {
@@ -71505,8 +71505,8 @@ var require_codegen = __commonJS({
     };
     exports.CodeGen = CodeGen;
     function addNames(names, from) {
-      for (const n3 in from)
-        names[n3] = (names[n3] || 0) + (from[n3] || 0);
+      for (const n4 in from)
+        names[n4] = (names[n4] || 0) + (from[n4] || 0);
       return names;
     }
     function addExprNames(names, from) {
@@ -71526,11 +71526,11 @@ var require_codegen = __commonJS({
           items.push(c);
         return items;
       }, []));
-      function replaceName(n3) {
-        const c = constants[n3.str];
-        if (c === void 0 || names[n3.str] !== 1)
-          return n3;
-        delete names[n3.str];
+      function replaceName(n4) {
+        const c = constants[n4.str];
+        if (c === void 0 || names[n4.str] !== 1)
+          return n4;
+        delete names[n4.str];
         return c;
       }
       function canOptimize(e9) {
@@ -71538,8 +71538,8 @@ var require_codegen = __commonJS({
       }
     }
     function subtractNames(names, from) {
-      for (const n3 in from)
-        names[n3] = (names[n3] || 0) - (from[n3] || 0);
+      for (const n4 in from)
+        names[n4] = (names[n4] || 0) - (from[n4] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -79029,10 +79029,10 @@ var require_parse = __commonJS({
     }
     function tryParseToken(cxt, tok, fail29, success) {
       const { gen } = cxt;
-      const n3 = tok.length;
+      const n4 = tok.length;
       skipWhitespace(cxt);
-      gen.if((0, codegen_1._)`${jsonSlice(n3)} === ${tok}`, () => {
-        gen.add(names_1.default.jsonPos, n3);
+      gen.if((0, codegen_1._)`${jsonSlice(n4)} === ${tok}`, () => {
+        gen.add(names_1.default.jsonPos, n4);
         success === null || success === void 0 ? void 0 : success(cxt);
       }, () => fail29(cxt));
     }
@@ -81083,12 +81083,12 @@ var require_standalone = __commonJS({
       }
       function funcExportCode(source) {
         const usedValues = {};
-        const n3 = source === null || source === void 0 ? void 0 : source.validateName;
+        const n4 = source === null || source === void 0 ? void 0 : source.validateName;
         const vCode = validateCode(usedValues, source);
         if (ajv.opts.code.esm) {
-          return `"use strict";${_n}export const validate = ${n3};${_n}export default ${n3};${_n}${vCode}`;
+          return `"use strict";${_n}export const validate = ${n4};${_n}export default ${n4};${_n}${vCode}`;
         }
-        return `"use strict";${_n}module.exports = ${n3};${_n}module.exports.default = ${n3};${_n}${vCode}`;
+        return `"use strict";${_n}module.exports = ${n4};${_n}module.exports.default = ${n4};${_n}${vCode}`;
       }
       function multiExportsCode(schemas, getValidateFunc) {
         var _a;
@@ -81113,18 +81113,18 @@ var require_standalone = __commonJS({
         const scopeCode = ajv.scope.scopeCode(s.scopeValues, usedValues, refValidateCode);
         const code6 = new code_1._Code(`${scopeCode}${_n}${s.validateCode}`);
         return s.evaluated ? (0, code_1._)`${code6}${s.validateName}.evaluated = ${s.evaluated};${_n}` : code6;
-        function refValidateCode(n3) {
+        function refValidateCode(n4) {
           var _a;
-          const vRef = (_a = n3.value) === null || _a === void 0 ? void 0 : _a.ref;
-          if (n3.prefix === "validate" && typeof vRef == "function") {
+          const vRef = (_a = n4.value) === null || _a === void 0 ? void 0 : _a.ref;
+          if (n4.prefix === "validate" && typeof vRef == "function") {
             const v = vRef;
             return validateCode(usedValues, v.source);
-          } else if ((n3.prefix === "root" || n3.prefix === "wrapper") && typeof vRef == "object") {
+          } else if ((n4.prefix === "root" || n4.prefix === "wrapper") && typeof vRef == "object") {
             const { validate: validate2, validateName } = vRef;
             if (!validateName)
               throw new Error("ajv internal error");
             const def = ajv.opts.code.es5 ? scope_1.varKinds.var : scope_1.varKinds.const;
-            const wrapper = (0, code_1._)`${def} ${n3} = {validate: ${validateName}};`;
+            const wrapper = (0, code_1._)`${def} ${n4} = {validate: ${validateName}};`;
             if (usedState(validateName) === scope_1.UsedValueState.Started)
               return wrapper;
             const vCode = validateCode(usedValues, validate2 === null || validate2 === void 0 ? void 0 : validate2.source);
@@ -82151,17 +82151,17 @@ var require_codegen2 = __commonJS({
         this.nodes = nodes;
       }
       render(opts) {
-        return this.nodes.reduce((code6, n3) => code6 + n3.render(opts), "");
+        return this.nodes.reduce((code6, n4) => code6 + n4.render(opts), "");
       }
       optimizeNodes() {
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n3 = nodes[i].optimizeNodes();
-          if (Array.isArray(n3))
-            nodes.splice(i, 1, ...n3);
-          else if (n3)
-            nodes[i] = n3;
+          const n4 = nodes[i].optimizeNodes();
+          if (Array.isArray(n4))
+            nodes.splice(i, 1, ...n4);
+          else if (n4)
+            nodes[i] = n4;
           else
             nodes.splice(i, 1);
         }
@@ -82171,16 +82171,16 @@ var require_codegen2 = __commonJS({
         const { nodes } = this;
         let i = nodes.length;
         while (i--) {
-          const n3 = nodes[i];
-          if (n3.optimizeNames(names, constants))
+          const n4 = nodes[i];
+          if (n4.optimizeNames(names, constants))
             continue;
-          subtractNames(names, n3.names);
+          subtractNames(names, n4.names);
           nodes.splice(i, 1);
         }
         return nodes.length > 0 ? this : void 0;
       }
       get names() {
-        return this.nodes.reduce((names, n3) => addNames(names, n3.names), {});
+        return this.nodes.reduce((names, n4) => addNames(names, n4.names), {});
       }
     };
     var BlockNode = class extends ParentNode {
@@ -82591,8 +82591,8 @@ var require_codegen2 = __commonJS({
       endFunc() {
         return this._endBlockNode(Func);
       }
-      optimize(n3 = 1) {
-        while (n3-- > 0) {
+      optimize(n4 = 1) {
+        while (n4-- > 0) {
           this._root.optimizeNodes();
           this._root.optimizeNames(this._root.names, this._constants);
         }
@@ -82606,19 +82606,19 @@ var require_codegen2 = __commonJS({
         this._nodes.push(node);
       }
       _endBlockNode(N1, N2) {
-        const n3 = this._currNode;
-        if (n3 instanceof N1 || N2 && n3 instanceof N2) {
+        const n4 = this._currNode;
+        if (n4 instanceof N1 || N2 && n4 instanceof N2) {
           this._nodes.pop();
           return this;
         }
         throw new Error(`CodeGen: not in block "${N2 ? `${N1.kind}/${N2.kind}` : N1.kind}"`);
       }
       _elseNode(node) {
-        const n3 = this._currNode;
-        if (!(n3 instanceof If)) {
+        const n4 = this._currNode;
+        if (!(n4 instanceof If)) {
           throw new Error('CodeGen: "else" without "if"');
         }
-        this._currNode = n3.else = node;
+        this._currNode = n4.else = node;
         return this;
       }
       get _root() {
@@ -82635,8 +82635,8 @@ var require_codegen2 = __commonJS({
     };
     exports.CodeGen = CodeGen;
     function addNames(names, from) {
-      for (const n3 in from)
-        names[n3] = (names[n3] || 0) + (from[n3] || 0);
+      for (const n4 in from)
+        names[n4] = (names[n4] || 0) + (from[n4] || 0);
       return names;
     }
     function addExprNames(names, from) {
@@ -82656,11 +82656,11 @@ var require_codegen2 = __commonJS({
           items.push(c);
         return items;
       }, []));
-      function replaceName(n3) {
-        const c = constants[n3.str];
-        if (c === void 0 || names[n3.str] !== 1)
-          return n3;
-        delete names[n3.str];
+      function replaceName(n4) {
+        const c = constants[n4.str];
+        if (c === void 0 || names[n4.str] !== 1)
+          return n4;
+        delete names[n4.str];
         return c;
       }
       function canOptimize(e9) {
@@ -82668,8 +82668,8 @@ var require_codegen2 = __commonJS({
       }
     }
     function subtractNames(names, from) {
-      for (const n3 in from)
-        names[n3] = (names[n3] || 0) - (from[n3] || 0);
+      for (const n4 in from)
+        names[n4] = (names[n4] || 0) - (from[n4] || 0);
     }
     function not(x) {
       return typeof x == "boolean" || typeof x == "number" || x === null ? !x : (0, code_1._)`!${par(x)}`;
@@ -98704,8 +98704,8 @@ var require_set_cookie = __commonJS({
         if (key2 === "expires") {
           cookie.expires = new Date(value3);
         } else if (key2 === "max-age") {
-          var n3 = parseInt(value3, 10);
-          if (!Number.isNaN(n3)) cookie.maxAge = n3;
+          var n4 = parseInt(value3, 10);
+          if (!Number.isNaN(n4)) cookie.maxAge = n4;
         } else if (key2 === "secure") {
           cookie.secure = true;
         } else if (key2 === "httponly") {
@@ -103383,8 +103383,8 @@ var require_bn = __commonJS({
           }
         }
       };
-      FFTM.prototype.guessLen13b = function guessLen13b(n3, m) {
-        var N = Math.max(m, n3) | 1;
+      FFTM.prototype.guessLen13b = function guessLen13b(n4, m) {
+        var N = Math.max(m, n4) | 1;
         var odd = N & 1;
         var i = 0;
         for (N = N / 2 | 0; N; N = N >>> 1) {
@@ -122767,7 +122767,7 @@ function topSellers(models, cut = 0.8) {
   const out = [];
   for (const group of ["liviano", "moto", "pesado"]) {
     const list9 = models.filter((m) => m.group === group).sort((a, b) => b.units - a.units);
-    const total = list9.reduce((n3, m) => n3 + m.units, 0);
+    const total = list9.reduce((n4, m) => n4 + m.units, 0);
     let sum = 0;
     for (const m of list9) {
       if (sum >= total * cut)
@@ -122889,10 +122889,10 @@ function desaturarHex(color) {
   const m = /^#?([0-9a-f]{6})$/i.exec(color.trim());
   if (!m)
     return color;
-  const n3 = parseInt(m[1] ?? "000000", 16);
-  const r = n3 >> 16 & 255;
-  const g = n3 >> 8 & 255;
-  const b = n3 & 255;
+  const n4 = parseInt(m[1] ?? "000000", 16);
+  const r = n4 >> 16 & 255;
+  const g = n4 >> 8 & 255;
+  const b = n4 & 255;
   if (Math.max(r, g, b) - Math.min(r, g, b) <= 8)
     return color.startsWith("#") ? color : `#${color}`;
   const gris = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -124074,7 +124074,7 @@ ${oscuro3(`${PESO}:root[data-tema="oscuro"]:not([data-paleta])`)}
 });
 
 // packages/api/dist/interfaces/entry/efectos.js
-var PESO2, OSCURO, enOscuro, TARJETAS4, lista, EFECTOS_SITIO, EFECTOS_STYLES, barrasGauge, EFECTOS_SCRIPT;
+var PESO2, OSCURO, enOscuro, TARJETAS4, lista, EFECTOS_SITIO, EFECTOS_STYLES, EFECTOS_SCRIPT;
 var init_efectos = __esm({
   "packages/api/dist/interfaces/entry/efectos.js"() {
     "use strict";
@@ -124123,40 +124123,11 @@ ${PESO2} body .home .hero::after{content:"";position:absolute;inset:0;z-index:-1
 .home .lead .amp-linea>span{display:block;transform:translateY(105%);animation:amp-sube .7s cubic-bezier(.2,.7,.2,1) forwards!important}
 @keyframes amp-sube{to{transform:none}}
 
-/* 7. Medidor de barras finas (corregido 21/12/2026: con m\xE1scara las barras sal\xEDan cortadas en los extremos y huecas).
-   Cada barra se dibuja entera: encendida hasta el valor, apagada despu\xE9s. El arco y las marcas anteriores quedan en el
-   marcado (lo exigen sus pruebas y sirven si este estilo no carga), pero no se muestran. */
-${PESO2} body .board .estado>svg circle[stroke-dasharray],${PESO2} body .board .estado>svg .marcas{display:none!important}
-.board .estado>svg .barras path{stroke-width:2;stroke-linecap:round}
-.board .estado>svg .barras .on{stroke:var(--c-bad)}
-.board .estado>svg .barras .off{stroke:var(--c-ink);stroke-opacity:.16}
-.board .estado>svg .punto-luz{fill:var(--c-accent);filter:drop-shadow(0 0 3px var(--c-accent)) drop-shadow(0 0 6px color-mix(in srgb,var(--c-accent) 60%,transparent))}
-
 @media (prefers-reduced-motion:no-preference){
  ${PESO2} body .home .cta-principal::before{animation:amp-borde 6s 1.2s linear infinite!important}
- ${PESO2} body .board .estado>svg .punto-luz{animation:amp-pulso 2.6s 2.4s ease-in-out infinite!important}
- ${PESO2} body .board .estado>svg .barras .on{opacity:0;animation:amp-barra .25s ease-out forwards!important}
- ${Array.from({ length: 46 }, (_, i) => `${PESO2} body .board .estado>svg .barras path:nth-child(${i + 1}){animation-delay:${(0.5 + i * 0.028).toFixed(3)}s!important}`).join("")}
- @keyframes amp-barra{to{opacity:1}}
- @keyframes amp-pulso{0%,100%{opacity:1}50%{opacity:.55}}
 }
 @media (prefers-reduced-motion:reduce){.home .lead .amp-linea>span{transform:none;animation:none!important}}
 `;
-    barrasGauge = (value2) => {
-      const punto = (grados, r) => {
-        const a = grados * Math.PI / 180;
-        return `${(52 + r * Math.cos(a)).toFixed(2)} ${(52 + r * Math.sin(a)).toFixed(2)}`;
-      };
-      const n3 = 46;
-      const encendidas = Math.round(value2 / 100 * (n3 - 1)) + 1;
-      const barras = Array.from({ length: n3 }, (_, i) => {
-        const g = 135 + 270 * i / (n3 - 1);
-        const on = i < encendidas;
-        return `<path class="${on ? "on" : "off"}" d="M${punto(g, 38.5)}L${punto(g, 49.5)}"/>`;
-      }).join("");
-      const [cx, cy] = punto(135 + 2.7 * value2, 44).split(" ");
-      return `<g class="barras" fill="none">${barras}</g><circle class="punto-luz" cx="${cx}" cy="${cy}" r="2.4"/>`;
-    };
     EFECTOS_SCRIPT = `
 (function(){var p=document.querySelector('.home .promesa-bloque .lead');if(!p||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;
 var texto=p.textContent;var palabras=texto.split(/\\s+/).filter(Boolean);p.textContent='';var spans=palabras.map(function(w){var s=document.createElement('span');s.textContent=w+' ';s.style.display='inline';p.appendChild(s);return s;});
@@ -125551,7 +125522,7 @@ var init_escaner = __esm({
       7: '<path d="M7.5 5C5.6 7 4.5 9.4 4.5 12s1.1 5 3 7M16.5 5c1.9 2 3 4.4 3 7s-1.1 5-3 7M7.5 19h9M12 8.5v4.5M12 15.3v.2"/>',
       8: '<path d="M3 15.5V12l2.5-4h9l3.5 4h3v3.5z"/><circle cx="7.5" cy="16.5" r="1.6"/><circle cx="16.5" cy="16.5" r="1.6"/>'
     };
-    testigo = (n3) => `<svg class="tg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TESTIGO[n3] ?? ""}</svg>`;
+    testigo = (n4) => `<svg class="tg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TESTIGO[n4] ?? ""}</svg>`;
     NOMBRES_CLASE = { bus: "Bus", minibus: "Minib\xFAs", camion_pesado: "Cami\xF3n pesado", volqueta: "Volqueta", cabezal: "Cabezal", montacargas: "Montacargas", motocicleta: "Motocicleta" };
     ENERGIAS = [
       { base: "crossover", energia: "electrico", nombre: "Crossover el\xE9ctrico" },
@@ -125607,7 +125578,7 @@ var init_escaner = __esm({
 .escaner .leyenda .tg{flex:none;width:16px;height:16px;color:var(--c-ok)}
 .escaner .leyenda .e-observar .tg{color:var(--c-warn)}.escaner .leyenda .e-cambiar .tg{color:var(--c-bad)}
 .escaner .pt.e-ok{background:var(--c-ok)}.escaner .pt.e-observar{background:var(--c-warn)}.escaner .pt.e-cambiar{background:var(--c-bad)}
-${PUNTOS.map(([n3, x, y]) => `.escaner .s0 .p${n3}{left:${x}%;top:${y}%}.escaner.corre .s0 .p${n3}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("\n")}
+${PUNTOS.map(([n4, x, y]) => `.escaner .s0 .p${n4}{left:${x}%;top:${y}%}.escaner.corre .s0 .p${n4}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("\n")}
 ${VEHICULOS_ESCANER.map((v, k) => `.escaner .s${k + 1} .mascara{-webkit-mask-image:url("${v.mascara}");mask-image:url("${v.mascara}")}` + v.puntos.map(([x, y], j) => `.escaner .s${k + 1} .p${j + 1}{left:${x}%;top:${y}%}.escaner.corre .s${k + 1} .p${j + 1}{animation:esc-punto ${CICLO}s ${(CICLO * x / 145).toFixed(2)}s linear infinite!important}`).join("")).join("\n")}
 .escaner.corre .haz{animation:esc-haz ${CICLO}s linear infinite!important}
 @keyframes esc-haz{0%{left:-16%;opacity:0}6%{opacity:1}74%{opacity:1}80%{left:100%;opacity:0}100%{left:100%;opacity:0}}
@@ -139917,14 +139888,14 @@ var init_calculadora_familias = __esm({
 });
 
 // packages/api/dist/application/content/aceite.js
-function normasDe(texto8) {
+function normasDe(texto9) {
   const out = [];
-  const add = (n3) => {
-    if (!out.includes(n3))
-      out.push(n3);
+  const add = (n4) => {
+    if (!out.includes(n4))
+      out.push(n4);
   };
   let familia = null;
-  for (const crudo of String(texto8 ?? "").replace(/[(),;:]/g, " ").split(/\s+/)) {
+  for (const crudo of String(texto9 ?? "").replace(/[(),;:]/g, " ").split(/\s+/)) {
     const w = crudo.replace(/\.$/, "");
     if (!w)
       continue;
@@ -139973,8 +139944,8 @@ function normasDe(texto8) {
         familia = "API";
         reconocido = true;
       } else if (/^GF-?(\d|[IVX]+)$/i.test(parte)) {
-        const n3 = parte.toUpperCase().replace(/^GF-?/, "");
-        add("ILSAC GF-" + (ROMANO[n3] ?? n3));
+        const n4 = parte.toUpperCase().replace(/^GF-?/, "");
+        add("ILSAC GF-" + (ROMANO[n4] ?? n4));
         familia = "ILSAC";
         reconocido = true;
       } else if (familia === "ACEA" && /^[ABCE]\d(-\d\d)?$/.test(parte)) {
@@ -177021,8 +176992,8 @@ function homeAdsHtml(now = /* @__PURE__ */ new Date()) {
     const label6 = a.placeholder ? `<b>${escapeHtml(a.title)}</b>` : `<b>${escapeHtml(a.businessName)}</b><span>${escapeHtml(a.title)}</span>`;
     return `<a class="ad-chip t-${escapeHtml(a.theme)}" href="${escapeHtml(a.linkUrl)}"${rel}${copy2 ? ' tabindex="-1"' : ""} title="${escapeHtml(a.body)}"><span class="dot" aria-hidden="true"></span>${label6}<i aria-hidden="true">\u203A</i></a>`;
   };
-  const n3 = Math.min(ads.length, 6);
-  return `<aside class="ad-strip portada ad-n${n3}" aria-label="Publicidad"><span class="ad-tag">Publicidad</span><label class="ad-pausa" title="Pausar o seguir"><input type="checkbox" aria-label="Pausar la publicidad"><span class="off" aria-hidden="true">\u275A\u275A</span><span class="on" aria-hidden="true">\u25B6</span></label><div class="ad-view"><div class="ad-track"><span class="ad-set">${ads.map((a) => chip(a, false)).join("")}</span><span class="ad-set ad-copia" aria-hidden="true">${ads.map((a) => chip(a, true)).join("")}</span></div></div></aside>`;
+  const n4 = Math.min(ads.length, 6);
+  return `<aside class="ad-strip portada ad-n${n4}" aria-label="Publicidad"><span class="ad-tag">Publicidad</span><label class="ad-pausa" title="Pausar o seguir"><input type="checkbox" aria-label="Pausar la publicidad"><span class="off" aria-hidden="true">\u275A\u275A</span><span class="on" aria-hidden="true">\u25B6</span></label><div class="ad-view"><div class="ad-track"><span class="ad-set">${ads.map((a) => chip(a, false)).join("")}</span><span class="ad-set ad-copia" aria-hidden="true">${ads.map((a) => chip(a, true)).join("")}</span></div></div></aside>`;
 }
 var HOME_ADS_STYLES;
 var init_home_ads = __esm({
@@ -177186,7 +177157,7 @@ var init_plan_ejemplo = __esm({
     init_escaner();
     init_vehiculos_asset();
     escapar2 = (v) => v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    miles = (n3) => String(n3).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+    miles = (n4) => String(n4).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
     cada = (km11, meses) => [km11 ? `${miles(km11)} km` : "", meses ? `${meses} ${meses === 1 ? "mes" : "meses"}` : ""].filter(Boolean).join(" o ") || "seg\xFAn revisi\xF3n";
     SISTEMAS_PLAN = ["Motor", "Frenos", "Suspensi\xF3n y direcci\xF3n", "Transmisi\xF3n", "Enfriamiento", "El\xE9ctrico", "Llantas", "Carrocer\xEDa y confort"];
     PREFIJO = { freno: "Frenos", susp: "Suspensi\xF3n y direcci\xF3n", trans: "Transmisi\xF3n", ref: "Enfriamiento", elec: "El\xE9ctrico", llanta: "Llantas", carro: "Carrocer\xEDa y confort", clima: "Carrocer\xEDa y confort", rtv: "Carrocer\xEDa y confort" };
@@ -177236,7 +177207,7 @@ var init_plan_ejemplo = __esm({
       nombre: "Aveo",
       motor: "gasolina",
       fuente: "Seg\xFAn el manual del propietario del Aveo Family (Ecuador). En uso severo el manual pide intervalos m\xE1s cortos; la alineaci\xF3n se revisa cuando se note algo anormal.",
-      items: AVEO_MANUAL.map(([nombre, accion, km11, meses, n3]) => ({ nombre, accion, cada: `Cada ${cada(km11, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n3, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
+      items: AVEO_MANUAL.map(([nombre, accion, km11, meses, n4]) => ({ nombre, accion, cada: `Cada ${cada(km11, meses)}`, sistema: AVEO_SISTEMA[nombre] ?? "Motor", nivel: n4, manual: true, ...AVEO_INSUMOS[nombre] ? { insumos: AVEO_INSUMOS[nombre] } : {} }))
     };
     EJEMPLOS = [
       aveo,
@@ -177247,25 +177218,25 @@ var init_plan_ejemplo = __esm({
     insumos = (lista2) => `<details class="mas"><summary>Insumos y repuestos (${lista2.length})</summary><ul class="insumos">${lista2.map((p) => `<li><b>${escapar2(p.nombre)}</b>${p.cantidad || p.especificacion ? `<span>${escapar2([p.cantidad, p.especificacion].filter(Boolean).join(" \xB7 "))}</span>` : ""}<span class="cod">${p.codigo ? `C\xF3digo ${escapar2(p.codigo)}` : "Sin c\xF3digo del fabricante"}</span></li>`).join("")}</ul></details>`;
     fila = (i) => `<li class="plan-it lv-${i.nivel}"><span class="led"></span><div class="txt"><b>${escapar2(i.nombre)}</b> \xB7 ${i.accion} <em class="tag">Por verificar</em><em class="tag candado">\u{1F512} Disponible en ${PLAN_LEVEL_OFFER[i.nivel]} \xB7 ${PLAN_LEVEL_LABELS[i.nivel]}</em><span class="when">${i.cada}, lo que ocurra primero \xB7 ${i.manual ? "Manual del propietario" : "Plan general"}</span>${i.insumos ? insumos(i.insumos) : ""}</div><span class="pill">Sin dato</span></li>`;
     delSistema = (v, s) => v.items.filter((i) => i.sistema === s);
-    elementos = (n3) => `${n3} ${n3 === 1 ? "elemento" : "elementos"}`;
-    sistema = (v, s, n3) => {
+    elementos = (n4) => `${n4} ${n4 === 1 ? "elemento" : "elementos"}`;
+    sistema = (v, s, n4) => {
       const lista2 = delSistema(v, s);
       const candados = PLAN_LEVELS.map((nivel) => {
         const k = lista2.filter((i) => PLAN_LEVELS.indexOf(i.nivel) > PLAN_LEVELS.indexOf(nivel)).length;
         return k ? `<span class="de-${nivel}"> \xB7 \u{1F512} ${k} con candado</span>` : "";
       }).join("");
-      return `<section class="sis" data-sis="${n3}"${n3 === 1 ? "" : " hidden"}><h4>${n3} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista2.length)} en este sistema${candados}</p><ul class="tarjetas">${lista2.map(fila).join("")}</ul></section>`;
+      return `<section class="sis" data-sis="${n4}"${n4 === 1 ? "" : " hidden"}><h4>${n4} \xB7 ${CORTO[s]} \xB7 Sin dato</h4><p class="cuenta">${elementos(lista2.length)} en este sistema${candados}</p><ul class="tarjetas">${lista2.map(fila).join("")}</ul></section>`;
     };
     ficha = (v) => {
       const d = DIBUJO[v.id];
-      const boton = (n3, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n3}" aria-pressed="${n3 === 1}" aria-label="${n3} ${CORTO[SISTEMAS_PLAN[n3 - 1]]}">${contenido}</button>`;
+      const boton = (n4, clase, contenido) => `<button type="button" class="${clase}" data-sis="${n4}" aria-pressed="${n4 === 1}" aria-label="${n4} ${CORTO[SISTEMAS_PLAN[n4 - 1]]}">${contenido}</button>`;
       return `<div class="carro"><img src="${vehiculoPath(d.id)}" alt="" width="1000" height="500" decoding="async" loading="lazy">${SISTEMAS_PLAN.map((_s, k) => boton(k + 1, `pt pp${k + 1}`, `${testigo(k + 1)}${k + 1}`)).join("")}</div>
   <p class="informe-t">Informe por sistemas</p><div class="informe">${SISTEMAS_PLAN.map((s, k) => boton(k + 1, "inf", `<span class="n">${k + 1}</span><span class="nm">${CORTO[s]}</span><small>${delSistema(v, s).length}</small>`)).join("")}</div>`;
     };
-    hastaNivel = (v, n3) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n3)).length;
-    pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n3) => `<button type="button" data-nivel="${n3}" aria-pressed="${n3 === "avanzado"}">${PLAN_LEVEL_LABELS[n3]} \xB7 ${hastaNivel(v, n3)}</button>`).join("")}</div>`;
+    hastaNivel = (v, n4) => v.items.filter((i) => PLAN_LEVELS.indexOf(i.nivel) <= PLAN_LEVELS.indexOf(n4)).length;
+    pestanas = (v) => `<div class="niveles-tabs" role="group" aria-label="Nivel del plan de ${v.nombre}">${PLAN_LEVELS.map((n4) => `<button type="button" data-nivel="${n4}" aria-pressed="${n4 === "avanzado"}">${PLAN_LEVEL_LABELS[n4]} \xB7 ${hastaNivel(v, n4)}</button>`).join("")}</div>`;
     planEjemploHtml = () => `<details class="plan-ejemplo" data-nivel="avanzado"><summary>Plan de mantenimiento</summary>
-  <div class="turnos" role="group" aria-label="Veh\xEDculo del ejemplo">${EJEMPLOS.map((v, n3) => `<button type="button" data-veh="${v.id}" aria-pressed="${n3 === 0}">${v.nombre}</button>`).join("")}</div>
+  <div class="turnos" role="group" aria-label="Veh\xEDculo del ejemplo">${EJEMPLOS.map((v, n4) => `<button type="button" data-veh="${v.id}" aria-pressed="${n4 === 0}">${v.nombre}</button>`).join("")}</div>
   ${EJEMPLOS.map((v) => `<div class="plan-veh" data-veh="${v.id}">${ficha(v)}${pestanas(v)}${SISTEMAS_PLAN.map((s, k) => sistema(v, s, k + 1)).join("")}<p class="plan-nota">${v.fuente} ${PLAN_REFERENCE_NOTICE}</p></div>`).join("")}
   </details>`;
     AUTO_ALTERNO = `<img class="alt" src="${vehiculoPath("pickup-doble")}" alt="" width="1000" height="500" decoding="async" loading="lazy"><span class="veh-nombre">${EJEMPLOS.map((v) => `<b data-veh="${v.id}">${v.nombre}</b>`).join("")}</span>`;
@@ -177334,7 +177305,7 @@ ver(sigue);})();
 });
 
 // packages/api/dist/interfaces/entry/tablero.js
-var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, tableroGauge, TABLERO_SCRIPT, panel, PANEL_TABLERO_STYLES;
+var SOMBRA, TRAMA2, PESO3, oscuro4, TABLERO_STYLES, panel, PANEL_TABLERO_STYLES;
 var init_tablero = __esm({
   "packages/api/dist/interfaces/entry/tablero.js"() {
     "use strict";
@@ -177357,12 +177328,6 @@ ${s(".ad-strip,.pie")}{background:rgba(255,255,255,.018)!important;border-color:
     TABLERO_STYLES = `
 ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
 @media (prefers-color-scheme:dark){${oscuro4(`${PESO3}:root:not([data-tema="claro"]):not([data-paleta])`)}}
-.board .estado>svg{width:108px;height:108px}
-.board .arco{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--c-bad) 60%,transparent))}
-.board .marcas{stroke:var(--c-muted);opacity:.75;stroke-linecap:round}
-.board .aguja{transform-origin:52px 52px}
-.board .aguja line{stroke:var(--c-ink);stroke-width:2.2;stroke-linecap:round}
-.board .aguja circle{fill:var(--c-ink)}
 .home .escaner .auto{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45))}
 @media (min-width:1200px){
  .home .escaner .leyenda li{font-size:12.8px;gap:5px}
@@ -177383,36 +177348,15 @@ ${oscuro4(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
  ${PESO3} body .home:has(.board details[open]) .escaner .auto{flex:none;aspect-ratio:2/1!important;min-height:0}
 }
 @media (max-width:480px){${PESO3} .home .escaner .leyenda{column-gap:4px!important;grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)!important}${PESO3} .home .escaner .leyenda li{font-size:12px!important;gap:3px!important}}
-@keyframes amp-aguja{from{transform:rotate(-210.6deg)}to{transform:rotate(0)}}
-@keyframes amp-tope{0%{stroke-dasharray:.01 277}45%{stroke-dasharray:199.3 277}100%{stroke-dasharray:153.7 277}}
 @keyframes amp-testigo{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--testigo) 22%,transparent),0 0 14px 3px color-mix(in srgb,var(--testigo) 55%,transparent)}}
 @keyframes amp-destello{0%{background-position:160% 0,0 0}35%,100%{background-position:-60% 0,0 0}}
 @keyframes amp-luz{0%,100%{filter:drop-shadow(0 16px 14px rgba(0,0,0,.45)) brightness(1)}50%{filter:drop-shadow(0 16px 18px rgba(0,0,0,.45)) brightness(1.1)}}
 @media (prefers-reduced-motion:no-preference){
- /* La aguja barre de 0 al valor al mismo ritmo que se encienden las barras (efectos.ts: 0,5 s + 28 ms por barra).
-    Lleva !important y peso porque una capa com\xFAn apaga toda animaci\xF3n sin \xE9l (22/12/2026). */
- ${PESO3} body .board .aguja{animation:amp-aguja .98s .5s linear both!important}
- .board .estado>svg .arco{animation:amp-tope 2.2s .5s cubic-bezier(.22,.8,.2,1) both!important}
  .board>ul li.bad .led{--testigo:var(--c-bad);animation:amp-testigo 1.6s ease-in-out infinite}
  .board>ul li.warn .led{--testigo:var(--c-warn);animation:amp-testigo 2.6s ease-in-out infinite}
  .home .escaner .auto{animation:amp-luz 5s ease-in-out infinite}
  .home .access-btn:not(.secondary){background-image:linear-gradient(110deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%),linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%,rgba(0,0,0,.12))!important;background-size:250% 100%,100% 100%!important;background-repeat:no-repeat!important;animation:amp-destello 4.2s ease-in-out infinite}
 }
-`;
-    tableroGauge = (value2) => {
-      const punto = (pct2, r) => {
-        const a = (135 + 2.7 * pct2) * Math.PI / 180;
-        return `${(52 + r * Math.cos(a)).toFixed(1)} ${(52 + r * Math.sin(a)).toFixed(1)}`;
-      };
-      const linea = (pct2, desde, hasta, ancho) => `<path d="M${punto(pct2, desde)}L${punto(pct2, hasta)}" stroke-width="${ancho}"/>`;
-      const marcas = [0, 12.5, 25, 37.5, 50, 62.5, 75, 87.5, 100].map((p) => p % 25 ? linea(p, 34, 36.5, 0.8) : linea(p, 34, 38, 1.4)).join("");
-      const [x1, y1] = punto(value2, 24).split(" "), [x2, y2] = punto(value2, 41).split(" ");
-      return `<g class="marcas" fill="none">${marcas}</g><g class="aguja"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="2.6"/></g>`;
-    };
-    TABLERO_SCRIPT = `
-(function(){var t=document.querySelector('.board .estado>svg .valor');if(!t||!window.requestAnimationFrame||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
-var fin=Number(t.textContent),ini=null;t.textContent='0';function paso(n){if(ini===null)ini=n+500;var k=Math.min(1,Math.max(0,(n-ini)/980));
-t.textContent=String(Math.round(fin*k));if(k<1)window.requestAnimationFrame(paso);}window.requestAnimationFrame(paso);})();
 `;
     panel = (p) => {
       const s = (list9) => list9.split(",").map((x) => `${p} ${x.trim()}`).join(",");
@@ -177425,6 +177369,235 @@ ${s("#panel .pcard :is(button.primary,.cta)")}{background-image:linear-gradient(
 ${panel(`${PESO3}:root[data-tema="oscuro"]:not([data-paleta])`)}
 @media (prefers-color-scheme:dark){${panel(`${PESO3}:root:not([data-tema="claro"]):not([data-paleta])`)}}
 @media (prefers-reduced-motion:no-preference){#servicios.listo button,#panel .pcard{animation:amp-entra .4s ease-out both}@keyframes amp-entra{from{opacity:0;transform:translateY(8px)}}}
+`;
+  }
+});
+
+// packages/api/dist/interfaces/entry/cuadro.js
+var n2, grados, polar, xy, linea, arco, texto, cara, aguja, tapa, escala, PUNTAJE, VELOCIMETRO, TACOMETRO, CONSUMO, COMBUSTIBLE, TEMPERATURA, INICIO, BARRIDO, gradoEstado, ESCALA_ESTADO, TESTIGOS, FIJOS, LUCES, EXTRAS, LUCES_EXTRA, caja, flecha, perilla, DIBUJO2, CUADRO_HTML, PESO4, CUADRO_STYLES, CUADRO_SCRIPT;
+var init_cuadro = __esm({
+  "packages/api/dist/interfaces/entry/cuadro.js"() {
+    "use strict";
+    n2 = (v) => v.toFixed(1);
+    grados = ([cx, cy], [x, y]) => Math.atan2(y - cy, x - cx) * 180 / Math.PI;
+    polar = ([cx, cy], r, g) => [cx + r * Math.cos(g * Math.PI / 180), cy + r * Math.sin(g * Math.PI / 180)];
+    xy = ([x, y]) => `${n2(x)} ${n2(y)}`;
+    linea = (c, g, r12, r29, clase) => `<path class="${clase}" d="M${xy(polar(c, r12, g))}L${xy(polar(c, r29, g))}"/>`;
+    arco = (c, r, desde, hasta, clase) => `<path class="${clase}" d="M${xy(polar(c, r, desde))}A${r} ${r} 0 ${hasta - desde > 180 ? 1 : 0} 1 ${xy(polar(c, r, hasta))}"/>`;
+    texto = ([x, y], clase, t) => `<text class="${clase}" x="${n2(x)}" y="${n2(y)}">${t}</text>`;
+    cara = ([cx, cy], r, base) => {
+      const dx = Math.sqrt(r * r - (base - cy) ** 2);
+      return `<path class="bisel" d="M${n2(cx - dx)} ${base}A${r} ${r} 0 1 1 ${n2(cx + dx)} ${base}Z" fill="url(#amp-cara)"/>`;
+    };
+    aguja = (eje, punta, ancho, clase) => {
+      const g = grados(eje, punta);
+      return `<path class="aguja ${clase}" d="M${xy(polar(eje, ancho * 2.4, g + 180))}L${xy(polar(eje, ancho, g - 90))}L${xy(punta)}L${xy(polar(eje, ancho, g + 90))}Z"/>`;
+    };
+    tapa = ([cx, cy], r) => `<circle class="tapa" cx="${cx}" cy="${cy}" r="${r}" fill="url(#amp-eje)"/>`;
+    escala = (eje, marcas, r) => {
+      const angulos = [];
+      for (const [, x, y] of marcas) {
+        let g = grados(eje, [x, y]);
+        while (angulos.length && g < angulos[angulos.length - 1])
+          g += 360;
+        angulos.push(g);
+      }
+      return marcas.map(([t, x, y], i) => {
+        const g = angulos[i];
+        const medio = i + 1 < angulos.length ? linea(eje, (g + angulos[i + 1]) / 2, r - 22, r, "raya fina") : "";
+        return linea(eje, g, r - 36, r, "raya") + medio + texto([x, y + 15], "nro", t);
+      }).join("");
+    };
+    PUNTAJE = 78;
+    VELOCIMETRO = [643, 711];
+    TACOMETRO = [1277, 704];
+    CONSUMO = [1277, 901];
+    COMBUSTIBLE = [190, 905];
+    TEMPERATURA = [1786, 898];
+    INICIO = 152;
+    BARRIDO = 234;
+    gradoEstado = (v) => INICIO + BARRIDO * v / 100;
+    ESCALA_ESTADO = Array.from({ length: 21 }, (_, i) => {
+      const v = i * 5, g = gradoEstado(v);
+      if (v % 20)
+        return linea(TACOMETRO, g, 246, 262, "raya fina");
+      const [x, y] = polar(TACOMETRO, 204, g);
+      return linea(TACOMETRO, g, 228, 262, "raya") + texto([x, y + 15], "nro", String(v));
+    }).join("");
+    TESTIGOS = [
+      { id: "motor", nombre: "Motor", nivel: "warn", en: [565, 795], aviso: "Motor: revisar filtro de aire", icono: "M4 10h2V8h3V6h6v2h-2v1h3l2 2h1V9h2v10h-2v-2h-1l-2 2H9l-3-3H4v-2H2v-2h2z" },
+      { id: "temperatura", nombre: "Temperatura", nivel: "bad", en: [721, 795], aviso: "Temperatura: toca cambiar refrigerante", icono: "M10 4a2 2 0 0 1 4 0h3v2h-3v2h3v2h-3v4.3a3.5 3.5 0 1 1-4 0zM2 19c2-2 3 0 5 0l1 2c-2 0-3-2-5 0zM16 19c2 0 3-2 5 0l-1 2c-2-2-3 0-5 0z" },
+      { id: "bateria", nombre: "Bater\xEDa", nivel: "bad", en: [878, 427], aviso: "Bater\xEDa: revisi\xF3n pendiente", icono: "M5 5h4v2h6V5h4v2h2v12H3V7h2zm0 4v8h14V9zm1 3h4v2H6zm8 0h1v-1h2v1h1v2h-1v1h-2v-1h-1z" },
+      { id: "aceite", nombre: "Aceite", nivel: "bad", en: [643, 795], aviso: "Aceite: vencido hace 310 km", icono: "M2 9l3-1 3 2h2V8H8V6h7v2h-2v2h1l8-2-6 9H6l-1-6-3-2zm19 6s2 2.4 2 3.5a2 2 0 0 1-4 0c0-1.1 2-3.5 2-3.5z" },
+      { id: "frenos", nombre: "Frenos", nivel: "warn", en: [1570, 1029], aviso: "Frenos: pastillas en 800 km", icono: "M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm-1 1.5h2v5h-2zm0 6h2v2h-2zM4.5 4.5l1.4 1.4a8.6 8.6 0 0 0 0 12.2l-1.4 1.4a10.6 10.6 0 0 1 0-15zm15 0a10.6 10.6 0 0 1 0 15l-1.4-1.4a8.6 8.6 0 0 0 0-12.2z" },
+      { id: "llantas", nombre: "Llantas", nivel: "warn", en: [1668, 1029], aviso: "Llantas: rotaci\xF3n pr\xF3xima", icono: "M6 4h2.5C7 7 6 9 6 12c0 2 1 3.5 2 5h8c1-1.5 2-3 2-5 0-3-1-5-2.5-8H18c2 2.5 3 5 3 8 0 2.5-.8 4.5-2 6v3h-2v-2h-1.5v2h-2v-2h-3v2h-2v-2H7v2H5v-3c-1.2-1.5-2-3.5-2-6 0-3 1-5.5 3-8zm5 2h2v6h-2zm0 7.5h2v2h-2z" }
+    ];
+    FIJOS = /* @__PURE__ */ new Set(["motor", "temperatura", "aceite", "frenos"]);
+    LUCES = TESTIGOS.map((t) => `<g class="testigo ${t.nivel}${FIJOS.has(t.id) ? " on" : ""}" role="button" tabindex="0" data-aviso="${t.aviso}"${FIJOS.has(t.id) ? " data-fijo" : ""} aria-label="${t.aviso}"><circle class="toque" cx="${t.en[0]}" cy="${t.en[1]}" r="39"/><svg class="t-ico" x="${t.en[0] - 36}" y="${t.en[1] - 36}" width="72" height="72" viewBox="0 0 24 24"><path fill-rule="evenodd" d="${t.icono}"/></svg></g>`).join("");
+    EXTRAS = [
+      ["abs", "warn", 1760, 1029, '<circle cx="0" cy="0" r="25"/><text y="7">ABS</text>'],
+      ["airbag", "bad", 1852, 1029, '<circle cx="-12" cy="-18" r="7"/><path d="M-18-8l4 24h18l8 10M-12 0l14 8"/><circle cx="12" cy="-4" r="12"/>'],
+      ["cinturon", "bad", 1944, 1029, '<circle cx="0" cy="-19" r="8"/><path d="M-14 26v-24q14-12 28 0v24M-13-2l26 24"/>'],
+      ["estabilidad", "warn", 390, 1031, '<path d="M-22 2l7-16h30l7 16v10h-44zM-18 24q8-10 0 0M-12 18q-8 8 0 14M14 18q-8 8 0 14"/>'],
+      ["freno-mano", "bad", 245, 1092, '<circle cx="0" cy="0" r="20"/><text y="8">P</text><path d="M-28-20q-10 20 0 40M28-20q10 20 0 40"/>'],
+      ["puerta", "bad", 390, 1092, '<path d="M-10-24h20v48h-20zM-10-12l-20-10v36l20 6M10-12l20-10v36l-20 6"/>'],
+      ["luces", "info", 1760, 1092, '<path d="M2-18q24 18 0 36h-6v-36zM-14-14h-18M-14 0h-18M-14 14h-18"/>'],
+      ["precaucion", "warn", 1030, 427, '<path d="M0-24l26 44h-52zM0-7v12M0 12v1"/>'],
+      ["direccion", "bad", 245, 1031, '<circle cx="-6" cy="0" r="22"/><path d="M-28-2h44M-6 0v22M26-14v18M26 14v1"/>'],
+      ["lavaparabrisas", "warn", 98, 1058, '<path d="M-28 20q28-20 56 0zM0 10v-30M0-20q-16 4-20 18M0-20q16 4 20 18"/>'],
+      ["combustible", "warn", 98, 1102, '<path d="M-18 22v-44h24v44M-22 22h32M-12-14h12M6-6h8v20a6 6 0 0 0 12 0v-24l-8-8"/>'],
+      ["capo", "bad", 1852, 1092, '<path d="M-28 12h56l-4-12h-40zM-20 0l30-24"/>']
+    ];
+    LUCES_EXTRA = EXTRAS.map(([id6, nivel, x, y, forma]) => `<g class="extra ${nivel}" data-luz="${id6}" aria-hidden="true"><svg class="x-ico" x="${x - 35}" y="${y - 35}" width="70" height="70" viewBox="-35 -35 70 70">${forma}</svg></g>`).join("");
+    caja = (x, y, w, h) => `<rect class="caja" x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/>`;
+    flecha = (x, y, dir) => `<path class="giro" d="M${x + 36 * dir} ${y}L${x - 3 * dir} ${y - 40}V${y - 17}H${x - 33 * dir}V${y + 17}H${x - 3 * dir}V${y + 40}Z"/>`;
+    perilla = (x, y) => `<circle class="perilla-aro" cx="${x + 30}" cy="${y - 14}" r="36"/><circle class="perilla" cx="${x}" cy="${y}" r="26" fill="url(#amp-eje)"/>`;
+    DIBUJO2 = `<svg class="esferas" viewBox="0 378 2000 760" role="img" aria-label="Tablero de ejemplo. Puntaje del plan: ${PUNTAJE} de 100.">
+  <defs>
+    <radialGradient id="amp-cara"><stop offset="0" stop-color="#1d1f23"/><stop offset=".85" stop-color="#131417"/><stop offset="1" stop-color="#090a0b"/></radialGradient>
+    <linearGradient id="amp-eje" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#65686e"/><stop offset="1" stop-color="#222327"/></linearGradient>
+  </defs>
+  <rect class="fondo" x="0" y="378" width="2000" height="760" rx="22"/>
+  ${caja(830, 390, 249, 76)}${caja(905, 880, 110, 74)}<path class="triangulo" d="M960 895l26 44h-52z"/>
+  ${flecha(281, 611, -1)}${flecha(1673, 586, 1)}
+
+  ${cara([193, 815], 152, 961)}
+  ${linea([193, 815], -142, 92, 118, "raya")}${linea([193, 815], -117, 92, 118, "raya fina")}${linea([193, 815], -87, 92, 118, "raya")}${linea([193, 815], -60, 92, 118, "raya fina")}${linea([193, 815], -35, 92, 118, "raya")}
+  ${texto([94, 775], "chico", "0")}${texto([200, 724], "chico", "\xBD")}${texto([303, 771], "chico", "1/1")}
+  <path class="icono" d="M197 778h20v44h-20zM217 790h7v24a4 4 0 0 0 8 0v-20l-9-10"/>
+  ${aguja(COMBUSTIBLE, [191, 748], 7, "a-fuel")}${tapa(COMBUSTIBLE, 34)}
+
+  ${cara(VELOCIMETRO, 290, 961)}
+  ${escala(VELOCIMETRO, [["", 483, 900], ["20", 492, 841], ["40", 450, 761], ["60", 443, 681], ["80", 472, 602], ["100", 529, 542], ["120", 605, 501], ["140", 694, 498], ["160", 771, 538], ["180", 824, 597], ["200", 852, 675], ["220", 851, 756], ["240", 812, 839], ["", 832, 900]], 276)}
+  ${texto([655, 852], "unidad", "km/h")}
+  <path class="cola" d="M680 695h28v30h-28z"/>${aguja(VELOCIMETRO, [383, 722], 11, "a-vel")}${tapa(VELOCIMETRO, 45)}
+
+  ${cara(TACOMETRO, 302, 961)}
+  ${arco(TACOMETRO, 278, gradoEstado(0), gradoEstado(40), "zona-roja")}${arco(TACOMETRO, 278, gradoEstado(40), gradoEstado(70), "zona-ambar")}${arco(TACOMETRO, 278, gradoEstado(70), gradoEstado(100), "zona-verde")}
+  ${ESCALA_ESTADO}
+  ${texto([1277, 565], "unidad", "ESTADO")}${texto([1277, 625], "cifra", String(PUNTAJE))}
+  ${[-160, -145, -130, -116, -103, -90, -77, -64, -50, -35, -20].map((g) => linea(CONSUMO, g, 108, g === -90 ? 132 : 128, g === -160 || g === -90 || g === -20 ? "raya" : "raya fina")).join("")}
+  ${texto([1170, 866], "chico", "0")}${texto([1275, 820], "chico", "10")}${texto([1375, 866], "chico", "20")}${texto([1275, 847], "mini", "L/100km")}
+  ${aguja(CONSUMO, [1166, 856], 8, "a-consumo")}${tapa(CONSUMO, 36)}
+  ${aguja(TACOMETRO, polar(TACOMETRO, 262, gradoEstado(PUNTAJE)), 11, "a-estado")}${tapa(TACOMETRO, 46)}
+
+  ${cara([1783, 806], 170, 961)}
+  <path class="frio" d="M1662 768L1690 747"/><path class="caliente" d="M1860 743L1888 765"/>
+  ${linea([1786, 898], -123, 148, 178, "raya")}${linea([1786, 898], -108, 148, 174, "raya fina")}${linea([1786, 898], -90, 148, 178, "raya")}${linea([1786, 898], -78, 148, 174, "raya fina")}${linea([1786, 898], -57, 148, 178, "raya")}
+  <path class="icono" d="M1771 762v34M1771 768h12M1771 778h12M1771 788h12M1750 803q9-9 18 0t18 0t18 0"/>
+  ${aguja(TEMPERATURA, [1787, 730], 7, "a-temp")}${tapa(TEMPERATURA, 35)}
+  ${perilla(303, 945)}${perilla(1643, 945)}
+
+  ${caja(18, 988, 410, 138)}${caja(460, 988, 278, 138)}${caja(1190, 988, 298, 138)}${caja(1522, 988, 468, 138)}
+  <path class="auto" d="M520 1030q10-12 60-12h60q60 4 60 40t-60 40h-60q-50 0-60-12q-8-28 0-56zM575 1024v68M645 1022v72"/>
+  <rect class="lcd" x="768" y="1002" width="389" height="111" rx="6"/>
+  ${texto([859, 1042], "digito", "084690")}${texto([988, 1045], "digito pequeno", "km")}${texto([1090, 1042], "digito", "104.8")}${texto([985, 1098], "digito grande", "18:43")}
+  <text class="verificando" x="962" y="1069">VERIFICANDO SISTEMA</text>
+  ${LUCES}${LUCES_EXTRA}
+</svg>`;
+    CUADRO_HTML = `<div class="cuadro">
+  ${DIBUJO2}
+  <p class="alerta" aria-live="polite">Aceite: vencido hace 310 km</p>
+  <p class="conteo"><b class="word">Atenci\xF3n</b> \xB7 puntaje ${PUNTAJE} de 100 \xB7 1 urgente \xB7 1 pronto \xB7 1 al d\xEDa</p>
+  </div>`;
+    PESO4 = "html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body";
+    CUADRO_STYLES = `
+/* Sin tarjeta: el tablero se funde con el fondo de la p\xE1gina. */
+${PESO4} .board{background:none!important;border:0!important;box-shadow:none!important;padding-inline:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.board .cuadro{grid-column:1/-1;display:grid;gap:6px;min-width:0;width:100%;justify-self:center}
+.board .cuadro svg.esferas{width:100%;height:auto}
+@media (max-width:650px){.board .cuadro svg.esferas{width:calc(100% + 16px);max-width:none;margin-inline:-8px}}
+.cuadro .raya,.cuadro .zona-roja,.cuadro .zona-ambar,.cuadro .zona-verde,.cuadro .icono,.cuadro .auto,.cuadro .triangulo,.cuadro .frio,.cuadro .caliente{fill:none}
+.cuadro .bisel{stroke:#08090a;stroke-width:9}
+/* Marco rectangular: gris intermedio en claro, para que contraste; en oscuro, casi el fondo de la p\xE1gina. */
+.cuadro .fondo{fill:#6d7178}
+:root[data-tema="oscuro"] .cuadro .fondo{fill:#17181b}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .cuadro .fondo{fill:#17181b}}
+/* Tema oscuro (25/12/2026, elegido por el titular): sin placa y con las esferas transparentes sobre el fondo de la p\xE1gina.
+   En claro llevan la cara negra, porque las marcas y los n\xFAmeros son blancos. */
+:root[data-tema="oscuro"] .cuadro .bisel{fill:none}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]) .cuadro .bisel{fill:none}}
+.cuadro .raya{stroke:#f4f5f7;stroke-width:9}
+.cuadro .raya.fina{stroke-width:4;stroke-opacity:.8}
+.cuadro text{text-anchor:middle;font-family:"Arial Narrow","Roboto Condensed",var(--c-font);font-weight:700;fill:#f4f5f7}
+.cuadro text.nro{font-size:44px}
+.cuadro text.chico{font-size:30px}
+.cuadro text.unidad{font-size:27px}
+.cuadro text.mini{font-size:21px}
+.cuadro .zona-roja{stroke:#e8231a;stroke-width:18}
+.cuadro .zona-ambar{stroke:#ffb000;stroke-width:18}
+.cuadro .zona-verde{stroke:#22c55e;stroke-width:18}
+.cuadro text.cifra{font-size:66px}
+.cuadro .frio{stroke:#1f8fff;stroke-width:30}
+.cuadro .caliente{stroke:#ff2d20;stroke-width:30}
+.cuadro path.aguja{fill:#ff3121}
+.cuadro .extra{fill:none;stroke:#2c2e33;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.cuadro .extra text{stroke:none;font-size:22px;fill:#2c2e33}
+.cuadro.contacto .extra.bad{stroke:#ff2d20}.cuadro.contacto .extra.bad text{fill:#ff2d20}
+.cuadro.contacto .extra.warn{stroke:#ffb000}.cuadro.contacto .extra.warn text{fill:#ffb000}
+.cuadro.contacto .extra.info{stroke:#2fe06c}
+.cuadro text.verificando{display:none;font-family:var(--c-mono);font-size:30px;fill:#ff4a2e}
+.cuadro.contacto text.verificando{display:inline}
+.cuadro.contacto text.digito{display:none}
+.cuadro .cola{fill:#55585e}
+.cuadro .tapa{stroke:#0a0a0b;stroke-width:4}
+.cuadro .icono{stroke:#f4f5f7;stroke-width:5;stroke-linecap:round}
+.cuadro path.giro{fill:#2d2f33;stroke:#0d0e10;stroke-width:5}
+.cuadro.contacto path.giro{fill:#2fe06c}
+.cuadro .caja{fill:#17181b;stroke:#08090a;stroke-width:5}
+.cuadro .triangulo{stroke:#7a2420;stroke-width:6;stroke-linejoin:round}
+.cuadro .auto{stroke:#34373c;stroke-width:6}
+.cuadro .perilla-aro{fill:#1b1c1f;stroke:#a9adb4;stroke-width:6}
+.cuadro .perilla{stroke:#0a0a0b;stroke-width:4}
+.cuadro .lcd{fill:#240604;stroke:#0b0b0c;stroke-width:6}
+.cuadro text.digito{font-family:var(--c-mono);font-size:44px;fill:#ff4a2e}
+.cuadro text.digito.pequeno{font-size:28px}
+.cuadro text.digito.grande{font-size:56px}
+.cuadro .testigo{cursor:pointer}
+.cuadro .testigo .toque{fill:transparent}
+.cuadro .testigo path{fill:#3b3e44}
+.cuadro .testigo.on.bad path{fill:#ff2d20}
+.cuadro .testigo.on.warn path{fill:#ffb000}
+${PESO4} .board .cuadro p{margin:0;text-align:center}
+.board .cuadro .alerta{font-size:14px!important;font-weight:600!important;color:var(--c-ink)}
+.board .cuadro .conteo{font-size:12px!important;color:var(--c-muted)}
+${PESO4} .board .cuadro .conteo b.word{font-weight:700!important;color:var(--c-warn)}
+/* Contacto: las agujas barren una sola vez y vuelven a su valor. */
+@keyframes amp-barrido-aguja{0%{transform:rotate(var(--desde))}45%{transform:rotate(var(--tope))}100%{transform:rotate(0)}}
+@keyframes amp-intermitente{50%{fill:#2d2f33}}
+@keyframes amp-parpadeo{50%{opacity:.22}}
+@media (prefers-reduced-motion:no-preference){
+ /* Parpadeo de una vez por segundo: en el contacto, todas las advertencias; despu\xE9s, motor, temperatura y aceite. */
+ ${PESO4} .board .cuadro.contacto :is(.testigo.on,.extra){animation:amp-parpadeo 1s steps(1) infinite!important}
+ ${PESO4} .board .cuadro :is(.testigo.on[data-fijo].bad,.testigo.on[data-fijo][data-aviso^="Motor"]){animation:amp-parpadeo 1s steps(1) infinite!important}
+ .cuadro.apagado .aguja{transform:rotate(var(--desde))}
+ .cuadro.apagado .digito{opacity:0}
+ /* Iluminaci\xF3n del tablero: n\xFAmeros y marcas apagados hasta dar contacto. */
+ .cuadro text,.cuadro .raya,.cuadro .icono,.cuadro path.aguja{transition:opacity .7s ease}
+ .cuadro.apagado :is(text,.raya,.icono,path.aguja){opacity:.18}
+ .cuadro.contacto .triangulo{stroke:#ff2d20}
+ ${PESO4} .board .cuadro.encendido .aguja{animation:amp-barrido-aguja 1.800s .2s ease-in-out both!important}
+ ${PESO4} .board .cuadro.contacto path.giro{animation:amp-intermitente .6s steps(1) 3!important}
+ .cuadro .a-vel{transform-origin:643px 711px;--desde:-35deg;--tope:200deg}
+ .cuadro .a-estado{transform-origin:1277px 704px;--desde:-${n2(BARRIDO * PUNTAJE / 100)}deg;--tope:${n2(BARRIDO - BARRIDO * PUNTAJE / 100)}deg}
+ .cuadro .a-consumo{transform-origin:1277px 901px;--desde:0deg;--tope:130deg}
+ .cuadro .a-fuel{transform-origin:190px 905px;--desde:-38deg;--tope:36deg}
+ .cuadro .a-temp{transform-origin:1786px 898px;--desde:-33deg;--tope:30deg}
+}
+`;
+    CUADRO_SCRIPT = `
+(function(){var c=document.querySelector('.board .cuadro');if(!c)return;var luces=[].slice.call(c.querySelectorAll('.testigo')),aviso=c.querySelector('.alerta'),base=aviso.textContent,relojes=[];
+function luz(b,si){b.classList.toggle('on',si);}
+function reposo(){luces.forEach(function(b){luz(b,b.hasAttribute('data-fijo'));});aviso.textContent=base;}
+function tocar(b){relojes.forEach(clearTimeout);relojes=[];c.classList.remove('contacto','apagado');luces.forEach(function(o){luz(o,o===b);});aviso.textContent=b.getAttribute('data-aviso');relojes.push(setTimeout(reposo,4000));}
+luces.forEach(function(b){b.addEventListener('click',function(){tocar(b);});b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tocar(b);}});});
+if(!window.IntersectionObserver||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))return;
+c.classList.add('apagado');luces.forEach(function(b){luz(b,false);});
+function arrancar(){c.classList.remove('apagado');c.classList.add('encendido','contacto');luces.forEach(function(b){luz(b,true);});
+var sanos=luces.filter(function(b){return!b.hasAttribute('data-fijo');});
+sanos.forEach(function(b,i){relojes.push(setTimeout(function(){luz(b,false);},2200+i*350));});
+relojes.push(setTimeout(function(){c.classList.remove('contacto');reposo();},2200+sanos.length*350));}
+var io=new IntersectionObserver(function(e){if(e[0].isIntersecting){io.disconnect();relojes.push(setTimeout(arrancar,300));}},{threshold:.6});io.observe(c);})();
 `;
   }
 });
@@ -177583,7 +177756,7 @@ ${seoHead({
   })}
 <meta name="author" content="AutoMantPro">
 <script type="application/ld+json" nonce="${nonce2}">${structuredData(input)}</script>
-<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}</style>
+<style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
 <body><a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -177627,7 +177800,7 @@ ${seoHead({
   ${copyrightLine()}
   </footer>
 </main>
-<script nonce="${nonce2}">${SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}${TABLERO_SCRIPT}</script>
+<script nonce="${nonce2}">${SCRIPT}${PLAN_EJEMPLO_SCRIPT}${EFECTOS_SCRIPT}${CUADRO_SCRIPT}</script>
 ${input.intro ? `${introHtml}
 <script nonce="${nonce2}">${INTRO_SCRIPT}</script>` : ""}
 </body>
@@ -177656,6 +177829,7 @@ var init_page = __esm({
     init_plan_ejemplo();
     init_tablero();
     init_efectos();
+    init_cuadro();
     init_catalog();
     init_marketing();
     ENTRY_PROFILES = [
@@ -178378,24 +178552,14 @@ main details.gestionar>.menu{margin-top:8px}
 `;
     BOARD = `<div class="board txt-sistema" aria-label="Ejemplo del informe de tu veh\xEDculo">
   <p class="cap"><span>As\xED se ve el informe de tu veh\xEDculo</span><b>Ejemplo</b></p>
-  <div class="estado">
-  <svg viewBox="0 0 104 104" width="96" height="96" role="img" aria-label="Puntaje del plan: 78 de 100">
-    <circle cx="52" cy="52" r="44" fill="none" stroke="var(--c-ink)" stroke-opacity=".16" stroke-width="8" stroke-dasharray="199.3 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    <circle cx="52" cy="52" r="44" fill="none" class="arco" stroke="var(--c-bad)" stroke-width="8" stroke-dasharray="153.7 277" stroke-dashoffset="-4" transform="rotate(135 52 52)" stroke-linecap="round"/>
-    ${barrasGauge(78)}${tableroGauge(78)}
-    <text class="valor" x="52" y="58" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="22" font-weight="700" fill="var(--c-ink)">78</text>
-    <text x="52" y="76" text-anchor="middle" font-size="10" fill="var(--c-muted)">de 100</text>
-    <text x="21" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">0</text><text x="83" y="99" text-anchor="middle" font-size="8" fill="var(--c-muted)">100</text>
-  </svg>
-  <div><small>Estado del veh\xEDculo</small><b class="word">Atenci\xF3n</b><small>1 urgente \xB7 1 pronto \xB7 1 al d\xEDa</small></div>
-  </div>
+  ${CUADRO_HTML}
   <ul>
     <li class="bad"><span class="led"></span><span>Motor y lubricaci\xF3n</span><span class="pill">Urgente</span></li>
     <li class="warn"><span class="led"></span><span>Frenos</span><span class="pill">Pronto</span></li>
     <li class="ok"><span class="led"></span><span>Suspensi\xF3n y direcci\xF3n</span><span class="pill">Al d\xEDa</span></li>
   </ul>
   <details class="informe-mas"><summary>Ver informe completo</summary>
-  <p class="score-note txt-sistema">Puntaje 78 de 100: baja con cada servicio urgente, pr\xF3ximo o sin registro; lo que no tiene registro se muestra aparte, como \xABsin dato\xBB.</p>
+  <p class="score-note txt-sistema">Puntaje 78 de 100: baja con cada servicio urgente, pr\xF3ximo o sin registro; lo que no tiene registro se muestra aparte, como \xABsin dato\xBB. Los testigos representan servicios de tu plan; no leen sensores del auto.</p>
   <section class="details" aria-labelledby="services-title">
     <h3 id="services-title">Pr\xF3ximos servicios</h3>
     <ul>
@@ -179348,7 +179512,7 @@ var require_ms = __commonJS({
       if (!match) {
         return;
       }
-      var n3 = parseFloat(match[1]);
+      var n4 = parseFloat(match[1]);
       var type = (match[2] || "ms").toLowerCase();
       switch (type) {
         case "years":
@@ -179356,39 +179520,39 @@ var require_ms = __commonJS({
         case "yrs":
         case "yr":
         case "y":
-          return n3 * y;
+          return n4 * y;
         case "weeks":
         case "week":
         case "w":
-          return n3 * w;
+          return n4 * w;
         case "days":
         case "day":
         case "d":
-          return n3 * d;
+          return n4 * d;
         case "hours":
         case "hour":
         case "hrs":
         case "hr":
         case "h":
-          return n3 * h;
+          return n4 * h;
         case "minutes":
         case "minute":
         case "mins":
         case "min":
         case "m":
-          return n3 * m;
+          return n4 * m;
         case "seconds":
         case "second":
         case "secs":
         case "sec":
         case "s":
-          return n3 * s;
+          return n4 * s;
         case "milliseconds":
         case "millisecond":
         case "msecs":
         case "msec":
         case "ms":
-          return n3;
+          return n4;
         default:
           return void 0;
       }
@@ -179425,9 +179589,9 @@ var require_ms = __commonJS({
       }
       return ms + " ms";
     }
-    function plural2(ms, msAbs, n3, name) {
-      var isPlural = msAbs >= n3 * 1.5;
-      return Math.round(ms / n3) + " " + name + (isPlural ? "s" : "");
+    function plural2(ms, msAbs, n4, name) {
+      var isPlural = msAbs >= n4 * 1.5;
+      return Math.round(ms / n4) + " " + name + (isPlural ? "s" : "");
     }
   }
 });
@@ -182109,7 +182273,7 @@ var init_src = __esm({
 
 // packages/api/dist/infrastructure/messaging/notice-channels.js
 async function noticeChannels(conn, userId, notices) {
-  const carriers = [...new Set(notices.filter((n3) => n3.lastError === "COALESCED" && n3.coalescedInto).map((n3) => String(n3.coalescedInto)))];
+  const carriers = [...new Set(notices.filter((n4) => n4.lastError === "COALESCED" && n4.coalescedInto).map((n4) => String(n4.coalescedInto)))];
   const found = carriers.length ? await rows13(conn, `SELECT id FROM \`NotificationOutbox\` WHERE recipientUserId = ? AND status = 'sent' AND id IN (${carriers.map(() => "?").join(",")})`, [userId, ...carriers]) : [];
   const delivered = new Set(found.map((r) => String(r.id)));
   return (notice) => {
@@ -182142,7 +182306,7 @@ var init_notification_inbox_store = __esm({
     init_flow_extras();
     HIDDEN_KINDS = ["auth.login_code", "agent.reply", "agent.after_hours", "contact.welcome", "contact.reply", "admin.alert"];
     VISIBLE = `kind NOT IN (${HIDDEN_KINDS.map((k) => `'${k}'`).join(",")})`;
-    marks = (n3) => Array.from({ length: n3 }, () => "?").join(",");
+    marks = (n4) => Array.from({ length: n4 }, () => "?").join(",");
     NotificationInboxStore = class {
       connect;
       constructor(connect3 = openConnection) {
@@ -183465,14 +183629,14 @@ function campaignDailyCap(env = process.env) {
   const raw = env.AD_CAMPAIGN_DAILY_CAP?.trim();
   if (!raw)
     return AD_CAMPAIGN_CAP_DEFAULT;
-  const n3 = Number(raw);
-  if (!Number.isInteger(n3) || n3 < 0)
+  const n4 = Number(raw);
+  if (!Number.isInteger(n4) || n4 < 0)
     return AD_CAMPAIGN_CAP_DEFAULT;
-  return Math.min(n3, AD_CAMPAIGN_CAP_MAX);
+  return Math.min(n4, AD_CAMPAIGN_CAP_MAX);
 }
 function campaignBacklogLimit(env = process.env) {
-  const n3 = Number(env.AD_CAMPAIGN_MAX_BACKLOG?.trim() || AD_CAMPAIGN_BACKLOG_DEFAULT);
-  return Number.isInteger(n3) && n3 >= 0 && n3 <= 50 ? n3 : AD_CAMPAIGN_BACKLOG_DEFAULT;
+  const n4 = Number(env.AD_CAMPAIGN_MAX_BACKLOG?.trim() || AD_CAMPAIGN_BACKLOG_DEFAULT);
+  return Number.isInteger(n4) && n4 >= 0 && n4 <= 50 ? n4 : AD_CAMPAIGN_BACKLOG_DEFAULT;
 }
 function campaignBatchSize(cap, queuedToday, hour2) {
   if (hour2 < AD_CAMPAIGN_HOURS.from || hour2 >= AD_CAMPAIGN_HOURS.to)
@@ -183852,7 +184016,7 @@ var init_ad_store = __esm({
         });
       }
     };
-    usd4 = (n3) => `$ ${n3.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    usd4 = (n4) => `$ ${n4.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   }
 });
 
@@ -184858,12 +185022,12 @@ var require_galois_field = __commonJS({
         EXP_TABLE[i] = EXP_TABLE[i - 255];
       }
     })();
-    exports.log = function log(n3) {
-      if (n3 < 1) throw new Error("log(" + n3 + ")");
-      return LOG_TABLE[n3];
+    exports.log = function log(n4) {
+      if (n4 < 1) throw new Error("log(" + n4 + ")");
+      return LOG_TABLE[n4];
     };
-    exports.exp = function exp(n3) {
-      return EXP_TABLE[n3];
+    exports.exp = function exp(n4) {
+      return EXP_TABLE[n4];
     };
     exports.mul = function mul(x, y) {
       if (x === 0 || y === 0) return 0;
@@ -185573,8 +185737,8 @@ var require_segments = __commonJS({
           currentNodeIds.push(key2);
           table2[key2] = { node, lastCount: 0 };
           graph[key2] = {};
-          for (let n3 = 0; n3 < prevNodeIds.length; n3++) {
-            const prevNodeId = prevNodeIds[n3];
+          for (let n4 = 0; n4 < prevNodeIds.length; n4++) {
+            const prevNodeId = prevNodeIds[n4];
             if (table2[prevNodeId] && table2[prevNodeId].node.mode === node.mode) {
               graph[prevNodeId][key2] = getSegmentBitsLength(table2[prevNodeId].lastCount + node.length, node.mode) - getSegmentBitsLength(table2[prevNodeId].lastCount, node.mode);
               table2[prevNodeId].lastCount += node.length;
@@ -185586,8 +185750,8 @@ var require_segments = __commonJS({
         }
         prevNodeIds = currentNodeIds;
       }
-      for (let n3 = 0; n3 < prevNodeIds.length; n3++) {
-        graph[prevNodeIds[n3]].end = 0;
+      for (let n4 = 0; n4 < prevNodeIds.length; n4++) {
+        graph[prevNodeIds[n4]].end = 0;
       }
       return { map: graph, table: table2 };
     }
@@ -188802,7 +188966,7 @@ var init_shop_monthly_report = __esm({
     init_shop_cash();
     rows51 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
     MISSING12 = ["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"];
-    round3 = (n3) => Math.round(n3 * 100) / 100;
+    round3 = (n4) => Math.round(n4 * 100) / 100;
     EC_OFFSET_MS3 = 5 * 36e5;
   }
 });
@@ -189004,22 +189168,22 @@ async function partMoneyFor(conn, userId, role) {
     for (const r of list9) {
       const id6 = String(r.id);
       const mine = payments.filter((p) => String(p.requestId) === id6);
-      const sum = (status) => mine.filter((p) => p.status === status).reduce((a, p) => a + n2(p.amount), 0);
+      const sum = (status) => mine.filter((p) => p.status === status).reduce((a, p) => a + n3(p.amount), 0);
       const informed = mine.filter((p) => p.status === "informado");
       const lastObserved = [...mine].reverse().find((p) => p.status === "observado");
       const last = informed[informed.length - 1];
       const ret = returns.find((x) => String(x.requestId) === id6);
-      const price = r.priceUsd === null || r.priceUsd === void 0 ? null : n2(r.priceUsd);
+      const price = r.priceUsd === null || r.priceUsd === void 0 ? null : n3(r.priceUsd);
       const paid = sum("pagado"), pend = sum("informado");
       const balance = Math.max(Math.round(((price ?? 0) - paid - pend) * 100) / 100, 0);
       const link = links.find((l) => String(l.requestId) === id6);
       const order = orders.find((o) => String(o.id) === String(r.workOrderId));
       let orderText = NO_ORDER_TEXT;
       if (link) {
-        const code6 = workOrderCode(n2(link.number));
+        const code6 = workOrderCode(n3(link.number));
         orderText = link.effect === "presupuesto" ? `Rengl\xF3n del presupuesto de ${code6}` : link.changeStatus === "approved" ? `Novedad aprobada en ${code6}` : link.changeStatus === "rejected" ? `Novedad no aprobada en ${code6}` : `Novedad N-${String(link.changeId).replace(/-/g, "").slice(0, 6).toUpperCase()} por aprobar en ${code6}`;
       } else if (order)
-        orderText = `Pedido para ${workOrderCode(n2(order.number))}`;
+        orderText = `Pedido para ${workOrderCode(n3(order.number))}`;
       const delivered = r.status === "delivered";
       if (side === "buyer" && !delivered && !mine.length)
         continue;
@@ -189033,7 +189197,7 @@ async function partMoneyFor(conn, userId, role) {
         state: delivered ? "entregado" : "por_entregar",
         // Lo que pasó en la orden es del taller y de quien compra; el almacén no lo ve.
         orderText: side === "buyer" ? orderText : null,
-        payment: { paidUsd: paid, informedUsd: pend, balanceUsd: balance, pending: last ? { amountUsd: n2(last.amount), method: String(last.method), reference: last.reference ? String(last.reference) : null } : null, hasProof: proofs.has(id6), observed: lastObserved?.buyerNote ? String(lastObserved.buyerNote) : null },
+        payment: { paidUsd: paid, informedUsd: pend, balanceUsd: balance, pending: last ? { amountUsd: n3(last.amount), method: String(last.method), reference: last.reference ? String(last.reference) : null } : null, hasProof: proofs.has(id6), observed: lastObserved?.buyerNote ? String(lastObserved.buyerNote) : null },
         returned: ret ? { status: String(ret.status), reason: String(ret.reason), storeNote: ret.storeNote ? String(ret.storeNote) : null, hasPhoto: returnPhotos.has(id6) } : null,
         can: {
           charge: side === "store" && price !== null && price > 0 && balance > 0,
@@ -189054,7 +189218,7 @@ async function partMoneyFor(conn, userId, role) {
 async function withPartMoney(conn, userId, role, panel2) {
   return { ...panel2, partMoney: await partMoneyFor(conn, userId, role) };
 }
-var rows53, MISSING13, whenMissing3, n2, NO_ORDER_TEXT, vehicleLabel;
+var rows53, MISSING13, whenMissing3, n3, NO_ORDER_TEXT, vehicleLabel;
 var init_part_order_panel = __esm({
   "packages/api/dist/infrastructure/messaging/part-order-panel.js"() {
     "use strict";
@@ -189067,7 +189231,7 @@ var init_part_order_panel = __esm({
         return value2;
       throw err4;
     };
-    n2 = (value2) => Number(value2 ?? 0);
+    n3 = (value2) => Number(value2 ?? 0);
     NO_ORDER_TEXT = null;
     vehicleLabel = (r) => r.make ? `${r.make} ${r.model} ${r.year}` : "Veh\xEDculo";
   }
@@ -189780,7 +189944,7 @@ async function pickedOf(conn, ids) {
   return out;
 }
 function serviceNames2(ids) {
-  return ids.map((id6) => SERVICE_NAMES.get(id6)).filter((n3) => Boolean(n3));
+  return ids.map((id6) => SERVICE_NAMES.get(id6)).filter((n4) => Boolean(n4));
 }
 async function shopAppointmentsFor(conn, shopId, vehicleId) {
   const list9 = await rows58(conn, "SELECT id, scheduledAt FROM `Appointment` WHERE shopId = ? AND vehicleId = ? AND status IN ('pending','confirmed','completed') AND scheduledAt > DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 7 DAY) ORDER BY scheduledAt DESC LIMIT 5", [shopId, vehicleId]);
@@ -189864,7 +190028,7 @@ var init_pilot_panel_store = __esm({
     serviceTitle = (id6, custom2) => custom2 ? String(custom2) : serviceTaxonomy.categories.flatMap((c) => c.subservices).find((x) => x.id === id6)?.name ?? id6;
     ref3 = (prefix, id6) => `${prefix}-${String(id6).replace(/-/g, "").slice(0, 6).toUpperCase()}`;
     PROPOSED_VISIT2 = "Visita propuesta por el taller";
-    orderCode = (n3) => `OT-${String(n3).padStart(5, "0")}`;
+    orderCode = (n4) => `OT-${String(n4).padStart(5, "0")}`;
     vehicleLabel2 = (v) => [v.make, v.model, v.year].filter(Boolean).join(" ");
     shortName2 = (name) => {
       const [first, last] = String(name ?? "").trim().split(/\s+/);
@@ -191540,7 +191704,7 @@ function revenueCsv(report, planLabel) {
     const safe = /^[=+\-@\t\r]/.test(text21) ? `'${text21}` : text21;
     return /[;"\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
   };
-  const money9 = (n3) => n3.toFixed(2).replace(".", ",");
+  const money9 = (n4) => n4.toFixed(2).replace(".", ",");
   const head = ["Contrato", "Fecha de verificaci\xF3n", "Cliente", "Plan", "Per\xEDodo", "Subtotal", "IVA", "Total", "Referencia", "Factura"];
   const lines = report.rows.map((r) => [
     `SB-${String(r.number).padStart(4, "0")}`,
@@ -192305,14 +192469,14 @@ function buildConfig(partial = {}) {
 function parseIntOrUndefined(raw) {
   if (!raw)
     return void 0;
-  const n3 = Number.parseInt(raw, 10);
-  return Number.isFinite(n3) ? n3 : void 0;
+  const n4 = Number.parseInt(raw, 10);
+  return Number.isFinite(n4) ? n4 : void 0;
 }
 function parseFloatOrUndefined(raw) {
   if (!raw)
     return void 0;
-  const n3 = Number.parseFloat(raw);
-  return Number.isFinite(n3) ? n3 : void 0;
+  const n4 = Number.parseFloat(raw);
+  return Number.isFinite(n4) ? n4 : void 0;
 }
 function loadGatewayConfig(env = process.env) {
   const providerRaw = (env.LLM_PROVIDER ?? "openai").toLowerCase();
@@ -194258,7 +194422,7 @@ var require_PartStream = __commonJS({
       ReadableStream.call(this, opts);
     }
     inherits(PartStream, ReadableStream);
-    PartStream.prototype._read = function(n3) {
+    PartStream.prototype._read = function(n4) {
     };
     module.exports = PartStream;
   }
@@ -194589,7 +194753,7 @@ var require_Dicer = __commonJS({
       }
       if (!this._part) {
         this._part = new PartStream(this._partOpts);
-        this._part._read = function(n3) {
+        this._part._read = function(n4) {
           self2._unpause();
         };
         if (this._isPreamble && this.listenerCount("preamble") !== 0) {
@@ -195630,7 +195794,7 @@ var require_multipart = __commonJS({
                 cb();
               }
             });
-            file._read = function(n3) {
+            file._read = function(n4) {
               if (!self2._pause) {
                 return;
               }
@@ -195746,7 +195910,7 @@ var require_multipart = __commonJS({
       this.truncated = false;
     }
     inherits(FileStream, Readable);
-    FileStream.prototype._read = function(n3) {
+    FileStream.prototype._read = function(n4) {
     };
     module.exports = Multipart;
   }
@@ -199401,9 +199565,9 @@ var init_conversations = __esm({
     ROLES2 = { dueno: "Due\xF1o", taller: "Taller", almacen: "Almac\xE9n", nuevo: "Sin cuenta", admin: "Admin" };
     DECISIONS = { AUTO: "Autom\xE1tica", ENVIO: "Enviada", EJECUTAR: "Ejecut\xF3 comando", IGNORAR: "Sin respuesta" };
     when7 = (v) => new Intl.DateTimeFormat("es-EC", { dateStyle: "short", timeStyle: "short", timeZone: "America/Guayaquil" }).format(new Date(v));
-    clip2 = (s, n3 = 90) => {
+    clip2 = (s, n4 = 90) => {
       const t = String(s ?? "").replace(/\s+/g, " ").trim();
-      return t.length > n3 ? `${t.slice(0, n3 - 1)}\u2026` : t;
+      return t.length > n4 ? `${t.slice(0, n4 - 1)}\u2026` : t;
     };
   }
 });
@@ -199571,7 +199735,7 @@ function metricsView(m) {
 <div class="card"><h2>Usuarios por rol</h2>${m.usersByRole.length ? table(["Rol", "Cuentas activas", "Altas 7 d\xEDas", "Altas 30 d\xEDas"], m.usersByRole.map((u) => counted(ROLE_NAMES[u.role] ?? u.role, u)).join("")) : '<p class="muted">Todav\xEDa no hay cuentas.</p>'}</div>
 <div class="card"><h2>Registro paso a paso</h2>${m.signupFunnel ? table(["Paso", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], counted("Visitas al sitio", m.signupFunnel.visits) + counted("Eligieron perfil", m.signupFunnel.perfil) + counted("Enviaron sus datos", m.signupFunnel.datos) + counted("Crearon su cuenta en la web", m.signupFunnel.cuentas)) + '<p class="muted">Los pasos se cuentan desde el 18/12/2026, sin datos de la persona. Entre \xABEnviaron sus datos\xBB y \xABCrearon su cuenta\xBB est\xE1 la confirmaci\xF3n por WhatsApp.</p>' : pendingUpdate}</div>
 <div class="card"><h2>Solicitudes</h2>${simple("Solicitudes de servicio y repuesto", m.requests)}</div>
-<div class="card"><h2>Citas</h2>${a ? table(["Citas", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], counted("Creadas", a)) + table(["Estado actual", "Citas"], Object.entries(a.byStatus).map(([k, n3]) => row(STATUS_NAMES[k] ?? k, n3)).join("")) : pendingUpdate}</div>
+<div class="card"><h2>Citas</h2>${a ? table(["Citas", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], counted("Creadas", a)) + table(["Estado actual", "Citas"], Object.entries(a.byStatus).map(([k, n4]) => row(STATUS_NAMES[k] ?? k, n4)).join("")) : pendingUpdate}</div>
 <div class="card"><h2>\xD3rdenes de trabajo</h2>${m.orders ? table(["\xD3rdenes", "Total", "\xDAltimos 7 d\xEDas", "\xDAltimos 30 d\xEDas"], row("Abiertas ahora", m.orders.open, "\u2014", "\u2014") + counted("Cerradas", m.orders.closed)) : pendingUpdate}</div>
 <div class="card"><h2>Tiempo de respuesta de los talleres</h2>${s ? table(["Desde la solicitud hasta la oferta", "Promedio", "Ofertas medidas"], row("Todo el historial", hours(s.overall.avgHours), s.overall.samples) + row("\xDAltimos 30 d\xEDas", hours(s.last30.avgHours), s.last30.samples)) + '<p class="muted">Cuenta solo solicitudes de servicio con una oferta con precio. Una solicitud sin respuesta no entra en el promedio.</p>' : pendingUpdate}</div>
 <div class="card"><h2>Reclamos de entrega</h2>${m.claimsOpen === null ? pendingUpdate : table(["Reclamos", "Cantidad"], row("Abiertos (sin resolver)", m.claimsOpen))}</div>`;
@@ -199994,7 +200158,7 @@ function zipCsvEntries(buffer) {
   const total = buffer.readUInt16LE(end + 10);
   let at = buffer.readUInt32LE(end + 16);
   const out = [];
-  for (let n3 = 0; n3 < total; n3++) {
+  for (let n4 = 0; n4 < total; n4++) {
     if (at + 46 > buffer.length || buffer.readUInt32LE(at) !== 33639248)
       throw new Error("El zip est\xE1 da\xF1ado.");
     const method = buffer.readUInt16LE(at + 10), packed = buffer.readUInt32LE(at + 20), size = buffer.readUInt32LE(at + 24);
@@ -200029,7 +200193,7 @@ function plansFrom(uploads) {
   if (all.length > PACKAGE_LIMITS.files)
     throw new Error("Demasiados archivos en el paquete.");
   const plans = all.filter((f) => HEADER.test(f.text));
-  if (plans.reduce((n3, f) => n3 + Buffer.byteLength(f.text), 0) > PACKAGE_LIMITS.totalBytes)
+  if (plans.reduce((n4, f) => n4 + Buffer.byteLength(f.text), 0) > PACKAGE_LIMITS.totalBytes)
     throw new Error("El paquete supera 2 MB de planes: s\xFAbelo en partes.");
   return { plans, skipped: [...skipped, ...all.filter((f) => !HEADER.test(f.text)).map((f) => f.name)] };
 }
@@ -200920,8 +201084,8 @@ function registerPlanRoutes(app2, deps) {
     const text21 = str8(value2, 6);
     if (!text21)
       return null;
-    const n3 = Number(text21);
-    return Number.isFinite(n3) && n3 >= 1 && n3 <= max ? Math.floor(n3) : null;
+    const n4 = Number(text21);
+    return Number.isFinite(n4) && n4 >= 1 && n4 <= max ? Math.floor(n4) : null;
   };
   async function render(request, reply, session, filter, flash, status = 200) {
     try {
@@ -201235,7 +201399,7 @@ var init_ads2 = __esm({
     init_ad_store();
     UUID11 = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
     LABELS2 = { borrador: "Por enviar datos de pago", pago_enviado: "Por revisar", aprobado: "Aprobados", activo: "Activos", rechazado: "Rechazados", vencido: "Vencidos", todas: "Todos" };
-    money7 = (n3) => `US$ ${n3.toFixed(2)}`;
+    money7 = (n4) => `US$ ${n4.toFixed(2)}`;
     when12 = (iso5) => new Intl.DateTimeFormat("es-EC", { dateStyle: "short", timeStyle: "short", timeZone: "America/Guayaquil" }).format(new Date(iso5));
     csrfField8 = (csrf) => `<input type="hidden" name="csrf" value="${escapeHtml(csrf)}">`;
   }
@@ -201736,8 +201900,8 @@ function registerServiceRequestRoutes(app2, deps) {
     const text21 = str8(value2, 6);
     if (!text21)
       return null;
-    const n3 = Number(text21);
-    return Number.isFinite(n3) && n3 >= 0 && n3 <= max ? Math.floor(n3) : null;
+    const n4 = Number(text21);
+    return Number.isFinite(n4) && n4 >= 0 && n4 <= max ? Math.floor(n4) : null;
   };
   async function renderDetail(request, reply, session, id6, flash, status = 200) {
     let detail;
@@ -203387,7 +203551,7 @@ function registerFounderAdminRoutes(app2, deps) {
     const csrf = escapeHtml(session.csrfToken);
     const rows81 = list9.map((r) => `<tr><td>${escapeHtml(String(r.name ?? "(borrada)"))}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>\u2026${escapeHtml(String(r.phoneEnd ?? ""))}</td><td>${escapeHtml(STATUS5[String(r.status)] ?? String(r.status))}${r.answeredVia ? ` (${escapeHtml(String(r.answeredVia))})` : ""}</td><td>${escapeHtml(when14(r.sentAt))}${Number(r.sends) > 1 ? ` \xB7 ${Number(r.sends)} env\xEDos` : ""}</td><td>${r.status === "borrador" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/enviar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Enviar confirmaci\xF3n</button></form>` : r.status === "enviado" ? "Esperando respuesta" : r.status === "respondio" ? `<form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/preguntar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit" title="Le escribe de nuevo: \xBFquieres retomar tu lugar como taller fundador? Responde ACEPTO o RECHAZO.">Preguntar de nuevo</button></form>` : r.status === "aceptado" && !Number(r.listed) ? `No sale en /talleres <form method="post" action="/admin/fundadores/${escapeHtml(String(r.id))}/publicar"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">Publicar de nuevo</button></form>` : ""}</td></tr>`).join("");
     const body = `<div class="stack"><h1>Talleres fundadores</h1>
-      ${notes.map((n3) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n3)}</p>`).join("")}${errorNotes.map((n3) => `<p class="error">${escapeHtml(n3)}</p>`).join("")}
+      ${notes.map((n4) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n4)}</p>`).join("")}${errorNotes.map((n4) => `<p class="error">${escapeHtml(n4)}</p>`).join("")}
       ${pending ? `<p>Falta \xABAplicar actualizaciones\xBB en Ajustes para crear la tabla de fundadores.</p>` : ""}
       <p>Cada fundador tiene la misma ficha de taller, con la etiqueta \xABFundador\xBB y Taller Pro sin costo de plan durante 12 meses. La ficha queda privada (no aparece en ninguna lista) hasta que el taller acepta. Si rechaza, se borra.</p>
       ${campaignNote()}
@@ -203527,7 +203691,7 @@ function registerDirectoryAdminRoutes(app2, deps) {
     const csrf = escapeHtml(session.csrfToken);
     const rows81 = list9.map((r) => `<tr><td>${escapeHtml(r.name)}</td><td>${escapeHtml([r.zone, r.city].filter(Boolean).join(" \xB7 "))}</td><td>${escapeHtml(r.services.join(", "))}</td><td>${escapeHtml(r.source)}</td><td>${r.active ? "Visible" : "Oculto"}</td><td><form method="post" action="/admin/directorio/${escapeHtml(r.id)}/${r.active ? "ocultar" : "mostrar"}"><input type="hidden" name="csrf" value="${csrf}"><button type="submit">${r.active ? "Ocultar" : "Mostrar"}</button></form></td></tr>`).join("");
     const body = `<div class="stack"><h1>Directorio de talleres no registrados</h1>
-      ${notes.map((n3) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n3)}</p>`).join("")}
+      ${notes.map((n4) => `<p${status >= 400 ? ' class="error"' : ""}>${escapeHtml(n4)}</p>`).join("")}
       ${pending ? "<p>Falta \xABAplicar actualizaciones\xBB en Ajustes para crear la tabla del directorio.</p>" : ""}
       <p>Completan \xABTalleres cerca de ti\xBB del due\xF1o cuando su ciudad tiene menos de 5 talleres registrados. Salen marcados \xABNo registrado en AutoMantPro\xBB, sin cita directa, con un bot\xF3n para que el due\xF1o invite al taller desde su WhatsApp.</p>
       <p>Solo datos p\xFAblicos del negocio: nombre, ciudad, sector y servicios, y de d\xF3nde sali\xF3 el dato. Sin tel\xE9fonos, correos ni nombres de personas. Si un taller pide salir, oc\xFAltalo.</p>
@@ -205900,7 +206064,7 @@ var init_welcome = __esm({
     init_whatsapp_number();
     init_workflow5();
     init_workflow();
-    waChoices = (items) => items.map((t, n3) => `${waBold(String(n3 + 1))}) ${t}`).join("\n");
+    waChoices = (items) => items.map((t, n4) => `${waBold(String(n4 + 1))}) ${t}`).join("\n");
     menu = (title, items) => `${waBold(title)}
 ${waChoices(items)}`;
     NEW_CONTACT_MESSAGE = waJoin(`\xA1Hola! \u{1F44B} Bienvenido a ${waBold("AutoMantPro")} \u{1F697}
@@ -205912,7 +206076,7 @@ ${waChoices(["\u{1F697} Soy nuevo y tengo un veh\xEDculo", "\u{1F527} Soy nuevo 
       almacen: menu("\xBFQu\xE9 hacemos hoy?", ["\u{1F4AC} Cotizaciones por responder", "\u{1F4E6} Mis pedidos", "\u{1F4CB} Cat\xE1logo", "\u{1F3EA} Mi almac\xE9n", "\u{1F64B} Hablar con una persona"])
     };
     firstName = (name) => String(name ?? "").trim().split(/\s+/)[0] ?? "";
-    plural = (n3, one, many) => `${n3} ${n3 === 1 ? one : many}`;
+    plural = (n4, one, many) => `${n4} ${n4 === 1 ? one : many}`;
   }
 });
 
@@ -206228,8 +206392,8 @@ function wholeNumber(value2, min, max) {
   const digits = typeof value2 === "string" ? value2.replace(/[.\s,]/g, "") : "";
   if (!/^\d{1,7}$/.test(digits))
     return null;
-  const n3 = Number(digits);
-  return n3 >= min && n3 <= max ? n3 : null;
+  const n4 = Number(digits);
+  return n4 >= min && n4 <= max ? n4 : null;
 }
 function dbErrorText2(err4) {
   const code6 = err4.code;
@@ -206644,8 +206808,8 @@ function smallInt(value2, min, max) {
     return void 0;
   if (!/^\d{1,4}$/.test(raw))
     return null;
-  const n3 = Number(raw);
-  return n3 >= min && n3 <= max ? n3 : null;
+  const n4 = Number(raw);
+  return n4 >= min && n4 <= max ? n4 : null;
 }
 function dbErrorText3(err4) {
   const code6 = err4.code;
@@ -207383,8 +207547,8 @@ NOTA PARA EL OPERADOR:
 
 // packages/api/dist/application/copilot/service.js
 function positive2(raw) {
-  const n3 = Number.parseFloat(raw ?? "");
-  return Number.isFinite(n3) && n3 > 0 ? n3 : void 0;
+  const n4 = Number.parseFloat(raw ?? "");
+  return Number.isFinite(n4) && n4 > 0 ? n4 : void 0;
 }
 function readCopilotEnv(env) {
   const raw = (env.LLM_PROVIDER ?? "").trim().toLowerCase();
@@ -207466,8 +207630,8 @@ var init_service = __esm({
       }
       async budget() {
         try {
-          const n3 = Number.parseFloat(await this.deps.settings.get(AI_BUDGET_KEY) ?? "");
-          return Number.isFinite(n3) && n3 >= 0 ? n3 : DEFAULT_DAILY_BUDGET_USD;
+          const n4 = Number.parseFloat(await this.deps.settings.get(AI_BUDGET_KEY) ?? "");
+          return Number.isFinite(n4) && n4 >= 0 ? n4 : DEFAULT_DAILY_BUDGET_USD;
         } catch {
           return DEFAULT_DAILY_BUDGET_USD;
         }
@@ -210856,7 +211020,7 @@ var SISTEMAS2 = [
   ["carroc|luces|vidrio", 8]
 ];
 var TRAZOS = { "app": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 8v6M9.500 11.500l2.500 2.500 2.500-2.500"/></svg>', "candado": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', "cita": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>', "orden": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5a3.8 3.8 0 0 0-5 4.7L4 16.7 7.3 20l5.5-5.5a3.8 3.8 0 0 0 4.7-5l-2.4 2.4-2.6-.7-.7-2.6z"/></svg>', "repuesto": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8M12 12v8"/></svg>', "aviso": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>', "vehiculo": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2"/></svg>', "historial": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>', "gasto": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.4-1-1.4-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1.100 0-2.100-.5-2.500-1.500M12 6.500v1.500M12 16v1.500"/></svg>', "curso": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-4 9 4-9 4zM7 11v5c3 2 7 2 10 0v-5"/></svg>', "datos": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500"/></svg>', "plan": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>', "lugar": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6-5.500 6-11a6 6 0 0 0-12 0c0 5.500 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg>', "vinculo": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>', "promo": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12V5h7l9 9-7 7zM8.500 8.500h.1"/></svg>' };
-var SVGS = JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n3) => [n3, testigo(n3).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `)])));
+var SVGS = JSON.stringify(Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((n4) => [n4, testigo(n4).replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" `)])));
 var INTERFAZ_SIMPLE_SCRIPT = `
 (function(){
 const SVGS=Object.assign(${SVGS},${JSON.stringify(TRAZOS)});const ICONOS=${JSON.stringify(ICONOS)};const SISTEMAS=${JSON.stringify(SISTEMAS2)};
@@ -214311,7 +214475,7 @@ window.shopToolsIr = function (target) {
 // packages/api/dist/interfaces/pilot-panel-view.js
 var plain = (value2) => value2.replace(/[<>&"]/g, "");
 var option = (id6, name) => `<option value="${id6}">${name.replace(/[<>&"]/g, "")}</option>`;
-var TESTIGO_SPRITE = `<svg class="tg-sprite" aria-hidden="true">${Object.entries(TESTIGO).map(([n3, d]) => `<symbol id="tg-${n3}" viewBox="0 0 24 24">${d}</symbol>`).join("")}</svg>`;
+var TESTIGO_SPRITE = `<svg class="tg-sprite" aria-hidden="true">${Object.entries(TESTIGO).map(([n4, d]) => `<symbol id="tg-${n4}" viewBox="0 0 24 24">${d}</symbol>`).join("")}</svg>`;
 var PANEL_STYLES = `
 .board.ficha{display:block;margin:0;padding:12px;background:var(--c-surface);--st:var(--c-muted);--st-bg:var(--c-sunk)}
 .board.ficha>*+*{margin-top:10px}
@@ -216112,7 +216276,7 @@ function withoutLoginCodes(data5) {
   const notices = pilot?.notices;
   if (!Array.isArray(notices))
     return data5;
-  return { ...data5, pilot: { ...pilot, notices: notices.filter((n3) => n3.kind !== "auth.login_code") } };
+  return { ...data5, pilot: { ...pilot, notices: notices.filter((n4) => n4.kind !== "auth.login_code") } };
 }
 async function accountSelfServiceRoutes(app2, options = {}) {
   const connect3 = options.connect ?? openConnection;
@@ -216860,7 +217024,7 @@ var fitmentBody = external_exports.object({ make: external_exports.string().trim
 var activeBody = external_exports.object({ active: external_exports.boolean() }).strict();
 var tariffBody = external_exports.object({
   name: external_exports.string().trim().min(3).max(120),
-  priceFromUsd: external_exports.number().positive().max(1e5).refine((n3) => Math.abs(n3 * 100 - Math.round(n3 * 100)) < 1e-6),
+  priceFromUsd: external_exports.number().positive().max(1e5).refine((n4) => Math.abs(n4 * 100 - Math.round(n4 * 100)) < 1e-6),
   durationMin: external_exports.number().int().min(5).max(1440).nullable().optional()
 }).strict();
 var hoursBody = external_exports.object({ days: external_exports.record(external_exports.string(), external_exports.object({ from: external_exports.string(), to: external_exports.string() }).nullable()).nullable() }).strict();
@@ -217341,8 +217505,8 @@ button{font:inherit;padding:10px 16px;min-height:44px;border:1px solid #1c2024;b
 @media print{button,.noprint{display:none}body{padding:0}.notice{border-width:1px}}
 @media (max-width:480px){dl{grid-template-columns:1fr}dt{margin-top:6px}th,td{font-size:13px}}
 `;
-var usd3 = (n3) => `$ ${n3.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-var km4 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
+var usd3 = (n4) => `$ ${n4.toLocaleString("es-EC", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+var km4 = (n4) => `${Math.round(n4).toLocaleString("es-EC")} km`;
 var when2 = (iso5, time3 = false) => iso5 ? new Date(iso5).toLocaleString("es-EC", { timeZone: "America/Guayaquil", day: "numeric", month: "long", year: "numeric", ...time3 ? { hour: "2-digit", minute: "2-digit" } : {} }) : "\u2014";
 var day2 = (value2) => (/* @__PURE__ */ new Date(`${value2}T12:00:00Z`)).toLocaleDateString("es-EC", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 var STATUS = { recepcion: "Recibido", presupuesto_enviado: "Presupuesto enviado", rechazado: "Presupuesto rechazado", aprobado: "Presupuesto aprobado", en_ejecucion: "En reparaci\xF3n", esperando_repuesto: "Esperando repuesto", cerrada: "Entregado y cerrado", cancelada: "Cancelada" };
@@ -217351,8 +217515,8 @@ var ZONE = { frente: "Frente", atras: "Atr\xE1s", izquierda: "Lado izquierdo", d
 var approvalText = (a) => a ? `${a.channel === "presencial" ? "En persona: " : ""}${a.by} \xB7 ${when2(a.at, true)}${a.objected !== null ? ` \xB7 objetada por el titular: ${a.objected}` : ""}` : "Todav\xEDa no aprobado";
 var METHOD = { efectivo: "Efectivo", transferencia: "Transferencia", tarjeta: "Tarjeta", otra: "Otra forma" };
 function shell(title, nonce2, body) {
-  const n3 = escapeHtml(nonce2);
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${escapeHtml(title)}</title><style nonce="${n3}">${suavizarColores(STYLES2)}</style></head><body><main>${body}<p class="noprint"><button id="print" type="button">Imprimir o guardar como PDF</button></p></main><script nonce="${n3}">document.getElementById('print').addEventListener('click',function(){window.print();});</script></body></html>`;
+  const n4 = escapeHtml(nonce2);
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>${escapeHtml(title)}</title><style nonce="${n4}">${suavizarColores(STYLES2)}</style></head><body><main>${body}<p class="noprint"><button id="print" type="button">Imprimir o guardar como PDF</button></p></main><script nonce="${n4}">document.getElementById('print').addEventListener('click',function(){window.print();});</script></body></html>`;
 }
 function renderReceiptPage(r, nonce2) {
   const money9 = r.money;
@@ -217395,7 +217559,7 @@ function renderWorkOrderPage(r, nonce2) {
     return x ? `<p>Revisi\xF3n por sistemas del ${escapeHtml(day2(x.date))}: ${escapeHtml(String(x.ok))} bien \xB7 ${escapeHtml(String(x.observar))} observar \xB7 ${escapeHtml(String(x.cambiar))} cambiar.${x.flagged.length ? ` Atenci\xF3n: ${escapeHtml(x.flagged.join(", "))}.` : ""}${x.note ? ` Nota: ${escapeHtml(x.note)}` : ""}</p>` : '<p class="muted">Sin revisi\xF3n por sistemas registrada.</p>';
   };
   const damages = i ? Object.entries(i.damages) : [];
-  const lines = r.lines.map((l, n3) => `<tr${l.approved ? "" : ' class="off"'}><td class="n">${n3 + 1}</td><td>${escapeHtml(KIND[l.kind] ?? l.kind)}: ${escapeHtml(l.description)}${l.brand ? ` <span class="muted">(${escapeHtml(l.brand)})</span>` : ""}${l.approved ? "" : ' <span class="muted">\xB7 no aprobado</span>'}</td><td class="n">${escapeHtml(String(l.quantity))}</td>${money9 ? `<td class="n">${l.totalUsd === null ? "" : escapeHtml(usd3(l.totalUsd))}</td>` : ""}</tr>`).join("");
+  const lines = r.lines.map((l, n4) => `<tr${l.approved ? "" : ' class="off"'}><td class="n">${n4 + 1}</td><td>${escapeHtml(KIND[l.kind] ?? l.kind)}: ${escapeHtml(l.description)}${l.brand ? ` <span class="muted">(${escapeHtml(l.brand)})</span>` : ""}${l.approved ? "" : ' <span class="muted">\xB7 no aprobado</span>'}</td><td class="n">${escapeHtml(String(l.quantity))}</td>${money9 ? `<td class="n">${l.totalUsd === null ? "" : escapeHtml(usd3(l.totalUsd))}</td>` : ""}</tr>`).join("");
   const sign2 = (label6) => `<div class="sign"><span>${escapeHtml(label6)}</span></div>`;
   const body = `<h1>Orden de trabajo ${escapeHtml(r.code)}</h1>
 <p class="muted">${escapeHtml(STATUS[r.status] ?? r.status)} \xB7 ${escapeHtml(r.shop.name)}${r.shop.ruc ? ` \xB7 RUC ${escapeHtml(r.shop.ruc)}` : ""} \xB7 ${escapeHtml([r.shop.address, r.shop.city].filter(Boolean).join(", "))}</p>
@@ -218739,8 +218903,8 @@ import { randomUUID as randomUUID59 } from "node:crypto";
 
 // packages/api/dist/application/shop-tools/finanzas.js
 var num4 = (v, d = 0) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? n3 : d;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? n4 : d;
 };
 var r22 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 var suma = (lista2) => (lista2 ?? []).reduce((s, x) => s + num4(typeof x === "object" ? x.monto : x), 0);
@@ -218802,10 +218966,10 @@ function simulador({ ticket = 0, autosDia = 0, diasMes = 24, mesesRampa = 0, cre
   };
 }
 function cuotaPrestamo(monto, tasaAnualPct, plazoMeses) {
-  const p = num4(monto), n3 = Math.round(num4(plazoMeses)), i = num4(tasaAnualPct) / 100 / 12;
-  if (!(p > 0) || !(n3 > 0))
+  const p = num4(monto), n4 = Math.round(num4(plazoMeses)), i = num4(tasaAnualPct) / 100 / 12;
+  if (!(p > 0) || !(n4 > 0))
     return 0;
-  return i === 0 ? p / n3 : p * i / (1 - Math.pow(1 + i, -n3));
+  return i === 0 ? p / n4 : p * i / (1 - Math.pow(1 + i, -n4));
 }
 function depreciacionMensual(equipos = []) {
   return r22((equipos ?? []).reduce((s, e9) => s + (num4(e9.vidaAnios) > 0 ? num4(e9.costo) / (num4(e9.vidaAnios) * 12) : 0), 0));
@@ -218846,7 +219010,7 @@ function presupuesto(sim, { inversion = sim.inversion, imprevistosPct = 10, colc
   const A2 = { inversion: r22(inv), imprevistos: r22(imprevistos), colchon: r22(colchon), totalFinanciar: r22(totalFinanciar), aporte: r22(num4(aporte)), prestamo: r22(num4(prestamo)), excedente: r22(num4(aporte) + num4(prestamo) - totalFinanciar), cuota: r22(cuota) };
   const dep = depreciacionMensual(equipos);
   const i = num4(tasaAnual) / 100 / 12;
-  let saldo = num4(prestamo), acumulado = 0, caja = num4(aporte) + num4(prestamo) - inv - imprevistos, cajaMinima = Infinity, mesCajaMinima = null;
+  let saldo = num4(prestamo), acumulado = 0, caja2 = num4(aporte) + num4(prestamo) - inv - imprevistos, cajaMinima = Infinity, mesCajaMinima = null;
   const B = [], C = [], D = [];
   sim.meses.forEach((m, k) => {
     const pagoMes = k < num4(plazoMeses) ? cuota : 0;
@@ -218858,13 +219022,13 @@ function presupuesto(sim, { inversion = sim.inversion, imprevistosPct = 10, colc
     B.push({ mes: m.mes, ingresos: m.ingresos, costoVariable: m.costoVariable, fijos: m.fijos, cuota: r22(pagoMes), resultado: r22(resultado), acumulado: r22(acumulado), realIngresos: real ? r22(num4(real.ingresos)) : null, realGastos: real ? r22(num4(real.gastos)) : null, realMes: real?.mes ?? null });
     const bruta = m.ingresos - m.costoVariable, antes = bruta - m.fijos - dep - interes;
     C.push({ mes: m.mes, ingresos: m.ingresos, costoVariable: m.costoVariable, utilidadBruta: r22(bruta), fijos: m.fijos, depreciacion: dep, intereses: r22(interes), utilidadAntesImpuestos: r22(antes), margenPct: m.ingresos > 0 ? r22(antes / m.ingresos * 100) : null });
-    const inicial = caja;
-    caja += resultado;
-    if (caja < cajaMinima) {
-      cajaMinima = caja;
+    const inicial = caja2;
+    caja2 += resultado;
+    if (caja2 < cajaMinima) {
+      cajaMinima = caja2;
       mesCajaMinima = m.mes;
     }
-    D.push({ mes: m.mes, cajaInicial: r22(inicial), entradas: m.ingresos, salidas: r22(m.costoVariable + m.fijos), pagoPrestamo: r22(pagoMes), flujo: r22(resultado), cajaFinal: r22(caja) });
+    D.push({ mes: m.mes, cajaInicial: r22(inicial), entradas: m.ingresos, salidas: r22(m.costoVariable + m.fijos), pagoPrestamo: r22(pagoMes), flujo: r22(resultado), cajaFinal: r22(caja2) });
   });
   const anio = C.reduce((s, c) => ({ ingresos: s.ingresos + c.ingresos, costoVariable: s.costoVariable + c.costoVariable, utilidadBruta: s.utilidadBruta + c.utilidadBruta, fijos: s.fijos + c.fijos, depreciacion: s.depreciacion + c.depreciacion, intereses: s.intereses + c.intereses, utilidadAntesImpuestos: s.utilidadAntesImpuestos + c.utilidadAntesImpuestos }), { ingresos: 0, costoVariable: 0, utilidadBruta: 0, fijos: 0, depreciacion: 0, intereses: 0, utilidadAntesImpuestos: 0 });
   const mc = 1 - sim.costoVariablePct / 100;
@@ -218945,10 +219109,10 @@ function fugasIniciales({ tarifario = [], costoHora = null, presupuestosSinRespu
 // packages/api/dist/application/shop-tools/cuentas.js
 var r23 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
 var num5 = (v, min = -1e9, max = 1e9) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? Math.min(max, Math.max(min, n4)) : 0;
 };
-var texto = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto2 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
 var id3 = (v) => /^[A-Za-z0-9-]{1,40}$/.test(String(v ?? "")) ? String(v) : randomUUID59();
 var DIA = 864e5;
@@ -218988,34 +219152,34 @@ function cuentasEjemplo() {
   };
 }
 function normalizarCuentas(v = {}) {
-  const cuentas = (Array.isArray(v.cuentas) ? v.cuentas : CUENTAS_INICIAL.cuentas).slice(0, 20).map((c) => ({ id: id3(c.id), nombre: texto(c.nombre, 80) || "Cuenta", tipo: TIPOS_CUENTA.includes(c.tipo) ? c.tipo : "banco", saldoInicial: r23(num5(c.saldoInicial)) }));
+  const cuentas = (Array.isArray(v.cuentas) ? v.cuentas : CUENTAS_INICIAL.cuentas).slice(0, 20).map((c) => ({ id: id3(c.id), nombre: texto2(c.nombre, 80) || "Cuenta", tipo: TIPOS_CUENTA.includes(c.tipo) ? c.tipo : "banco", saldoInicial: r23(num5(c.saldoInicial)) }));
   const ids = new Set(cuentas.map((c) => c.id));
   const cuenta = (c) => ids.has(c) ? c : cuentas[0]?.id ?? "";
-  const deuda = (x) => ({ id: id3(x.id), monto: r23(num5(x.monto, 0)), emitida: fecha(x.emitida), vence: fecha(x.vence), estado: x.estado === "cobrado" || x.estado === "pagado" ? x.estado : "pendiente", concepto: texto(x.concepto) });
+  const deuda = (x) => ({ id: id3(x.id), monto: r23(num5(x.monto, 0)), emitida: fecha(x.emitida), vence: fecha(x.vence), estado: x.estado === "cobrado" || x.estado === "pagado" ? x.estado : "pendiente", concepto: texto2(x.concepto) });
   return {
     cuentas,
     metodoACuenta: Object.fromEntries(["efectivo", "transferencia", "tarjeta", "otra"].map((m) => [m, cuenta(v.metodoACuenta?.[m] ?? CUENTAS_INICIAL.metodoACuenta[m])])),
     cuentaGastos: cuenta(v.cuentaGastos ?? "banco"),
-    movimientos: (Array.isArray(v.movimientos) ? v.movimientos : []).slice(-2e3).map((m) => ({ id: id3(m.id), fecha: fecha(m.fecha), cuenta: cuenta(m.cuenta), tipo: TIPOS_MOVIMIENTO.includes(m.tipo) ? m.tipo : "egreso", categoria: texto(m.categoria, 60), detalle: texto(m.detalle), monto: r23(num5(m.monto, 0)), destino: m.tipo === "traspaso" ? cuenta(m.destino) : "" })),
-    porCobrar: (Array.isArray(v.porCobrar) ? v.porCobrar : []).slice(0, 500).map((x) => ({ ...deuda(x), cliente: texto(x.cliente, 120), estado: x.estado === "cobrado" ? "cobrado" : "pendiente" })),
-    porPagar: (Array.isArray(v.porPagar) ? v.porPagar : []).slice(0, 500).map((x) => ({ ...deuda(x), proveedor: texto(x.proveedor, 120), estado: x.estado === "pagado" ? "pagado" : "pendiente" })),
-    capital: (Array.isArray(v.capital) ? v.capital : []).slice(0, 50).map((k) => ({ id: id3(k.id), concepto: texto(k.concepto, 120), tipo: k.tipo === "prestamo" ? "prestamo" : "aporte", monto: r23(num5(k.monto, 0)), fecha: fecha(k.fecha), tasaAnual: num5(k.tasaAnual, 0, 200), plazoMeses: Math.round(num5(k.plazoMeses, 0, 600)) })),
-    nomina: (Array.isArray(v.nomina) ? v.nomina : []).slice(0, 100).map((n3) => ({ id: id3(n3.id), nombre: texto(n3.nombre, 80), rol: texto(n3.rol, 60), sueldo: r23(num5(n3.sueldo, 0)), cargasPct: num5(n3.cargasPct, 0, 100), comisionHora: r23(num5(n3.comisionHora, 0)), horasFacturadasMes: num5(n3.horasFacturadasMes, 0, 1e3) })),
-    obligaciones: (Array.isArray(v.obligaciones) ? v.obligaciones : []).slice(0, 200).map((o) => ({ id: id3(o.id), nombre: texto(o.nombre, 120), tipo: ["impuesto", "permiso", "pago"].includes(o.tipo) ? o.tipo : "pago", vence: fecha(o.vence), monto: r23(num5(o.monto, 0)), repetir: ["mensual", "anual"].includes(o.repetir) ? o.repetir : "no", hecha: o.hecha === true })),
+    movimientos: (Array.isArray(v.movimientos) ? v.movimientos : []).slice(-2e3).map((m) => ({ id: id3(m.id), fecha: fecha(m.fecha), cuenta: cuenta(m.cuenta), tipo: TIPOS_MOVIMIENTO.includes(m.tipo) ? m.tipo : "egreso", categoria: texto2(m.categoria, 60), detalle: texto2(m.detalle), monto: r23(num5(m.monto, 0)), destino: m.tipo === "traspaso" ? cuenta(m.destino) : "" })),
+    porCobrar: (Array.isArray(v.porCobrar) ? v.porCobrar : []).slice(0, 500).map((x) => ({ ...deuda(x), cliente: texto2(x.cliente, 120), estado: x.estado === "cobrado" ? "cobrado" : "pendiente" })),
+    porPagar: (Array.isArray(v.porPagar) ? v.porPagar : []).slice(0, 500).map((x) => ({ ...deuda(x), proveedor: texto2(x.proveedor, 120), estado: x.estado === "pagado" ? "pagado" : "pendiente" })),
+    capital: (Array.isArray(v.capital) ? v.capital : []).slice(0, 50).map((k) => ({ id: id3(k.id), concepto: texto2(k.concepto, 120), tipo: k.tipo === "prestamo" ? "prestamo" : "aporte", monto: r23(num5(k.monto, 0)), fecha: fecha(k.fecha), tasaAnual: num5(k.tasaAnual, 0, 200), plazoMeses: Math.round(num5(k.plazoMeses, 0, 600)) })),
+    nomina: (Array.isArray(v.nomina) ? v.nomina : []).slice(0, 100).map((n4) => ({ id: id3(n4.id), nombre: texto2(n4.nombre, 80), rol: texto2(n4.rol, 60), sueldo: r23(num5(n4.sueldo, 0)), cargasPct: num5(n4.cargasPct, 0, 100), comisionHora: r23(num5(n4.comisionHora, 0)), horasFacturadasMes: num5(n4.horasFacturadasMes, 0, 1e3) })),
+    obligaciones: (Array.isArray(v.obligaciones) ? v.obligaciones : []).slice(0, 200).map((o) => ({ id: id3(o.id), nombre: texto2(o.nombre, 120), tipo: ["impuesto", "permiso", "pago"].includes(o.tipo) ? o.tipo : "pago", vence: fecha(o.vence), monto: r23(num5(o.monto, 0)), repetir: ["mensual", "anual"].includes(o.repetir) ? o.repetir : "no", hecha: o.hecha === true })),
     cierres: (Array.isArray(v.cierres) ? v.cierres : []).slice(-400).map((c) => ({ fecha: fecha(c.fecha), contado: r23(num5(c.contado, 0)), esperado: r23(num5(c.esperado, 0)), diferencia: r23(num5(c.diferencia)) }))
   };
 }
-function movimientosDeAutoMantPro(caja, cuentas) {
-  if (!caja)
+function movimientosDeAutoMantPro(caja2, cuentas) {
+  if (!caja2)
     return [];
   const out = [];
-  for (const [i, p] of (caja.payments ?? []).entries()) {
+  for (const [i, p] of (caja2.payments ?? []).entries()) {
     if (p.status === "pagado")
       out.push({ id: `amp-cobro-${i}`, fecha: p.day, cuenta: cuentas.metodoACuenta[p.method] ?? cuentas.metodoACuenta.otra, tipo: "ingreso", categoria: "Ventas", detalle: `Cobro de ${p.code} (${p.method})`, monto: p.amountUsd, destino: "", origen: "AutoMantPro" });
     if (p.status === "reembolso_confirmado")
       out.push({ id: `amp-reembolso-${i}`, fecha: p.day, cuenta: cuentas.metodoACuenta[p.method] ?? cuentas.metodoACuenta.otra, tipo: "egreso", categoria: "Reembolsos", detalle: `Reembolso de ${p.code}`, monto: p.amountUsd, destino: "", origen: "AutoMantPro" });
   }
-  for (const g of caja.summary?.expenses ?? [])
+  for (const g of caja2.summary?.expenses ?? [])
     if (!g.voided)
       out.push({ id: `amp-gasto-${g.id}`, fecha: g.spentOn, cuenta: cuentas.cuentaGastos, tipo: "egreso", categoria: g.category, detalle: g.description, monto: g.amountUsd, destino: "", origen: "AutoMantPro" });
   return out;
@@ -219037,12 +219201,12 @@ function saldos(cuentas, movimientos) {
   return cuentas.cuentas.map((c) => ({ ...c, saldo: r23(s[c.id]) }));
 }
 function saldoPrestamo(monto, tasaAnual, plazo, meses) {
-  const i = num5(tasaAnual) / 100 / 12, n3 = Math.round(num5(plazo)), k = Math.min(n3, Math.max(0, Math.floor(meses)));
-  if (!(monto > 0) || !(n3 > 0))
+  const i = num5(tasaAnual) / 100 / 12, n4 = Math.round(num5(plazo)), k = Math.min(n4, Math.max(0, Math.floor(meses)));
+  if (!(monto > 0) || !(n4 > 0))
     return 0;
   if (i === 0)
-    return r23(monto * (1 - k / n3));
-  const c = cuotaPrestamo(monto, tasaAnual, n3);
+    return r23(monto * (1 - k / n4));
+  const c = cuotaPrestamo(monto, tasaAnual, n4);
   return r23(Math.max(0, monto * Math.pow(1 + i, k) - c * (Math.pow(1 + i, k) - 1) / i));
 }
 var mesesEntre = (desde, hasta) => {
@@ -219052,9 +219216,9 @@ var mesesEntre = (desde, hasta) => {
   return Math.max(0, (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth());
 };
 function nomina(lista2, ingresos30) {
-  const filas2 = lista2.map((n3) => {
-    const cargas = n3.sueldo * n3.cargasPct / 100, comision = n3.comisionHora * n3.horasFacturadasMes;
-    return { ...n3, cargas: r23(cargas), comision: r23(comision), costo: r23(n3.sueldo + cargas + comision) };
+  const filas2 = lista2.map((n4) => {
+    const cargas = n4.sueldo * n4.cargasPct / 100, comision = n4.comisionHora * n4.horasFacturadasMes;
+    return { ...n4, cargas: r23(cargas), comision: r23(comision), costo: r23(n4.sueldo + cargas + comision) };
   });
   const total = r23(filas2.reduce((s, f) => s + f.costo, 0));
   return { filas: filas2, total, pctIngresos: ingresos30 > 0 ? r23(total / ingresos30 * 100) : null };
@@ -219100,11 +219264,11 @@ function realContraPlan(B) {
       notas.push("Gastaste m\xE1s de lo planeado: revisa compras e insumos.");
     return { mes: b.realMes, planIngresos: b.ingresos, realIngresos: b.realIngresos, desvioIngresosPct: dIng === null ? null : r23(dIng), planGastos: r23(gastosPlan), realGastos: b.realGastos, desvioGastosPct: dGas === null ? null : r23(dGas), resultadoPlan: b.resultado, resultadoReal: r23(b.realIngresos - b.realGastos), notas };
   });
-  return { filas: filas2, alerta: filas2.filter((f) => f.notas.some((n3) => n3.startsWith("Vendiste menos") || n3.startsWith("Gastaste"))).length };
+  return { filas: filas2, alerta: filas2.filter((f) => f.notas.some((n4) => n4.startsWith("Vendiste menos") || n4.startsWith("Gastaste"))).length };
 }
-function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equipos = [], equilibrioDia = null, B = [], now = /* @__PURE__ */ new Date() } = {}) {
+function calcularCuentas(estado, { caja: caja2 = null, finance = null, hoy = null, equipos = [], equilibrioDia = null, B = [], now = /* @__PURE__ */ new Date() } = {}) {
   const c = normalizarCuentas(estado);
-  const auto = movimientosDeAutoMantPro(caja, c);
+  const auto = movimientosDeAutoMantPro(caja2, c);
   const todos = [...auto, ...c.movimientos].sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""));
   const cuentas = saldos(c, todos);
   const hace30 = diaLocal(new Date(now.getTime() - 30 * DIA));
@@ -219112,7 +219276,7 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
   const ingresos = r23(recientes.filter((m) => m.tipo === "ingreso").reduce((s, m) => s + m.monto, 0));
   const gastos = r23(recientes.filter((m) => m.tipo === "egreso").reduce((s, m) => s + m.monto, 0));
   const saldoTotal = r23(cuentas.reduce((s, x) => s + x.saldo, 0));
-  const pendientesAmp = (caja?.pending ?? []).map((p) => ({ id: `amp-${p.code}`, cliente: `Cliente de ${p.code}`, concepto: `Saldo de ${p.code}`, monto: p.dueUsd, emitida: p.closedDay, vence: p.closedDay, estado: "pendiente", origen: "AutoMantPro" }));
+  const pendientesAmp = (caja2?.pending ?? []).map((p) => ({ id: `amp-${p.code}`, cliente: `Cliente de ${p.code}`, concepto: `Saldo de ${p.code}`, monto: p.dueUsd, emitida: p.closedDay, vence: p.closedDay, estado: "pendiente", origen: "AutoMantPro" }));
   const porCobrar = [...pendientesAmp, ...c.porCobrar];
   const totalPorCobrar = r23(porCobrar.filter((x) => x.estado === "pendiente").reduce((s, x) => s + x.monto, 0));
   const totalPorPagar = r23(c.porPagar.filter((x) => x.estado === "pendiente").reduce((s, x) => s + x.monto, 0));
@@ -219164,10 +219328,10 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
   const hoyDia = diaLocal(now);
   const efectivoCuentas = new Set(c.cuentas.filter((x) => x.tipo === "efectivo").map((x) => x.id));
   const esperadoHoy = r23(todos.filter((m) => m.fecha === hoyDia && efectivoCuentas.has(m.cuenta)).reduce((s, m) => s + (m.tipo === "ingreso" ? m.monto : -m.monto), 0));
-  const ventasPorDia = [...(caja?.payments ?? []).filter((p) => p.status === "pagado").reduce((mapa, p) => mapa.set(p.day, { dia: p.day, total: (mapa.get(p.day)?.total ?? 0) + p.amountUsd, cobros: (mapa.get(p.day)?.cobros ?? 0) + 1, porMetodo: { ...mapa.get(p.day)?.porMetodo ?? {}, [p.method]: r23((mapa.get(p.day)?.porMetodo?.[p.method] ?? 0) + p.amountUsd) } }), /* @__PURE__ */ new Map()).values()].map((d) => ({ ...d, total: r23(d.total) })).sort((a, b) => b.dia.localeCompare(a.dia));
-  const consumos = (caja?.consumption ?? []).map((x) => ({ ...x, costo: x.unitPriceUsd === null ? null : r23(x.qty * x.unitPriceUsd) }));
+  const ventasPorDia = [...(caja2?.payments ?? []).filter((p) => p.status === "pagado").reduce((mapa, p) => mapa.set(p.day, { dia: p.day, total: (mapa.get(p.day)?.total ?? 0) + p.amountUsd, cobros: (mapa.get(p.day)?.cobros ?? 0) + 1, porMetodo: { ...mapa.get(p.day)?.porMetodo ?? {}, [p.method]: r23((mapa.get(p.day)?.porMetodo?.[p.method] ?? 0) + p.amountUsd) } }), /* @__PURE__ */ new Map()).values()].map((d) => ({ ...d, total: r23(d.total) })).sort((a, b) => b.dia.localeCompare(a.dia));
+  const consumos = (caja2?.consumption ?? []).map((x) => ({ ...x, costo: x.unitPriceUsd === null ? null : r23(x.qty * x.unitPriceUsd) }));
   const asientos = todos.map((m) => m.tipo === "ingreso" ? { fecha: m.fecha, debe: m.cuenta, haber: m.categoria || "Ventas", monto: m.monto, detalle: m.detalle } : m.tipo === "egreso" ? { fecha: m.fecha, debe: `Gasto: ${m.categoria || "otros"}`, haber: m.cuenta, monto: m.monto, detalle: m.detalle } : { fecha: m.fecha, debe: m.destino, haber: m.cuenta, monto: m.monto, detalle: m.detalle });
-  const pagosCaja = caja?.payments ?? [];
+  const pagosCaja = caja2?.payments ?? [];
   const rcp = realContraPlan(B);
   return {
     estado: c,
@@ -219182,7 +219346,7 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
     balance,
     indicadores,
     flujo4,
-    caja: { mes: caja?.summary?.month ?? null, totales: caja?.summary?.monthTotals ?? null, cobros: pagosCaja, porCobrarOrdenes: caja?.pending ?? [], esperadoHoy, ventasPorDia, consumos, totalConsumos: r23(consumos.reduce((s, x) => s + (x.costo ?? 0), 0)), asientos: asientos.slice(0, 500) },
+    caja: { mes: caja2?.summary?.month ?? null, totales: caja2?.summary?.monthTotals ?? null, cobros: pagosCaja, porCobrarOrdenes: caja2?.pending ?? [], esperadoHoy, ventasPorDia, consumos, totalConsumos: r23(consumos.reduce((s, x) => s + (x.costo ?? 0), 0)), asientos: asientos.slice(0, 500) },
     nomina: nomina(c.nomina, ingresos),
     obligaciones: obl,
     activos,
@@ -219191,7 +219355,7 @@ function calcularCuentas(estado, { caja = null, finance = null, hoy = null, equi
 }
 function alertasDeDinero(calc, now = /* @__PURE__ */ new Date()) {
   const out = [];
-  const add = (nivel, id6, area, texto8, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto8, hacer, ir });
+  const add = (nivel, id6, area, texto9, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto9, hacer, ir });
   for (const o of calc.obligaciones.lista) {
     if (o.estado === "vencida")
       add("critica", `obligacion:${o.id}`, "Obligaciones", `Venci\xF3 \xAB${o.nombre}\xBB hace ${Math.abs(o.dias)} d\xEDa(s).`, "C\xFAmplela hoy y m\xE1rcala hecha.", "obligaciones");
@@ -219254,7 +219418,7 @@ var ShopToolsService = class {
       return { shop, hoy, finance: null, caja: null };
     const now = /* @__PURE__ */ new Date();
     const [previo, actual] = lastMonths(now, 2);
-    const { finance, caja } = await this.withConn(async (conn) => {
+    const { finance, caja: caja2 } = await this.withConn(async (conn) => {
       const cash = [];
       for (const month of lastMonths(now, 6))
         cash.push(await cashSummary(conn, shop.id, month, now));
@@ -219266,7 +219430,7 @@ var ShopToolsService = class {
       const technicians = (panel2.members ?? []).filter((m) => m.role === "tecnico" && m.active).length;
       return { finance: localShopFinance({ cash, tariff, supplies: panel2.supplies ?? [], technicians }, now), caja: c };
     });
-    return { shop, hoy, finance, caja };
+    return { shop, hoy, finance, caja: caja2 };
   }
   read(shopId, kind) {
     return this.docs.read(shopId, kind);
@@ -219323,17 +219487,17 @@ function evaluacionEjemplo() {
   };
 }
 var EVALUACION_VACIA = Object.freeze({ pasos: {}, costos: { servicios: [] }, finanzas: { fijos: [] }, presupuesto: {}, equipos: [], plan: [] });
-var texto2 = (v, max = 2e3) => String(v ?? "").slice(0, max);
+var texto3 = (v, max = 2e3) => String(v ?? "").slice(0, max);
 var numero = (v, min = -1e9, max = 1e9) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? Math.min(max, Math.max(min, n4)) : 0;
 };
 function normalizarEvaluacion(v = {}) {
   const pasos = {};
   for (const p of PASOS) {
     const x = v?.pasos?.[p.id];
     if (x && typeof x === "object")
-      pasos[p.id] = { hoy: texto2(x.hoy), diseno: texto2(x.diseno), semaforo: SEMAFOROS.includes(x.semaforo) ? x.semaforo : "", corregir: texto2(x.corregir) };
+      pasos[p.id] = { hoy: texto3(x.hoy), diseno: texto3(x.diseno), semaforo: SEMAFOROS.includes(x.semaforo) ? x.semaforo : "", corregir: texto3(x.corregir) };
   }
   const c = v?.costos ?? {};
   const f = v?.finanzas ?? {};
@@ -219350,12 +219514,12 @@ function normalizarEvaluacion(v = {}) {
       diasMes: numero(c.diasMes ?? 24, 0, 31),
       productividad: numero(c.productividad ?? 0.75, 0, 1),
       margenObjetivo: numero(c.margenObjetivo ?? 0.35, 0, 0.9),
-      servicios: (Array.isArray(c.servicios) ? c.servicios : []).slice(0, 60).map((s) => ({ nombre: texto2(s.nombre, 120), horas: numero(s.horas, 0, 200), repuestos: (Array.isArray(s.repuestos) ? s.repuestos : []).slice(0, 20).map((x) => numero(x, 0)), insumos: numero(s.insumos, 0), precioActual: numero(s.precioActual, 0), tariffId: /^[0-9a-f-]{36}$/.test(String(s.tariffId ?? "")) ? s.tariffId : null }))
+      servicios: (Array.isArray(c.servicios) ? c.servicios : []).slice(0, 60).map((s) => ({ nombre: texto3(s.nombre, 120), horas: numero(s.horas, 0, 200), repuestos: (Array.isArray(s.repuestos) ? s.repuestos : []).slice(0, 20).map((x) => numero(x, 0)), insumos: numero(s.insumos, 0), precioActual: numero(s.precioActual, 0), tariffId: /^[0-9a-f-]{36}$/.test(String(s.tariffId ?? "")) ? s.tariffId : null }))
     },
-    finanzas: { ticket: numero(f.ticket, 0), autosDia: numero(f.autosDia, 0, 1e3), diasMes: numero(f.diasMes ?? 24, 0, 31), mesesRampa: numero(f.mesesRampa, 0, 12), crecimiento: numero(f.crecimiento, -50, 100), costoVariablePct: numero(f.costoVariablePct, 0, 100), fijos: (Array.isArray(f.fijos) ? f.fijos : []).slice(0, 30).map((x) => ({ nombre: texto2(x.nombre, 80), monto: numero(x.monto, 0) })), inversion: numero(f.inversion, 0) },
+    finanzas: { ticket: numero(f.ticket, 0), autosDia: numero(f.autosDia, 0, 1e3), diasMes: numero(f.diasMes ?? 24, 0, 31), mesesRampa: numero(f.mesesRampa, 0, 12), crecimiento: numero(f.crecimiento, -50, 100), costoVariablePct: numero(f.costoVariablePct, 0, 100), fijos: (Array.isArray(f.fijos) ? f.fijos : []).slice(0, 30).map((x) => ({ nombre: texto3(x.nombre, 80), monto: numero(x.monto, 0) })), inversion: numero(f.inversion, 0) },
     presupuesto: { inversion: numero(pr.inversion, 0), imprevistosPct: numero(pr.imprevistosPct ?? 10, 0, 100), colchonMeses: numero(pr.colchonMeses ?? 3, 0, 36), aporte: numero(pr.aporte, 0), prestamo: numero(pr.prestamo, 0), tasaAnual: numero(pr.tasaAnual, 0, 200), plazoMeses: numero(pr.plazoMeses ?? 36, 0, 360), tasaDescuentoPct: numero(pr.tasaDescuentoPct ?? 12, 0, 100), crecimientoAnual: numero(pr.crecimientoAnual ?? 5, -50, 100), escenarios: { pesimista: esc3(pr.escenarios?.pesimista ?? { ventas: -25, costo: 5 }), optimista: esc3(pr.escenarios?.optimista ?? { ventas: 20, costo: -3 }) }, capm: { libreRiesgo: numero(pr.capm?.libreRiesgo ?? 6.4), primaMercado: numero(pr.capm?.primaMercado ?? 6.28), beta: numero(pr.capm?.beta ?? 1), deudaPct: numero(pr.capm?.deudaPct, 0, 100), tasaDeuda: numero(pr.capm?.tasaDeuda), impuestoPct: numero(pr.capm?.impuestoPct, 0, 100) } },
-    equipos: (Array.isArray(v?.equipos) ? v.equipos : []).slice(0, 60).map((e9) => ({ nombre: texto2(e9.nombre, 120), costo: numero(e9.costo, 0), vidaAnios: numero(e9.vidaAnios, 0, 50), fechaCompra: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.fechaCompra ?? "")) ? e9.fechaCompra : "", proximoMantenimiento: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.proximoMantenimiento ?? "")) ? e9.proximoMantenimiento : "" })),
-    plan: (Array.isArray(v?.plan) ? v.plan : []).slice(0, 60).map((a) => ({ accion: texto2(a.accion, 300), paso: PASOS.some((p) => p.id === String(a.paso)) ? String(a.paso) : "", responsable: texto2(a.responsable, 80), fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(a.fecha ?? "")) ? a.fecha : "" }))
+    equipos: (Array.isArray(v?.equipos) ? v.equipos : []).slice(0, 60).map((e9) => ({ nombre: texto3(e9.nombre, 120), costo: numero(e9.costo, 0), vidaAnios: numero(e9.vidaAnios, 0, 50), fechaCompra: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.fechaCompra ?? "")) ? e9.fechaCompra : "", proximoMantenimiento: /^\d{4}-\d{2}-\d{2}$/.test(String(e9.proximoMantenimiento ?? "")) ? e9.proximoMantenimiento : "" })),
+    plan: (Array.isArray(v?.plan) ? v.plan : []).slice(0, 60).map((a) => ({ accion: texto3(a.accion, 300), paso: PASOS.some((p) => p.id === String(a.paso)) ? String(a.paso) : "", responsable: texto3(a.responsable, 80), fecha: /^\d{4}-\d{2}-\d{2}$/.test(String(a.fecha ?? "")) ? a.fecha : "" }))
   };
 }
 function sugerirDesdeReales(finance, hoy) {
@@ -219422,10 +219586,10 @@ function calcularEvaluacion(ev, { finance = null, hoy = null } = {}) {
 // packages/api/dist/application/shop-tools/cotizador.js
 var r24 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 var num6 = (v, min = 0, max = 1e7) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : min;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? Math.min(max, Math.max(min, n4)) : min;
 };
-var texto3 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+var texto4 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 var HORA = 36e5;
 var DIA2 = 24 * HORA;
 var OT = /^OT-\d{1,10}$/;
@@ -219453,7 +219617,7 @@ function desgloseHora({ costos = {}, equipos = [], finance = null, hoy = null } 
   for (const e9 of Array.isArray(equipos) ? equipos : []) {
     const vida = num6(e9?.vidaAnios);
     if (num6(e9?.costo) > 0 && vida > 0)
-      add("Depreciaci\xF3n: " + texto3(e9.nombre, 60), "operacion", num6(e9.costo) / (vida * 12), "Equipos del taller");
+      add("Depreciaci\xF3n: " + texto4(e9.nombre, 60), "operacion", num6(e9.costo) / (vida * 12), "Equipos del taller");
   }
   const suma2 = (g) => r24(partidas.filter((p) => p.grupo === g).reduce((s, p) => s + p.hora, 0));
   const manoObraHora = suma2("manoObra"), fijosHora = suma2("fijos"), operacionHora = suma2("operacion");
@@ -219464,7 +219628,7 @@ function desgloseHora({ costos = {}, equipos = [], finance = null, hoy = null } 
 function normalizarLineas(lineas) {
   return (Array.isArray(lineas) ? lineas : []).slice(0, 60).map((l) => ({
     tipo: ["servicio", "repuesto", "insumo"].includes(l?.tipo) ? l.tipo : "servicio",
-    nombre: texto3(l?.nombre, 120) || "Sin nombre",
+    nombre: texto4(l?.nombre, 120) || "Sin nombre",
     horas: r24(num6(l?.horas, 0, 200)),
     cantidad: r24(num6(l?.cantidad ?? 1, 0, 1e4)),
     costoUnit: r24(num6(l?.costoUnit, 0, 1e5)),
@@ -219529,13 +219693,13 @@ function sugerirTarifario(tarifario = [], desglose, servicios2 = []) {
     const costo = r24(horas * desglose.costoHora + repuestos2 + insumos2);
     const sugerido = r24(horas * desglose.tarifaSugerida + (ev?.repuestos ?? []).reduce((s, c) => s + precioRepuesto(c).precio, 0) + insumos2 * 1.2);
     const actual = Number(t.priceFromUsd) > 0 ? r24(Number(t.priceFromUsd)) : null;
-    return { id: String(t.id ?? ""), servicio: texto3(t.name, 120), horas, costo, sugerido, actual, bajoCosto: actual !== null && actual < costo, diferencia: actual === null ? null : r24(sugerido - actual) };
+    return { id: String(t.id ?? ""), servicio: texto4(t.name, 120), horas, costo, sugerido, actual, bajoCosto: actual !== null && actual < costo, diferencia: actual === null ? null : r24(sugerido - actual) };
   });
 }
 function inventarioParaCotizar(finance) {
   return (Array.isArray(finance?.supplies) ? finance.supplies : []).slice(0, 300).map((s) => ({
-    nombre: texto3(s.name, 120),
-    unidad: texto3(s.unit, 20),
+    nombre: texto4(s.name, 120),
+    unidad: texto4(s.unit, 20),
     stock: num6(s.stock),
     costo: s.unitPriceUsd === null || s.unitPriceUsd === void 0 ? null : r24(num6(s.unitPriceUsd))
   }));
@@ -219555,7 +219719,7 @@ function normalizarSeguimiento(base = {}) {
     imprevistos[code6] = lista2.slice(-30).map((i, k) => ({
       id: /^[a-z0-9-]{1,40}$/i.test(String(i?.id)) ? String(i.id) : "im" + k,
       clase: ["falla", "repuesto", "otro"].includes(i?.clase) ? i.clase : "otro",
-      nota: texto3(i?.nota, 200),
+      nota: texto4(i?.nota, 200),
       horas: r24(num6(i?.horas, 0, 200)),
       costo: r24(num6(i?.costo)),
       dias: Math.round(num6(i?.dias, 0, 120)),
@@ -219598,7 +219762,7 @@ function alertasDeSeguimiento(seguimientos) {
 // packages/api/dist/application/shop-tools/equipo.js
 var HORA2 = 36e5;
 var OT2 = /^OT-\d{1,10}$/;
-var texto4 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+var texto5 = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 var r25 = (v) => Math.round((Number(v) || 0) * 100) / 100;
 var TIPOS_SOLICITUD = Object.freeze({
   repuesto: "Compra de repuesto",
@@ -219611,13 +219775,13 @@ function normalizarSolicitudes(lista2) {
   return (Array.isArray(lista2) ? lista2 : []).slice(-200).map((s, i) => ({
     id: /^[a-z0-9-]{1,40}$/i.test(String(s?.id)) ? String(s.id) : "so" + i,
     tipo: Object.keys(TIPOS_SOLICITUD).includes(s?.tipo) ? s.tipo : "otro",
-    detalle: texto4(s?.detalle, 200),
+    detalle: texto5(s?.detalle, 200),
     code: OT2.test(String(s?.code ?? "")) ? String(s.code) : null,
     monto: r25(Math.min(1e6, Math.max(0, Number(s?.monto) || 0))),
-    quien: texto4(s?.quien, 80) || "Equipo",
+    quien: texto5(s?.quien, 80) || "Equipo",
     creada: Number.isNaN(Date.parse(s?.creada)) ? (/* @__PURE__ */ new Date(0)).toISOString() : new Date(s.creada).toISOString(),
     estado: ["abierta", "aprobada", "rechazada"].includes(s?.estado) ? s.estado : "abierta",
-    respuesta: texto4(s?.respuesta, 200),
+    respuesta: texto5(s?.respuesta, 200),
     resuelta: s?.resuelta && !Number.isNaN(Date.parse(s.resuelta)) ? new Date(s.resuelta).toISOString() : null
   }));
 }
@@ -219660,7 +219824,7 @@ function organigrama(nomina2 = [], { conNombres = true } = {}) {
   for (const f of nomina2 ?? []) {
     const rol = String(f?.rol ?? "");
     const puesto = PUESTOS.find((p) => p.patron.test(rol)) ?? PUESTOS.find((p) => p.id === "tecnico");
-    personas[puesto.id].push(texto4(f?.nombre, 80) || rol || "Sin nombre");
+    personas[puesto.id].push(texto5(f?.nombre, 80) || rol || "Sin nombre");
   }
   return PUESTOS.map((p) => ({ id: p.id, nombre: p.nombre, depende: p.depende, cantidad: personas[p.id].length, personas: conNombres ? personas[p.id] : [] }));
 }
@@ -219687,7 +219851,7 @@ var abierta = (o) => ["recepcion", "presupuesto_enviado", "rechazado", "aprobado
 var AREAS_DE_GESTION = Object.freeze(["Clientes", "Por cobrar", "Dinero", "Caja", "Flotas", "Redes", "Repositorio"]);
 function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras = [], { soloEquipo = false } = {}) {
   const out = [...extras];
-  const add = (nivel, id6, area, texto8, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto8, hacer, ir });
+  const add = (nivel, id6, area, texto9, hacer, ir) => out.push({ id: id6, nivel, area, texto: texto9, hacer, ir });
   const orders = Array.isArray(hoy?.orders) ? hoy.orders : [];
   for (const o of orders) {
     if (o.pace?.late)
@@ -219725,7 +219889,7 @@ function alertasDelDia(hoy, local = {}, now = /* @__PURE__ */ new Date(), extras
   const vigentes = out.filter((a) => !(pospuestas[a.id] && new Date(pospuestas[a.id]) > now) && !(soloEquipo && AREAS_DE_GESTION.includes(a.area)));
   const orden = { critica: 0, atencion: 1, informativa: 2 };
   vigentes.sort((a, b) => (orden[a.nivel] ?? 3) - (orden[b.nivel] ?? 3));
-  return { alertas: vigentes, conteo: Object.fromEntries(NIVELES.map((n3) => [n3, vigentes.filter((a) => a.nivel === n3).length])), pospuestas: out.filter((a) => pospuestas[a.id] && new Date(pospuestas[a.id]) > now).length };
+  return { alertas: vigentes, conteo: Object.fromEntries(NIVELES.map((n4) => [n4, vigentes.filter((a) => a.nivel === n4).length])), pospuestas: out.filter((a) => pospuestas[a.id] && new Date(pospuestas[a.id]) > now).length };
 }
 function mapaDelProceso(hoy) {
   const orders = Array.isArray(hoy?.orders) ? hoy.orders : [];
@@ -219862,8 +220026,8 @@ var CORREO = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 var TELEFONO = /\+?\d[\d\s().-]{6,}\d/g;
 var PLACA = /\b(?!OT-)[A-Z]{2,3}-?\d{3,4}\b/g;
 var escapar3 = (value2) => value2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-function ocultarDatos(texto8, { nombres = [] } = {}) {
-  let out = String(texto8 ?? "");
+function ocultarDatos(texto9, { nombres = [] } = {}) {
+  let out = String(texto9 ?? "");
   for (const nombre of nombres) {
     const limpio = String(nombre ?? "").trim();
     if (limpio.length >= 3)
@@ -219884,8 +220048,8 @@ function nivelDe(valor, { bien, critico, mayorEsMejor }) {
   return valor <= bien ? "ok" : valor > critico ? "critico" : "atencion";
 }
 var dia = (d) => d.toISOString().slice(0, 10);
-function tendenciaVentas(caja, now = /* @__PURE__ */ new Date()) {
-  const pagos = (Array.isArray(caja?.payments) ? caja.payments : []).filter((p) => p?.status !== "anulado");
+function tendenciaVentas(caja2, now = /* @__PURE__ */ new Date()) {
+  const pagos = (Array.isArray(caja2?.payments) ? caja2.payments : []).filter((p) => p?.status !== "anulado");
   const hoy = /* @__PURE__ */ new Date(now.toISOString().slice(0, 10) + "T12:00:00Z");
   const suma2 = (desde, hasta) => pagos.filter((p) => {
     const d = String(p.day ?? "");
@@ -219894,7 +220058,7 @@ function tendenciaVentas(caja, now = /* @__PURE__ */ new Date()) {
   const ultimos = suma2(7, 0), previos = suma2(14, 7);
   return { ultimos: r26(ultimos), previos: r26(previos), cambioPct: previos > 0 ? r1((ultimos - previos) / previos * 100) : null };
 }
-function saludDelNegocio({ finance = null, caja = null, hoy = null, cuentas = null, evaluacion = null, now = /* @__PURE__ */ new Date() } = {}) {
+function saludDelNegocio({ finance = null, caja: caja2 = null, hoy = null, cuentas = null, evaluacion = null, now = /* @__PURE__ */ new Date() } = {}) {
   const meses = (finance?.months ?? []).filter((m) => Number(m.incomeUsd) > 0);
   const prom = (f) => meses.length ? meses.reduce((s, m) => s + f(m), 0) / meses.length : 0;
   const cat = (m, c) => (m.byCategory ?? []).filter((x) => c.includes(x.category)).reduce((s, x) => s + (Number(x.amountUsd) || 0), 0);
@@ -219905,7 +220069,7 @@ function saludDelNegocio({ finance = null, caja = null, hoy = null, cuentas = nu
   const repuestos2 = prom((m) => cat(m, ["compras", "insumos"]));
   const alquilerFila = (cuentas?.estadoResultados?.filas ?? []).find((f) => /alquiler|arriendo/i.test(String(f.concepto)));
   const E2 = evaluacion?.presupuesto?.E ?? null;
-  const tendencia = tendenciaVentas(caja, now);
+  const tendencia = tendenciaVentas(caja2, now);
   const ind = hoy?.indicators ?? null;
   const porCobrar = Number(cuentas?.resumen?.porCobrar ?? cuentas?.porCobrar?.total ?? 0) || 0;
   const lista2 = [];
@@ -219995,7 +220159,7 @@ function flujoDelDia(hoy) {
 function vistaDeRol(rolId, hoy) {
   const rol = ROLES.find((r) => r.id === rolId) ?? ROLES[0];
   const pasos = flujoDelDia(hoy).map((p) => ({ ...p, teToca: rol.pasos.includes(p.paso) && p.items.length > 0 }));
-  const pendientes = pasos.filter((p) => p.teToca).reduce((n3, p) => n3 + p.items.length, 0);
+  const pendientes = pasos.filter((p) => p.teToca).reduce((n4, p) => n4 + p.items.length, 0);
   return { rol: rol.id, nombre: rol.nombre, pendientes, pasos };
 }
 
@@ -220030,7 +220194,7 @@ var FRENO_INSEGURO = /pedal[^.]{0,30}esponjos|esponjos[^.]{0,30}pedal|no frena|f
 function esUrgente(sintomas) {
   return emergencies.test(sintomas) || FRENO_INSEGURO.test(sintomas);
 }
-var texto5 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto6 = (v, max = 160) => String(v ?? "").slice(0, max);
 var diaLocal2 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
 var UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 var OBD = /^[PBCU][0-9A-F]{4}$/;
@@ -220050,28 +220214,28 @@ function normalizarDiagnostico(v = {}) {
     casos: casos.map((c) => ({
       id: /^[A-Za-z0-9-]{1,40}$/.test(String(c.id ?? "")) ? String(c.id) : nuevoId(),
       code: String(c.code),
-      vehiculo: texto5(c.vehiculo, 120),
+      vehiculo: texto6(c.vehiculo, 120),
       km: Number.isFinite(Number(c.km)) && c.km !== null && c.km !== "" ? Math.max(0, Math.min(2e6, Math.round(Number(c.km)))) : null,
       sistema: SISTEMAS3.includes(c.sistema) ? c.sistema : "motor",
-      sintomas: texto5(c.sintomas, 800),
+      sintomas: texto6(c.sintomas, 800),
       codigos: limpiarCodigos(c.codigos),
       urgente: c.urgente === true,
       pedidoId: UUID.test(String(c.pedidoId ?? "")) ? String(c.pedidoId) : null,
       estado: ["pendiente", "listo", "error", "sin_ia"].includes(c.estado) ? c.estado : "pendiente",
-      respuesta: c.respuesta == null ? null : texto5(c.respuesta, 4e3),
-      error: c.error == null ? null : texto5(c.error, 300),
+      respuesta: c.respuesta == null ? null : texto6(c.respuesta, 4e3),
+      error: c.error == null ? null : texto6(c.error, 300),
       decision: DECISIONES.includes(c.decision) ? c.decision : null,
-      nota: texto5(c.nota, 400),
-      tecnico: texto5(c.tecnico, 80),
+      nota: texto6(c.nota, 400),
+      tecnico: texto6(c.tecnico, 80),
       creado: /^\d{4}-\d{2}-\d{2}/.test(String(c.creado ?? "")) ? String(c.creado).slice(0, 24) : "",
-      decidido: c.decidido ? texto5(c.decidido, 24) : null
+      decidido: c.decidido ? texto6(c.decidido, 24) : null
     }))
   };
 }
 function nombresParaOcultar(nombres = []) {
   const out = /* @__PURE__ */ new Set();
-  for (const n3 of nombres) {
-    const limpio = String(n3 ?? "").trim();
+  for (const n4 of nombres) {
+    const limpio = String(n4 ?? "").trim();
     if (limpio.length < 3)
       continue;
     out.add(limpio);
@@ -220092,7 +220256,7 @@ function promptDiagnostico(caso, nombres = []) {
 }
 function abrirCaso(d, entrada, now = /* @__PURE__ */ new Date()) {
   const out = normalizarDiagnostico(structuredClone(d));
-  const sintomas = texto5(entrada.sintomas, 800);
+  const sintomas = texto6(entrada.sintomas, 800);
   const caso = normalizarDiagnostico({ casos: [{
     id: nuevoId(),
     code: entrada.code,
@@ -220150,7 +220314,7 @@ function decidir(d, casoId, decision, nota, now = /* @__PURE__ */ new Date()) {
   if (!caso)
     return { doc: out, ok: false };
   caso.decision = decision;
-  caso.nota = texto5(nota, 400);
+  caso.nota = texto6(nota, 400);
   caso.decidido = now.toISOString();
   return { doc: out, ok: true };
 }
@@ -220179,10 +220343,10 @@ function alertasDeDiagnostico(calc) {
 // packages/api/dist/application/shop-tools/gestion.js
 var r27 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 var num7 = (v, min = -1e9, max = 1e9) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? Math.min(max, Math.max(min, n4)) : 0;
 };
-var texto6 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto7 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha2 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
 var DIA4 = 864e5;
 var diaLocal3 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
@@ -220213,25 +220377,25 @@ function gestionEjemplo() {
 }
 function normalizarGestion(v = {}) {
   const base = v && typeof v === "object" ? v : {};
-  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto6(x, 120)).filter(Boolean);
+  const checklist = (Array.isArray(base.checklist) && base.checklist.length ? base.checklist : CHECKLIST_BASE).slice(0, 30).map((x) => texto7(x, 120)).filter(Boolean);
   return {
-    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto6(p.nombre, 120), km: Math.round(num7(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto6(s, 120)).filter(Boolean), descuentoPct: num7(p.descuentoPct, 0, 50) })),
+    paquetes: (Array.isArray(base.paquetes) ? base.paquetes : []).slice(0, 40).map((p) => ({ id: id4(p.id), nombre: texto7(p.nombre, 120), km: Math.round(num7(p.km, 0, 1e6)), servicios: (Array.isArray(p.servicios) ? p.servicios : []).slice(0, 20).map((s) => texto7(s, 120)).filter(Boolean), descuentoPct: num7(p.descuentoPct, 0, 50) })),
     checklist,
-    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto6(r.responsable, 80), marcados: Math.round(num7(r.marcados, 0, 30)), total: Math.round(num7(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
-    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto6(r.servicio, 120), tecnico: texto6(r.tecnico, 80), causa: texto6(r.causa, 200), horas: num7(r.horas, 0, 200), repuestosUsd: r27(num7(r.repuestosUsd, 0)) })),
-    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto6(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num7(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
-    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto6(c.tecnico, 80), tema: texto6(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
+    revisiones: (Array.isArray(base.revisiones) ? base.revisiones : []).slice(-300).map((r) => ({ code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", fecha: fecha2(r.fecha), responsable: texto7(r.responsable, 80), marcados: Math.round(num7(r.marcados, 0, 30)), total: Math.round(num7(r.total, 0, 30)), ok: r.ok === true })).filter((r) => r.code),
+    reprocesos: (Array.isArray(base.reprocesos) ? base.reprocesos : []).slice(-300).map((r) => ({ id: id4(r.id), fecha: fecha2(r.fecha), code: /^OT-\d{1,10}$/.test(String(r.code)) ? String(r.code) : "", servicio: texto7(r.servicio, 120), tecnico: texto7(r.tecnico, 80), causa: texto7(r.causa, 200), horas: num7(r.horas, 0, 200), repuestosUsd: r27(num7(r.repuestosUsd, 0)) })),
+    competencias: (Array.isArray(base.competencias) ? base.competencias : []).slice(0, 50).map((c) => ({ tecnico: texto7(c.tecnico, 80), niveles: Object.fromEntries(ESPECIALIDADES.map((e9) => [e9, Math.round(num7(c.niveles?.[e9], 0, 3))])) })).filter((c) => c.tecnico),
+    capacitaciones: (Array.isArray(base.capacitaciones) ? base.capacitaciones : []).slice(0, 100).map((c) => ({ id: id4(c.id), tecnico: texto7(c.tecnico, 80), tema: texto7(c.tema, 160), fecha: fecha2(c.fecha), hecha: c.hecha === true }))
   };
 }
 function registrarRevision(g, input, now = /* @__PURE__ */ new Date()) {
   const out = normalizarGestion(structuredClone(g));
   const total = out.checklist.length;
   const marcados = Math.min(total, Math.max(0, Math.round(input.marcados)));
-  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto6(input.responsable, 80), marcados, total, ok: marcados === total }]);
+  out.revisiones = out.revisiones.filter((r) => r.code !== input.code).concat([{ code: input.code, fecha: diaLocal3(now), responsable: texto7(input.responsable, 80), marcados, total, ok: marcados === total }]);
   return out;
 }
-function repuestos({ finance, caja, hoy = null, now = /* @__PURE__ */ new Date() }) {
-  const consumos = Array.isArray(caja?.consumption) ? caja.consumption : [];
+function repuestos({ finance, caja: caja2, hoy = null, now = /* @__PURE__ */ new Date() }) {
+  const consumos = Array.isArray(caja2?.consumption) ? caja2.consumption : [];
   const desde = diaLocal3(new Date(now.getTime() - 30 * DIA4));
   const porInsumo = /* @__PURE__ */ new Map();
   for (const c of consumos)
@@ -220265,7 +220429,7 @@ function servicios(g, { finance, costoHora, tarifaSugerida }) {
   });
   const porNombre = new Map(tarifario.map((t) => [t.nombre, t]));
   const paquetes = g.paquetes.map((p) => {
-    const incluidos = p.servicios.map((n3) => porNombre.get(n3));
+    const incluidos = p.servicios.map((n4) => porNombre.get(n4));
     const faltan = p.servicios.filter((_, i) => !incluidos[i]);
     const lista2 = r27(incluidos.reduce((s, t) => s + (t?.precio ?? 0), 0));
     const precio = r27(lista2 * (1 - p.descuentoPct / 100));
@@ -220340,10 +220504,10 @@ function alertasDeGestion(calc) {
 // packages/api/dist/application/shop-tools/clientes.js
 var r28 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
 var num8 = (v, min = -1e9, max = 1e9) => {
-  const n3 = Number(v);
-  return Number.isFinite(n3) ? Math.min(max, Math.max(min, n3)) : 0;
+  const n4 = Number(v);
+  return Number.isFinite(n4) ? Math.min(max, Math.max(min, n4)) : 0;
 };
-var texto7 = (v, max = 160) => String(v ?? "").slice(0, max);
+var texto8 = (v, max = 160) => String(v ?? "").slice(0, max);
 var fecha3 = (v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v ?? "")) ? String(v) : "";
 var DIA5 = 864e5;
 var diaLocal4 = (d) => new Date(d.getTime() - 5 * 36e5).toISOString().slice(0, 10);
@@ -220369,11 +220533,11 @@ function normalizarClientes(v = {}) {
   const b = v && typeof v === "object" ? v : {};
   const p = b.plan ?? {};
   return {
-    plan: { metaVehiculosMes: Math.round(num8(p.metaVehiculosMes, 0, 1e5)), metaTicket: r28(num8(p.metaTicket, 0, 1e5)), presupuestoMes: r28(num8(p.presupuestoMes, 0, 1e6)), canales: texto7(p.canales, 300), propuesta: texto7(p.propuesta, 300) },
-    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto7(c.tema, 160), texto: texto7(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
-    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto7(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto7(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
-    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto7(c.flota, 120), contacto: texto7(c.contacto, 120), descuentoPct: num8(c.descuentoPct, 0, 50), condiciones: texto7(c.condiciones, 300), vehiculos: Math.round(num8(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
-    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto7(x.nota, 200) }))
+    plan: { metaVehiculosMes: Math.round(num8(p.metaVehiculosMes, 0, 1e5)), metaTicket: r28(num8(p.metaTicket, 0, 1e5)), presupuestoMes: r28(num8(p.presupuestoMes, 0, 1e6)), canales: texto8(p.canales, 300), propuesta: texto8(p.propuesta, 300) },
+    contenido: (Array.isArray(b.contenido) ? b.contenido : []).slice(-200).map((c) => ({ id: id5(c.id), fecha: fecha3(c.fecha), red: REDES.includes(c.red) ? c.red : REDES[0], tema: texto8(c.tema, 160), texto: texto8(c.texto, 2e3), estado: ESTADOS_PIEZA.includes(c.estado) ? c.estado : "borrador" })),
+    campanas: (Array.isArray(b.campanas) ? b.campanas : []).slice(-50).map((c) => ({ id: id5(c.id), nombre: texto8(c.nombre, 120), segmento: SEGMENTOS.some(([k]) => k === c.segmento) ? c.segmento : "urgente", mensaje: texto8(c.mensaje, 600), creada: fecha3(c.creada), enviados: (Array.isArray(c.enviados) ? c.enviados : []).slice(-500).filter((e9) => /^[0-9a-f-]{36}$/.test(String(e9?.vehicleId))).map((e9) => ({ vehicleId: String(e9.vehicleId), fecha: fecha3(e9.fecha) })) })),
+    convenios: (Array.isArray(b.convenios) ? b.convenios : []).slice(0, 50).map((c) => ({ id: id5(c.id), flota: texto8(c.flota, 120), contacto: texto8(c.contacto, 120), descuentoPct: num8(c.descuentoPct, 0, 50), condiciones: texto8(c.condiciones, 300), vehiculos: Math.round(num8(c.vehiculos, 0, 1e4)), vence: fecha3(c.vence) })),
+    posventa: (Array.isArray(b.posventa) ? b.posventa : []).slice(-500).filter((x) => /^OT-\d{1,10}$/.test(String(x?.code))).map((x) => ({ code: String(x.code), fecha: fecha3(x.fecha), nota: texto8(x.nota, 200) }))
   };
 }
 function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date()) {
@@ -220385,7 +220549,7 @@ function registrarEnvio(c, campanaId, vehicleId, now = /* @__PURE__ */ new Date(
 }
 function registrarPosventa(c, code6, nota, now = /* @__PURE__ */ new Date()) {
   const out = normalizarClientes(structuredClone(c));
-  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto7(nota, 200) }]);
+  out.posventa = out.posventa.filter((x) => x.code !== code6).concat([{ code: code6, fecha: diaLocal4(now), nota: texto8(nota, 200) }]);
   return out;
 }
 function calcularClientes(c, { hoy, recontacto = [], now = /* @__PURE__ */ new Date() }) {
@@ -220434,7 +220598,7 @@ function alertasDeClientes(calc) {
 function promptContenido(tema, plan2) {
   return [
     "Eres el asesor de contenido de un taller automotriz. Escribe en espa\xF1ol sencillo, sin inventar datos ni precios exactos.",
-    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto7(tema, 160)}\xBB. Propuesta del taller: \xAB${texto7(plan2.propuesta, 300)}\xBB.`,
+    `Prepara una publicaci\xF3n corta para redes sobre: \xAB${texto8(tema, 160)}\xBB. Propuesta del taller: \xAB${texto8(plan2.propuesta, 300)}\xBB.`,
     "Da: 1) un texto de m\xE1ximo 4 l\xEDneas, 2) una idea de foto o video, 3) una llamada a la acci\xF3n para agendar. Sin datos de clientes."
   ].join("\n");
 }
@@ -221060,7 +221224,7 @@ init_notice_channels();
 init_flow_extras();
 init_vehicle_care_store();
 import { randomUUID as randomUUID60 } from "node:crypto";
-var marks2 = (n3) => Array.from({ length: n3 }, () => "?").join(",");
+var marks2 = (n4) => Array.from({ length: n4 }, () => "?").join(",");
 var day4 = (value2) => value2 ? new Date(value2).toISOString().slice(0, 10) : null;
 var vehicleName = (v, withPlate2) => `${v.make} ${v.model} ${v.year}${withPlate2 && v.plate ? ` (${v.plate})` : ""}`;
 var AlertStore = class {
@@ -221096,7 +221260,7 @@ var AlertStore = class {
     return list9.map((a) => {
       const id6 = String(a.id);
       const state = a.triggeredAt ? "enviada" : a.pausedAt ? "pausada" : "programada";
-      const mine = notices.filter((n3) => String(n3.dedupKey).split(":")[1] === id6);
+      const mine = notices.filter((n4) => String(n4.dedupKey).split(":")[1] === id6);
       const channels = state !== "enviada" ? [] : [...new Set(mine.flatMap(channelsOf))];
       const own2 = scope.side === "taller" ? a.shopId === scope.shopId : !a.shopId;
       const creator = scope.side === "taller" ? "tu taller" : a.shopId ? String(a.shopName ?? "tu taller") : "ti";
@@ -221202,7 +221366,7 @@ import { randomUUID as randomUUID62 } from "node:crypto";
 var MENTION = /(^|\s)@asistente\b[,:]?/i;
 var CLOSED = ["cerrada", "cancelada"];
 var MAX_PER_10_MIN2 = 20;
-var code5 = (n3) => `OT-${String(n3).padStart(5, "0")}`;
+var code5 = (n4) => `OT-${String(n4).padStart(5, "0")}`;
 var OrderMessageStore = class {
   connect;
   care;
@@ -221577,10 +221741,10 @@ function fillValues(fields, raw) {
         return bad(f);
       value2 = v.trim();
     } else if (f.type === "numero") {
-      const n3 = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
-      if (!Number.isFinite(n3) || Math.abs(n3) > 1e7)
+      const n4 = typeof v === "number" ? v : typeof v === "string" ? Number(v) : NaN;
+      if (!Number.isFinite(n4) || Math.abs(n4) > 1e7)
         return bad(f);
-      value2 = Math.round(n3 * 100) / 100;
+      value2 = Math.round(n4 * 100) / 100;
     } else if (f.type === "si_no") {
       if (typeof v !== "boolean")
         return bad(f);
@@ -222022,9 +222186,9 @@ async function localAgentRoutes(app2, options = {}) {
       return reply.code(422).send({ error: { code: "INVALID_CURSOR" } });
     try {
       const page3 = await broker.notices(request.userId, query.data.before);
-      const state = await inbox.state(request.userId, String(request.userRole), page3.items.map((n3) => String(n3.id))).catch(() => ({ enabled: false, unread: 0, states: {} }));
+      const state = await inbox.state(request.userId, String(request.userRole), page3.items.map((n4) => String(n4.id))).catch(() => ({ enabled: false, unread: 0, states: {} }));
       const states2 = state.states;
-      return { data: { ...page3, items: page3.items.map((n3) => ({ ...n3, ...states2[String(n3.id)] })), inbox: state.enabled, unread: state.unread }, error: null };
+      return { data: { ...page3, items: page3.items.map((n4) => ({ ...n4, ...states2[String(n4.id)] })), inbox: state.enabled, unread: state.unread }, error: null };
     } catch (err4) {
       return error(err4, reply);
     }
@@ -223751,7 +223915,7 @@ var ICONOS_PROPIOS = {
   abs: '<circle cx="12" cy="12" r="6.5"/><path d="M4.5 5.5a9 9 0 0 0 0 13M19.5 5.5a9 9 0 0 1 0 13"/><text x="12" y="14.1" text-anchor="middle" font-size="5.4" font-weight="700" fill="currentColor" stroke="none">ABS</text>',
   bolsa: '<circle cx="8" cy="4.8" r="1.8"/><path d="M8 8.2v5l4 1v5.3M8 13.2 6 19.5"/><path d="M12.5 9.5a5 5 0 1 1 6 6.6"/>'
 };
-var LUCES = [
+var LUCES2 = [
   {
     id: "motor",
     nombre: "Luz del motor (check engine)",
@@ -223848,9 +224012,9 @@ var svg = (icono, clase) => {
   const trazo = typeof icono === "number" ? TESTIGO[icono] : ICONOS_PROPIOS[icono];
   return `<svg class="${clase}" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${trazo ?? ""}</svg>`;
 };
-var LUCES_IDS = LUCES.map((luz) => luz.id);
+var LUCES_IDS = LUCES2.map((luz) => luz.id);
 function lucesHtml() {
-  return `<p class="texto">Toca la luz que ves encendida.</p><div class="luces">${LUCES.map((luz) => `<details class="luz luz-${luz.urgencia}" id="luz-${luz.id}"><summary>${svg(luz.icono, "luz-icono")}<span class="luz-nombre">${escapeHtml(luz.nombre)}<small>${escapeHtml(URGENCIA[luz.urgencia])}</small></span></summary>
+  return `<p class="texto">Toca la luz que ves encendida.</p><div class="luces">${LUCES2.map((luz) => `<details class="luz luz-${luz.urgencia}" id="luz-${luz.id}"><summary>${svg(luz.icono, "luz-icono")}<span class="luz-nombre">${escapeHtml(luz.nombre)}<small>${escapeHtml(URGENCIA[luz.urgencia])}</small></span></summary>
 <p class="texto"><b>Qu\xE9 significa:</b> ${escapeHtml(luz.significa)}</p>
 <ul class="puntos">${luz.hacer.map((paso) => `<li>${escapeHtml(paso)}</li>`).join("")}</ul>${luz.enlace ? `<p class="texto"><a href="${escapeHtml(luz.enlace.href)}">${escapeHtml(luz.enlace.label)}</a></p>` : ""}</details>`).join("")}</div>`;
 }
@@ -224016,7 +224180,7 @@ function medidaHtml() {
   return `<p class="texto">Escribe la medida que ves en el costado de tu llanta (est\xE1 tambi\xE9n en la etiqueta de la puerta del conductor).</p>
 <label class="campo-llanta"><span>Medida</span><input id="medida" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="205/55R16 91V" value="205/55R16 91V"></label>
 <div id="medida-salida" class="salida-llanta" aria-live="polite"></div>
-<table class="km"><thead><tr><th>Parte</th><th class="que">Qu\xE9 significa</th></tr></thead><tbody>${PARTES.map(([parte, texto8]) => `<tr><td><b>${escapeHtml(parte)}</b></td><td class="que">${escapeHtml(texto8)}</td></tr>`).join("")}</tbody></table>`;
+<table class="km"><thead><tr><th>Parte</th><th class="que">Qu\xE9 significa</th></tr></thead><tbody>${PARTES.map(([parte, texto9]) => `<tr><td><b>${escapeHtml(parte)}</b></td><td class="que">${escapeHtml(texto9)}</td></tr>`).join("")}</tbody></table>`;
 }
 function fechaHtml() {
   return `<p class="texto">En el costado hay un c\xF3digo que empieza con \xABDOT\xBB. Sus cuatro \xFAltimos d\xEDgitos son la semana y el a\xF1o de fabricaci\xF3n: 3107 es la semana 31 de 2007.</p>
@@ -224498,9 +224662,9 @@ function buildModelPages(rows81, policy = MODEL_PAGE_POLICY, fallbackUpdated = "
           slug += `-${slugify(g.fuel)}`;
       }
       let unique = slug;
-      let n3 = 2;
+      let n4 = 2;
       while (used.has(unique))
-        unique = `${slug}-${n3++}`;
+        unique = `${slug}-${n4++}`;
       used.add(unique);
       slugs.set(g, unique);
     }
@@ -224536,8 +224700,8 @@ function buildModelPages(rows81, policy = MODEL_PAGE_POLICY, fallbackUpdated = "
     };
   });
 }
-var km5 = (n3) => String(Math.round(n3)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-var monthsText = (n3) => Number.isInteger(n3) ? String(n3) : String(n3).replace(".", ",");
+var km5 = (n4) => String(Math.round(n4)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+var monthsText = (n4) => Number.isInteger(n4) ? String(n4) : String(n4).replace(".", ",");
 function intervalText(s) {
   if (s.km !== null && s.months !== null)
     return `cada ${km5(s.km)} km o ${monthsText(s.months)} ${s.months === 1 ? "mes" : "meses"}, lo que ocurra primero`;
@@ -224567,11 +224731,11 @@ function modelPageContent(page3) {
   const name = page3.modelo;
   const withYears = years ? ` ${years}` : "";
   const fuel2 = page3.fuel ? ` ${fuelLabel(page3.fuel)}` : "";
-  const n3 = page3.services.length;
+  const n4 = page3.services.length;
   const sourceLine2 = `seg\xFAn el manual del propietario ${marketsOf(page3)}`;
   const oil = page3.services.find((s) => s.serviceId === "aceite_motor") ?? page3.services.find((s) => s.serviceId.startsWith("aceite_"));
   const first = page3.services.find((s) => s.km !== null) ?? page3.services[0];
-  const answer = oil ? `En el ${name}${withYears}${fuel2} el cambio de aceite del motor toca ${intervalText(oil)}, ${sourceLine2}. Abajo tienes los ${n3} servicios del plan con su intervalo${page3.services.some((s) => s.costRefUsd !== null) ? " y su costo referencial" : ""}.` : `En el ${name}${withYears}${fuel2} el plan tiene ${n3} servicios con intervalo; ${first.name.toLowerCase()} toca ${intervalText(first)}, ${sourceLine2}. Abajo est\xE1 la tabla completa.`;
+  const answer = oil ? `En el ${name}${withYears}${fuel2} el cambio de aceite del motor toca ${intervalText(oil)}, ${sourceLine2}. Abajo tienes los ${n4} servicios del plan con su intervalo${page3.services.some((s) => s.costRefUsd !== null) ? " y su costo referencial" : ""}.` : `En el ${name}${withYears}${fuel2} el plan tiene ${n4} servicios con intervalo; ${first.name.toLowerCase()} toca ${intervalText(first)}, ${sourceLine2}. Abajo est\xE1 la tabla completa.`;
   const warnings = [];
   if (page3.notForEcuador)
     warnings.push(`Estos intervalos son del mercado de ${list7(page3.markets.map(publicMarket))} y la fuente indica que no se aplican aqu\xED: \xFAsalos solo como referencia y confirma con el manual de tu veh\xEDculo.`);
@@ -224624,7 +224788,7 @@ function modelPageContent(page3) {
       related.push({ href: `/servicios/${s.serviceSlug}`, label: s.categoryName });
     }
   related.push({ href: "/mantenimiento", label: "Mantenimiento de otros modelos" }, { href: "/tabla-de-mantenimiento-por-kilometraje", label: "Tabla de mantenimiento por kilometraje" });
-  const oilBit = oil ? `aceite ${intervalText({ km: oil.km, months: oil.months }).replace(", lo que ocurra primero", "")}` : `${n3} servicios con intervalo`;
+  const oilBit = oil ? `aceite ${intervalText({ km: oil.km, months: oil.months }).replace(", lo que ocurra primero", "")}` : `${n4} servicios con intervalo`;
   return {
     title: `Mantenimiento del ${name}${withYears}${fuel2}: cada cu\xE1ntos km \xB7 plan por kilometraje`,
     description: `Qu\xE9 le toca al ${name}${withYears}${fuel2}: ${oilBit}, filtros, frenos y m\xE1s, ${sourceLine2}. Costos referenciales y tabla por kilometraje.`,
@@ -228215,7 +228379,7 @@ init_workshop_map();
 init_reminder_done();
 init_rtv_calendar();
 var rows66 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
-var km7 = (n3, vehicleClass2) => `${Math.round(n3).toLocaleString("es-EC")} ${usageUnitOf(String(vehicleClass2 ?? ""))}`;
+var km7 = (n4, vehicleClass2) => `${Math.round(n4).toLocaleString("es-EC")} ${usageUnitOf(String(vehicleClass2 ?? ""))}`;
 var VehicleReminders = class {
   connect;
   care = new VehicleCareStore();
@@ -228419,7 +228583,7 @@ var PROPOSED_VISIT3 = "Visita propuesta por el taller";
 var LIMIT = 200;
 var TOLERATED = /* @__PURE__ */ new Set(["ER_NO_SUCH_TABLE", "ER_BAD_FIELD_ERROR"]);
 var CASES = ["citaTaller24", "citaDueno48", "fechaPropuesta24", "ingreso24", "presupuesto24", "presupuestoTaller72", "entrega24", "cobro48", "solicitudVencida", "repuestoStock24", "citaPrevia24", "promesaVencida", "retiro"];
-var usd5 = (n3) => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(Number(n3));
+var usd5 = (n4) => new Intl.NumberFormat("es-EC", { style: "currency", currency: "USD" }).format(Number(n4));
 var vehicleOf3 = (r) => `${r.make} ${r.model} ${r.year}`;
 var HOW_TO_AGAIN = "Buscar servicio | categor\xEDa | ciudad | sector | descripci\xF3n";
 var window2 = (now, hours2) => ({ before: new Date(now.getTime() - hours2 * HOUR), after: new Date(now.getTime() - hours2 * HOUR - DEADLINES.ventanaMaximaDias * DAY3) });
@@ -228511,24 +228675,24 @@ var DeadlineNotices = class {
   /** 2. Fecha que propuso el taller y el dueño no contesta. */
   async fechasPropuestas(conn, now) {
     const w = window2(now, DEADLINES.fechaPropuestaHoras);
-    let n3 = 0;
+    let n4 = 0;
     for (const a of await rows67(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'pending' AND a.summary LIKE ? AND a.scheduledAt > ? AND a.createdAt <= ? AND a.createdAt > ? ORDER BY a.createdAt LIMIT " + LIMIT, [`${PROPOSED_VISIT3}%`, now, w.before, w.after])) {
       const code6 = shortCode("C", String(a.id));
       if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:fecha-propuesta-24:${String(a.id)}`, `\u23F0 ${a.shopName} te propuso el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf3(a)} y espera tu respuesta. Responde: Aceptar visita ${code6} \xB7 Rechazar visita ${code6}`))
-        n3++;
+        n4++;
     }
-    return { fechaPropuesta24: n3 };
+    return { fechaPropuesta24: n4 };
   }
   /** 3. Ficha de ingreso que el dueño no confirmó ni observó. */
   async ingresos(conn, now) {
     const w = window2(now, DEADLINES.ingresoHoras);
-    let n3 = 0;
+    let n4 = 0;
     for (const o of await rows67(conn, "SELECT w.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `VehicleIntake` i JOIN `WorkOrder` w ON w.id = i.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE i.ownerAnswer IS NULL AND w.status IN (?) AND i.receivedAt <= ? AND i.receivedAt > ? ORDER BY i.receivedAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
       const code6 = workOrderCode(Number(o.number));
       if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:ingreso-24:${String(o.id)}`, `\u23F0 ${o.shopName} registr\xF3 el ingreso de tu ${vehicleOf3(o)} (${code6}) y falta tu respuesta. Responde: Confirmo ingreso ${code6} \xB7 Observo ingreso ${code6} | qu\xE9 no coincide`, DEADLINE_ORDER_NOTICE_KIND))
-        n3++;
+        n4++;
     }
-    return { ingreso24: n3 };
+    return { ingreso24: n4 };
   }
   /** 4. Presupuesto enviado: recordatorio al dueño y, más tarde, aviso al taller. Un envío nuevo es un caso nuevo. */
   async presupuestos(conn, now) {
@@ -228552,43 +228716,43 @@ var DeadlineNotices = class {
   /** 5. Entrega informada que el dueño no aceptó ni rechazó. */
   async entregas(conn, now) {
     const w = window2(now, DEADLINES.entregaHoras);
-    let n3 = 0;
+    let n4 = 0;
     for (const c of await rows67(conn, "SELECT c.id, w.number, w.ownerId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderChange` c JOIN `WorkOrder` w ON w.id = c.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE c.kind = 'entrega' AND c.status = 'pending' AND w.status IN (?) AND c.createdAt <= ? AND c.createdAt > ? ORDER BY c.createdAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
       const code6 = workOrderCode(Number(c.number));
       if (await this.toOwner(conn, String(c.ownerId), String(c.vehicleId), `plazo:entrega-24:${String(c.id)}`, `\u23F0 Tu ${vehicleOf3(c)} est\xE1 listo en ${c.shopName} (${code6}) y falta tu respuesta sobre la entrega. Responde: Acepto entrega ${code6} \xB7 Rechazo entrega ${code6} | motivo`, DEADLINE_ORDER_NOTICE_KIND))
-        n3++;
+        n4++;
     }
-    return { entrega24: n3 };
+    return { entrega24: n4 };
   }
   /** X7. Vehículo listo y revisado que el cliente no retira: recordatorio a 1, 3 y 7 días; el día 7 también al taller. */
   async retiros(conn, now) {
-    let n3 = 0;
+    let n4 = 0;
     for (const days2 of PICKUP_REMINDER_DAYS) {
       const w = window2(now, days2 * 24);
       for (const o of await rows67(conn, "SELECT w.id, w.number, w.ownerId, w.shopId, w.vehicleId, v.make, v.model, v.year, s.name AS shopName FROM `WorkOrderReady` r JOIN `WorkOrder` w ON w.id = r.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId JOIN `Shop` s ON s.id = w.shopId WHERE r.qcAt IS NOT NULL AND r.readyAt IS NOT NULL AND w.status IN (?) AND r.qcAt <= ? AND r.qcAt > ? ORDER BY r.qcAt LIMIT " + LIMIT, [OPEN_STATUSES, w.before, w.after])) {
         const code6 = workOrderCode(Number(o.number));
         if (await this.toOwner(conn, String(o.ownerId), String(o.vehicleId), `plazo:retiro-${days2}:${String(o.id)}`, `\u{1F697} Tu ${vehicleOf3(o)} est\xE1 listo en ${o.shopName} (${code6}) desde hace ${days2 === 1 ? "1 d\xEDa" : `${days2} d\xEDas`}. Coordina el retiro con el taller. M\xEDralo en tu perfil: ${accountLink("ordenes")}`, DEADLINE_ORDER_NOTICE_KIND))
-          n3++;
+          n4++;
         if (days2 === 7)
           await this.toShop(conn, String(o.shopId), `plazo:retiro-taller-7:${String(o.id)}`, `\u{1F552} El ${vehicleOf3(o)} de la orden ${code6} lleva 7 d\xEDas listo y el cliente no lo retira. Comun\xEDcate con \xE9l para coordinar la entrega.`, DEADLINE_ORDER_NOTICE_KIND);
       }
     }
-    return { retiro: n3 };
+    return { retiro: n4 };
   }
   /** 6. Cobro que el taller informó y el dueño no confirmó ni observó. */
   async cobros(conn, now) {
     const w = window2(now, DEADLINES.cobroHoras);
-    let n3 = 0;
+    let n4 = 0;
     for (const p of await rows67(conn, "SELECT p.id, p.amount, w.number, w.ownerId, w.vehicleId, s.name AS shopName FROM `WorkOrderPayment` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Shop` s ON s.id = w.shopId WHERE p.status = 'informado' AND w.status <> 'cancelada' AND p.createdAt <= ? AND p.createdAt > ? ORDER BY p.createdAt LIMIT " + LIMIT, [w.before, w.after])) {
       const code6 = workOrderCode(Number(p.number));
       if (await this.toOwner(conn, String(p.ownerId), String(p.vehicleId), `plazo:cobro-48:${String(p.id)}`, `\u23F0 ${p.shopName} inform\xF3 un cobro de ${usd5(p.amount)} de la orden ${code6} y falta tu respuesta. Responde: Confirmo pago ${code6} \xB7 Observo pago ${code6} | qu\xE9 no coincide`, DEADLINE_ORDER_NOTICE_KIND))
-        n3++;
+        n4++;
     }
-    return { cobro48: n3 };
+    return { cobro48: n4 };
   }
   /** 7. Solicitud abierta que ya venció por fecha: cuántas ofertas recibió y cómo pedir de nuevo. */
   async solicitudesVencidas(conn, now) {
-    let n3 = 0;
+    let n4 = 0;
     const since = new Date(now.getTime() - DEADLINES.ventanaMaximaDias * DAY3);
     for (const r of await rows67(conn, "SELECT lr.id, lr.ownerId, lr.kind, lr.category, (SELECT COUNT(*) FROM `LocalOffer` o WHERE o.requestId = lr.id AND o.status <> 'invited') AS offers FROM `LocalRequest` lr WHERE lr.status = 'open' AND lr.expiresAt <= ? AND lr.expiresAt > ? ORDER BY lr.expiresAt LIMIT " + LIMIT, [now, since])) {
       const code6 = shortCode("S", String(r.id));
@@ -228596,14 +228760,14 @@ var DeadlineNotices = class {
       const received = offers === 0 ? "No recibi\xF3 ofertas" : offers === 1 ? "Recibi\xF3 1 oferta" : `Recibi\xF3 ${offers} ofertas`;
       const again = r.kind === "repuesto" ? "Para pedirlo de nuevo, escribe: Buscar repuesto | categor\xEDa | ciudad | sector | descripci\xF3n (si es para una orden del taller: Repuesto OT-00012 | categor\xEDa | descripci\xF3n)" : `Para pedir de nuevo, escribe: ${HOW_TO_AGAIN}`;
       if (await this.notify(conn, String(r.ownerId), `plazo:solicitud-vencida:${String(r.id)}`, `\u231B Tu solicitud ${code6} (${r.category}) venci\xF3. ${received}. ${again}`))
-        n3++;
+        n4++;
     }
-    return { solicitudVencida: n3 };
+    return { solicitudVencida: n4 };
   }
   /** 8. Repuesto aceptado y el almacén no confirmó si tiene stock. El plazo corre desde el aviso de aceptación. */
   async repuestosSinStock(conn, now) {
     const w = window2(now, DEADLINES.repuestoStockHoras);
-    let n3 = 0;
+    let n4 = 0;
     for (const r of await rows67(conn, "SELECT lr.id, lr.ownerId, lr.chosenOfferId, o.businessName FROM `LocalRequest` lr JOIN `LocalOffer` o ON o.id = lr.chosenOfferId WHERE lr.kind = 'repuesto' AND lr.status = 'accepted' AND o.stockStatus IS NULL ORDER BY lr.createdAt LIMIT 1000")) {
       const [accepted2] = await rows67(conn, "SELECT createdAt FROM `NotificationOutbox` WHERE dedupKey = ?", [`decision:${String(r.id)}:${String(r.chosenOfferId)}`]);
       const at = accepted2 ? new Date(accepted2.createdAt) : null;
@@ -228611,34 +228775,34 @@ var DeadlineNotices = class {
         continue;
       const code6 = shortCode("S", String(r.id));
       if (await this.notify(conn, String(r.ownerId), `plazo:repuesto-stock-24:${String(r.id)}:${String(r.chosenOfferId)}`, `\u{1F552} El almac\xE9n ${r.businessName} todav\xEDa no confirma si tiene el repuesto de ${code6}. Si no quieres seguir esperando, puedes cancelar con: Cancelar ${code6} y pedirlo de nuevo.`))
-        n3++;
+        n4++;
     }
-    return { repuestoStock24: n3 };
+    return { repuestoStock24: n4 };
   }
   /** 9. Cita confirmada que empieza dentro de 24 horas. */
   async citasProximas(conn, now) {
-    let n3 = 0;
+    let n4 = 0;
     const until = new Date(now.getTime() + DEADLINES.citaPreviaHoras * HOUR);
     for (const a of await rows67(conn, "SELECT a.id, a.ownerId, a.vehicleId, a.scheduledAt, v.make, v.model, v.year, s.name AS shopName FROM `Appointment` a JOIN `Vehicle` v ON v.id = a.vehicleId JOIN `Shop` s ON s.id = a.shopId WHERE a.status = 'confirmed' AND a.scheduledAt > ? AND a.scheduledAt <= ? AND NOT EXISTS (SELECT 1 FROM `WorkOrder` w WHERE w.appointmentId = a.id AND w.status <> 'cancelada') ORDER BY a.scheduledAt LIMIT " + LIMIT, [now, until])) {
       const code6 = shortCode("C", String(a.id));
       if (await this.toOwner(conn, String(a.ownerId), String(a.vehicleId), `plazo:cita-previa-24:${String(a.id)}`, `\u{1F4C5} Recordatorio: tienes cita ${code6} en ${a.shopName} el ${formatEcDateTime(a.scheduledAt)} para tu ${vehicleOf3(a)}. Si no puedes ir, avisa con: Cancelar cita ${code6} | motivo`))
-        n3++;
+        n4++;
     }
-    return { citaPrevia24: n3 };
+    return { citaPrevia24: n4 };
   }
   /** 10. Fecha de entrega prometida que ya pasó con la orden abierta: aviso al taller desde el día siguiente (hora de Ecuador). */
   async promesasVencidas(conn, now) {
     const ecDay5 = (d) => new Date(d.getTime() - 5 * HOUR).toISOString().slice(0, 10);
     const lastDue = ecDay5(new Date(now.getTime() - DEADLINES.promesaVencidaDias * DAY3));
     const oldest = ecDay5(new Date(now.getTime() - (DEADLINES.promesaVencidaDias + DEADLINES.ventanaMaximaDias) * DAY3));
-    let n3 = 0;
+    let n4 = 0;
     for (const p of await rows67(conn, "SELECT w.id, w.number, w.shopId, DATE_FORMAT(p.promisedDate, '%Y-%m-%d') AS promised, v.make, v.model, v.year FROM `WorkOrderPromise` p JOIN `WorkOrder` w ON w.id = p.workOrderId JOIN `Vehicle` v ON v.id = w.vehicleId WHERE w.status IN (?) AND p.promisedDate <= ? AND p.promisedDate > ? ORDER BY p.promisedDate LIMIT " + LIMIT, [OPEN_STATUSES, lastDue, oldest])) {
       const code6 = workOrderCode(Number(p.number));
       const [y, m, d] = String(p.promised).split("-");
       if (await this.toShop(conn, String(p.shopId), `plazo:promesa-vencida:${String(p.id)}:${String(p.promised)}`, `\u26A0\uFE0F La fecha de entrega prometida para la orden ${code6} (${vehicleOf3(p)}) era el ${d}/${m}/${y} y la orden sigue abierta. Si necesitas m\xE1s tiempo, informa la nueva fecha al cliente con: Fecha entrega ${code6} | AAAA-MM-DD | motivo`, DEADLINE_ORDER_NOTICE_KIND))
-        n3++;
+        n4++;
     }
-    return { promesaVencida: n3 };
+    return { promesaVencida: n4 };
   }
   start(intervalMs = DEADLINE_CHECK_INTERVAL_MS, onError = () => {
   }) {
@@ -229173,7 +229337,7 @@ init_plan_filter();
 import { randomBytes as randomBytes31 } from "node:crypto";
 var rows71 = async (conn, sql, args = []) => (await conn.query(sql, args))[0];
 var esc2 = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-var km8 = (n3) => `${Math.round(n3).toLocaleString("es-EC")} km`;
+var km8 = (n4) => `${Math.round(n4).toLocaleString("es-EC")} km`;
 var token = external_exports.string().regex(/^[A-Za-z0-9_-]{32}$/);
 async function loadFleetPanel(value2, connect3 = openConnection) {
   const conn = await connect3();
@@ -229210,8 +229374,8 @@ function fleetGauge(okPct, cls) {
 }
 var PLAN_STATE = { urgente: "bad", pronto: "warn", sin_dato: "warn", al_dia: "ok" };
 var FLEET_HORIZONS = [
-  ...[5e3, 1e4, 2e4, 5e4].map((n3) => ({ key: `km${n3}`, label: `${n3.toLocaleString("es-EC")} km`, options: { untilKm: n3 } })),
-  ...[3, 6, 12].map((n3) => ({ key: `m${n3}`, label: `${n3} meses`, options: { months: n3 } }))
+  ...[5e3, 1e4, 2e4, 5e4].map((n4) => ({ key: `km${n4}`, label: `${n4.toLocaleString("es-EC")} km`, options: { untilKm: n4 } })),
+  ...[3, 6, 12].map((n4) => ({ key: `m${n4}`, label: `${n4} meses`, options: { months: n4 } }))
 ];
 function horizonFromQuery(value2) {
   const text21 = String(value2 ?? "");
@@ -229221,13 +229385,13 @@ function horizonFromQuery(value2) {
   const m = text21.match(/^(km|a|m)(\d{1,7})$/);
   if (!m)
     return null;
-  const n3 = Number(m[2]);
+  const n4 = Number(m[2]);
   if (m[1] === "m")
-    return n3 >= 1 && n3 <= 120 ? { key: text21, options: { months: n3 } } : null;
-  return n3 >= 100 && n3 <= 2e6 ? { key: text21, options: m[1] === "a" ? { atKm: n3 } : { untilKm: n3 } } : null;
+    return n4 >= 1 && n4 <= 120 ? { key: text21, options: { months: n4 } } : null;
+  return n4 >= 100 && n4 <= 2e6 ? { key: text21, options: m[1] === "a" ? { atKm: n4 } : { untilKm: n4 } } : null;
 }
 var horizonName = (o) => o.atKm ? `a los ${km8(o.atKm)}` : o.untilKm ? `pr\xF3ximos ${km8(o.untilKm)}` : `pr\xF3ximos ${o.months} ${o.months === 1 ? "mes" : "meses"}`;
-var usd6 = (n3) => esc2(formatUsd2(n3));
+var usd6 = (n4) => esc2(formatUsd2(n4));
 function vehicleHorizon(v, options) {
   const p = v.structuredPlan;
   if (!p.horizon)
@@ -229419,7 +229583,7 @@ function classify2(method, url, userAgent) {
 }
 function trustProxySetting(raw, production) {
   const value2 = raw?.trim().toLowerCase();
-  const hops = (n3) => (_address, hop) => hop < n3;
+  const hops = (n4) => (_address, hop) => hop < n4;
   if (!value2)
     return production ? hops(1) : false;
   if (value2 === "false" || value2 === "0" || value2 === "no")
@@ -229651,9 +229815,9 @@ async function courseWebRoutes(app2, options = {}) {
       return send(reply, req2, "Consentimiento requerido", "<p>Acepta el consentimiento vigente.</p>", 400);
     const ip = req2.ip;
     if (options.limitEnrollment ? !options.limitEnrollment(ip) : (() => {
-      const n3 = Date.now(), r = buckets.get(ip);
-      if (!r || n3 - r.at > 36e5) {
-        buckets.set(ip, { at: n3, count: 1 });
+      const n4 = Date.now(), r = buckets.get(ip);
+      if (!r || n4 - r.at > 36e5) {
+        buckets.set(ip, { at: n4, count: 1 });
         return false;
       }
       r.count++;
