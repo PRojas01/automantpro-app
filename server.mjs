@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='8b11c5200dc597a87bf7f0aff4c8409b6996e81b'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4fd119dfce1342b51d82ad143e3f5f8c87cebfed'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -125131,11 +125131,12 @@ var init_brand = __esm({
 });
 
 // packages/api/dist/interfaces/ui/tema-hora.js
-var TEMA_APLICA;
+var TEMA_APLICA, TEMA_PASO;
 var init_tema_hora = __esm({
   "packages/api/dist/interfaces/ui/tema-hora.js"() {
     "use strict";
-    TEMA_APLICA = "var r=document.documentElement,t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}var h=new Date().getHours(),o=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var n=t==='oscuro'||t==='claro'?t:(o||h>=19||h<7?'oscuro':'claro');r.setAttribute('data-tema',n);if(n==='claro'&&h>=13&&h<19)r.setAttribute('data-franja','tarde');";
+    TEMA_APLICA = "var r=document.documentElement,t=null;try{t=localStorage.getItem('amp-tema');}catch(e){}var h=new Date().getHours(),o=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);var n=t==='oscuro'||t==='claro'||t==='tarde'?t:(o||h>=19||h<7?'oscuro':h>=13?'tarde':'claro');r.setAttribute('data-tema',n==='oscuro'?'oscuro':'claro');if(n==='tarde')r.setAttribute('data-franja','tarde');";
+    TEMA_PASO = "var ampModo=function(){var r=document.documentElement,t=r.getAttribute('data-tema')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro');return t==='claro'&&r.getAttribute('data-franja')==='tarde'?'tarde':t;};var ampSiguiente=function(){var m=ampModo();return m==='claro'?'tarde':m==='tarde'?'oscuro':'claro';};var ampEtiqueta=function(){var n=ampSiguiente();return 'Cambiar a tono '+(n==='tarde'?'intermedio':n);};var ampPoner=function(m){var r=document.documentElement;r.setAttribute('data-tema',m==='oscuro'?'oscuro':'claro');if(m==='tarde')r.setAttribute('data-franja','tarde');else r.removeAttribute('data-franja');try{localStorage.setItem('amp-tema',m);}catch(e){}};";
   }
 });
 
@@ -126308,6 +126309,20 @@ ${SUAVE}[data-franja="tarde"] body :is(.escaner,.aceite,details.plan-ejemplo,.pr
 /* El t\xEDtulo con degradado y la palabra del estado no usan esas variables: se oscurecen aparte. */
 ${SUAVE}[data-franja="tarde"] body .cabecera h1{background-image:linear-gradient(90deg,#0b0c0e,#0b0c0e)!important}
 ${SUAVE}[data-franja="tarde"] body .board .cuadro .conteo b.word{color:#0b0c0e!important}
+/* Dorados del modo oscuro tambi\xE9n en claro y tarde (pedido del titular, 25/12/2026, \xABcomo tiene la calculadora\xBB):
+   filo dorado, degradado suave desde la esquina y halo en tarjetas y textos destacados. El texto sigue oscuro.
+   El :is() iguala el peso de las reglas de la tarde para que el degradado no se pierda. */
+${SUAVE},${SUAVE} body,${SUAVE} body *{--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important}
+${SUAVE}:is([data-franja],:not([data-franja])) body :is(${TARJETAS2},section.aceite,.como-precio,.como-negocios,.como .aviso-ejemplo,details.plan-ejemplo){border:1.5px solid rgba(200,144,12,.85)!important;background-image:linear-gradient(150deg,rgba(245,176,28,.30) 0%,rgba(245,176,28,0) 55%)!important;box-shadow:0 0 0 4px rgba(245,176,28,.16),0 10px 28px -12px rgba(154,109,5,.6)!important}
+${SUAVE} body section.aceite{--c-accent:#f5b01c!important;--c-on-accent:#14100a!important}
+${SUAVE} body section.aceite *{--c-accent:#f5b01c!important;--c-on-accent:#14100a!important}
+${SUAVE} body section.aceite .ac-chip{color:#4a3305!important}
+${SUAVE} body :is(.board .board,.card .card,.pcard .pcard){border:0!important;box-shadow:none!important}
+${SUAVE} body :is(.cta-principal,.access-btn:not(.secondary),.pill-btn.cta){background:linear-gradient(180deg,#ffd567 0,#f5b01c 55%,#e09c0a 100%)!important;color:#14100a!important;border:1px solid #9a6d05!important;box-shadow:0 4px 12px rgba(154,109,5,.35),inset 0 1px 0 rgba(255,255,255,.55)!important}
+${SUAVE} body :is(.access-btn.secondary,.tema){border:1.5px solid #c8900c!important}
+html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root[data-tema="claro"] body :is(p.section.section,.section.section,.board .cap)::before{background:#d99a08!important}
+/* En el intermedio el gris apaga el dorado: va m\xE1s fuerte para que se vea como en el claro (pedido del titular, 25/12/2026). */
+${SUAVE}[data-franja="tarde"] body :is(${TARJETAS2},section.aceite,.como-precio,.como-negocios,.como .aviso-ejemplo,details.plan-ejemplo){border-color:#e8a807!important;background-image:linear-gradient(150deg,rgba(255,196,40,.72) 0%,rgba(255,206,80,.30) 42%,rgba(245,176,28,.06) 100%)!important;box-shadow:0 0 0 4px rgba(255,190,30,.34),0 10px 28px -10px rgba(120,82,0,.75)!important}
 @media (prefers-color-scheme:dark){${oscuro2('html:not(#a):not(#b):root:not([data-tema="claro"])')}}
 ${oscuro2('html:not(#a):not(#b):root[data-tema="oscuro"]')}
 ${AJUSTES}
@@ -126823,7 +126838,7 @@ var init_navegacion = __esm({
     SVG = (cls, d) => `<svg class="${cls}" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
     SOL = SVG("sol", '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>');
     LUNA = SVG("luna", '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>');
-    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){" + TEMA_APLICA + "}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;var os=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var actual=function(){return r.getAttribute('data-tema')||(os?'oscuro':'claro');};var etiqueta=function(){b.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');};etiqueta();b.addEventListener('click',function(){var t=actual()==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',t);etiqueta();try{localStorage.setItem('amp-tema',t);}catch(e){}});})();";
+    TEMA_SCRIPT = "(function(){var r=document.documentElement;try{if(!r.hasAttribute('data-paleta')){" + TEMA_APLICA + "}}catch(e){}var b=document.getElementById('tema-sitio');if(!b)return;" + TEMA_PASO + "var etiqueta=function(){b.setAttribute('aria-label',ampEtiqueta());};etiqueta();b.addEventListener('click',function(){ampPoner(ampSiguiente());etiqueta();});})();";
     CAMPANA_AVISOS = `<button id="campana" class="campana hidden" type="button" aria-label="Notificaciones">${iconoLinea("campana")}<span id="campanaN" class="campana-n hidden" aria-hidden="true"></span></button>`;
     CAMPANA_CSS = `
 .campana{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:40px;min-height:40px;padding:0!important;margin:0!important;background:transparent!important;color:var(--c-ink)!important;border:1px solid color-mix(in srgb,var(--c-ink) 22%,transparent)!important;cursor:pointer}
@@ -180392,16 +180407,9 @@ h1 em{font-style:normal;color:var(--c-accent)}
 (function(){
   var boton=document.getElementById('tema');
   if(boton){
-    var raiz=document.documentElement;
-    var oscuroDelSistema=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var actual=function(){return raiz.getAttribute('data-tema')||(oscuroDelSistema?'oscuro':'claro');};
-    var aplicar=function(t){
-      raiz.setAttribute('data-tema',t);
-      boton.setAttribute('aria-label',t==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');
-      try{localStorage.setItem('amp-tema',t);}catch(e){}
-    };
-    boton.setAttribute('aria-label',actual()==='oscuro'?'Cambiar a tema claro':'Cambiar a tema oscuro');
-    boton.addEventListener('click',function(){aplicar(actual()==='oscuro'?'claro':'oscuro');});
+    ${TEMA_PASO}
+    boton.setAttribute('aria-label',ampEtiqueta());
+    boton.addEventListener('click',function(){ampPoner(ampSiguiente());boton.setAttribute('aria-label',ampEtiqueta());});
   }
 })();
 (function(){
@@ -200121,7 +200129,7 @@ main table.pid td:nth-child(2){text-align:right;font-family:var(--c-mono);font-w
     ];
     ACCOUNT = { href: "/admin/account", label: "Mi cuenta", capability: null, icon: "account" };
     TEMA_ADMIN_APLICA = `(function(){${TEMA_APLICA}})();`;
-    TEMA_ADMIN_BOTONES = "(function(){var r=document.documentElement,bs=document.querySelectorAll('.tema-admin');var et=function(){var o=r.getAttribute('data-tema')==='oscuro';bs.forEach(function(b){b.setAttribute('aria-label',o?'Cambiar a tema claro':'Cambiar a tema oscuro');});};et();bs.forEach(function(b){b.addEventListener('click',function(){var n=r.getAttribute('data-tema')==='oscuro'?'claro':'oscuro';r.setAttribute('data-tema',n);try{localStorage.setItem('amp-tema',n);}catch(e){}et();});});})();";
+    TEMA_ADMIN_BOTONES = "(function(){var bs=document.querySelectorAll('.tema-admin');" + TEMA_PASO + "var et=function(){bs.forEach(function(b){b.setAttribute('aria-label',ampEtiqueta());});};et();bs.forEach(function(b){b.addEventListener('click',function(){ampPoner(ampSiguiente());et();});});})();";
     TEMA_ADMIN_CSS = `
 .tema-admin{margin-left:auto;width:36px;height:36px;flex:none;display:grid;place-items:center;cursor:pointer;color:var(--c-ink);background:var(--c-surface);border:1px solid var(--c-line);font:inherit;padding:0}
 .tema-admin svg{width:18px;height:18px}
