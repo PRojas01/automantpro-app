@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='4fd119dfce1342b51d82ad143e3f5f8c87cebfed'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='0f2efd216ae47af03b025eb678d331a6a3f5e06c'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -126309,20 +126309,16 @@ ${SUAVE}[data-franja="tarde"] body :is(.escaner,.aceite,details.plan-ejemplo,.pr
 /* El t\xEDtulo con degradado y la palabra del estado no usan esas variables: se oscurecen aparte. */
 ${SUAVE}[data-franja="tarde"] body .cabecera h1{background-image:linear-gradient(90deg,#0b0c0e,#0b0c0e)!important}
 ${SUAVE}[data-franja="tarde"] body .board .cuadro .conteo b.word{color:#0b0c0e!important}
-/* Dorados del modo oscuro tambi\xE9n en claro y tarde (pedido del titular, 25/12/2026, \xABcomo tiene la calculadora\xBB):
-   filo dorado, degradado suave desde la esquina y halo en tarjetas y textos destacados. El texto sigue oscuro.
-   El :is() iguala el peso de las reglas de la tarde para que el degradado no se pierda. */
-${SUAVE},${SUAVE} body,${SUAVE} body *{--c-cta:#f5b01c!important;--c-cta-hover:#ffc13d!important;--c-on-cta:#14100a!important}
-${SUAVE}:is([data-franja],:not([data-franja])) body :is(${TARJETAS2},section.aceite,.como-precio,.como-negocios,.como .aviso-ejemplo,details.plan-ejemplo){border:1.5px solid rgba(200,144,12,.85)!important;background-image:linear-gradient(150deg,rgba(245,176,28,.30) 0%,rgba(245,176,28,0) 55%)!important;box-shadow:0 0 0 4px rgba(245,176,28,.16),0 10px 28px -12px rgba(154,109,5,.6)!important}
-${SUAVE} body section.aceite{--c-accent:#f5b01c!important;--c-on-accent:#14100a!important}
-${SUAVE} body section.aceite *{--c-accent:#f5b01c!important;--c-on-accent:#14100a!important}
-${SUAVE} body section.aceite .ac-chip{color:#4a3305!important}
-${SUAVE} body :is(.board .board,.card .card,.pcard .pcard){border:0!important;box-shadow:none!important}
-${SUAVE} body :is(.cta-principal,.access-btn:not(.secondary),.pill-btn.cta){background:linear-gradient(180deg,#ffd567 0,#f5b01c 55%,#e09c0a 100%)!important;color:#14100a!important;border:1px solid #9a6d05!important;box-shadow:0 4px 12px rgba(154,109,5,.35),inset 0 1px 0 rgba(255,255,255,.55)!important}
-${SUAVE} body :is(.access-btn.secondary,.tema){border:1.5px solid #c8900c!important}
-html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):root[data-tema="claro"] body :is(p.section.section,.section.section,.board .cap)::before{background:#d99a08!important}
-/* En el intermedio el gris apaga el dorado: va m\xE1s fuerte para que se vea como en el claro (pedido del titular, 25/12/2026). */
-${SUAVE}[data-franja="tarde"] body :is(${TARJETAS2},section.aceite,.como-precio,.como-negocios,.como .aviso-ejemplo,details.plan-ejemplo){border-color:#e8a807!important;background-image:linear-gradient(150deg,rgba(255,196,40,.72) 0%,rgba(255,206,80,.30) 42%,rgba(245,176,28,.06) 100%)!important;box-shadow:0 0 0 4px rgba(255,190,30,.34),0 10px 28px -10px rgba(120,82,0,.75)!important}
+/* Dorados solo en el tono intermedio y suaves (pedido del titular, 25/12/2026): filo, degradado desde la esquina y halo
+   en tarjetas y textos destacados, \xABcomo tiene la calculadora\xBB. El claro no los lleva. */
+${SUAVE}[data-franja="tarde"],${SUAVE}[data-franja="tarde"] body,${SUAVE}[data-franja="tarde"] body *{--c-cta:#eeb02a!important;--c-cta-hover:#f7bd3f!important;--c-on-cta:#14100a!important}
+${SUAVE}[data-franja="tarde"] body :is(${TARJETAS2},section.aceite,.como-precio,.como-negocios,.como .aviso-ejemplo,details.plan-ejemplo){border:1px solid rgba(190,138,20,.6)!important;background-image:linear-gradient(150deg,rgba(255,196,40,.24) 0%,rgba(255,206,80,.07) 45%,rgba(245,176,28,0) 100%)!important;box-shadow:0 8px 20px -12px rgba(60,42,0,.55)!important}
+${SUAVE}[data-franja="tarde"] body section.aceite,${SUAVE}[data-franja="tarde"] body section.aceite *{--c-accent:#eeb02a!important;--c-on-accent:#14100a!important}
+${SUAVE}[data-franja="tarde"] body section.aceite .ac-chip{color:#3a2804!important}
+${SUAVE}[data-franja="tarde"] body :is(.board .board,.card .card,.pcard .pcard){border:0!important;box-shadow:none!important}
+${SUAVE}[data-franja="tarde"] body :is(.cta-principal,.access-btn:not(.secondary),.pill-btn.cta){background:linear-gradient(180deg,#f7ca5c 0,#eeb02a 55%,#d99c18 100%)!important;color:#14100a!important;border:1px solid #9a6d05!important;box-shadow:0 3px 9px rgba(154,109,5,.28),inset 0 1px 0 rgba(255,255,255,.45)!important}
+${SUAVE}[data-franja="tarde"] body :is(.access-btn.secondary,.tema){border:1.5px solid #b8860f!important}
+${SUAVE}[data-franja="tarde"] body :is(p.section.section,.section.section,.board .cap)::before{background:#d99a08!important}
 @media (prefers-color-scheme:dark){${oscuro2('html:not(#a):not(#b):root:not([data-tema="claro"])')}}
 ${oscuro2('html:not(#a):not(#b):root[data-tema="oscuro"]')}
 ${AJUSTES}
