@@ -1,4 +1,4 @@
-import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='a27365b2d3cc4bf9b65089effd8bff51e82c3c61'; process.env.APP_RELEASE_CHANNEL='pilot';
+import {createRequire as __cr} from 'node:module'; const require=__cr(import.meta.url); process.env.APP_VERSION='8b11c5200dc597a87bf7f0aff4c8409b6996e81b'; process.env.APP_RELEASE_CHANNEL='pilot';
 var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -180057,6 +180057,7 @@ ${seoHead({
 <style nonce="${nonce2}">${suavizarColores(`${STYLES}${SCAN_STYLES}${SITE_LINKS_STYLES}${THEME_ENTRY_LAYER}${PORTADA_STYLES}${COMPACTO_STYLES}${sobrioStyles()}${SISTEMA}${ESCANER_STYLES}
 /* En tel\xE9fono, el texto del bloque del estado entra lo mismo que el de las tarjetas (13 px), sin tocar el tablero ni la tarjeta del plan. */
 @media (max-width:760px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board>ul,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board .informe-mas>summary,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board .score-note,html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .board section.details{padding-left:13px!important;padding-right:13px!important}}
+@media (max-width:760px){html:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body .home .promesa-cta .cta-nota{font-size:11.5px!important;line-height:1.35!important}}
 .board ul .tg{display:block!important;width:18px;height:18px;margin:0;flex:none;color:var(--c-muted)}.board ul li.ok .tg{color:var(--c-ok)}.board ul li.warn .tg{color:var(--c-warn)}.board ul li.bad .tg{color:var(--c-bad)}.board li>.tg+span{flex:1}${ACEITE_STYLES}${TITULO_REFERENCIA}${HOME_UNA_PANTALLA}${HOME_ADS_STYLES}${HOME_MARGENES}${input.intro ? INTRO_STYLES : ""}${ARMONIA}`)}${TABLERO_STYLES}${PLAN_EJEMPLO_STYLES}${HOME_CONVERSION_STYLES}${EFECTOS_STYLES}${HOME_RECORRIDO_STYLES}${CUADRO_STYLES}${LOGO_ANIMADO_STYLES}</style>
 <script nonce="${nonce2}">${THEME_BOOT}</script>
 </head>
